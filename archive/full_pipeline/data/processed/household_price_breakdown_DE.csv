@@ -1,0 +1,13 @@
+year,Großhandelspreis (Day-Ahead),Stunden Großhandel,Energiebeschaffung & Vertrieb,Netzentgelte,Energie + Netz,Quelle Energie + Netz,EEG-Umlage,KWKG-Umlage,Offshore-Netzumlage,§19 StromNEV-Umlage,Konzessionsabgabe,Umlage abschaltbare Lasten,Stromsteuer,Summe ohne MwSt,Mehrwertsteuer (19 %),Verbraucherpreis,Differenz Verbraucherpreis - Großhandel,Eurostat Preis inkl. Steuern,Abweichung zu Eurostat
+2015,3.163,8759,,,14.29,"Eurostat X_TAX, Mittel S1/S2",6.17,0.254,-0.051,0.237,1.643,0.006,2.05,24.599,4.674,29.273,26.11,,
+2016,2.898,8784,,,13.85,"Eurostat X_TAX, Mittel S1/S2",6.354,0.445,0.04,0.378,1.644,0.0,2.05,24.761,4.705,29.465,26.567,,
+2017,3.419,8760,6.86,6.97,13.83,Eurostat Jahreskomponenten,6.88,0.438,-0.028,0.388,1.646,0.006,2.05,25.21,4.79,30.0,26.581,,
+2018,4.447,8760,6.22,7.56,13.78,Eurostat Jahreskomponenten,6.792,0.345,0.037,0.37,1.647,0.011,2.05,25.032,4.756,29.788,25.341,,
+2019,3.767,8760,5.81,7.4,13.21,Eurostat Jahreskomponenten,6.405,0.28,0.416,0.305,1.648,0.005,2.05,24.319,4.621,28.94,25.173,28.78,0.16
+2020,3.047,8784,5.74,8.64,14.38,Eurostat Jahreskomponenten,6.756,0.226,0.416,0.358,1.65,0.007,2.05,25.843,4.91,30.753,27.706,30.26,0.493
+2021,9.685,8760,8.03,7.76,15.79,Eurostat Jahreskomponenten,6.5,0.254,0.395,0.432,1.65,0.009,2.05,27.08,5.145,32.225,22.54,32.14,0.085
+2022,23.545,8760,13.03,8.04,21.07,Eurostat Jahreskomponenten,1.862,0.378,0.419,0.437,1.65,0.003,2.05,27.869,5.295,33.164,9.619,33.17,-0.006
+2023,9.518,8760,19.92,9.37,29.29,Eurostat Jahreskomponenten,0.0,0.357,0.591,0.417,1.665,0.0,2.05,34.37,6.53,40.9,31.383,40.75,0.15
+2024,7.851,8784,16.54,11.47,28.01,Eurostat Jahreskomponenten,0.0,0.275,0.656,0.643,1.666,0.0,2.05,33.3,6.327,39.627,31.775,39.48,0.147
+2025,8.932,8760,14.81,11.3,26.11,Eurostat Jahreskomponenten,0.0,0.277,0.816,1.558,1.666,0.0,2.05,32.477,6.171,38.648,29.716,38.52,0.128
+2026,11.153,7007,,,23.88,"Eurostat X_TAX, nur S1",0.0,0.446,0.941,1.559,1.666,0.0,2.05,30.542,5.803,36.344,25.191,,
