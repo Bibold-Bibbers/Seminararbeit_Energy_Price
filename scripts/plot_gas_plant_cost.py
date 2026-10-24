@@ -12,7 +12,7 @@ Assumptions (EWI Merit-Order Tool 2025, see TASK.md)
 - HS_PER_HI 1.11: TTF is quoted per MWh gross calorific value, efficiency and emission factor refer to net.
 
 Sources
-- data/processed/gas_co2_prices_annual.csv (fetch_fuel_co2_prices.py): TTF = IMF via FRED, EUA = EEX German auctions
+- data/processed/fuel_co2_prices_annual.csv (fetch_fuel_co2_prices.py): TTF = IMF via FRED, EUA = EEX German auctions
 - Day-ahead DE: data/raw/wholesale_DE_long.csv (household_price_breakdown.py), unweighted annual mean, DE-AT-LU until
   30 Sep 2018. Bundesnetzagentur | SMARD.de via Energy-Charts.
 
@@ -46,7 +46,7 @@ def de(v: float, digits: int = 0) -> str:
 
 
 def build() -> pd.DataFrame:
-    fc = pd.read_csv(OUT / "gas_co2_prices_annual.csv", index_col="year")
+    fc = pd.read_csv(OUT / "fuel_co2_prices_annual.csv", index_col="year")
     hourly = fetch_wholesale_de(refresh=False) * 10  # ct/kWh -> €/MWh
     df = pd.DataFrame({
         "ttf_eur_mwh_hs": fc["gas_ttf_eur_mwh"],
