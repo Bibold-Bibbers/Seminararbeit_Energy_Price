@@ -29,6 +29,7 @@ Outputs (times UTC; suffix _curtail<cost> for other curtailment costs)
 - data/processed/grid/redispatch_hourly_2025.csv   per node: up, down, grid reserve, curtailment, shedding [MW]
 - data/processed/grid/redispatch_lines_2025.csv    per line and hour: market flow, redispatch flow, limit, shadow price
 - data/processed/grid/redispatch_summary_2025.csv  annual totals: volumes [TWh] and cost [€] by node and kind
+- data/processed/grid/redispatch_by_type_2025.csv  annual volumes [TWh] by kind and plant type / technology
 
 Run:  .venv/bin/python scripts/grid/redispatch.py [--curtail-cost 70] [--margin 0.7]   (after market_run.py, ~3 min)
 """
@@ -131,6 +132,21 @@ def summarise(n, dispatch: pd.DataFrame, market_flows: pd.DataFrame, curtail_cos
     summary = pd.concat({"TWh": twh, "EUR": euro}, axis=1)
     summary.loc["Germany"] = summary.sum()
     summary.round(3).to_csv(GRID / f"redispatch_summary_2025{suffix}.csv")
+
+    # volumes by plant type (EWI types for plants, wind/solar technology for curtailment)
+    by_type = []
+    for kind, names in kinds.items():
+        if kind == "shed":
+            continue
+        if kind == "curtail":
+            types = pd.Series(names.str.split(" ").str[1], index=names)
+        elif kind == "grid_reserve":
+            types = pd.Series(names.str.split(" ").str[1], index=names)
+        else:
+            types = gen.loc[names, "carrier"].str.rsplit(" ", n=1).str[0]
+        twh_type = p[names].abs().sum().groupby(types.values).sum() / 1e6
+        by_type += [{"kind": kind, "type": k, "TWh": v} for k, v in twh_type.items()]
+    pd.DataFrame(by_type).round(3).to_csv(GRID / f"redispatch_by_type_2025{suffix}.csv", index=False)
 
     lines = []
     for line in n.lines.index:

@@ -1,0 +1,25 @@
+metric,unit,y2025,y2024,note
+total_volume,GWh,30319,30318,all congestion management measures
+down_total,GWh,15549,14469,feed-in reduced (all plants)
+down_renewables,GWh,9379,9389,renewables reduced (redispatch with RE incl. former Einspeisemanagement); ~65 % (2024: 74 %) due to transmission congestion
+down_wind_offshore,GWh,3351,4565,
+down_wind_onshore,GWh,3225,3394,
+down_solar,GWh,2704,1394,
+down_conventional,GWh,6170,5088,conventional plants reduced
+down_lignite,GWh,1403,1249,
+down_gas,GWh,977,537,
+down_hard_coal,GWh,661,421,
+up_market,GWh,7732,8315,feed-in increased (plants in operation)
+up_gas,GWh,4143,,"increase by energy source; the three fuels sum to 8.1 TWh > up_market 7.7 TWh, so probably incl. grid reserve"
+up_hard_coal,GWh,3144,,see up_gas
+up_lignite,GWh,851,,see up_gas
+up_grid_reserve,GWh,1302,1336,grid reserve used to relieve congestion (without test runs)
+grid_reserve_test,GWh,523,452,grid reserve test starts and test runs
+countertrading,GWh,5211,5739,cross-border countertrading
+share_re_down_transmission,share,0.65,0.74,share of RE reductions caused by transmission (not distribution) congestion
+cost_total,EUR_m,3071,2954,provisional
+cost_conventional_redispatch,EUR_m,1176,1233,redispatch with conventional market plants
+cost_re_compensation,EUR_m,433,554,financial compensation for curtailed renewables
+cost_grid_reserve_fixed,EUR_m,952,696,grid reserve capacity reservation and fixed costs
+cost_grid_reserve_calloff,EUR_m,407,372,grid reserve deployment
+cost_countertrading,EUR_m,102,98,
