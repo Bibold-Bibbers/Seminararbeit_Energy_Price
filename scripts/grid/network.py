@@ -4,10 +4,9 @@ Nodes = the TSO control areas, TenneT split into North and South. Per node and h
 - Load: SMARD load (TenneT split by population × consumption per head, split_tennet.py)
 - Fixed feed-in: SMARD actual generation of wind on/offshore, solar, biomass, hydro, other RE and pumped storage,
   as generators fixed at the actual value (marginal cost 0). The model does not decide these.
-- Net import: load − all actual German generation, every hour, fixed. It is the cross-border exchange including
-  everything SMARD does not measure (losses, unmetered units). It is spread over the nodes by load share; that
-  is irrelevant for a one-zone run but has to be replaced by real border flows before line limits are switched on
-  (step 3).
+- Net import: load − all actual German generation, every hour, fixed. Measured physical cross-border flows enter at
+  the node of their interconnector (border_flows.py, step 3); the rest (losses, unmetered generation, about
+  10 TWh) is spread over the nodes by load share. Summed over the nodes it is the same every hour.
 - Conventional plants: the EWI market blocks (mean available capacity, EWI marginal cost), one generator per
   node × type × marginal cost (blocks with identical cost at one node are merged, which does not change the LP).
   The six aggregated "< 10 MW" rows have no location and are spread by load share. The model dispatches these to
@@ -25,8 +24,9 @@ Nodes = the TSO control areas, TenneT split into North and South. Per node and h
   efficiency is recovered from its EWI cost (each EWI plant type has exactly one fuel). Lignite, oil, other and
   waste keep the EWI fuel price (no monthly market price). fuel_prices="ewi" keeps the EWI annual defaults.
 - Lines: one equivalent line per node border with s_nom = summed thermal rating × security margin
-  (border_capacities_5node.csv). Reactance is a placeholder (inversely proportional to capacity) and only
-  matters once limits are binding, i.e. from step 3 on.
+  (border_capacities_5node.csv). Reactance = the real lines crossing that border in parallel, each converted to a
+  380 kV base (x × (380 / U)²), from the PyPSA-Eur OSM network (step 3). This ignores the grid inside the nodes,
+  a simplification of the 5-node prototype. All buses are 380 kV.
 
 Grid reserve and capacity reserve are not in the market (they are added for upward redispatch in step 3).
 
@@ -37,8 +37,10 @@ node_areas.gpkg (bus coordinates)
 from pathlib import Path
 
 import geopandas as gpd
+import numpy as np
 import pandas as pd
 import pypsa
+from border_capacities import read_net
 
 pypsa.options.api.legacy_string_dtype = False
 
@@ -103,6 +105,38 @@ def chp_floor(series: pd.DataFrame, window: int = MUSTRUN_WINDOW) -> pd.DataFram
     return series["gas"].rolling(window, center=True, min_periods=1).min()
 
 
+def conventional_blocks(plants: pd.DataFrame, role: str, load_share: pd.Series) -> pd.DataFrame:
+    """EWI plants of one role per node × type × cost; units without location spread by load share."""
+    units = plants[plants["role"] == role]
+    located = units[units["node"] != "unlocated"]
+    spread = units[units["node"] == "unlocated"]
+    spread = pd.concat([spread.assign(node=node, p_nom_MW=spread["p_nom_MW"] * load_share[node]) for node in NODES])
+    blocks = (pd.concat([located, spread])
+              .groupby(["node", "type", "marginal_cost_EUR_MWh"], as_index=False)["p_nom_MW"].sum())
+    blocks.index = blocks["node"] + " " + blocks["type"] + " " + blocks["marginal_cost_EUR_MWh"].round(2).astype(str)
+    return blocks
+
+
+def border_reactance() -> pd.Series:
+    """Equivalent reactance [Ω at 380 kV] per node border: the crossing lines in parallel."""
+    lines = pd.read_csv(GRID / "border_lines_5node.csv")
+    x = lines["line_id"].map(read_net("lines.csv").set_index("line_id")["x"])
+    assert x.notna().all()
+    susceptance = 1 / (x * (380 / lines["voltage"]) ** 2)
+    return 1 / susceptance.groupby([lines["from"], lines["to"]]).sum()
+
+
+def node_imports(series: pd.DataFrame) -> pd.DataFrame:
+    """Net import per node and hour [MW]: measured border flows at their nodes + residual by load share."""
+    f = pd.read_csv(GRID / "border_flows_nodes_hourly_2025.csv", parse_dates=["time"])
+    f["time"] = f["time"].dt.tz_localize(None)
+    imports = (f["import_MW"] + f["residual_MW"]).groupby([f["time"], f["node"]]).sum().unstack("node")[NODES]
+    generation = series.drop(columns="load", level="series").T.groupby(level="node").sum().T
+    total = series["load"][NODES].sum(axis=1) - generation.sum(axis=1)
+    assert np.allclose(imports.sum(axis=1).loc[total.index], total, atol=1), "border flows do not add up"
+    return imports.loc[series.index]
+
+
 def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_WINDOW,
                   fuel_prices: str = "monthly") -> pypsa.Network:
     series, plants, borders = read_inputs()
@@ -111,7 +145,7 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
 
     centroids = gpd.read_file(GRID / "node_areas.gpkg").set_index("node").geometry.centroid.to_crs(4326)
     for node in NODES:
-        n.add("Bus", node, x=centroids[node].x, y=centroids[node].y, carrier="AC")
+        n.add("Bus", node, x=centroids[node].x, y=centroids[node].y, v_nom=380, carrier="AC")
 
     load = series["load"][NODES]
     load_share = load.sum() / load.sum().sum()
@@ -127,18 +161,11 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
         for node in series[tech].columns:  # only where SMARD has the series (e.g. no offshore wind in Amprion)
             add_fixed(f"{node} {tech}", tech, node, series[tech][node])
 
-    generation = series.drop(columns="load", level="series").T.groupby(level="node").sum().T
-    net_import = load.sum(axis=1) - generation.sum(axis=1)
+    imports = node_imports(series)
     for node in NODES:
-        add_fixed(f"{node} net_import", "net_import", node, net_import * load_share[node])
+        add_fixed(f"{node} net_import", "net_import", node, imports[node])
 
-    market = plants[plants["role"] == "market"].copy()
-    located = market[market["node"] != "unlocated"]
-    spread = market[market["node"] == "unlocated"]
-    spread = pd.concat([spread.assign(node=node, p_nom_MW=spread["p_nom_MW"] * load_share[node]) for node in NODES])
-    blocks = (pd.concat([located, spread])
-              .groupby(["node", "type", "marginal_cost_EUR_MWh"], as_index=False)["p_nom_MW"].sum())
-    blocks.index = blocks["node"] + " " + blocks["type"] + " " + blocks["marginal_cost_EUR_MWh"].round(2).astype(str)
+    blocks = conventional_blocks(plants, "market", load_share)
     n.add("Generator", blocks.index, bus=blocks["node"], carrier=blocks["type"], p_nom=blocks["p_nom_MW"],
           marginal_cost=blocks["marginal_cost_EUR_MWh"])
     if fuel_prices == "monthly":
@@ -157,8 +184,9 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
 
     s_nom = borders["s_nom_MVA"] * margin
     names = borders["from"] + "-" + borders["to"]
+    x = border_reactance().loc[list(zip(borders["from"], borders["to"]))].values
     n.add("Line", names, bus0=borders["from"].values, bus1=borders["to"].values, s_nom=s_nom.values,
-          x=(1e4 / s_nom).values, r=(1e3 / s_nom).values, carrier="AC")
+          x=x, r=x / 10, carrier="AC")
     n.add("Carrier", ["AC", *FIXED, "net_import", *blocks["type"].unique()])
     return n
 
@@ -171,4 +199,4 @@ if __name__ == "__main__":
           f"{len(n.snapshots)} hours")
     print(f"conventional market capacity {conv.p_nom.sum() / 1e3:.2f} GW")
     print(conv.pivot_table(index="bus", columns="carrier", values="p_nom", aggfunc="sum").div(1e3).round(2))
-    print(n.lines[["bus0", "bus1", "s_nom"]].round(0))
+    print(n.lines[["bus0", "bus1", "s_nom", "x"]].round(2))
