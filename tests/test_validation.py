@@ -18,5 +18,5 @@ def test_reference_adds_up():
 
 def test_validation_table():
     t = read("validation_bnetza_2025.csv", index_col=0)
-    assert "BNetzA 2025" in t and "30 clusters, 70 %" in t
+    assert "BNetzA 2025" in t and "30 cl., 70 %" in t
     assert abs(t.at["down_renewables", "BNetzA 2025"] - 9.379) < 0.01  # saved to 2 decimals

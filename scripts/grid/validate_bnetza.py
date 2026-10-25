@@ -13,7 +13,9 @@ What can be compared
 - Not in the model: countertrading (cross-border), grid reserve fixed costs and test runs, congestion in the
   distribution grid.
 
-Runs compared (whatever redispatch outputs exist): 5 nodes and 30 clusters, lines at 60 / 70 / 80 % of rating.
+Runs compared (whatever redispatch outputs exist): 5 nodes and 30 clusters, lines at 60 / 70 / 80 % of rating,
+with the default minimum stable output (lignite 40 %, hard coal 30 % of market output), without it, and with a
+stricter one (60 / 40 %).
 
 Output: data/processed/grid/validation_bnetza_2025.csv (metric × BNetzA / model runs) and a printed table.
 
@@ -27,8 +29,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 GRID = ROOT / "data" / "processed" / "grid"
 REF = ROOT / "data" / "raw" / "grid" / "bnetza_congestion_management_2025.csv"
-RUNS = {"5 nodes, 70 %": "", "30 clusters, 60 %": "_margin60_clusters", "30 clusters, 70 %": "_clusters",
-        "30 clusters, 80 %": "_margin80_clusters"}
+RUNS = {"5 nodes, 70 %": "", "30 cl., 70 %, no min. output": "_no_minstable_clusters",
+        "30 cl., 60 %": "_margin60_clusters", "30 cl., 70 %": "_clusters", "30 cl., 80 %": "_margin80_clusters",
+        "30 cl., 70 %, min. 60/40 %": "_minstable6040_clusters"}
 FUEL = {"lignite": ["Lignite"], "hard_coal": ["Coal"], "gas": ["CCGT", "OCGT"]}
 
 # metric: label, unit

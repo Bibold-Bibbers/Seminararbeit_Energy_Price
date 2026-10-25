@@ -1,21 +1,21 @@
-metric,label,unit,BNetzA 2025,"5 nodes, 70 %","30 clusters, 60 %","30 clusters, 70 %","30 clusters, 80 %"
-up_market,Plants up (market),TWh,7.73,0.3,16.77,11.23,6.83
-up_grid_reserve,Grid reserve up,TWh,1.3,0.0,0.01,0.0,0.0
-up_gas,  up: gas (incl. reserve),TWh,4.14,0.17,8.4,5.38,3.21
-up_hard_coal,  up: hard coal (incl. reserve),TWh,3.14,0.11,6.4,4.55,2.83
-up_lignite,  up: lignite (incl. reserve),TWh,0.85,0.02,1.93,1.28,0.79
-down_conventional,Conventional plants down,TWh,6.17,0.3,14.75,10.35,6.52
-down_lignite,  down: lignite,TWh,1.4,0.13,9.05,6.24,3.86
-down_gas,  down: gas,TWh,0.98,0.07,3.42,2.52,1.6
-down_hard_coal,  down: hard coal,TWh,0.66,0.1,1.85,1.37,0.97
-down_renewables,Renewables curtailed,TWh,9.38,0.0,2.04,0.88,0.31
-down_renewables_transmission,  of which transmission congestion (BNetzA ~65 %),TWh,6.1,0.0,2.04,0.88,0.31
-down_wind_offshore,  wind offshore,TWh,3.35,0.0,0.0,0.0,0.0
-down_wind_onshore,  wind onshore,TWh,3.22,0.0,1.96,0.86,0.31
-down_solar,  solar,TWh,2.7,0.0,0.08,0.02,0.0
-countertrading,Countertrading (not modelled),TWh,5.21,,,,
-cost_conventional_redispatch,Cost: conventional redispatch,m€,1176.0,2.64,493.14,265.43,126.18
-cost_re_compensation,Cost: RE compensation,m€,433.0,0.0,142.94,61.59,21.9
-cost_grid_reserve_calloff,Cost: grid reserve call-off,m€,407.0,0.0,1.26,0.15,0.0
-cost_grid_reserve_fixed,Cost: grid reserve fixed (not modelled),m€,952.0,,,,
-cost_countertrading,Cost: countertrading (not modelled),m€,102.0,,,,
+metric,label,unit,BNetzA 2025,"5 nodes, 70 %","30 cl., 70 %, no min. output","30 cl., 60 %","30 cl., 70 %","30 cl., 80 %","30 cl., 70 %, min. 60/40 %"
+up_market,Plants up (market),TWh,7.73,0.3,11.23,15.79,10.66,6.53,10.22
+up_grid_reserve,Grid reserve up,TWh,1.3,0.0,0.0,0.01,0.0,0.0,0.0
+up_gas,  up: gas (incl. reserve),TWh,4.14,0.17,5.38,7.98,5.21,3.12,4.98
+up_hard_coal,  up: hard coal (incl. reserve),TWh,3.14,0.11,4.55,5.94,4.19,2.65,4.04
+up_lignite,  up: lignite (incl. reserve),TWh,0.85,0.02,1.28,1.82,1.23,0.75,1.18
+down_conventional,Conventional plants down,TWh,6.17,0.3,10.35,12.7,9.19,5.94,8.29
+down_lignite,  down: lignite,TWh,1.4,0.14,6.24,6.88,4.96,3.23,3.83
+down_gas,  down: gas,TWh,0.98,0.08,2.52,3.75,2.82,1.82,3.01
+down_hard_coal,  down: hard coal,TWh,0.66,0.09,1.37,1.47,1.08,0.74,1.03
+down_renewables,Renewables curtailed,TWh,9.38,0.0,0.88,3.09,1.47,0.59,1.92
+down_renewables_transmission,  of which transmission congestion (BNetzA ~65 %),TWh,6.1,0.0,0.88,3.09,1.47,0.59,1.92
+down_wind_offshore,  wind offshore,TWh,3.35,0.0,0.0,0.01,0.0,0.0,0.0
+down_wind_onshore,  wind onshore,TWh,3.22,0.0,0.86,2.92,1.42,0.58,1.85
+down_solar,  solar,TWh,2.7,0.0,0.02,0.16,0.05,0.01,0.08
+countertrading,Countertrading (not modelled),TWh,5.21,,,,,,
+cost_conventional_redispatch,Cost: conventional redispatch,m€,1176.0,3.05,265.43,581.88,319.35,154.82,356.58
+cost_re_compensation,Cost: RE compensation,m€,433.0,0.0,61.59,216.51,102.65,41.23,134.54
+cost_grid_reserve_calloff,Cost: grid reserve call-off,m€,407.0,0.0,0.15,0.97,0.09,0.0,0.06
+cost_grid_reserve_fixed,Cost: grid reserve fixed (not modelled),m€,952.0,,,,,,
+cost_countertrading,Cost: countertrading (not modelled),m€,102.0,,,,,,

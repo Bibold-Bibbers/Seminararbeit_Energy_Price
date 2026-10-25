@@ -12,7 +12,14 @@ Model (per hour, solved month by month with HiGHS):
   market and some are cheaper than the market's marginal plant, so without a rule the optimiser would run them just
   to save money. They get a priority markup (RESERVE_MARKUP) in the objective, so they are used only when market
   plants cannot relieve the line; reported costs use their real marginal cost.
-- Down: every market block down to 0 or its CHP must-run floor, saving its marginal cost.
+- Down: every market block down to 0 or its CHP must-run floor, saving its marginal cost. Lignite and hard-coal
+  blocks that run in the market can only go down to a minimum stable output (MIN_STABLE × their market output, added
+  2026-10-25 after step 4a): running units can be turned down to minimum load but not switched off by redispatch.
+  Without it the model turned lignite down 4× more than BNetzA reports and curtailed far too little wind/solar.
+  Simplification (approach 1): a fixed share in a linear model. More realistic would be unit commitment (MILP) with
+  on/off decisions, minimum load, start-up costs and minimum up/down times per unit, at a much higher solve time.
+  --no-min-stable gives the run without it (suffix _no_minstable); --lignite-min / --coal-min change the shares
+  (suffix _minstable<lignite><coal>, e.g. _minstable6040).
 - Curtailment: wind onshore, wind offshore and solar down to 0, at CURTAIL_COST €/MWh (compensation for lost revenue;
   assumption, sensitivity 0 / 70 / 140).
 - A tiny penalty (EPS) on every change avoids pointless up/down swaps between blocks of the same cost.
@@ -47,6 +54,8 @@ CURTAILABLE = ["wind_onshore", "wind_offshore", "solar"]
 SHED_COST = 10_000.0  # €/MWh
 EPS = 0.01  # €/MWh on every change
 RESERVE_MARKUP = 200.0  # €/MWh, objective only: grid reserve is used after market plants
+# minimum stable output of a running unit, as share of its market output (typical minimum loads of German units)
+MIN_STABLE = {"Lignite": 0.4, "Coal": 0.3}
 
 
 def market(n) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -56,13 +65,17 @@ def market(n) -> tuple[pd.DataFrame, pd.DataFrame]:
     return share_equal_cost(n, conv), n.lines_t.p0.copy()
 
 
-def add_redispatch(n, dispatch: pd.DataFrame, curtail_cost: float, level: str = "nodes") -> None:
+def add_redispatch(n, dispatch: pd.DataFrame, curtail_cost: float, level: str = "nodes",
+                   min_stable: dict[str, float] | None = None) -> None:
     gen = n.generators
     conv = dispatch.columns
     p_nom = gen.loc[conv, "p_nom"]
     cost = n.get_switchable_as_dense("Generator", "marginal_cost")[conv]
     p_min = n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * p_nom
     p_set = dispatch.clip(lower=p_min)  # guard against solver tolerances below the must-run floor
+    for kind, share in (min_stable or {}).items():  # running units only down to their minimum stable output
+        cols = conv[gen.loc[conv, "carrier"] == kind]
+        p_min[cols] = p_min[cols].clip(lower=share * p_set[cols])
 
     fixed_pu = p_set / p_nom
     n.generators_t.p_min_pu[conv] = fixed_pu
@@ -184,14 +197,22 @@ def main() -> None:
     parser.add_argument("--curtail-cost", type=float, default=CURTAIL_COST)
     parser.add_argument("--margin", type=float, default=MARGIN)
     parser.add_argument("--level", choices=["nodes", "clusters"], default="nodes")
+    parser.add_argument("--no-min-stable", action="store_true", help="lignite/coal can be turned down to 0")
+    parser.add_argument("--lignite-min", type=float, default=MIN_STABLE["Lignite"])
+    parser.add_argument("--coal-min", type=float, default=MIN_STABLE["Coal"])
     args = parser.parse_args()
     suffix = ("" if args.curtail_cost == CURTAIL_COST else f"_curtail{args.curtail_cost:.0f}") + \
              ("" if args.margin == MARGIN else f"_margin{args.margin * 100:.0f}")
 
+    min_stable = {"Lignite": args.lignite_min, "Coal": args.coal_min}
+    if args.no_min_stable:
+        suffix += "_no_minstable"
+    elif min_stable != MIN_STABLE:
+        suffix += f"_minstable{args.lignite_min * 100:.0f}{args.coal_min * 100:.0f}"
     suffix += "_clusters" if args.level == "clusters" else ""
     dispatch, market_flows = market(build_network(margin=args.margin, level=args.level))
     n = build_network(margin=args.margin, level=args.level)
-    add_redispatch(n, dispatch, args.curtail_cost, args.level)
+    add_redispatch(n, dispatch, args.curtail_cost, args.level, None if args.no_min_stable else min_stable)
     for _, month in n.snapshots.to_series().groupby(n.snapshots.month):
         status, condition = n.optimize(snapshots=month.index, solver_name="highs", log_to_console=False,
                                        assign_all_duals=True)
