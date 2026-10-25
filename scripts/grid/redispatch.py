@@ -1,0 +1,182 @@
+"""Grid model step 3: redispatch run 2025 (cost-based redispatch on the 5-node network with line limits).
+
+The day-ahead market (step 2) ignores the grid. Where its flows exceed what a line can carry, the TSOs change the
+dispatch afterwards: plants behind the bottleneck go up, plants before it go down or wind and solar are curtailed.
+In Germany this is cost-based: plants are paid their costs for going up and refund the fuel they save going down;
+curtailed renewables are compensated for lost revenue.
+
+Model (per hour, solved month by month with HiGHS):
+- Start: the market dispatch of market_run.py per conventional block, fixed. Cross-border flows stay as they were.
+- Up: every market block up to its available capacity, at its (monthly) marginal cost; the grid reserve
+  (Netzreserve, 8.8 GW, plants_nodes_2025.csv role grid_reserve) only up, at its cost. Reserve plants are outside the
+  market and some are cheaper than the market's marginal plant, so without a rule the optimiser would run them just
+  to save money. They get a priority markup (RESERVE_MARKUP) in the objective, so they are used only when market
+  plants cannot relieve the line; reported costs use their real marginal cost.
+- Down: every market block down to 0 or its CHP must-run floor, saving its marginal cost.
+- Curtailment: wind onshore, wind offshore and solar down to 0, at CURTAIL_COST €/MWh (compensation for lost revenue;
+  assumption, sensitivity 0 / 70 / 140).
+- A tiny penalty (EPS) on every change avoids pointless up/down swaps between blocks of the same cost.
+- Load shedding as a last resort at 10,000 €/MWh, to show if line limits cannot be met.
+- Lines: thermal rating × 70 % (n-1 proxy), reactance from the real border lines (network.py).
+
+Implementation as in the PyPSA redispatch example: the market dispatch is fixed and every flexible unit gets an
+"up" generator (positive output, cost = marginal cost) and a "down" generator (negative output, cost = marginal cost,
+so going down saves money); curtailment is a "down" generator with negative cost (curtailing costs money).
+
+Outputs (times UTC; suffix _curtail<cost> for other curtailment costs)
+- data/processed/grid/redispatch_hourly_2025.csv   per node: up, down, grid reserve, curtailment, shedding [MW]
+- data/processed/grid/redispatch_lines_2025.csv    per line and hour: market flow, redispatch flow, limit, shadow price
+- data/processed/grid/redispatch_summary_2025.csv  annual totals: volumes [TWh] and cost [€] by node and kind
+
+Run:  .venv/bin/python scripts/grid/redispatch.py [--curtail-cost 70] [--margin 0.7]   (after market_run.py, ~3 min)
+"""
+
+import argparse
+import logging
+
+import pandas as pd
+from market_run import share_equal_cost, solve
+from network import (FIXED, GRID, MARGIN, NODES, build_network, conventional_blocks, monthly_costs,
+                     monthly_fuel_prices, read_inputs)
+
+CURTAIL_COST = 70.0  # €/MWh, compensation for curtailed wind/solar (≈ onshore wind auction values 2024/25)
+CURTAILABLE = ["wind_onshore", "wind_offshore", "solar"]
+SHED_COST = 10_000.0  # €/MWh
+EPS = 0.01  # €/MWh on every change
+RESERVE_MARKUP = 200.0  # €/MWh, objective only: grid reserve is used after market plants
+
+
+def market(n) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Market dispatch per conventional block and the physical line flows it causes (lines unlimited)."""
+    solve(n)
+    conv = n.generators.index[~n.generators.carrier.isin(FIXED + ["net_import"])]
+    return share_equal_cost(n, conv), n.lines_t.p0.copy()
+
+
+def add_redispatch(n, dispatch: pd.DataFrame, curtail_cost: float) -> None:
+    gen = n.generators
+    conv = dispatch.columns
+    p_nom = gen.loc[conv, "p_nom"]
+    cost = n.get_switchable_as_dense("Generator", "marginal_cost")[conv]
+    p_min = n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * p_nom
+    p_set = dispatch.clip(lower=p_min)  # guard against solver tolerances below the must-run floor
+
+    fixed_pu = p_set / p_nom
+    n.generators_t.p_min_pu[conv] = fixed_pu
+    n.generators_t.p_max_pu[conv] = fixed_pu
+
+    def copies(suffix, p_min_pu, p_max_pu, mc):
+        names = conv + suffix
+        n.add("Generator", names, bus=gen.loc[conv, "bus"].values, carrier=gen.loc[conv, "carrier"].values + suffix,
+              p_nom=p_nom.values, p_min_pu=p_min_pu.set_axis(names, axis=1),
+              p_max_pu=p_max_pu.set_axis(names, axis=1), marginal_cost=mc.set_axis(names, axis=1))
+
+    zero = fixed_pu * 0
+    copies(" up", zero, (1 - fixed_pu).clip(lower=0), cost + EPS)
+    copies(" down", -((p_set - p_min) / p_nom).clip(lower=0), zero, cost - EPS)
+
+    # Curtailment of wind and solar at their node
+    re = gen.index[gen.carrier.isin(CURTAILABLE)]
+    profile = n.get_switchable_as_dense("Generator", "p_max_pu")[re]
+    names = re + " curtail"
+    n.add("Generator", names, bus=gen.loc[re, "bus"].values, carrier="curtail", p_nom=gen.loc[re, "p_nom"].values,
+          p_min_pu=-profile.set_axis(names, axis=1), p_max_pu=0.0, marginal_cost=-(curtail_cost + EPS))
+
+    # Grid reserve: only up, at its monthly cost
+    series, plants, _ = read_inputs()
+    load = series["load"][NODES].sum()
+    reserve = conventional_blocks(plants, "grid_reserve", load / load.sum())
+    reserve.index = reserve.index + " reserve"
+    r_cost = monthly_costs(reserve, monthly_fuel_prices()).loc[n.snapshots.month].set_axis(n.snapshots)
+    n.add("Generator", reserve.index, bus=reserve["node"].values, carrier="grid_reserve",
+          p_nom=reserve["p_nom_MW"].values, marginal_cost=r_cost + RESERVE_MARKUP)
+
+    n.add("Generator", [f"{node} shed" for node in NODES], bus=NODES, carrier="shed", p_nom=1e5,
+          marginal_cost=SHED_COST)
+    n.add("Carrier", sorted(set(n.generators.carrier) - set(n.carriers.index)))
+
+
+def summarise(n, dispatch: pd.DataFrame, market_flows: pd.DataFrame, curtail_cost: float, suffix: str) -> None:
+    gen = n.generators
+    p = n.generators_t.p
+    cost = n.get_switchable_as_dense("Generator", "marginal_cost")
+    conv = dispatch.columns
+
+    kinds = {"up": conv + " up", "down": conv + " down", "grid_reserve": gen.index[gen.carrier == "grid_reserve"],
+             "curtail": gen.index[gen.carrier == "curtail"], "shed": gen.index[gen.carrier == "shed"]}
+    hourly = {}
+    for kind, names in kinds.items():
+        hourly[kind] = p[names].abs().T.groupby(gen.loc[names, "bus"]).sum().T.reindex(columns=NODES, fill_value=0)
+    h = pd.concat(hourly, axis=1).stack(future_stack=True).rename_axis(["time_utc", "node"]).reset_index()
+    h.round(1).to_csv(GRID / f"redispatch_hourly_2025{suffix}.csv", index=False)
+
+    def kind_of(names):
+        return next(k for k, v in kinds.items() if v is names)
+
+    # Cost without the EPS penalty and the reserve markup: up and reserve pay their cost, down saves it, curtailment is compensated
+    def money(names, sign, per_mwh=None):
+        c = per_mwh if per_mwh is not None else cost[names] - (RESERVE_MARKUP if kind_of(names) == "grid_reserve"
+                                                                else EPS if sign > 0 else -EPS)
+        return (p[names].abs() * c * sign).T.groupby(gen.loc[names, "bus"]).sum().T.sum()
+
+    euro = pd.DataFrame({
+        "up": money(kinds["up"], 1), "grid_reserve": money(kinds["grid_reserve"], 1),
+        "down": money(kinds["down"], -1), "curtail": money(kinds["curtail"], 1, curtail_cost),
+        "shed": money(kinds["shed"], 1, SHED_COST)}).reindex(NODES).fillna(0)
+    twh = pd.DataFrame({k: v.sum() / 1e6 for k, v in hourly.items()})
+    curtail_tech = p[kinds["curtail"]].abs().sum().groupby(gen.loc[kinds["curtail"], "carrier"].index.str.split(" ").str[1]).sum() / 1e6
+    summary = pd.concat({"TWh": twh, "EUR": euro}, axis=1)
+    summary.loc["Germany"] = summary.sum()
+    summary.round(3).to_csv(GRID / f"redispatch_summary_2025{suffix}.csv")
+
+    lines = []
+    for line in n.lines.index:
+        limit = n.lines.at[line, "s_nom"]
+        lines.append(pd.DataFrame({
+            "time_utc": n.snapshots, "line": line, "limit_MW": limit,
+            "market_flow_MW": market_flows[line].values, "redispatch_flow_MW": n.lines_t.p0[line].values,
+            "shadow_price": (n.lines_t.mu_upper[line] - n.lines_t.mu_lower[line]).values
+            if line in n.lines_t.mu_upper else 0.0}))
+    lines = pd.concat(lines)
+    lines.round(2).to_csv(GRID / f"redispatch_lines_2025{suffix}.csv", index=False)
+
+    print(f"\nredispatch volumes 2025 [TWh] (curtailment cost {curtail_cost:.0f} €/MWh)")
+    print(summary["TWh"].round(2).to_string())
+    print("curtailment by technology [TWh]:", curtail_tech.round(2).to_dict())
+    total = summary.loc["Germany", "EUR"]
+    print(f"\ncost [m€]: up {total['up'] / 1e6:,.0f}, grid reserve {total['grid_reserve'] / 1e6:,.0f}, "
+          f"down {total['down'] / 1e6:,.0f}, curtailment {total['curtail'] / 1e6:,.0f}, shedding "
+          f"{total['shed'] / 1e6:,.0f} -> net {total.sum() / 1e6:,.0f} m€")
+    lines["over_market"] = lines["market_flow_MW"].abs() > lines["limit_MW"] + 1
+    lines["binding"] = lines["redispatch_flow_MW"].abs() >= lines["limit_MW"] - 1
+    stats = lines.groupby("line").agg(
+        limit_MW=("limit_MW", "first"), market_overload_h=("over_market", "sum"),
+        market_max_loading=("market_flow_MW", lambda s: s.abs().max()), binding_h=("binding", "sum"),
+        mean_shadow=("shadow_price", lambda s: s.abs().mean()))
+    stats["market_max_loading"] = stats["market_max_loading"] / stats["limit_MW"]
+    print("\nlines: hours the market flow exceeds the limit, max market loading, hours binding after redispatch")
+    print(stats.round(2).sort_values("market_overload_h", ascending=False).to_string())
+
+
+def main() -> None:
+    logging.getLogger("pypsa").setLevel(logging.WARNING)
+    logging.getLogger("linopy").setLevel(logging.WARNING)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--curtail-cost", type=float, default=CURTAIL_COST)
+    parser.add_argument("--margin", type=float, default=MARGIN)
+    args = parser.parse_args()
+    suffix = ("" if args.curtail_cost == CURTAIL_COST else f"_curtail{args.curtail_cost:.0f}") + \
+             ("" if args.margin == MARGIN else f"_margin{args.margin * 100:.0f}")
+
+    dispatch, market_flows = market(build_network(margin=args.margin))
+    n = build_network(margin=args.margin)
+    add_redispatch(n, dispatch, args.curtail_cost)
+    for _, month in n.snapshots.to_series().groupby(n.snapshots.month):
+        status, condition = n.optimize(snapshots=month.index, solver_name="highs", log_to_console=False,
+                                       assign_all_duals=True)
+        assert status == "ok", f"month {month.index[0]:%Y-%m}: {status} {condition}"
+    summarise(n, dispatch, market_flows, args.curtail_cost, suffix)
+
+
+if __name__ == "__main__":
+    main()
