@@ -14,6 +14,10 @@ Shares
 - conventional: market + grid-reserve capacity of the EWI plants per node (plants_nodes_2025.csv)
 - pumped storage: MaStR pumped-storage units in operation on 1 Jul 2025, German share, located by coordinates
 
+Check of the capacity-share assumption: full-load hours per state = LAK gross renewable generation (table e360) /
+MaStR capacity, 2023. Solar in BY yields ~10-20 % more per MW than in SH/NI, so the North's solar share is a few
+points too high; LAK wind for SH/NI includes offshore and cannot test onshore. Not corrected (prototype).
+
 Sources
 - BKG VG250-EW (municipalities with population, boundaries 31 Dec), dl-de/by-2-0
 - Laenderarbeitskreis Energiebilanzen, Endenergieverbrauch nach Energietraegern (e400), www.lak-energiebilanzen.de
@@ -43,7 +47,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from assign_plants import NODES  # noqa: E402
-from assign_units import DB, REF_DATE  # noqa: E402
+from assign_units import CAPACITY, DB, REF_DATE, TABLES  # noqa: E402
 from border_capacities import CRS, download  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,7 +59,12 @@ BKG_EW_URL = "https://daten.gdz.bkg.bund.de/produkte/vg/vg250-ew_ebenen_1231/akt
 POPULATION_FILE = RAW / "states" / "vg250_gem_population.gpkg"
 LAK_URL = "https://www.lak-energiebilanzen.de/wp/wp-admin/admin-post.php"
 LAK_FILE = RAW / "lak_electricity_consumption_states.csv"
+LAK_GEN_FILE = RAW / "lak_re_generation_states.csv"
 LAK_YEARS = range(2018, 2025)
+# full-load-hour check: newest year with LAK generation for both Bavaria and Lower Saxony
+FLH_YEAR = 2023
+FLH_STATES = ["Schleswig-Holstein", "Niedersachsen", "Nordrhein-Westfalen", "Brandenburg", "Hessen", "Bayern",
+              "Baden-Württemberg"]
 # LAK state numbers are alphabetical; VG250 state keys (SN_L) follow the official order
 LAK_STATES = ["Baden-Württemberg", "Bayern", "Berlin", "Brandenburg", "Bremen", "Hamburg", "Hessen",
               "Mecklenburg-Vorpommern", "Niedersachsen", "Nordrhein-Westfalen", "Rheinland-Pfalz", "Saarland",
@@ -90,22 +99,72 @@ def load_population(refresh):
     return gem
 
 
-def load_lak(refresh):
-    """Final electricity consumption per state and year [GWh] (LAK table e400, column Strom)."""
-    if refresh or not LAK_FILE.exists():
-        form = [("action", "dana_post"), ("abfrage", "e400"), ("var[0]", "andere_strom"), ("submit_csv", "x")]
+def fetch_lak(table, variables, path, refresh):
+    """Download one LAK table (all states, LAK_YEARS) as CSV; returns it as a frame (year as int, empty rows kept)."""
+    if refresh or not path.exists():
+        form = [("action", "dana_post"), ("abfrage", table), ("submit_csv", "x")]
+        form += [(f"var[{i}]", v) for i, v in enumerate(variables)]
         form += [(f"Jahre[{i}]", str(y)) for i, y in enumerate(LAK_YEARS)]
         form += [(f"land[{i}]", str(i + 1)) for i in range(len(LAK_STATES))]
         req = urllib.request.Request(LAK_URL, data=urllib.parse.urlencode(form).encode(),
                                      headers={"User-Agent": "Mozilla/5.0"})
-        print(f"download {LAK_FILE.name}")
+        print(f"download {path.name}")
         with urllib.request.urlopen(req) as r:
-            LAK_FILE.write_bytes(r.read())
-    text = LAK_FILE.read_bytes().decode("latin-1")
+            path.write_bytes(r.read())
+    text = path.read_bytes().decode("latin-1")
     df = pd.read_csv(io.StringIO(text), sep=";", skiprows=4)
-    df = df.rename(columns={"Land": "state", "Jahr": "year", "Strom": "TJ"}).dropna(subset=["TJ"])
+    df = df.rename(columns={"Land": "state", "Jahr": "year"})
+    df["year"] = pd.to_numeric(df["year"], errors="coerce")
+    return df.dropna(subset=["year"]).astype({"year": int})
+
+
+def load_lak(refresh):
+    """Final electricity consumption per state and year [GWh] (LAK table e400, column Strom)."""
+    df = fetch_lak("e400", ["andere_strom"], LAK_FILE, refresh)
+    df = df.rename(columns={"Strom": "TJ"}).dropna(subset=["TJ"])
     df["GWh"] = df["TJ"] / 3.6
     return df
+
+
+def load_lak_generation(refresh):
+    """Gross renewable generation per state and year [GWh] (LAK table e360, incl. own use)."""
+    df = fetch_lak("e360", ["erneuer_wasser", "erneuer_wind", "erneuer_pv", "erneuer_biomasse"], LAK_GEN_FILE,
+                   refresh)
+    return df.rename(columns={"Wasserkraft": "hydro", "Windkraft": "wind", "Photovoltaik": "solar",
+                              "Biomasse 1)": "biomass"})
+
+
+def state_full_load_hours(refresh, year=FLH_YEAR):
+    """Full-load hours per state = LAK gross generation / MaStR capacity in operation on 1 Jul of that year.
+
+    Tests the split's assumption that a MW in TenneT_North produces as much as a MW in TenneT_South.
+    LAK 'Windkraft' includes offshore parks in the state they land in (NI, SH, MV), so onshore wind can only be
+    compared between inland states.
+    """
+    lak = load_lak_generation(refresh)
+    lak = lak[lak["year"] == year].set_index("state")
+    con = sqlite3.connect(DB)
+    ref = pd.Timestamp(f"{year}-07-01")
+    caps = []
+    for name, table in TABLES.items():
+        extra = ", WindAnLandOderAufSee" if name == "wind" else ""
+        df = pd.read_sql(f"select {CAPACITY[name]} as kW, Bundesland, Inbetriebnahmedatum, "
+                         f"DatumEndgueltigeStilllegung, EinheitBetriebsstatus{extra} from {table}", con)
+        start = pd.to_datetime(df["Inbetriebnahmedatum"], errors="coerce")
+        end = pd.to_datetime(df["DatumEndgueltigeStilllegung"], errors="coerce")
+        df = df[(start <= ref) & (end.isna() | (end > ref)) & (df["EinheitBetriebsstatus"] != "In Planung")]
+        caps.append((df.groupby("Bundesland")["kW"].sum() / 1000).rename(name))  # MW
+    cap = pd.concat(caps, axis=1)
+    techs = ["wind", "solar", "biomass", "hydro"]
+    flh = (lak[techs] / cap[techs] * 1000).reindex(FLH_STATES)  # GWh / MW * 1000 = h
+    return flh
+
+
+def corrected_north_share(share, flh, tech):
+    """North share of generation if North and South differ in full-load hours like their main states."""
+    north = flh.loc[["Schleswig-Holstein", "Niedersachsen"], tech].mean()
+    south = flh.loc[["Bayern", "Hessen"], tech].mean()
+    return share * north / (share * north + (1 - share) * south)
 
 
 def load_weights(gem, lak):
@@ -219,6 +278,13 @@ def main():
 
     twh = nodes.groupby(["series", "node"], observed=True)["MW"].sum().unstack() / 1e6
     print("\nannual energy per node 2025 [TWh]\n" + twh.round(2).to_string())
+
+    flh = state_full_load_hours(args.refresh)
+    print(f"\nfull-load hours {FLH_YEAR} per state = LAK gross generation / MaStR capacity "
+          "(wind in SH/NI includes offshore)\n" + flh.round(0).to_string())
+    solar = shares.set_index("series").at["solar", "north_share"]
+    print(f"solar North share {solar:.1%}; with SH/NI vs BY/HE full-load hours it would be "
+          f"{corrected_north_share(solar, flh, 'solar'):.1%} (known limitation, not corrected)")
 
     nodes.to_csv(OUT / "smard_nodes_hourly_2025.csv", index=False)
     shares.round({"north_share": 4, "north": 1, "south": 1}).to_csv(OUT / "tennet_split_shares.csv", index=False)
