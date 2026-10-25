@@ -23,6 +23,8 @@ Implementation as in the PyPSA redispatch example: the market dispatch is fixed 
 "up" generator (positive output, cost = marginal cost) and a "down" generator (negative output, cost = marginal cost,
 so going down saves money); curtailment is a "down" generator with negative cost (curtailing costs money).
 
+--level clusters runs it on the ~30-cluster network (suffix _clusters).
+
 Outputs (times UTC; suffix _curtail<cost> for other curtailment costs)
 - data/processed/grid/redispatch_hourly_2025.csv   per node: up, down, grid reserve, curtailment, shedding [MW]
 - data/processed/grid/redispatch_lines_2025.csv    per line and hour: market flow, redispatch flow, limit, shadow price
@@ -36,8 +38,8 @@ import logging
 
 import pandas as pd
 from market_run import share_equal_cost, solve
-from network import (FIXED, GRID, MARGIN, NODES, build_network, conventional_blocks, monthly_costs,
-                     monthly_fuel_prices, read_inputs)
+from network import (FIXED, GRID, MARGIN, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices,
+                     read_inputs)
 
 CURTAIL_COST = 70.0  # €/MWh, compensation for curtailed wind/solar (≈ onshore wind auction values 2024/25)
 CURTAILABLE = ["wind_onshore", "wind_offshore", "solar"]
@@ -53,7 +55,7 @@ def market(n) -> tuple[pd.DataFrame, pd.DataFrame]:
     return share_equal_cost(n, conv), n.lines_t.p0.copy()
 
 
-def add_redispatch(n, dispatch: pd.DataFrame, curtail_cost: float) -> None:
+def add_redispatch(n, dispatch: pd.DataFrame, curtail_cost: float, level: str = "nodes") -> None:
     gen = n.generators
     conv = dispatch.columns
     p_nom = gen.loc[conv, "p_nom"]
@@ -83,15 +85,16 @@ def add_redispatch(n, dispatch: pd.DataFrame, curtail_cost: float) -> None:
           p_min_pu=-profile.set_axis(names, axis=1), p_max_pu=0.0, marginal_cost=-(curtail_cost + EPS))
 
     # Grid reserve: only up, at its monthly cost
-    series, plants, _ = read_inputs()
-    load = series["load"][NODES].sum()
+    series, plants, _ = read_inputs(level)
+    buses = list(n.buses.index)
+    load = series["load"][buses].sum()
     reserve = conventional_blocks(plants, "grid_reserve", load / load.sum())
     reserve.index = reserve.index + " reserve"
     r_cost = monthly_costs(reserve, monthly_fuel_prices()).loc[n.snapshots.month].set_axis(n.snapshots)
     n.add("Generator", reserve.index, bus=reserve["node"].values, carrier="grid_reserve",
           p_nom=reserve["p_nom_MW"].values, marginal_cost=r_cost + RESERVE_MARKUP)
 
-    n.add("Generator", [f"{node} shed" for node in NODES], bus=NODES, carrier="shed", p_nom=1e5,
+    n.add("Generator", [f"{bus} shed" for bus in buses], bus=buses, carrier="shed", p_nom=1e5,
           marginal_cost=SHED_COST)
     n.add("Carrier", sorted(set(n.generators.carrier) - set(n.carriers.index)))
 
@@ -106,7 +109,7 @@ def summarise(n, dispatch: pd.DataFrame, market_flows: pd.DataFrame, curtail_cos
              "curtail": gen.index[gen.carrier == "curtail"], "shed": gen.index[gen.carrier == "shed"]}
     hourly = {}
     for kind, names in kinds.items():
-        hourly[kind] = p[names].abs().T.groupby(gen.loc[names, "bus"]).sum().T.reindex(columns=NODES, fill_value=0)
+        hourly[kind] = p[names].abs().T.groupby(gen.loc[names, "bus"]).sum().T.reindex(columns=n.buses.index, fill_value=0)
     h = pd.concat(hourly, axis=1).stack(future_stack=True).rename_axis(["time_utc", "node"]).reset_index()
     h.round(1).to_csv(GRID / f"redispatch_hourly_2025{suffix}.csv", index=False)
 
@@ -122,7 +125,7 @@ def summarise(n, dispatch: pd.DataFrame, market_flows: pd.DataFrame, curtail_cos
     euro = pd.DataFrame({
         "up": money(kinds["up"], 1), "grid_reserve": money(kinds["grid_reserve"], 1),
         "down": money(kinds["down"], -1), "curtail": money(kinds["curtail"], 1, curtail_cost),
-        "shed": money(kinds["shed"], 1, SHED_COST)}).reindex(NODES).fillna(0)
+        "shed": money(kinds["shed"], 1, SHED_COST)}).reindex(n.buses.index).fillna(0)
     twh = pd.DataFrame({k: v.sum() / 1e6 for k, v in hourly.items()})
     curtail_tech = p[kinds["curtail"]].abs().sum().groupby(gen.loc[kinds["curtail"], "carrier"].index.str.split(" ").str[1]).sum() / 1e6
     summary = pd.concat({"TWh": twh, "EUR": euro}, axis=1)
@@ -164,13 +167,15 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--curtail-cost", type=float, default=CURTAIL_COST)
     parser.add_argument("--margin", type=float, default=MARGIN)
+    parser.add_argument("--level", choices=["nodes", "clusters"], default="nodes")
     args = parser.parse_args()
     suffix = ("" if args.curtail_cost == CURTAIL_COST else f"_curtail{args.curtail_cost:.0f}") + \
              ("" if args.margin == MARGIN else f"_margin{args.margin * 100:.0f}")
 
-    dispatch, market_flows = market(build_network(margin=args.margin))
-    n = build_network(margin=args.margin)
-    add_redispatch(n, dispatch, args.curtail_cost)
+    suffix += "_clusters" if args.level == "clusters" else ""
+    dispatch, market_flows = market(build_network(margin=args.margin, level=args.level))
+    n = build_network(margin=args.margin, level=args.level)
+    add_redispatch(n, dispatch, args.curtail_cost, args.level)
     for _, month in n.snapshots.to_series().groupby(n.snapshots.month):
         status, condition = n.optimize(snapshots=month.index, solver_name="highs", log_to_console=False,
                                        assign_all_duals=True)

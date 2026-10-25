@@ -18,6 +18,8 @@ Outputs
 - data/processed/grid/interconnectors_DE.csv          one row per line / link: country, node, kind, capacity
 - data/processed/grid/border_flows_nodes_hourly_2025.csv  time (UTC), node, import_MW (measured flows) and
   residual_MW; import + residual summed over nodes = load − generation every hour
+- data/processed/grid/border_flows_country_hourly_2025.csv  time (UTC) × country, measured physical flow [MW]
+  (used to place the flows in the grid clusters, network.py)
 Raw: data/raw/grid/cbpf/cbpf_DE_2025-MM.json (Energy-Charts API, cached)
 
 Run:  .venv/bin/python scripts/grid/border_flows.py [--refresh]   (after tso_areas.py, split_tennet.py)
@@ -140,6 +142,7 @@ def main() -> None:
     long = out.stack("node", future_stack=True).reset_index().rename(columns={"level_0": "time"})
     long["time"] = long["time"].dt.strftime("%Y-%m-%d %H:%M:%S+00:00")
     long.round(1).to_csv(GRID / "border_flows_nodes_hourly_2025.csv", index=False)
+    flows.rename_axis("time").round(1).to_csv(GRID / "border_flows_country_hourly_2025.csv")
 
     print(ic.groupby(["country", "node", "kind"])["capacity_MW"].agg(["size", "sum"]).round(0).to_string())
     print(f"\nmeasured net import {measured.sum() / 1e6:.1f} TWh, load − generation {net_import.sum() / 1e6:.1f} TWh, "

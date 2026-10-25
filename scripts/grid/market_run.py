@@ -10,6 +10,7 @@ backtest of plot_merit_order.py done in PyPSA, now with a location for every MWh
 the energy balance = marginal cost of the most expensive running block. Gas blocks carry a CHP must-run floor
 (network.py) and plant costs follow the monthly fuel and CO2 prices of 2025 (network.py). Sensitivities:
 --no-mustrun = pure merit order (suffix _no_mustrun), --ewi-prices = EWI annual fuel/CO2 prices (suffix _ewi_prices).
+--level clusters runs the ~30-cluster network (cluster_network.py, suffix _clusters); in one zone the price is the same.
 
 Blocks of the same type with exactly the same EWI cost (the spread "< 10 MW" units, EWI default costs) make the dispatch
 non-unique: the solver may run one node's copy and not another's. Their dispatch is therefore shared out in
@@ -30,7 +31,7 @@ import logging
 
 import numpy as np
 import pandas as pd
-from network import CONVENTIONAL, FIXED, GRID, MUSTRUN_WINDOW, NODES, ROOT, build_network, read_inputs
+from network import CONVENTIONAL, FIXED, GRID, MUSTRUN_WINDOW, ROOT, build_network, read_inputs
 
 # EWI plant type → SMARD series, to compare the model with SMARD's generation per control area
 TYPE_TO_SMARD = {"Lignite": "lignite", "Coal": "hard_coal", "CCGT": "gas", "OCGT": "gas",
@@ -76,10 +77,12 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--no-mustrun", action="store_true", help="pure merit order, no CHP must-run floor")
     parser.add_argument("--ewi-prices", action="store_true", help="EWI annual fuel/CO2 prices instead of monthly")
+    parser.add_argument("--level", choices=["nodes", "clusters"], default="nodes")
     args = parser.parse_args()
-    suffix = ("_no_mustrun" if args.no_mustrun else "") + ("_ewi_prices" if args.ewi_prices else "")
+    suffix = (("_no_mustrun" if args.no_mustrun else "") + ("_ewi_prices" if args.ewi_prices else "")
+              + ("_clusters" if args.level == "clusters" else ""))
     n = build_network(mustrun_window=None if args.no_mustrun else MUSTRUN_WINDOW,
-                      fuel_prices="ewi" if args.ewi_prices else "monthly")
+                      fuel_prices="ewi" if args.ewi_prices else "monthly", level=args.level)
     solve(n)
 
     gen = n.generators
@@ -89,9 +92,9 @@ def main() -> None:
     p_min = n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * gen.loc[conv, "p_nom"]
     assert (dispatch.ge(p_min - 1e-3)).all().all(), "redistributed dispatch below must-run"
 
-    price = n.buses_t.marginal_price[NODES]
+    price = n.buses_t.marginal_price
     assert price.sub(price.iloc[:, 0], axis=0).abs().max().max() < 1e-6, "one zone must have one price"
-    series, _, _ = read_inputs()
+    series, _, _ = read_inputs(args.level)
     hourly = pd.DataFrame({
         "price_model": price.iloc[:, 0],
         "price_actual": day_ahead_2025(n.snapshots),

@@ -7,7 +7,12 @@ __pycache__/
 .DS_Store
 
 # Grid model: full MaStR database and bulk download (several GB)
-data/raw/grid/mastr/
+data/raw/grid/mastr
 
 # API credentials
 data/raw/grid/entsoe_token.txt
+
+# Grid model: large hourly run outputs of the 30-cluster network (regenerate with market_run.py / redispatch.py --level clusters)
+data/processed/grid/market_run_dispatch_2025_clusters*.csv
+data/processed/grid/redispatch_lines_2025_clusters*.csv
+data/processed/grid/redispatch_hourly_2025_clusters*.csv

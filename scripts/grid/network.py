@@ -91,13 +91,39 @@ def monthly_costs(blocks: pd.DataFrame, prices: pd.DataFrame) -> pd.DataFrame:
     return cost
 
 
-def read_inputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def node_series() -> pd.DataFrame:
+    """SMARD hourly series per TSO node, columns (series, node)."""
     smard = pd.read_csv(GRID / "smard_nodes_hourly_2025.csv", parse_dates=["time"])
     smard["time"] = smard["time"].dt.tz_localize(None)  # PyPSA needs naive timestamps; all times are UTC
-    series = smard.pivot_table(index="time", columns=["series", "node"], values="MW")
-    plants = pd.read_csv(GRID / "plants_nodes_2025.csv", dtype={"plz": str})
-    borders = pd.read_csv(GRID / "border_capacities_5node.csv")
-    return series, plants, borders
+    return smard.pivot_table(index="time", columns=["series", "node"], values="MW")
+
+
+def bus_nodes(level: str = "nodes") -> pd.Series:
+    """Model bus -> TSO node it lies in."""
+    if level == "nodes":
+        return pd.Series(NODES, index=NODES)
+    return pd.read_csv(GRID / "clusters.csv").set_index("cluster")["node"]
+
+
+def read_inputs(level: str = "nodes") -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Hourly series per bus (columns series, bus), plants with their bus in column node, and the lines."""
+    series = node_series()
+    if level == "nodes":
+        plants = pd.read_csv(GRID / "plants_nodes_2025.csv", dtype={"plz": str})
+        borders = pd.read_csv(GRID / "border_capacities_5node.csv")
+        return series, plants, borders
+    assert level == "clusters", level
+    # every node series shared over the node's clusters with one fixed share (assign_clusters.py)
+    shares = pd.read_csv(GRID / "cluster_shares.csv")
+    shares = shares[[(s, nd) in series.columns for s, nd in zip(shares["series"], shares["node"])]]
+    values = series[list(zip(shares["series"], shares["node"]))].values * shares["share"].values
+    clusters = pd.DataFrame(values, index=series.index,
+                            columns=pd.MultiIndex.from_arrays([shares["series"], shares["cluster"]],
+                                                              names=["series", "node"]))
+    plants = pd.read_csv(GRID / "plants_clusters_2025.csv", dtype={"plz": str})
+    plants = plants.assign(tso_node=plants["node"], node=plants["cluster"])
+    borders = pd.read_csv(GRID / "border_capacities_clusters.csv")
+    return clusters, plants, borders
 
 
 def chp_floor(series: pd.DataFrame, window: int = MUSTRUN_WINDOW) -> pd.DataFrame:
@@ -106,11 +132,12 @@ def chp_floor(series: pd.DataFrame, window: int = MUSTRUN_WINDOW) -> pd.DataFram
 
 
 def conventional_blocks(plants: pd.DataFrame, role: str, load_share: pd.Series) -> pd.DataFrame:
-    """EWI plants of one role per node × type × cost; units without location spread by load share."""
+    """EWI plants of one role per bus × type × cost; units without location spread by load share."""
     units = plants[plants["role"] == role]
     located = units[units["node"] != "unlocated"]
     spread = units[units["node"] == "unlocated"]
-    spread = pd.concat([spread.assign(node=node, p_nom_MW=spread["p_nom_MW"] * load_share[node]) for node in NODES])
+    spread = pd.concat([spread.assign(node=bus, p_nom_MW=spread["p_nom_MW"] * share)
+                        for bus, share in load_share.items()])
     blocks = (pd.concat([located, spread])
               .groupby(["node", "type", "marginal_cost_EUR_MWh"], as_index=False)["p_nom_MW"].sum())
     blocks.index = blocks["node"] + " " + blocks["type"] + " " + blocks["marginal_cost_EUR_MWh"].round(2).astype(str)
@@ -126,44 +153,63 @@ def border_reactance() -> pd.Series:
     return 1 / susceptance.groupby([lines["from"], lines["to"]]).sum()
 
 
-def node_imports(series: pd.DataFrame) -> pd.DataFrame:
-    """Net import per node and hour [MW]: measured border flows at their nodes + residual by load share."""
+def node_imports(series: pd.DataFrame, level: str = "nodes") -> pd.DataFrame:
+    """Net import per bus and hour [MW]: measured border flows where the interconnectors are + residual by load."""
     f = pd.read_csv(GRID / "border_flows_nodes_hourly_2025.csv", parse_dates=["time"])
     f["time"] = f["time"].dt.tz_localize(None)
-    imports = (f["import_MW"] + f["residual_MW"]).groupby([f["time"], f["node"]]).sum().unstack("node")[NODES]
+    if level == "nodes":
+        imports = (f["import_MW"] + f["residual_MW"]).groupby([f["time"], f["node"]]).sum().unstack("node")[NODES]
+    else:
+        flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
+        ic = pd.read_csv(GRID / "interconnectors_clusters.csv")
+        cap = ic.groupby(["country", "cluster"])["capacity_MW"].sum()
+        share = (cap / cap.groupby(level="country").transform("sum")).unstack("cluster", fill_value=0)
+        buses = series["load"].columns
+        measured = (flows @ share.loc[flows.columns]).reindex(columns=buses, fill_value=0)
+        residual = f.pivot(index="time", columns="node", values="residual_MW").loc[measured.index]
+        node_of = bus_nodes(level)
+        load = series["load"].sum()
+        within = load / load.groupby(node_of[load.index].values).transform("sum")
+        imports = measured + residual[node_of[buses].values].values * within[buses].values
     generation = series.drop(columns="load", level="series").T.groupby(level="node").sum().T
-    total = series["load"][NODES].sum(axis=1) - generation.sum(axis=1)
+    total = series["load"].sum(axis=1) - generation.sum(axis=1)
     assert np.allclose(imports.sum(axis=1).loc[total.index], total, atol=1), "border flows do not add up"
     return imports.loc[series.index]
 
 
 def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_WINDOW,
-                  fuel_prices: str = "monthly") -> pypsa.Network:
-    series, plants, borders = read_inputs()
+                  fuel_prices: str = "monthly", level: str = "nodes") -> pypsa.Network:
+    series, plants, borders = read_inputs(level)
+    buses = list(series["load"].columns)
     n = pypsa.Network()
     n.set_snapshots(series.index)
 
-    centroids = gpd.read_file(GRID / "node_areas.gpkg").set_index("node").geometry.centroid.to_crs(4326)
-    for node in NODES:
-        n.add("Bus", node, x=centroids[node].x, y=centroids[node].y, v_nom=380, carrier="AC")
+    if level == "nodes":
+        xy = gpd.read_file(GRID / "node_areas.gpkg").set_index("node").geometry.centroid.to_crs(4326)
+        lon, lat = xy.x, xy.y
+    else:
+        cl = pd.read_csv(GRID / "clusters.csv").set_index("cluster")
+        lon, lat = cl["lon"], cl["lat"]
+    n.add("Bus", buses, x=lon[buses].values, y=lat[buses].values, v_nom=380, carrier="AC")
 
-    load = series["load"][NODES]
+    load = series["load"][buses]
     load_share = load.sum() / load.sum().sum()
-    n.add("Load", [f"{node} load" for node in NODES], bus=NODES, p_set=load.set_axis(
-        [f"{node} load" for node in NODES], axis=1))
+    n.add("Load", [f"{bus} load" for bus in buses], bus=buses, p_set=load.set_axis(
+        [f"{bus} load" for bus in buses], axis=1))
 
-    def add_fixed(name: str, carrier: str, node: str, profile: pd.Series) -> None:
+    def add_fixed(name: str, carrier: str, bus: str, profile: pd.Series) -> None:
         p_nom = max(profile.abs().max(), 1.0)
-        n.add("Generator", name, bus=node, carrier=carrier, p_nom=p_nom, marginal_cost=0.0,
+        n.add("Generator", name, bus=bus, carrier=carrier, p_nom=p_nom, marginal_cost=0.0,
               p_max_pu=profile / p_nom, p_min_pu=profile / p_nom)
 
     for tech in FIXED:
-        for node in series[tech].columns:  # only where SMARD has the series (e.g. no offshore wind in Amprion)
-            add_fixed(f"{node} {tech}", tech, node, series[tech][node])
+        for bus in series[tech].columns:  # only where the series exists (e.g. no offshore wind in Amprion)
+            if series[tech][bus].abs().max() > 0:
+                add_fixed(f"{bus} {tech}", tech, bus, series[tech][bus])
 
-    imports = node_imports(series)
-    for node in NODES:
-        add_fixed(f"{node} net_import", "net_import", node, imports[node])
+    imports = node_imports(series, level)
+    for bus in buses:
+        add_fixed(f"{bus} net_import", "net_import", bus, imports[bus])
 
     blocks = conventional_blocks(plants, "market", load_share)
     n.add("Generator", blocks.index, bus=blocks["node"], carrier=blocks["type"], p_nom=blocks["p_nom_MW"],
@@ -175,16 +221,23 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
         assert fuel_prices == "ewi", fuel_prices
 
     if mustrun_window:
-        floor = chp_floor(series, mustrun_window)
+        # floor per TSO node from its SMARD gas, shared over the node's buses by market gas capacity
+        floor_node = chp_floor(node_series(), mustrun_window)
         gas = blocks[blocks["type"].isin(GAS_TYPES)]
         gas_cap = gas.groupby("node")["p_nom_MW"].sum()
-        assert (floor.max() <= gas_cap[floor.columns]).all(), "must-run floor above the node's gas capacity"
-        min_pu = (floor / gas_cap[floor.columns]).reindex(columns=gas["node"])  # same share for all gas blocks
+        node_of = bus_nodes(level)[gas_cap.index]
+        floor = floor_node[node_of.values] * (gas_cap / gas_cap.groupby(node_of.values).transform("sum")).values
+        floor.columns = gas_cap.index
+        assert (floor.max() <= gas_cap + 1e-6).all(), "must-run floor above the bus's gas capacity"
+        min_pu = (floor / gas_cap).reindex(columns=gas["node"])  # same share for all gas blocks of a bus
         n.generators_t.p_min_pu[gas.index] = min_pu.set_axis(gas.index, axis=1).values
 
     s_nom = borders["s_nom_MVA"] * margin
     names = borders["from"] + "-" + borders["to"]
-    x = border_reactance().loc[list(zip(borders["from"], borders["to"]))].values
+    if "x_ohm" in borders:
+        x = borders["x_ohm"].values
+    else:
+        x = border_reactance().loc[list(zip(borders["from"], borders["to"]))].values
     n.add("Line", names, bus0=borders["from"].values, bus1=borders["to"].values, s_nom=s_nom.values,
           x=x, r=x / 10, carrier="AC")
     n.add("Carrier", ["AC", *FIXED, "net_import", *blocks["type"].unique()])
@@ -192,7 +245,8 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
 
 
 if __name__ == "__main__":
-    n = build_network()
+    import sys
+    n = build_network(level=sys.argv[1] if len(sys.argv) > 1 else "nodes")
     gen = n.generators
     conv = gen[~gen.carrier.isin(FIXED + ["net_import"])]
     print(f"{len(n.buses)} buses, {len(n.lines)} lines, {len(gen)} generators ({len(conv)} conventional), "
