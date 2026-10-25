@@ -1,692 +1,692 @@
-mastr_id,operator,unit,state,node,type,role,p_nom_MW,marginal_cost_EUR_MWh
-SEE910950875330,RWE Generation SE,bnBm GasKW BIB GT1,Hessen,TenneT_South,OCGT,market,29.927999999999997,139.30215189873417
-SEE960934136643,RWE Generation SE,bnBm GasKW BIB GT2,Hessen,TenneT_South,OCGT,market,29.927999999999997,139.30215189873417
-SEE902280549463,RWE Generation SE,bnBm GasKW BIB GT3,Hessen,TenneT_South,OCGT,market,29.927999999999997,139.30215189873417
-SEE920753145547,RWE Generation SE,bnBm GasKW BIB GT4,Hessen,TenneT_South,OCGT,market,29.927999999999997,139.30215189873417
-SEE927542617698,RWE Generation SE,bnBm GasKW BIB GT5,Hessen,TenneT_South,OCGT,market,29.927999999999997,139.30215189873417
-SEE915847711449,RWE Generation SE,bnBm GasKW BIB GT6,Hessen,TenneT_South,OCGT,market,29.927999999999997,139.30215189873417
-SEE912980761904,RWE Generation SE,bnBm GasKW BIB GT7,Hessen,TenneT_South,OCGT,market,29.927999999999997,139.30215189873417
-SEE918332839635,RWE Generation SE,bnBm GasKW BIB GT8,Hessen,TenneT_South,OCGT,market,29.927999999999997,139.30215189873417
-SEE922908994215,RWE Generation SE,bnBm GasKW BIB GT9,Hessen,TenneT_South,OCGT,market,29.927999999999997,139.30215189873417
-SEE931497805147,RWE Generation SE,bnBm GasKW BIB GT10,Hessen,TenneT_South,OCGT,market,29.927999999999997,139.30215189873417
-SEE976107471893,RWE Generation SE,bnBm GasKW BIB GT11,Hessen,TenneT_South,OCGT,market,29.927999999999997,139.30215189873417
-SEE916274994887,Gaskraftwerk Leipheim GmbH & Co. KG,bnBm Gaskraftwerk Leipheim,Bayern,TenneT_South,OCGT,market,269.7,137.573375
-SEE915432109163,Uniper Systemstabilität GmbH,Irsching 6,Bayern,TenneT_South,CCGT,market,261.0,138.073375
-SEE933361522259,EnBW Energie Baden-Württemberg AG,Kraftwerk Marbach MAR 4,Baden-Württemberg,TransnetBW,Oil,market,260.525,346.958595859586
-SEE902096864651,Mineraloelraffinerie Oberrhein,Maschine 1,Baden-Württemberg,TransnetBW,Oil,market,9.605,304.8418972332016
-SEE994335340088,Stadtwerke Frankfurt (Oder) GmbH,HKW DT,Brandenburg,50Hertz,Lignite,market,14.75346,84.4590425531915
-SEE914187135533,Mineraloelraffinerie Oberrhein,Maschine 2,Baden-Württemberg,TransnetBW,Oil,market,9.605,304.8418972332016
-SEE937538401125,Mineraloelraffinerie Oberrhein,Maschine 3,Baden-Württemberg,TransnetBW,Oil,market,10.795,304.8418972332016
-SEE972526098451,Stadtwerke Würzburg AG,Heizkraftwerk an der Friedensbrücke DampfturbineIII,Bayern,TenneT_South,CCGT,market,20.01,220.0174
-SEE910471578864,Stadtwerke Würzburg AG,Heizkraftwerk an der Friedensbrücke DampfturbineII,Bayern,TenneT_South,CCGT,market,21.75,220.0174
-SEE992472260238,Städtische Werke Energie + Wärme GmbH,Fernwärmekraftwerk Kassel DT1,Hessen,TenneT_South,Lignite,market,17.487000000000002,84.99068522483941
-SEE935397901879,INEOS Manufacturing Deutschland,Turbine 21,Nordrhein-Westfalen,Amprion,Other,market,13.175,401.1119565217391
-SEE933851011843,INEOS Manufacturing Deutschland,Turbine 22,Nordrhein-Westfalen,Amprion,Other,market,16.32,401.1119565217391
-SEE918791805134,INEOS Manufacturing Deutschland,Turbine 23,Nordrhein-Westfalen,Amprion,Other,market,13.175,401.1119565217391
-SEE929865645150,INEOS Manufacturing Deutschland,Turbine 24,Nordrhein-Westfalen,Amprion,Other,market,8.84,401.1119565217391
-SEE988668060393,INEOS Manufacturing Deutschland,Turbine 31,Nordrhein-Westfalen,Amprion,Other,market,28.56,401.1119565217391
-SEE963817764100,Braunschweiger Versorgungs-AG & Co. KG,HKW Nord GT,Niedersachsen,TenneT_North,CCGT,market,21.75,190.528892733564
-SEE971282697380,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Altbach/Deizisau Block 4 GT A (solo),Baden-Württemberg,TransnetBW,OCGT,market,39.15,180.3478332239002
-SEE955482235511,Mineraloelraffinerie Oberrhein,Maschine 4,Baden-Württemberg,TransnetBW,Oil,market,10.795,304.8418972332016
-SEE932949912406,e.distherm Energielösungen GmbH,Energiezentrale Notstrom,Brandenburg,50Hertz,Oil,market,12.342,285.00985221674875
-SEE909106315790,Mineraloelraffinerie Oberrhein,TG-1904,Baden-Württemberg,TransnetBW,Oil,market,11.475,304.8418972332016
-SEE963975943188,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Altbach/Deizisau GT B,Baden-Württemberg,TransnetBW,OCGT,market,49.59,177.33747579083277
-SEE989503748513,Stadtwerke Düsseldorf AG,SWD KWL GTE1,Nordrhein-Westfalen,Amprion,OCGT,market,58.029,175.8698783610755
-SEE972458947407,Stadtwerke Düsseldorf AG,SWD KWL GTE2,Nordrhein-Westfalen,Amprion,OCGT,market,56.289,174.42650793650793
-SEE904161631090,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Altbach/Deizisau GT C,Baden-Württemberg,TransnetBW,OCGT,market,70.47,174.42650793650793
-SEE963909310185,BEW Berliner Energie und Wärme AG,HKW Moabit Gasturbine 5,Berlin,50Hertz,Oil,market,14.45,379.55548260013137
-SEE973793127974,ArcelorMittal Bremen GmbH,KW Mittelsbüren Block 4,Bremen,TenneT_North,Other,market,136.0,351.57428571428574
-SEE956216040883,GKS-Gemeinschaftskraftwerk Schweinfurt GmbH,Turbine 2,Bayern,TenneT_South,Coal,market,8.16,119.24227272727272
-SEE992645841813,BEW Berliner Energie und Wärme AG,HKW Moabit Gasturbine 6,Berlin,50Hertz,Oil,market,14.45,379.55548260013137
-SEE967390177067,Holcim (Süddeutschland) GmbH,GOES Anlagen Dotternhausen Blöcke 1+2+3+4,Baden-Württemberg,TransnetBW,Oil,market,12.75,350.4181818181818
-SEE902796244388,Sappi Alfeld,Turbine 4,Niedersachsen,TenneT_North,CCGT,market,9.57,168.7156412610958
-SEE949722134498,Henkel AG & Co. KGaA,F03G2,Nordrhein-Westfalen,Amprion,CCGT,market,10.3356,168.1545149481391
-SEE952807166543,Henkel AG & Co. KGaA,F03G3,Nordrhein-Westfalen,Amprion,CCGT,market,10.3356,168.1545149481391
-SEE945580171361,Henkel AG & Co. KGaA,F13G5,Nordrhein-Westfalen,Amprion,CCGT,market,15.66,168.1545149481391
-SEE907828499484,Henkel AG & Co. KGaA,F13G6,Nordrhein-Westfalen,Amprion,CCGT,market,15.66,168.1545149481391
-SEE987512757786,ArcelorMittal Eisenhüttenstadt GmbH,IKW Block 8,Brandenburg,50Hertz,OCGT,market,76.6557,166.54348484848484
-SEE941568476039,AVG Abfallentsorgungs- und Verwertungsgesellschaft Köln mbH,Turbosatz 1,Nordrhein-Westfalen,Amprion,Waste,market,39.1,1.0
-SEE942956157011,AVG Abfallentsorgungs- und Verwertungsgesellschaft Köln mbH,Turbosatz 2,Nordrhein-Westfalen,Amprion,Waste,market,15.3,1.0
-SEE951648072822,Zweckverband für Abfallwirtschaft Südwestthüringen (ZASt),ZASt,Thüringen,50Hertz,Waste,market,10.285,1.0
-SEE932127408097,PreZero Energy Zorbau GmbH,Generator Zorbau,Sachsen-Anhalt,50Hertz,Waste,market,23.119999999999997,1.0
-SEE912912423627,Mineraloelraffinerie Oberrhein,Expander,Baden-Württemberg,TransnetBW,Oil,market,16.064999999999998,304.8418972332016
-SEE942366584926,SWM Services GmbH,SWM HKW Nord 1 T10,Bayern,TenneT_South,Waste,market,15.3,1.0
-SEE971796321603,Zweckverband Abfallwirtschaft Raum Würzburg,TS II,Bayern,TenneT_South,Waste,market,10.2,1.0
-SEE942777699660,EBS Kraftwerk GmbH,EBKW Knapsack,Nordrhein-Westfalen,Amprion,Waste,market,25.415,1.0
-SEE992947793209,Kreis Weseler Abfallgesellschaft mbH & Co.KG,Dampfturbine,Nordrhein-Westfalen,Amprion,Waste,market,13.6,1.0
-SEE998278854237,SWM Services GmbH,SWM HKW Nord 3 T30,Bayern,TenneT_South,Waste,market,18.7,1.0
-SEE957830042178,AVEA Entsorgungsbetriebe,Turbine 3,Nordrhein-Westfalen,Amprion,Waste,market,15.8525,1.0
-SEE945150729886,AGR Abfallentsorgungs-Gesellschaft Ruhrgebiet mbH,RZR I Turbine1,Nordrhein-Westfalen,Amprion,Waste,market,12.648,1.0
-SEE941166182769,Currenta GmbH & Co. OHG,LEV KWG G22,Nordrhein-Westfalen,Amprion,Coal,market,10.1368,119.24227272727272
-SEE900664653232,AMK-Abfallentsorgungsgesellschaft des Märkischen Kreises mbH,Turbine 1,Nordrhein-Westfalen,Amprion,Waste,market,9.095,1.0
-SEE937544161082,SpreeStromErzeugungs GmbH,EBS Heizkraftwerk Spremberg,Brandenburg,50Hertz,Waste,market,14.875,1.0
-SEE942253705168,Technische Werke Ludwigshafen am Rhein,FHKW DT 2,Rheinland-Pfalz,Amprion,Other,market,10.2595,335.6390909090909
-SEE994551453975,EkoCity,Generator A,Nordrhein-Westfalen,Amprion,Waste,market,17.0,1.0
-SEE945602121718,EkoCity,Generator B,Nordrhein-Westfalen,Amprion,Waste,market,17.0,1.0
-SEE941568392261,AGR Abfallentsorgungs-Gesellschaft Ruhrgebiet mbH,RZR I Turbine2,Nordrhein-Westfalen,Amprion,Waste,market,12.648,1.0
-SEE923271533315,RZR II Herten GmbH,RZR II Turbine3,Nordrhein-Westfalen,Amprion,Waste,market,19.975,1.0
-SEE947996339434,RZR II Herten GmbH,RZR II Turbine4,Nordrhein-Westfalen,Amprion,Waste,market,10.421,1.0
-SEE974051053875,Klingele Paper Weener SE & Co. KG,Turbine 4,Niedersachsen,TenneT_North,Waste,market,11.7725,1.0
-SEE958909269267,Infraserv GmbH & Co. Höchst KG,IPH Ersatzbrennstoffverbrennung Turbine,Hessen,TenneT_South,Waste,market,60.35,1.0
-SEE900128586359,N-ERGIE Kraftwerke GmbH,HKW-Sandreuth (Müll),Bayern,TenneT_South,Other,market,15.98,335.6390909090909
-SEE940474859066,BASF SE,Z564 VT1,Rheinland-Pfalz,Amprion,Other,market,10.2,335.6390909090909
-SEE938782869693,Energieversorgung Offenbach AG,Müllheizkraftwerk Offenbach Turbine 1,Hessen,TenneT_South,Waste,market,14.2477,1.0
-SEE988841475051,B+T Energie GmbH,HKW Witzenhausen,Hessen,TenneT_South,Waste,market,23.8,1.0
-SEE955548455112,Zweckverband Restmüllheizkraftwerk Böblingen,Restmüllheizkraftwerk,Baden-Württemberg,TransnetBW,Other,market,10.71,335.6390909090909
-SEE976589352260,Müllheizkraftwerk Kassel GmbH,Müllheizkraftwerk Kassel M8,Hessen,TenneT_South,Waste,market,12.495,1.0
-SEE958335974377,IHKW Industrieheizkraftwerk Andernach GmbH,Dampfturbine,Rheinland-Pfalz,Amprion,Waste,market,10.625,1.0
-SEE988429673565,EEW Energy from Waste Saarbrücken GmbH,TREA Breisgau,Baden-Württemberg,TransnetBW,Waste,market,11.9,1.0
-SEE956268312785,Solvay GmbH,Kondensationsturbine EKT,Sachsen-Anhalt,50Hertz,Other,market,25.5,335.6390909090909
-SEE971280976463,EEW Energy from Waste Göppingen,MHKW Turbine,Baden-Württemberg,TransnetBW,Waste,market,9.35,1.0
-SEE958310939391,swb Entsorgung GmbH&Co. KG,MKK,Bremen,TenneT_North,Waste,market,27.2,1.0
-SEE928761575349,EEW Energy from Waste Großräschen GmbH,EEW Großräschen GmbH,Brandenburg,50Hertz,Waste,market,21.25,1.0
-SEE986413873564,swb Entsorgung GmbH&Co. KG,MHKW_Gen2,Bremen,TenneT_North,Waste,market,11.305,1.0
-SEE950201173198,swb Entsorgung GmbH&Co. KG,MHKW_Gen4,Bremen,TenneT_North,Waste,market,41.82,1.0
-SEE944111876263,Progroup Power 1 GmbH,PPO1 - Eisenhüttenstadt,Brandenburg,50Hertz,Waste,market,27.2,1.0
-SEE976193474983,Currenta GmbH & Co. OHG,LEV KWG G21,Nordrhein-Westfalen,Amprion,Coal,market,10.1368,119.24227272727272
-SEE917110358740,Steinbeis Energie GmbH,Steinbeis Energie EBS Kessel 6,Schleswig-Holstein,TenneT_North,Waste,market,14.45,1.0
-SEE950593842498,Remondis Thermische Abfallverwertung GmbH,Remondis Thermische Abfallverwertung GmbH,Sachsen-Anhalt,50Hertz,Waste,market,20.4,1.0
-SEE981003349412,SWN Stadtwerke Neumünster GmbH Matthias Krökel,T6,Schleswig-Holstein,TenneT_North,Waste,market,12.274,1.0
-SEE924286409503,IKW Rüdersdorf,IKW Rüdersdorf,Brandenburg,50Hertz,Waste,market,25.5,1.0
-SEE977898966292,MVR Müllverwertung Rugenberger Damm GmbH,MVR Rugenberger Damm Müll,Hamburg,50Hertz,Waste,market,20.29375,1.0
-SEE927716043575,EEW Energy from Waste Hannover GmbH,MVA EEW Hannover,Niedersachsen,TenneT_North,Waste,market,23.119999999999997,1.0
-SEE906215229154,EEW Energy from Waste Helmstedt GmbH,MVA EEW Helmstedt,Niedersachsen,TenneT_North,Waste,market,31.875,1.0
-SEE923959807806,BASF SE,Turbine 3,Baden-Württemberg,TransnetBW,Waste,market,9.469,1.0
-SEE946934017984,Vattenfall Europe New Energy Ecopower GmbH,EBS-HKW Rostock,Mecklenburg-Vorpommern,50Hertz,Waste,market,15.725,1.0
-SEE988848971327,BEW Berliner Energie und Wärme AG,"HKW Reuter, Dampfturbine M",Berlin,50Hertz,Other,market,30.6,335.6390909090909
-SEE981876305560,MVV Umwelt Asset GmbH,TREA Leuna 1,Sachsen-Anhalt,50Hertz,Waste,market,13.80825,1.0
-SEE925794342412,MVV Umwelt Asset GmbH,TREA Leuna 2,Sachsen-Anhalt,50Hertz,Waste,market,13.80825,1.0
-SEE918623387630,EEW Energy from Waste Stapelfeld GmbH,EEW Stapelfeld GmbH,Schleswig-Holstein,TenneT_North,Waste,market,9.69,1.0
-SEE944429192826,Zweckverband Abfallverwertung Südostbayern,SEE944429192826 (MHKW Burgkirchen (Müllverbrennung)),Bayern,TenneT_South,Waste,market,10.88,1.0
-SEE912994271871,thyssenkrupp Steel Europe AG,Hamborn 3,Nordrhein-Westfalen,Amprion,Other,market,50.66,335.6390909090909
-SEE988421065542,Currenta GmbH & Co. OHG,UER N230 NST2,Nordrhein-Westfalen,Amprion,Coal,market,12.16,111.7140425531915
-SEE943766131437,GKS-Gemeinschaftskraftwerk Schweinfurt GmbH,Turbine 1,Bayern,TenneT_South,Coal,market,11.36,119.24227272727272
-SEE902686859227,Nordzucker AG Werk Uelzen,Generator 2,Niedersachsen,TenneT_North,Coal,market,11.920000000000002,116.62133333333333
-SEE956973616802,Currenta GmbH & Co. OHG,LEV KWG G12,Nordrhein-Westfalen,Amprion,Coal,market,13.788,119.24227272727272
-SEE924302504816,Energie- und Wasserversorgung Bonn/Rhein-Sieg GmbH,"HKW Bonn-Nord, Turbogruppe 4",Nordrhein-Westfalen,Amprion,Other,market,10.302,335.6390909090909
-SEE957686843929,Zweckverband Abfallverwertung Südhessen (ZAS),Turbine 1,Hessen,TenneT_South,Waste,market,8.688699999999999,1.0
-SEE912020488365,thyssenkrupp Steel Europe AG,Ruhrort 2,Nordrhein-Westfalen,Amprion,Other,market,50.66,335.6390909090909
-SEE912257091857,MHKW Müllheizkraftwerk Frankfurt am Main GmbH,Turbine 7,Hessen,TenneT_South,Waste,market,39.525,1.0
-SEE934298270268,Thermische Abfallbehandlung Lauta GmbH & Co. oHG,T.A. Lauta,Sachsen,50Hertz,Waste,market,13.345,1.0
-SEE999588015110,MHKW Müllheizkraftwerk Frankfurt am Main GmbH,Turbine 3,Hessen,TenneT_South,Waste,market,22.1,1.0
-SEE904983741502,MVV Umwelt Asset GmbH,MHKW Mannheim Generator T60,Baden-Württemberg,TransnetBW,Waste,market,21.76,1.0
-SEE999705546763,Südzucker AG,Dampfturbine III Südzucker Rain,Bayern,TenneT_South,Other,market,8.806,335.6390909090909
-SEE997526539162,Energieservice Westfalen Weser GmbH,Kraftwerk-Kirchlengern_GT2,Nordrhein-Westfalen,Amprion,Oil,market,16.15,254.70297029702968
-SEE973464796218,LEIPA Georg Leinfelder GmbH,Dampfturbine FSK Kuhheide 32a,Brandenburg,50Hertz,Waste,market,24.5684,1.0
-SEE962737235608,Müllheizkraftwerk Rothensee GmbH,Block 1,Sachsen-Anhalt,50Hertz,Waste,market,24.82,1.0
-SEE999819576335,Müllheizkraftwerk Rothensee GmbH,Block 2,Sachsen-Anhalt,50Hertz,Waste,market,28.56,1.0
-SEE986030306643,Entsorgungsgesellschaft Mainz mbH,MHKW DTS,Rheinland-Pfalz,Amprion,Waste,market,12.75,1.0
-SEE977770417713,SWN Stadtwerke Neumünster GmbH Matthias Krökel,T3,Schleswig-Holstein,TenneT_North,Waste,market,10.6437,1.0
-SEE904604163027,RWE Generation SE,Karnap B,Nordrhein-Westfalen,Amprion,Waste,market,32.3,1.0
-SEE955937262338,GMVA Gemeinschafts-Müll-Verbrennungsanlage Niederrhein GmbH,„Turbosatz 1“,Nordrhein-Westfalen,Amprion,Waste,market,17.935000000000002,1.0
-SEE993054223955,GMVA Gemeinschafts-Müll-Verbrennungsanlage Niederrhein GmbH,„Turbosatz 2“,Nordrhein-Westfalen,Amprion,Waste,market,34.339999999999996,1.0
-SEE964170331206,Zweckverband für Abfallwirtschaft in Nordwest-Oberfranken,MHKW Coburg,Bayern,TenneT_South,Waste,market,9.01,1.0
-SEE910161577337,Currenta GmbH & Co. OHG,UER L57 M1,Nordrhein-Westfalen,Amprion,Coal,market,13.677600000000002,123.88566929133856
-SEE925011950635,Zweckverband Müllverwertungsanlage Ingolstadt,Turbine VE 40 ZV MVA IN,Bayern,TenneT_South,Waste,market,15.503999999999998,1.0
-SEE927727929912,MVA Weisweiler GmbH & Co. KG,MVA-Turbine,Nordrhein-Westfalen,Amprion,Waste,market,22.95,1.0
-SEE940303116315,EEW Energy from Waste Premnitz GmbH,Turbosatz 5,Brandenburg,50Hertz,Waste,market,27.472,1.0
-SEE993546424112,Enertec Hameln GmbH,Turbine 2,Niedersachsen,TenneT_North,Waste,market,10.727,1.0
-SEE989887901764,Enertec Hameln GmbH,Turbine 5,Niedersachsen,TenneT_North,Waste,market,10.421,1.0
-SEE907370296296,Zweckverband Müllverwertung Schwandorf,MKW SAD Turbine 5,Bayern,TenneT_South,Waste,market,25.5,1.0
-SEE990015251552,DS Smith Paper Deutschland GmbH,ABR990388771138,Hessen,TenneT_South,CCGT,market,11.136,167.04348484848484
-SEE956884287917,Röhm GmbH,Generator 2,Rheinland-Pfalz,Amprion,CCGT,market,10.353,167.04348484848484
-SEE945462188876,Currenta GmbH & Co. OHG,LEV KWG G19,Nordrhein-Westfalen,Amprion,CCGT,market,23.8989,167.04348484848484
-SEE984166693200,Boehringer Ingelheim Pharma GmbH&Co.KG,Boehringer Ingelheim - 6482 - PSI - KWK,Rheinland-Pfalz,Amprion,Waste,market,10.2,1.0
-SEE974059990561,EEW Energy from Waste Saarbrücken GmbH  AHKW-Neunkirchen,AHKW-Neunkirchen Turbine 5,Saarland,Amprion,Waste,market,9.35,1.0
-SEE973931205885,GSH Green Steam Hürth GmbH,GSH Green Steam Hürth - Stromerzeugung nach KWKG,Nordrhein-Westfalen,Amprion,Waste,market,15.555,1.0
-SEE987789318420,Stadt Kandern,KWK Anlage Kläranlage,Baden-Württemberg,TransnetBW,Other,market,19.55,335.6390909090909
-SEE963848288279,Müllheizkraftwerk Rothensee GmbH,Dampfturbine Block 3,Sachsen-Anhalt,50Hertz,Waste,market,28.475,1.0
-SEE913657334902,AUDI,NEC_WERK_PST_SÜD,Baden-Württemberg,TransnetBW,Oil,market,17.4845,326.728813559322
-SEE948481095354,Nordzucker AG Werk Nordstemmen,Generator 1,Niedersachsen,TenneT_North,CCGT,market,11.31,165.4044404440444
-SEE930751125922,Nordzucker AG Werk Nordstemmen,Generator 2,Niedersachsen,TenneT_North,CCGT,market,11.31,165.4044404440444
-SEE962877818310,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Stuttgart-Münster DT 19,Baden-Württemberg,TransnetBW,Coal,market,15.6,119.24227272727272
-SEE976489828827,Currenta GmbH & Co. OHG,LEV KWG G11,Nordrhein-Westfalen,Amprion,Coal,market,15.388,119.24227272727272
-SEE949799257847,thyssenkrupp Steel Europe AG,Ruhrort 3,Nordrhein-Westfalen,Amprion,Other,market,79.89999999999999,324.84428152492666
-SEE936262825863,thyssenkrupp Steel Europe AG,Ruhrort 4,Nordrhein-Westfalen,Amprion,Other,market,139.99499999999998,324.84428152492666
-SEE964450365167,Solvay GmbH,Solvay Rb TA9,Nordrhein-Westfalen,Amprion,Other,market,23.119999999999997,323.80298158433203
-SEE970931306376,Solvay GmbH,Solvay Rb TA10,Nordrhein-Westfalen,Amprion,Other,market,23.119999999999997,323.80298158433203
-SEE986520256656,Solvay GmbH,Solvay Rb TA7,Nordrhein-Westfalen,Amprion,Other,market,10.88,323.80298158433203
-SEE993292613167,Solvay GmbH,Solvay Rb TA8,Nordrhein-Westfalen,Amprion,Other,market,13.549,323.80298158433203
-SEE969051180959,Südzucker AG,Dampfturbine I Südzucker Offstein,Rheinland-Pfalz,Amprion,Other,market,10.27922,323.80298158433203
-SEE952058615067,Solvay GmbH,Solvay Rb TA1,Nordrhein-Westfalen,Amprion,CCGT,market,46.98,161.18824904998536
-SEE929182899328,Daimler Truck AG,Prüfstände Brühl 3/52,Baden-Württemberg,TransnetBW,Oil,market,17.644299999999998,267.9166666666667
-SEE934706805181,Dr. Ing. h.c. F. Porsche AG,W08_PST_Mantelobjekt,Baden-Württemberg,TransnetBW,Oil,market,16.89137,284.31203931203936
-SEE976459856379,BASF SE,S300 VT1,Rheinland-Pfalz,Amprion,Other,market,23.8,321.08956521739134
-SEE958518628752,Stadtwerke Bielefeld GmbH,HKW Schildescher Straße DT 3,Nordrhein-Westfalen,Amprion,CCGT,market,17.4,158.66153624856153
-SEE995462815548,Stadtwerke Bielefeld GmbH,HKW Schildescher Straße DT 4,Nordrhein-Westfalen,Amprion,CCGT,market,24.795,158.66153624856153
-SEE953718174887,Allgäuer Überlandwerk GmbH,Spitzenlastkraftwerk Veits Gasturbine,Bayern,TenneT_South,OCGT,market,17.4,157.62084288990826
-SEE906830618081,RWE Power AG,Fab Fortuna,Nordrhein-Westfalen,Amprion,Lignite,market,13.05,124.40268138801262
-SEE994422897143,Universität Stuttgart,"HKW Pfaffenwald, Generator 60",Baden-Württemberg,TransnetBW,CCGT,market,10.092,157.67309891366494
-SEE998111672394,MIBRAG GmbH,IKW Wählitz,Sachsen-Anhalt,50Hertz,Lignite,market,26.97,82.52441558441559
-SEE928076311489,Städtische Werke Energie + Wärme GmbH,Fernwärmekraftwerk Kassel DT2,Hessen,TenneT_South,Lignite,market,29.145,84.99068522483941
-SEE956337212497,Südzucker AG,Dampfturbine I Südzucker Ochsenfurt,Bayern,TenneT_South,Other,market,11.61695,316.5168571428572
-SEE998479256069,Südzucker AG,Dampfturbine III Südzucker AG Ochsenfurt,Bayern,TenneT_South,Other,market,14.06495,316.5168571428572
-SEE902329484380,Südzucker AG,Dampfturbine I Südzucker Wabern,Hessen,TenneT_South,Other,market,10.09409,316.5168571428572
-SEE960507530304,Universität Stuttgart,"HKW Pfaffenwald, Generator 50",Baden-Württemberg,TransnetBW,CCGT,market,9.831,157.1835280706754
-SEE945740636167,Nordzucker AG Werk Uelzen,Generator 1,Niedersachsen,TenneT_North,Coal,market,16.0,116.62133333333333
-SEE980525088564,Currenta GmbH & Co. OHG,UER N230 NST3,Nordrhein-Westfalen,Amprion,CCGT,market,28.014000000000003,156.47687943262412
-SEE993301547841,Currenta GmbH & Co. OHG,UER N230 NST4,Nordrhein-Westfalen,Amprion,CCGT,market,25.23,156.47687943262412
-SEE917033307511,Currenta GmbH & Co. OHG,UER N230 VST4,Nordrhein-Westfalen,Amprion,CCGT,market,11.571,156.47687943262412
-SEE922153723905,Energieversorgung Oberhausen,Heizkraftwerk I,Nordrhein-Westfalen,Amprion,CCGT,market,18.6615,156.2135372415746
-SEE921785427038,OQ Chemicals Produktion GmbH & Co.KG,T/G 6,Nordrhein-Westfalen,Amprion,Oil,market,10.2,350.4181818181818
-SEE951401550147,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Stuttgart-Münster GT 17,Baden-Württemberg,TransnetBW,Oil,market,19.805,502.33913043478265
-SEE985887784048,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Stuttgart-Münster GT 18,Baden-Württemberg,TransnetBW,Oil,market,19.889999999999997,502.33913043478265
-SEE926090463146,BEW Berliner Energie und Wärme AG,HKW Charlottenburg Gasturbine 4,Berlin,50Hertz,CCGT,market,62.64,154.30937062937062
-SEE962934119541,BEW Berliner Energie und Wärme AG,HKW Charlottenburg Gasturbine 5,Berlin,50Hertz,CCGT,market,62.64,154.30937062937062
-SEE982512881400,Stadtwerke Augsburg Energie GmbH,"HKW, Dampfturbine 2",Bayern,TenneT_South,CCGT,market,17.747999999999998,153.84063022866704
-SEE985796237000,Stadtwerke Bielefeld GmbH,HKW Schildescher Str GT,Nordrhein-Westfalen,Amprion,CCGT,market,20.445,153.3747567417292
-SEE927630371594,ROMONTA GmbH,Grubenheizkraftwerk Amsdorf,Sachsen-Anhalt,50Hertz,Lignite,market,39.31443,90.70858123569792
-SEE957285549260,Stadtwerke Flensburg,Dampfturbine 9,Schleswig-Holstein,TenneT_North,Coal,market,26.32,83.67238095238095
-SEE905714722562,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Stuttgart-Münster DT 15,Baden-Württemberg,TransnetBW,Coal,market,36.0,102.39337662337662
-SEE905721866655,RWE Power AG,Fab Frechen,Nordrhein-Westfalen,Amprion,Lignite,market,48.72,85.52920258620689
-SEE999145467468,RWE Power AG,GoWerk F,Nordrhein-Westfalen,Amprion,Lignite,market,54.81,82.90407098121085
-SEE956085205437,Wacker Chemie,Turbine/Generator 8,Bayern,TenneT_South,CCGT,market,39.846,152.45150594086763
-SEE921503407342,Wacker Chemie,Turbine/Generator 10,Bayern,TenneT_South,CCGT,market,32.712,152.45150594086763
-SEE903050601572,Wacker Chemie,Turbine/Generator 9,Bayern,TenneT_South,CCGT,market,11.745,152.45150594086763
-SEE962777669616,Onyx Kraftwerk Zolling GmbH &Co. KGaA,Zolling GT1,Bayern,TenneT_South,Oil,market,20.825,364.06045340050383
-SEE997242656822,SWE Energie GmbH,GT 3,Thüringen,50Hertz,OCGT,market,28.71,151.08063186813186
-SEE968234156613,Currenta GmbH & Co. OHG,LEV KWX G20,Nordrhein-Westfalen,Amprion,CCGT,market,21.75,151.53941224938202
-SEE949509046600,Onyx Kraftwerk Zolling GmbH &Co. KGaA,Zolling GT2,Bayern,TenneT_South,Oil,market,20.825,364.06045340050383
-SEE906257837416,PCK Raffinerie GmbH,5MKA,Brandenburg,50Hertz,Oil,market,23.8,326.54488989271596
-SEE982556430190,TotalEnergies Raffinerie Mitteldeutschland GmbH,Raffineriekraftwerk Leuna HDT,Sachsen-Anhalt,50Hertz,Oil,market,24.905,304.4421052631579
-SEE982928435068,BEW Berliner Energie und Wärme AG,GuD Marzahn Dampfturbine,Berlin,50Hertz,Other,market,58.904999999999994,303.5504109589041
-SEE940039139749,Stadtwerke Karlsruhe GmbH,SW Karlsruhe Heizkraftwerk West Generator 3,Baden-Württemberg,TransnetBW,CCGT,market,28.71,150.1917528579205
-SEE971914041024,Basell Polyolefine GmbH,Gasturbine Basell Wesseling,Nordrhein-Westfalen,Amprion,CCGT,market,45.153,149.30668290043292
-SEE997020557907,KG Deutsche Gasrusswerke GmbH u Co,DGW TG 15,Nordrhein-Westfalen,Amprion,Other,market,14.1236,299.46189189189187
-SEE980608407671,N-ERGIE Kraftwerke GmbH,HKW Sandreuth (DT1),Bayern,TenneT_South,CCGT,market,13.56852,149.14689189189187
-SEE915426748132,RheinEnergie AG,Block 6 Merkenich RheinEnergie,Nordrhein-Westfalen,Amprion,Lignite,market,65.511,75.09009433962265
-SEE982127973149,Städtische Werke Energie + Wärme GmbH,Kombi-HKW GT2,Hessen,TenneT_South,CCGT,market,27.1005,148.43208714362558
-SEE987913244618,Papier- u. Kartonfabrik Varel GmbH & Co. KG,PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 7,Niedersachsen,TenneT_North,Other,market,10.22125,297.1407884151247
-SEE953784241926,Papier- u. Kartonfabrik Varel GmbH & Co. KG,PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 9,Niedersachsen,TenneT_North,Other,market,11.19195,297.1407884151247
-SEE957723162266,SWK Stadtwerke Kaiserslautern Versorgungs-AG,HKW Karcherstraße,Rheinland-Pfalz,Amprion,CCGT,market,52.896,147.99865915795118
-SEE986331287955,RWE Power AG,Fab Berrenrath,Nordrhein-Westfalen,Amprion,Lignite,market,85.26,156.66713147410357
-SEE974711013546,TotalEnergies Raffinerie Mitteldeutschland GmbH,Raffineriekraftwerk Leuna NDT,Sachsen-Anhalt,50Hertz,Oil,market,25.33,304.4421052631579
-SEE960652233358,Saale Energie GmbH,Schkopau A,Sachsen-Anhalt,50Hertz,Lignite,market,391.5,79.4935
-SEE947677200282,Saale Energie GmbH,Schkopau B,Sachsen-Anhalt,50Hertz,Lignite,market,391.5,79.4935
-SEE991817093418,Lausitz Energie Kraftwerke AG,Kraftwerk Jänschwalde Block A,Brandenburg,50Hertz,Lignite,market,435.0,84.67973333333335
-SEE938669585906,Lausitz Energie Kraftwerke AG,Kraftwerk Jänschwalde Block B,Brandenburg,50Hertz,Lignite,market,435.0,84.67973333333335
-SEE989591633753,Lausitz Energie Kraftwerke AG,Kraftwerk Jänschwalde Block C,Brandenburg,50Hertz,Lignite,market,435.0,84.67973333333335
-SEE942369834141,Zanders Paper GmbH,Kraftwerk Zanders Paper GmbH,Nordrhein-Westfalen,Amprion,CCGT,market,18.3222,147.99865915795118
-SEE911097916719,Model Sachsen Papier GmbH,Gasturbine Model Sachsen Papier,Sachsen,50Hertz,OCGT,market,26.6648562,145.79021998409752
-SEE945682618689,Model Sachsen Papier GmbH,Dampfturbine Model Sachsen Papier,Sachsen,50Hertz,OCGT,market,14.138744099999998,145.79021998409752
-SEE924053403383,Shell Deutschland GmbH,"Shell Energy and Chemicals Park, Kraftwerk Wesseling, Turbine 5",Nordrhein-Westfalen,Amprion,Oil,market,25.5,318.6528925619835
-SEE905257392765,Cosun Beet Company GmbH & Co. KG,Kesselhaus,Mecklenburg-Vorpommern,50Hertz,CCGT,market,13.05,146.29021998409752
-SEE994429144455,Mainova AG,HKW West Block 4,Hessen,TenneT_South,CCGT,market,96.35685,145.86931818181816
-SEE964073339897,"Stadtwerke - Altmärkische Gas-, Wasser-und Elektrizitätswerke GmbH Stendal",Heizkraftwerk Stendal,Sachsen-Anhalt,50Hertz,CCGT,market,11.4927,145.86931818181816
-SEE998526561375,Energieversorgung Schwerin GmbH & Co. Erzeugung KG,SN-Süd-GUD-DT,Mecklenburg-Vorpommern,50Hertz,CCGT,market,16.44561,145.86931818181816
-SEE941053107073,Cargill Deutschland GmbH,Stromerzeugung Barby,Sachsen-Anhalt,50Hertz,CCGT,market,15.4686,145.86931818181816
-SEE990523934756,Shell Deutschland GmbH,"Shell Energy and Chemicals Park, Kraftwerk Wesseling, Turbine 1",Nordrhein-Westfalen,Amprion,Oil,market,26.35,309.3101604278075
-SEE923485223774,STEAG Power GmbH,Fenne MKV Gasturbine,Saarland,Amprion,Oil,market,29.631,289.27
-SEE960529046555,PCK Raffinerie GmbH,6MKA,Brandenburg,50Hertz,Oil,market,29.325,305.7251585623679
-SEE912935247576,TotalEnergies Raffinerie Mitteldeutschland GmbH,Raffineriekraftwerk Leuna MDT,Sachsen-Anhalt,50Hertz,Oil,market,28.389999999999997,304.4421052631579
-SEE954780579013,AUDI,IN_WERK_PST_Gesamt,Bayern,TenneT_South,Oil,market,38.4013,326.728813559322
-SEE966844914388,envia THERM GmbH,Großkayna GT1,Sachsen-Anhalt,50Hertz,Oil,market,38.78125,317.4324917672887
-SEE926471060193,K+S Minerals and Agriculture GmbH,Kraftwerk UB DT1,Thüringen,50Hertz,Other,market,9.605,291.9905138339921
-SEE970114818481,K+S Minerals and Agriculture GmbH,Kraftwerk UB DT3,Thüringen,50Hertz,Other,market,10.2,291.9905138339921
-SEE935952275827,"Nordzucker, Werk Klein Wanzleben",Dampfturbine,Sachsen-Anhalt,50Hertz,CCGT,market,12.3366,145.86931818181816
-SEE949133098242,Maxauer Papierfarbik GmbH,Turbine 7,Baden-Württemberg,TransnetBW,Other,market,15.3,291.60763157894735
-SEE904455926604,Maxauer Papierfarbik GmbH,Turbine 4,Baden-Württemberg,TransnetBW,Other,market,16.15,291.60763157894735
-SEE980046698020,Maxauer Papierfarbik GmbH,Turbine 5,Baden-Württemberg,TransnetBW,Other,market,45.9,291.60763157894735
-SEE941844408532,envia THERM GmbH,Großkayna GT2,Sachsen-Anhalt,50Hertz,Oil,market,38.78125,317.4324917672887
-SEE998383491525,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Stuttgart-Münster DT 12,Baden-Württemberg,TransnetBW,Coal,market,36.0,103.72355263157895
-SEE905270326723,envia THERM GmbH,Großkayna GT3,Sachsen-Anhalt,50Hertz,Oil,market,38.78125,317.4324917672887
-SEE981258814888,Raffinerie Heide GmbH,Kraftwerk Raffinerie Heide GmbH,Schleswig-Holstein,TenneT_North,Oil,market,38.42,336.979020979021
-SEE943750140889,PCK Raffinerie GmbH,4MKA,Brandenburg,50Hertz,Oil,market,50.15,291.37522034751953
-SEE946501569267,INEOS SOLVENTS GERMANY GMBH,TG8,Nordrhein-Westfalen,Amprion,CCGT,market,10.44,145.45085638998682
-SEE919366422664,Essity Operations Mannheim GmbH,DTS 3,Baden-Württemberg,TransnetBW,CCGT,market,14.79783,145.26144736842105
-SEE906120609386,Essity Operations Mannheim GmbH,DTS 2,Baden-Württemberg,TransnetBW,CCGT,market,24.74976,145.26144736842105
-SEE976907281142,Fernwärmeversorgungs- GmbH Dessau,HKW Dessau,Sachsen-Anhalt,50Hertz,OCGT,market,34.0344,144.5348134524435
-SEE999966551940,Energie und Wasser Potsdam GmbH,HKW Potsdam-Süd Block1,Brandenburg,50Hertz,OCGT,market,35.583,144.5348134524435
-SEE950355589975,K+S Minerals and Agriculture GmbH,Kraftwerk ZI DT 2,Sachsen-Anhalt,50Hertz,Other,market,25.0665,291.1495007882291
-SEE979396678813,K+S Minerals and Agriculture GmbH,Kraftwerk ZI DT1,Sachsen-Anhalt,50Hertz,Other,market,15.385000000000002,291.1495007882291
-SEE914878135613,Energie und Wasser Potsdam GmbH,HKW Potsdam-Süd Block2,Brandenburg,50Hertz,OCGT,market,35.583,144.5348134524435
-SEE960254517375,BP Europa SE,TG6,Niedersachsen,TenneT_North,CCGT,market,8.786999999999999,145.0348134524435
-SEE918916993708,envia THERM GmbH,Wolfen GT,Sachsen-Anhalt,50Hertz,OCGT,market,43.5,144.12116845690332
-SEE924172977710,swb Erzeugung AG & Co. KG,Mittelsbüren GT3,Bremen,TenneT_North,Oil,market,73.1,367.0571428571429
-SEE987361570932,StWB Stadtwerke Brandenburg an der Havel,HKW BRB,Brandenburg,50Hertz,CCGT,market,32.016,144.62116845690332
-SEE970305352633,Südzucker AG,Dampfturbine III Südzucker Zeitz,Sachsen-Anhalt,50Hertz,Other,market,14.322500000000002,289.1808455114823
-SEE923943268279,Lausitz Energie Kraftwerke AG,Kraftwerk Jänschwalde Block D,Brandenburg,50Hertz,Lignite,market,435.0,84.67973333333335
-SEE973250051972,Georg-August-Universität Göttingen,Gasturbine HKW,Niedersachsen,TenneT_North,CCGT,market,16.356,144.20990073145245
-SEE961057667205,Pirelli Deutschland,Gasturbine Kraftwerk,Hessen,TenneT_South,CCGT,market,9.0219,143.80098984110444
-SEE926239714443,Cargill Deutschland GmbH,DT Kre,Nordrhein-Westfalen,Amprion,CCGT,market,22.37118,143.80098984110444
-SEE906899424722,BASF SE,S300 NT7,Rheinland-Pfalz,Amprion,Other,market,20.4,287.8335064935065
-SEE985842749525,Lausitz Energie Kraftwerke AG,Boxberg Block N,Sachsen,50Hertz,Lignite,market,435.0,90.60685714285717
-SEE991050894971,InfraLeuna GmbH,EKT,Sachsen-Anhalt,50Hertz,Other,market,11.9,287.8335064935065
-SEE954169155876,Energieversorgung Offenbach AG,Heizkraftwerk-Offenbach-EVO,Hessen,TenneT_South,Coal,market,43.2,98.602375
-SEE957952105034,MEGGLE GmbH & Co. KG,Heizkraftwerk Meggle,Bayern,TenneT_South,OCGT,market,11.832,142.89441558441558
-SEE953991032447,Universitätsklinikum Heidelberg,KWKK Heidelberg,Baden-Württemberg,TransnetBW,CCGT,market,11.56056,142.99015799015797
-SEE901884895389,Universitätsklinkum Freiburg Standort Bad Krozingen,Dampfturbine 1,Baden-Württemberg,TransnetBW,CCGT,market,11.136,142.99015799015797
-SEE964745752825,Stadtwerke Duisburg AG,HKW III  Block A,Nordrhein-Westfalen,Amprion,CCGT,market,34.974000000000004,142.58819731404958
-SEE927473609168,InfraServ GmbH & Co. Gendorf KG,BNA0174,Bayern,TenneT_South,CCGT,market,63.04019999999999,142.58819731404958
-SEE946744372112,Infraserv GmbH & Co. Höchst KG,IPH Strom GTX1,Hessen,TenneT_South,OCGT,market,46.632,141.68851403553953
-SEE987326760026,Nordzucker,Generator 1,Niedersachsen,TenneT_North,CCGT,market,15.3555,142.18851403553953
-SEE971867565370,Mainova AG,HKW Niederrad Block 1,Hessen,TenneT_South,OCGT,market,60.9,141.29108885464817
-SEE918373264410,Stadtwerke Augsburg Energie GmbH,BHKW GT-Ost,Bayern,TenneT_South,CCGT,market,26.709,141.43173668032784
-SEE914438115895,EVH GmbH,Heizkraftwerk Dieselstraße Block A,Sachsen-Anhalt,50Hertz,OCGT,market,49.45515,140.89590268886042
-SEE946568262484,EVH GmbH,Heizkraftwerk Dieselstraße Block B,Sachsen-Anhalt,50Hertz,OCGT,market,49.71528,140.89590268886042
-SEE968474056711,Infraserv GmbH & Co. Wiesbaden KG,Generator 6,Hessen,TenneT_South,CCGT,market,19.01907,141.0029366700715
-SEE919189403703,Infraserv GmbH & Co. Wiesbaden KG,Generator 7,Hessen,TenneT_South,CCGT,market,19.01907,141.0029366700715
-SEE988616317180,Infraserv GmbH & Co. Wiesbaden KG,Generator 4,Hessen,TenneT_South,CCGT,market,9.9267,141.0029366700715
-SEE964717210810,Infraserv GmbH & Co. Wiesbaden KG,Generator 3,Hessen,TenneT_South,CCGT,market,8.98101,141.0029366700715
-SEE912906399075,Palm Power GmbH & Co. KG,HKW Eltmann,Bayern,TenneT_South,OCGT,market,65.41095,140.11217214158393
-SEE915289541482,Mainova AG,HKW West Block 3,Hessen,TenneT_South,Coal,market,49.2,99.2143396226415
-SEE956943312185,BASF SE,A718 KT9,Rheinland-Pfalz,Amprion,Other,market,38.675,279.8659090909091
-SEE900957573537,InfraLeuna GmbH,KT1,Sachsen-Anhalt,50Hertz,Other,market,17.0,279.8659090909091
-SEE976549634931,Stadtwerke Düsseldorf AG,SWD KWF GTKW,Nordrhein-Westfalen,Amprion,Oil,market,73.27,376.35156250000006
-SEE917943562765,Mainova AG,HKW West Block 2,Hessen,TenneT_South,Coal,market,49.2,99.8340506329114
-,Nicht-EEG-Anlagen < 10 MW,,,unlocated,Coal,market,56.4288,105.0892
-SEE981109871657,BEW Berliner Energie und Wärme AG,HKW Moabit Dampfturbine,Berlin,50Hertz,Coal,market,71.2,98.602375
-SEE995077047419,Palm Power GmbH & Co. KG,HKW Wörth,Rheinland-Pfalz,Amprion,OCGT,market,78.98208000000001,140.11217214158393
-SEE928072880231,Infraserv GmbH & Co. Höchst KG,IPH Strom VT5,Hessen,TenneT_South,CCGT,market,12.006,138.93232704402516
-SEE919137629452,Infraserv GmbH & Co. Höchst KG,IPH Strom VT1,Hessen,TenneT_South,CCGT,market,15.1206,138.93232704402516
-SEE948546582201,Infraserv GmbH & Co. Höchst KG,IPH Strom VT2,Hessen,TenneT_South,CCGT,market,15.1206,138.93232704402516
-SEE943297204990,Stadtwerke Saarbrücken GmbH,ZF-SBR-GuD-Heizkraftwerk,Saarland,Amprion,OCGT,market,33.590874,138.1907332998493
-SEE914989602134,Infraserv GmbH & Co. Höchst KG,IPH Strom GTX2,Hessen,TenneT_South,CCGT,market,43.326,138.6907332998493
-SEE969540726491,Infraserv GmbH & Co. Höchst KG,IPH Strom GTX3,Hessen,TenneT_South,CCGT,market,43.326,138.6907332998493
-SEE993957305321,Papierfabrik Adolf Jass GmbH & Co. KG,G25,Hessen,TenneT_South,CCGT,market,11.7624,138.6907332998493
-SEE942845579245,Stadtwerke Bochum Holding GmbH,KWK Hiltrop,Nordrhein-Westfalen,Amprion,OCGT,market,37.76844,137.81279739544203
-SEE970554561831,K+S Minerals and Agriculture GmbH,Kraftwerk HA DT2,Hessen,TenneT_South,Other,market,18.16875,277.5612321562735
-SEE913280112274,K+S Minerals and Agriculture GmbH,Kraftwerk HA DT4,Hessen,TenneT_South,Other,market,17.849999999999998,277.5612321562735
-SEE952488583202,K+S Minerals and Agriculture GmbH,Kraftwerk HA DT1,Hessen,TenneT_South,Other,market,23.8,277.5612321562735
-SEE990603147649,Energie- und Wasserversorgung Bonn/Rhein-Sieg GmbH,"Heizkraftwerk Bonn-Nord, Gasturbine 1 der GuD-Anlage",Nordrhein-Westfalen,Amprion,OCGT,market,17.835,137.81279739544203
-SEE911283118750,Industriekraftwerk Greifswald GmbH,Industriekraftwerk Greifswald GmbH,Mecklenburg-Vorpommern,50Hertz,CCGT,market,33.234,138.31279739544203
-SEE949085992346,Firma Mercedes-Benz AG Werk 050 HPC NC50 LN-Nr.: 17319765,W050-TS_Mercedes-Benz Werk Sindelfingen HKW Turbine 2,Baden-Württemberg,TransnetBW,CCGT,market,14.9727,138.31279739544203
-SEE986713152253,Firma Mercedes-Benz AG Werk 050 HPC NC50 LN-Nr.: 17319765,W050-TS_Mercedes-Benz Werk Sindelfingen HKW Turbine 4,Baden-Württemberg,TransnetBW,CCGT,market,24.2991,138.31279739544203
-SEE993713255198,Firma Mercedes-Benz AG Werk 050 HPC NC50 LN-Nr.: 17319765,W050-TS_Mercedes-Benz Werk Sindelfingen HKW Turbine 5,Baden-Württemberg,TransnetBW,CCGT,market,17.200770000000002,138.31279739544203
-SEE924343365650,Firma Mercedes-Benz AG Werk 050 HPC NC50 LN-Nr.: 17319765,W050-TS_Mercedes-Benz Werk Sindelfingen HKW Gasturbine 1,Baden-Württemberg,TransnetBW,CCGT,market,26.04867,138.31279739544203
-SEE997867646000,Energie- und Wasserversorgung Bonn/Rhein-Sieg GmbH,"Heizkraftwerk Bonn-Nord, Dampfturbine GuD-Anlage",Nordrhein-Westfalen,Amprion,CCGT,market,53.94,138.31279739544203
-SEE979791664664,Salzgitter Flachstahl GmbH,Ma 2,Niedersachsen,TenneT_North,Other,market,42.075,277.07725
-SEE941875842596,Salzgitter Flachstahl GmbH,Ma 1,Niedersachsen,TenneT_North,Other,market,29.75,277.07725
-SEE934530018092,Hamburger Energiewerke GmbH,HKW Wedel Block 2,Schleswig-Holstein,TenneT_North,Coal,market,92.8,109.41375
-SEE911567250299,Uniper Kraftwerke GmbH,Itzehoe GT,Schleswig-Holstein,TenneT_North,Oil,market,73.95,326.54488989271596
-SEE935086224739,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Heilbronn HLB 6,Baden-Württemberg,TransnetBW,Coal,grid_reserve,125.0,87.791
-SEE968847258773,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Heilbronn HLB 5,Baden-Württemberg,TransnetBW,Coal,grid_reserve,125.0,87.791
-SEE932928232242,enercity AG,GKH 2,Niedersachsen,TenneT_North,Coal,market,108.8,99.2143396226415
-SEE908125004449,Lausitz Energie Kraftwerke AG,Boxberg Block P,Sachsen,50Hertz,Lignite,market,435.0,90.60685714285717
-SEE968582186379,Lausitz Energie Kraftwerke AG,Boxberg Block R,Sachsen,50Hertz,Lignite,market,548.1,72.90686498855835
-SEE919134316447,Saale Energie GmbH,Schkopau A+B Bahngenerator,Sachsen-Anhalt,50Hertz,Other,market,93.5,277.07725
-SEE987278903410,Salzgitter Flachstahl GmbH,Ma 4,Niedersachsen,TenneT_North,Other,market,26.775,277.07725
-SEE943210695102,Volkswagen AG,DT30 GuD Süd Wolfsburg,Niedersachsen,TenneT_North,Other,market,30.770000000000003,277.07725
-SEE998623498277,InfraLeuna GmbH,DT3,Sachsen-Anhalt,50Hertz,Other,market,20.315,277.07725
-SEE916865356940,K+S Minerals and Agriculture GmbH,Kraftwerk HA GT4,Hessen,TenneT_South,CCGT,market,27.84,138.31279739544203
-SEE945217244789,SWM Services GmbH,SWM HKW Freimann GT11,Bayern,TenneT_South,CCGT,market,45.63237,138.073375
-SEE959229794460,SWE Energie GmbH,DT,Thüringen,50Hertz,CCGT,market,29.58,138.073375
-SEE929826629465,FFR Fernwärmeversorgung Flugplatz Ramstein,BHKW Ramstein,Rheinland-Pfalz,Amprion,CCGT,market,11.0925,138.073375
-SEE920560912882,SWM Services GmbH,SWM HKW Freimann GT12,Bayern,TenneT_South,CCGT,market,45.90816,138.073375
-SEE978888539755,Stadtwerke Cottbus GmbH,Mittel-Niederdruckdampfturbine,Brandenburg,50Hertz,CCGT,market,39.15,138.073375
-SEE972128015696,RheinEnergie AG,BHKW Merheim RheinEnergie,Nordrhein-Westfalen,Amprion,CCGT,market,26.77599,138.073375
-SEE980823248912,Kelheim Fibres GmbH,Turbine 7,Bayern,TenneT_South,CCGT,market,22.55823,138.073375
-SEE946476002431,Kelheim Fibres GmbH,Turbine 6,Bayern,TenneT_South,CCGT,market,18.10905,138.073375
-SEE957639615832,MAN Energy Solutions SE,Prüfstand 15,Bayern,TenneT_South,CCGT,market,12.0408,138.073375
-SEE919544829094,Braunschweiger Versorgungs-AG & Co. KG,HKW Mitte GTHKW,Niedersachsen,TenneT_North,CCGT,market,59.5167,138.073375
-SEE971995083203,VW Kraftwerk GmbH,BHKW Braunschweig,Niedersachsen,TenneT_North,CCGT,market,9.048,137.93693806193806
-SEE912975333499,UPM GmbH,UPM Schongau HKW 3 GT,Bayern,TenneT_South,CCGT,market,38.565360000000005,137.93693806193806
-SEE933094075404,UPM GmbH,UPM Schongau HKW 3 DT,Bayern,TenneT_South,CCGT,market,25.812900000000003,137.93693806193806
-SEE908293161302,Buchmann Karton,Dampfturbine 7,Rheinland-Pfalz,Amprion,CCGT,market,9.396,137.93693806193806
-SEE945093389369,Evonik Operations GmbH,"Kraftwerk IV, GT 421",Nordrhein-Westfalen,Amprion,OCGT,market,40.89,136.6913810233482
-SEE931050475398,RheinEnergie AG,GuD Niehl 3 RheinEnergie,Nordrhein-Westfalen,Amprion,OCGT,market,394.023,136.6913810233482
-SEE958184152735,Stadtwerke Flensburg,Dampfturbine 7,Schleswig-Holstein,TenneT_North,CCGT,market,24.36,137.1913810233482
-SEE977273010268,Evonik Operations GmbH,"Kraftwerk IV, DT 411",Nordrhein-Westfalen,Amprion,CCGT,market,11.9712,137.1913810233482
-SEE934531299087,DSM Nutritional Products GmbH,Gasturbine GT,Baden-Württemberg,TransnetBW,CCGT,market,19.14,136.8216497399059
-SEE997719859992,BEW Berliner Energie und Wärme AG,HKW Klingenberg Dampfturbine 1,Berlin,50Hertz,CCGT,market,45.24,136.8216497399059
-SEE988684097793,BEW Berliner Energie und Wärme AG,HKW Klingenberg Dampfturbine 2,Berlin,50Hertz,CCGT,market,48.72,136.8216497399059
-SEE965333653821,BEW Berliner Energie und Wärme AG,HKW Klingenberg Dampfturbine 3,Berlin,50Hertz,CCGT,market,48.72,136.8216497399059
-SEE957769851605,Mainova AG,HKW West Turbine 5,Hessen,TenneT_South,CCGT,market,34.04919,136.45392786561266
-SEE929077603696,BEW Berliner Energie und Wärme AG,GuD Lichterfelde Dampfturbine,Berlin,50Hertz,Other,market,97.75,273.06430155210643
-SEE907667929555,DREWAG - Stadtwerke Dresden GmbH,HKW Dresden-Nord,Sachsen,50Hertz,CCGT,market,10.005,136.45392786561266
-SEE901246020381,TEAG Thüringer Energie AG,Gasmotor Bad Salzungen,Thüringen,50Hertz,CCGT,market,8.70261,136.45392786561266
-SEE998984420832,Volkswagen AG,HKW Nord Generator A,Niedersachsen,TenneT_North,CCGT,market,53.07,136.08819906380882
-SEE923401813959,BEW Berliner Energie und Wärme AG,GuD Lichterfelde Gasturbine,Berlin,50Hertz,CCGT,market,160.95,136.08819906380882
-SEE952372080091,SWM Services GmbH,SWM HKW Nord 2 T20,Bayern,TenneT_South,CCGT,market,289.71,136.08819906380882
-SEE921449009914,CropEnergies Bioethanol GmbH,Dampfturbine IV CropEnergies Zeitz,Sachsen-Anhalt,50Hertz,CCGT,market,15.46251,135.72444717444716
-SEE970579995963,Uniper Kraftwerke GmbH,Scholven 1 DT,Nordrhein-Westfalen,Amprion,OCGT,market,26.1,135.22444717444716
-SEE987633796220,enercity AG,GKH 1,Niedersachsen,TenneT_North,Coal,market,108.8,99.2143396226415
-SEE950981928360,BP Europa SE,TG4,Niedersachsen,TenneT_North,CCGT,market,9.483,135.72444717444716
-SEE950477241393,DREWAG - Stadtwerke Dresden GmbH,DT,Sachsen,50Hertz,CCGT,market,64.38,135.72444717444716
-SEE921905907730,RWE Power AG,Niederaußem G,Nordrhein-Westfalen,Amprion,Lignite,market,546.36,75.93043893129772
-SEE957229968300,RWE Power AG,Niederaußem H,Nordrhein-Westfalen,Amprion,Lignite,market,563.76,75.50787476280836
-SEE955314088254,RWE Power AG,Weisweiler H,Nordrhein-Westfalen,Amprion,Lignite,market,570.72,88.13722222222222
-SEE998558143099,Pfeifer & Langen GmbH ＆ Co. KG,Generator Jülich,Nordrhein-Westfalen,Amprion,CCGT,market,19.8882,134.8724365234375
-SEE995899706617,RWE Generation SE,Gersteinwerk I GT (I1),Nordrhein-Westfalen,Amprion,OCGT,market,47.85,134.24231707317074
-SEE917497526305,Aluminium Oxid Stade GmbH,KWK GT1,Niedersachsen,TenneT_North,CCGT,market,13.3632,134.35347762645912
-SEE987007884447,RWE Power AG,Weisweiler G,Nordrhein-Westfalen,Amprion,Lignite,market,576.81,88.13722222222222
-SEE989834346082,Aluminium Oxid Stade GmbH,KWK GT2,Niedersachsen,TenneT_North,CCGT,market,13.3632,134.35347762645912
-SEE938337436349,Lausitz Energie Kraftwerke AG,Kraftwerk Schwarze Pumpe Block A,Brandenburg,50Hertz,Lignite,market,656.85,77.59609756097562
-SEE973424276200,Heidrun und Stefan Cermak GbR,ABR942688540273,Bayern,TenneT_South,CCGT,market,59.95431,134.35347762645912
-SEE911764038249,Uniper Kraftwerke GmbH,Franken DT1,Bayern,TenneT_South,CCGT,market,333.21,132.03608124253284
-SEE974201537415,Uniper Kraftwerke GmbH,Huntorf GT,Niedersachsen,TenneT_North,OCGT,market,279.27,131.06988095238094
-SEE952672318108,Lausitz Energie Kraftwerke AG,Kraftwerk Schwarze Pumpe Block B,Brandenburg,50Hertz,Lignite,market,656.85,77.59609756097562
-SEE907389779292,Lausitz Energie Kraftwerke AG,Boxberg Block Q,Sachsen,50Hertz,Lignite,market,730.8,75.26359338061467
-SEE966331411864,Lausitz Energie Kraftwerke AG,Kraftwerk Lippendorf Block R,Sachsen,50Hertz,Lignite,market,775.17,77.59609756097562
-SEE979779484642,Energie SaarLorLux AG,HKW-Römerbrücke Dampfturbinenanlage DT2,Saarland,Amprion,CCGT,market,46.11,131.56988095238094
-SEE955310827123,Stadtwerke Leipzig GmbH,Heizkraftwerk Leipzig Nord DT8B,Sachsen,50Hertz,CCGT,market,21.96663,131.56988095238094
-SEE976850689781,BASF SE,GuD Mitte DT10,Rheinland-Pfalz,Amprion,Other,market,76.075,257.8160465116279
-SEE998199911088,EnBW Energie Baden-Württemberg AG,Kraftwerk Lippendorf Block S,Sachsen,50Hertz,Lignite,market,775.17,75.78904761904762
-SEE983252937631,RWE Power AG,Niederaußem K,Nordrhein-Westfalen,Amprion,Lignite,market,821.28,74.0660465116279
-SEE925599434282,RWE Power AG,Neurath F,Nordrhein-Westfalen,Amprion,Lignite,market,922.2,74.0660465116279
-SEE986249505394,Stadtwerke Leipzig GmbH,Heizkraftwerk Leipzig Nord DT8C,Sachsen,50Hertz,CCGT,market,22.27983,131.56988095238094
-SEE920494524915,BASF SE,GuD Mitte GT11,Rheinland-Pfalz,Amprion,OCGT,market,177.48,128.04500000000002
-SEE914414538991,BASF SE,GuD Mitte GT12,Rheinland-Pfalz,Amprion,OCGT,market,177.48,128.04500000000002
-SEE982367992610,Uniper Kraftwerke GmbH,Franken GT2,Bayern,TenneT_South,OCGT,market,46.11,127.4568287037037
-SEE939692270074,Uniper Kraftwerke GmbH,Scholven 1 GT1,Nordrhein-Westfalen,Amprion,OCGT,market,46.98,127.4568287037037
-SEE960100973492,Hamburger Energiewerke GmbH,HKW Wedel Block 1,Schleswig-Holstein,TenneT_North,Coal,market,109.6,109.41375
-SEE938587513135,Uniper Kraftwerke GmbH,Scholven 1 GT2,Nordrhein-Westfalen,Amprion,OCGT,market,46.98,127.4568287037037
-SEE982563254987,Kraftwerke Mainz-Wiesbaden AG,KW2 GT26,Rheinland-Pfalz,Amprion,OCGT,market,78.3,127.4568287037037
-SEE978654614532,RWE Generation SE,Gersteinwerk H1,Nordrhein-Westfalen,Amprion,OCGT,market,40.02,127.4568287037037
-SEE983237534152,INEOS Manufacturing Deutschland,GT11800,Nordrhein-Westfalen,Amprion,CCGT,market,25.7085,127.9568287037037
-SEE936502086450,Infraserv GmbH & Co. Höchst KG,IPH Strom GTX 7,Hessen,TenneT_South,CCGT,market,77.76843,127.9568287037037
-SEE974805767829,Infraserv GmbH & Co. Höchst KG,IPH Strom GTX 8,Hessen,TenneT_South,CCGT,market,77.53092,127.9568287037037
-SEE918609979057,Stadtwerke Leipzig GmbH,Heizkraftwerk Leipzig Süd GTA 9A,Sachsen,50Hertz,CCGT,market,57.69927,127.9568287037037
-SEE980915157566,Stadtwerke Leipzig GmbH,Heizkraftwerk Leipzig Süd GTA 9B,Sachsen,50Hertz,CCGT,market,57.4374,127.9568287037037
-SEE922477386435,Uniper Kraftwerke GmbH,Franken DT2,Bayern,TenneT_South,CCGT,market,336.69,127.9568287037037
-SEE970667868155,Stadtwerke Flensburg,Gasturbine 13,Schleswig-Holstein,TenneT_North,CCGT,market,52.2,127.9568287037037
-SEE987807988154,Uniper Kraftwerke GmbH,Audorf GT,Schleswig-Holstein,TenneT_North,Oil,market,76.5,325.5370109766394
-SEE993592183001,RWE Power AG,Neurath G,Nordrhein-Westfalen,Amprion,Lignite,market,922.2,74.0660465116279
-SEE919393178787,STEAG Power GmbH,Fenne MKV,Saarland,Amprion,Coal,grid_reserve,179.0,98.602375
-SEE987197130805,Hamburger Energiewerke GmbH,Tiefstack HKW Block 20,Hamburg,50Hertz,Coal,market,151.20000000000002,96.81153374233128
-SEE992864019192,InfraLeuna GmbH,GT5,Sachsen-Anhalt,50Hertz,CCGT,market,48.198,127.9568287037037
-SEE977613214097,Energieversorgung Schwerin GmbH & Co. Erzeugung KG,SN-Süd-GUD-GT01,Mecklenburg-Vorpommern,50Hertz,CCGT,market,19.721421,127.9568287037037
-SEE950689982695,Energieversorgung Schwerin GmbH & Co. Erzeugung KG,SN-Süd-GUD-GT02,Mecklenburg-Vorpommern,50Hertz,CCGT,market,19.721421,127.9568287037037
-SEE987838157994,STEAG Power GmbH,Fenne HKV,Saarland,Amprion,Coal,grid_reserve,211.0,106.49175675675676
-SEE909002940690,Grosskraftwerk Mannheim,GKM Block 6,Baden-Württemberg,TransnetBW,Coal,market,204.0,90.26217142857142
-SEE974883809046,BEW Berliner Energie und Wärme AG,HKW Reuter West Dampfturbine E,Berlin,50Hertz,Coal,market,225.6,98.602375
-SEE916877868585,thyssenkrupp Steel Europe AG,Hamborn 4,Nordrhein-Westfalen,Amprion,Other,market,86.10499999999999,246.402
-SEE939242219362,Hüttenwerke Krupp Mannesmann GmbH,Huckingen A,Nordrhein-Westfalen,Amprion,Other,market,257.55,246.402
-SEE992213654456,Hüttenwerke Krupp Mannesmann GmbH,Huckingen B,Nordrhein-Westfalen,Amprion,Other,market,257.55,246.402
-SEE901050642113,EVH GmbH,Heizkraftwerk Dieselstraße Block C,Sachsen-Anhalt,50Hertz,CCGT,market,49.87014,125.65761363636364
-SEE975556152230,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Altbach/Deizisau HKW 2 GT E (Solobetrieb),Baden-Württemberg,TransnetBW,CCGT,market,56.55,125.65761363636364
-SEE976415135319,Cargill Deutschland GmbH,BHKW Kre,Nordrhein-Westfalen,Amprion,CCGT,market,12.18,125.4885383567862
-SEE901789931854,SWM Services GmbH,SWM HKW Sued GuD1 GT2,Bayern,TenneT_South,CCGT,market,85.173,122.89855555555556
-SEE985585573104,SWM Services GmbH,SWM HKW Sued GuD1 GT3,Bayern,TenneT_South,CCGT,market,85.173,122.89855555555556
-SEE977368296324,SWP Stadtwerke Pforzheim,MOT 1,Baden-Württemberg,TransnetBW,CCGT,market,8.94795,122.89855555555556
-SEE914740925915,SWP Stadtwerke Pforzheim,MOT 2,Baden-Württemberg,TransnetBW,CCGT,market,8.94795,122.89855555555556
-SEE956308510836,SWP Stadtwerke Pforzheim,MOT 3,Baden-Württemberg,TransnetBW,CCGT,market,8.94795,122.89855555555556
-SEE963197749315,SWP Stadtwerke Pforzheim,MOT 4,Baden-Württemberg,TransnetBW,CCGT,market,8.94795,122.89855555555556
-SEE915108754215,Basell Polyolefine GmbH,Kraftwerk Basell Wesseling,Nordrhein-Westfalen,Amprion,Oil,market,76.5,336.979020979021
-SEE989328541450,BEW Berliner Energie und Wärme AG,HKW Reuter West Dampfturbine D,Berlin,50Hertz,Coal,market,225.6,98.602375
-SEE976252866650,SWP Stadtwerke Pforzheim,MOT 5,Baden-Württemberg,TransnetBW,CCGT,market,8.94795,122.89855555555556
-SEE967243760361,Smurfit Westrock Herzberg Solid Board GmbH,Dampfturbine 3,Niedersachsen,TenneT_North,CCGT,market,11.7363,122.89855555555556
-SEE959343099212,Energieservice Westfalen Weser GmbH,Kraftwerk Kirchlengern_GT1,Nordrhein-Westfalen,Amprion,OCGT,market,72.21,121.19658965896588
-SEE965782597448,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Altbach/Deizisau HKW 2 DT (Solobetrieb),Baden-Württemberg,TransnetBW,Coal,market,258.40000000000003,89.75670454545455
-SEE933564106935,RWE Generation SE,Emsland B GT1,Niedersachsen,TenneT_North,OCGT,market,50.46,119.75945652173912
-SEE951620659119,RWE Generation SE,Emsland B GT2,Niedersachsen,TenneT_North,OCGT,market,50.46,119.75945652173912
-SEE925192446583,RWE Generation SE,Emsland C GT2,Niedersachsen,TenneT_North,OCGT,market,50.46,119.75945652173912
-SEE933236950972,Uniper Kraftwerke GmbH,Scholven C,Nordrhein-Westfalen,Amprion,Coal,grid_reserve,345.0,113.30273381294964
-SEE952352206145,Uniper Kraftwerke GmbH,Scholven B,Nordrhein-Westfalen,Amprion,Coal,grid_reserve,345.0,114.11434782608696
-SEE985908351792,RWE Generation SE,Emsland B DT,Niedersachsen,TenneT_North,CCGT,market,312.33,120.25945652173912
-SEE994418588468,RWE Generation SE,Emsland C DT,Niedersachsen,TenneT_North,CCGT,market,312.33,120.25945652173912
-SEE921098709050,RWE Generation SE,Emsland C GT1,Niedersachsen,TenneT_North,CCGT,market,50.46,120.25945652173912
-SEE907282834715,Evonik Operations GmbH,"Kraftwerk VI, Block 61, GT611",Nordrhein-Westfalen,Amprion,OCGT,market,48.111,117.2326595744681
-SEE926313104276,Evonik Operations GmbH,"Kraftwerk VI, Block 62, GT621",Nordrhein-Westfalen,Amprion,OCGT,market,47.86218,117.2326595744681
-SEE948351715917,GuD Herne,GuD Herne,Nordrhein-Westfalen,Amprion,OCGT,market,571.59,117.2326595744681
-SEE920575296687,Evonik Operations GmbH,"Kraftwerk VII, Block 71, GT711",Nordrhein-Westfalen,Amprion,OCGT,market,48.5199,117.2326595744681
-SEE946736241334,Palm Power GmbH & Co. KG,HKW Aalen,Baden-Württemberg,TransnetBW,OCGT,market,68.12274000000001,117.2326595744681
-SEE998387657606,VW Kraftwerk GmbH,VW Baunatal Dampfturbine,Hessen,TenneT_South,Other,market,24.908399999999997,235.9593617021277
-SEE961847934449,VW Kraftwerk GmbH,VW Baunatal Gasturbine,Hessen,TenneT_South,OCGT,market,39.2109,117.2326595744681
-SEE917960395155,Nordland Papier GmbH,Nordland GuD-Anlage Gasturbine,Niedersachsen,TenneT_North,OCGT,market,51.05247,117.2326595744681
-SEE955053582136,Volkswagen AG,GuD West 40 Dampfturbine,Niedersachsen,TenneT_North,Other,market,41.6415,235.9593617021277
-SEE956527009524,Volkswagen AG,GuD West 50 Dampfturbine,Niedersachsen,TenneT_North,Other,market,41.6415,235.9593617021277
-SEE967441234602,BP Europa SE,GT1,Niedersachsen,TenneT_North,CCGT,market,19.488,117.7326595744681
-SEE909297051026,BP Europa SE,GT2,Niedersachsen,TenneT_North,CCGT,market,19.749,117.7326595744681
-SEE936042422251,Kraftwerk Neuss GmbH,GT,Nordrhein-Westfalen,Amprion,CCGT,market,14.37762,117.7326595744681
-SEE976404468497,Energieversorgung Schwerin GmbH & Co. Erzeugung KG,SN-Lankow-GUD-2023,Mecklenburg-Vorpommern,50Hertz,CCGT,market,12.18,117.7326595744681
-SEE988699847857,Grosskraftwerk Mannheim,GKM Block 7,Baden-Württemberg,TransnetBW,Coal,grid_reserve,425.0,96.22914634146342
-SEE987007882719,Volkswagen AG,GuD West 40 Gasturbine,Niedersachsen,TenneT_North,CCGT,market,87.87,117.7326595744681
-SEE990778985312,Volkswagen AG,GuD West 50 Gasturbine,Niedersachsen,TenneT_North,CCGT,market,87.87,117.7326595744681
-SEE926982393704,Fernheizwerk Neukölln AG,BHKW 10,Berlin,50Hertz,CCGT,market,8.94969,117.7326595744681
-SEE972922507168,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 01,Bremen,TenneT_North,CCGT,market,10.1611128,115.54874739039666
-SEE906392287978,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 02,Bremen,TenneT_North,CCGT,market,10.1611128,115.54874739039666
-SEE910929866741,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 03,Bremen,TenneT_North,CCGT,market,10.1611128,115.54874739039666
-SEE927787059284,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 04,Bremen,TenneT_North,CCGT,market,10.1611128,115.54874739039666
-SEE915137840866,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 05,Bremen,TenneT_North,CCGT,market,10.1611128,115.54874739039666
-SEE905751443291,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 06,Bremen,TenneT_North,CCGT,market,10.1611128,115.54874739039666
-SEE960175509510,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 07,Bremen,TenneT_North,CCGT,market,10.1611128,115.54874739039666
-SEE940200876787,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 08,Bremen,TenneT_North,CCGT,market,10.1611128,115.54874739039666
-SEE966202630769,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 09,Bremen,TenneT_North,CCGT,market,10.1611128,115.54874739039666
-SEE946069613440,Stadtwerke Frankfurt (Oder) GmbH,HKW FFO GM1,Brandenburg,50Hertz,CCGT,market,9.011808,115.31114583333331
-SEE969511682320,Stadtwerke Frankfurt (Oder) GmbH,HKW FFO GM2,Brandenburg,50Hertz,CCGT,market,9.011808,115.31114583333331
-SEE937997291855,Stadtwerke Frankfurt (Oder) GmbH,HKW FFO GM3,Brandenburg,50Hertz,CCGT,market,9.011808,115.31114583333331
-SEE900549498521,Stadtwerke Frankfurt (Oder) GmbH,HKW FFO GM4,Brandenburg,50Hertz,CCGT,market,9.011808,115.31114583333331
-SEE992187994404,BEW Berliner Energie und Wärme AG,HKW Mitte Dampfturbine,Berlin,50Hertz,Other,market,98.6,226.3691836734694
-SEE939848582457,Stadtwerke Frankfurt (Oder) GmbH,HKW FFO GM5,Brandenburg,50Hertz,CCGT,market,9.011808,115.31114583333331
-SEE975793104498,Stadtwerke Rosenheim GmbH & Co. KG,GM4,Bayern,TenneT_South,CCGT,market,8.946209999999999,113.67525667351129
-SEE985331675700,Fernwärme Ulm GmbH,HKW Magirusstraße,Baden-Württemberg,TransnetBW,CCGT,market,10.962,113.4453893442623
-SEE904819420762,BEW Berliner Energie und Wärme AG,HKW Mitte Gasturbine 1,Berlin,50Hertz,CCGT,market,142.68,112.98846938775507
-SEE948541471333,BEW Berliner Energie und Wärme AG,HKW Mitte Gasturbine 2,Berlin,50Hertz,CCGT,market,142.68,112.98846938775507
-SEE966530598731,Solvay GmbH,Gegendruckdampfturbine Industriekraftwerk,Sachsen-Anhalt,50Hertz,CCGT,market,18.879,111.86232323232322
-SEE940780197517,Felix Schoeller GmbH & Co. KG,Felix Schoeller GmbH & Co.KG Osnabrück,Niedersachsen,TenneT_North,OCGT,market,12.58716,110.2587
-SEE967844487346,Stadtwerke Würzburg AG,Heizkraftwerk an der Friedensbrücke GasturbineI,Bayern,TenneT_South,CCGT,market,44.37,110.7587
-SEE944095305490,Stadtwerke Würzburg AG,Heizkraftwerk an der Friedensbrücke GasturbineII,Bayern,TenneT_South,CCGT,market,26.1,110.7587
-SEE909886576275,RWE Power AG,Weisweiler G VGT,Nordrhein-Westfalen,Amprion,CCGT,market,174.0,110.7587
-SEE999117793854,RWE Power AG,Weisweiler H VGT,Nordrhein-Westfalen,Amprion,CCGT,market,174.0,110.7587
-SEE994055148599,Stadtwerke Würzburg AG,Heizkraftwerk an der Friedensbrücke DampfturbineIV,Bayern,TenneT_South,CCGT,market,17.835,110.7587
-SEE905035807238,Uniper Kraftwerke GmbH,Kirchmöser GT 1,Brandenburg,50Hertz,OCGT,market,52.2,107.4899610136452
-SEE902267138956,Uniper Kraftwerke GmbH,Kirchmöser GT 2,Brandenburg,50Hertz,OCGT,market,52.2,107.4899610136452
-SEE904165703137,BASF Schwarzheide GmbH,GT1,Brandenburg,50Hertz,OCGT,market,44.6745,107.4899610136452
-SEE918705951896,BASF Schwarzheide GmbH,GT2,Brandenburg,50Hertz,OCGT,market,35.17236,107.4899610136452
-SEE963827374382,Uniper Kraftwerke GmbH,Kirchmöser DT,Brandenburg,50Hertz,CCGT,market,48.72,107.9899610136452
-SEE947225300921,InfraLeuna GmbH,GT1,Sachsen-Anhalt,50Hertz,CCGT,market,32.19,107.9899610136452
-SEE971164680486,BASF Schwarzheide GmbH,DT1,Brandenburg,50Hertz,CCGT,market,22.19979,107.9899610136452
-SEE961788817153,BASF Schwarzheide GmbH,DT2,Brandenburg,50Hertz,CCGT,market,10.44,107.9899610136452
-SEE930522848685,InfraLeuna GmbH,GT3,Sachsen-Anhalt,50Hertz,CCGT,market,32.19,107.9899610136452
-SEE912160334607,TotalEnergies Raffinerie Mitteldeutschland GmbH,Leuna GT2,Sachsen-Anhalt,50Hertz,CCGT,market,32.19,107.9899610136452
-SEE919296928137,Kraftwerk Obernburg,Sammelschienen-Kraftwerk Gas- und Dampfturbinen,Bayern,TenneT_South,OCGT,market,98.06553,106.563961352657
-SEE967194778880,DREWAG - Stadtwerke Dresden GmbH,GT1,Sachsen,50Hertz,OCGT,market,53.94,106.563961352657
-SEE968254365774,DREWAG - Stadtwerke Dresden GmbH,GT2,Sachsen,50Hertz,OCGT,market,53.94,106.563961352657
-SEE901410470721,DREWAG - Stadtwerke Dresden GmbH,GT3,Sachsen,50Hertz,OCGT,market,53.94,106.563961352657
-SEE916662059105,Stadtwerke Rostock Aktiengesellschaft,GuD-Block 1,Mecklenburg-Vorpommern,50Hertz,OCGT,market,31.32,105.65392720306512
-SEE942226311273,Stadtwerke Rostock Aktiengesellschaft,GuD-Block 2,Mecklenburg-Vorpommern,50Hertz,OCGT,market,31.32,105.65392720306512
-SEE908746529123,Stadtwerke Rostock Aktiengesellschaft,GuD-Block 3,Mecklenburg-Vorpommern,50Hertz,OCGT,market,31.32,105.65392720306512
-SEE998644964959,TEAG Thüringer Energie AG,Gasturbine 1 Jena,Thüringen,50Hertz,CCGT,market,33.93,106.15392720306512
-SEE994538470544,TEAG Thüringer Energie AG,Gasturbine 2 Jena,Thüringen,50Hertz,CCGT,market,33.93,106.15392720306512
-SEE959025997980,TEAG Thüringer Energie AG,Gasturbine 3 Jena,Thüringen,50Hertz,CCGT,market,33.93,106.15392720306512
-SEE991087959599,TEAG Thüringer Energie AG,Dampfturbine 1 Jena,Thüringen,50Hertz,CCGT,market,21.75,106.15392720306512
-SEE963454497492,TEAG Thüringer Energie AG,Dampfturbine 2 Jena,Thüringen,50Hertz,CCGT,market,33.93,106.15392720306512
-SEE965768299069,Heizkraftwerk Halle-Trotha GmbH,Heizkraftwerk Halle-Trotha - Gasturbine,Sachsen-Anhalt,50Hertz,OCGT,market,47.704303710000005,105.05590476190474
-SEE900403199748,Heizkraftwerk Halle-Trotha GmbH,Heizkraftwerk Halle-Trotha - Dampfturbine,Sachsen-Anhalt,50Hertz,CCGT,market,10.57786629,105.55590476190474
-SEE944122961347,BASF SE,GuD Süd GT1,Rheinland-Pfalz,Amprion,OCGT,market,150.51,104.75944919278253
-SEE943309807898,BASF SE,GuD Süd DT,Rheinland-Pfalz,Amprion,Other,market,60.775,210.74529914529916
-SEE923421872301,BASF SE,GuD Süd GT2,Rheinland-Pfalz,Amprion,OCGT,market,143.985,104.75944919278253
-SEE975464070619,Neubrandenburger Stadtwerke GmbH,GT1,Mecklenburg-Vorpommern,50Hertz,OCGT,market,20.67207,104.75944919278253
-SEE932265704129,Neubrandenburger Stadtwerke GmbH,GT2,Mecklenburg-Vorpommern,50Hertz,OCGT,market,20.11875,104.75944919278253
-SEE964935453853,Neubrandenburger Stadtwerke GmbH,DT,Mecklenburg-Vorpommern,50Hertz,CCGT,market,23.01933,105.25944919278253
-SEE961660070034,RheinEnergie AG,Block 4 Merkenich RheinEnergie,Nordrhein-Westfalen,Amprion,CCGT,market,13.485,104.57424528301884
-SEE978207781308,RheinEnergie AG,GuD Merkenich RheinEnergie,Nordrhein-Westfalen,Amprion,CCGT,market,94.134,104.57424528301884
-SEE972356296461,Cerdia Produktions GmbH,Gasturbine,Baden-Württemberg,TransnetBW,OCGT,market,33.49326,103.880131826742
-SEE903153060207,Cerdia Produktions GmbH,Dampfturbine9,Baden-Württemberg,TransnetBW,CCGT,market,15.95493,104.380131826742
-SEE959858570855,InfraLeuna GmbH,GT4,Sachsen-Anhalt,50Hertz,CCGT,market,33.408,104.380131826742
-SEE928580946900,Konsortium Energieversorgung Opel beschränkt haftende oHG,GuD-Heizkraftwerk M120,Hessen,TenneT_South,OCGT,market,89.61,103.0155929038282
-SEE915645322953,SWE Energie GmbH,GT 1,Thüringen,50Hertz,OCGT,market,20.01,102.16546296296296
-SEE996548424685,ArcelorMittal Eisenhüttenstadt GmbH,IKW Block 4,Brandenburg,50Hertz,Other,market,29.495,205.50166666666664
-SEE915966254872,thyssenkrupp Steel Europe AG,Hamborn 5,Nordrhein-Westfalen,Amprion,Other,market,191.25,205.50166666666664
-SEE924373150776,SWE Energie GmbH,GT 2,Thüringen,50Hertz,OCGT,market,20.01,102.16546296296296
-SEE934669010578,envia THERM GmbH,Bitterfeld GuD,Sachsen-Anhalt,50Hertz,OCGT,market,93.96,102.16546296296296
-SEE957083466325,Stadtwerke Düsseldorf AG,SWD KWL AGuD,Nordrhein-Westfalen,Amprion,OCGT,market,87.0,102.16546296296296
-SEE991220769276,RWE Generation SE,Dormagen DT,Nordrhein-Westfalen,Amprion,CCGT,market,168.78,102.66546296296296
-SEE914857304191,RWE Generation SE,Dormagen GT1,Nordrhein-Westfalen,Amprion,CCGT,market,160.08,102.66546296296296
-SEE908089235248,RWE Generation SE,Dormagen GT2,Nordrhein-Westfalen,Amprion,CCGT,market,160.08,102.66546296296296
-SEE947816911833,Wacker Chemie,Gasturbinenanlage 12,Bayern,TenneT_South,CCGT,market,119.19,101.82938475665748
-SEE999585452499,enercity AG,HKW Linden GT1,Niedersachsen,TenneT_North,OCGT,market,71.34,100.3260909090909
-SEE965551192713,enercity AG,HKW Linden GT3,Niedersachsen,TenneT_North,OCGT,market,60.9,100.3260909090909
-SEE983959934148,enercity AG,HKW Linden DT,Niedersachsen,TenneT_North,CCGT,market,67.86,100.8260909090909
-SEE980327120226,SWM Services GmbH,SWM HKW Sued GuD2 GT61,Bayern,TenneT_South,OCGT,market,127.281,98.90206093189964
-SEE976219797843,SWM Services GmbH,SWM HKW Sued GuD2 GT62,Bayern,TenneT_South,OCGT,market,127.281,98.90206093189964
-SEE996720450723,SWM Services GmbH,SWM HKW Sued GuD2 DT60,Bayern,TenneT_South,CCGT,market,111.012,99.40206093189964
-SEE916495905242,Stadtwerke Duisburg AG,HKW III  Block B,Nordrhein-Westfalen,Amprion,Other,market,71.39999999999999,197.3216
-SEE953872640426,Stadtwerke Münster GmbH,Dampfturbine,Nordrhein-Westfalen,Amprion,Other,market,29.92,197.3216
-SEE923769915258,N-ERGIE Kraftwerke GmbH,HKW Sandreuth (GT1),Bayern,TenneT_South,OCGT,market,46.11,98.11884444444443
-SEE912764206645,Erlanger Stadtwerke AG,HKW - GuD1,Bayern,TenneT_South,OCGT,market,10.79235,98.11884444444443
-SEE942019110397,N-ERGIE Kraftwerke GmbH,HKW Sandreuth (GT2),Bayern,TenneT_South,OCGT,market,46.11,98.11884444444443
-SEE915885358156,Stadtwerke Duisburg AG,HKW III  Block B,Nordrhein-Westfalen,Amprion,CCGT,market,65.424,98.61884444444443
-SEE922855765289,Stadtwerke Duisburg AG,HKW III  Block B,Nordrhein-Westfalen,Amprion,CCGT,market,65.424,98.61884444444443
-SEE991633857065,Stadtwerke Münster GmbH,GUD-1-1 (GT1),Nordrhein-Westfalen,Amprion,CCGT,market,26.97,98.61884444444443
-SEE924909675933,Stadtwerke Münster GmbH,GUD-1-2 (GT2),Nordrhein-Westfalen,Amprion,CCGT,market,26.97,98.61884444444443
-SEE960352714492,WSW Energie & Wasser AG,GT11,Nordrhein-Westfalen,Amprion,CCGT,market,24.012,98.61884444444443
-SEE978399772948,WSW Energie & Wasser AG,GT12,Nordrhein-Westfalen,Amprion,CCGT,market,24.012,98.61884444444443
-SEE968471468838,WSW Energie & Wasser AG,DT23,Nordrhein-Westfalen,Amprion,CCGT,market,25.404,98.61884444444443
-SEE975188536989,Energie SaarLorLux AG,HKW-Römerbrücke GuD-Anlage,Saarland,Amprion,CCGT,market,34.8,98.61884444444443
-SEE976880282228,N-ERGIE Kraftwerke GmbH,HKW Sandreuth (DT2),Bayern,TenneT_South,CCGT,market,34.365,98.61884444444443
-SEE949895584069,N-ERGIE Kraftwerke GmbH,HKW Sandreuth (DT3),Bayern,TenneT_South,CCGT,market,33.733380000000004,98.61884444444443
-SEE916609233650,RheinEnergie AG,DT Niehl 2 RheinEnergie,Nordrhein-Westfalen,Amprion,Other,market,124.95,191.3981034482759
-SEE938158660541,Mitsubishi HiTec Paper Europe GmbH,Gasturbine 1 - GuD MPE,Nordrhein-Westfalen,Amprion,OCGT,market,12.2235,98.11884444444443
-SEE905192478234,Knapsack Power GmbH & Co. KG,Knapsack I - Gasturbine GT12,Nordrhein-Westfalen,Amprion,OCGT,market,267.96,96.58941382327208
-SEE987970110314,Trianel Gaskraftwerk Hamm,Trianel Gaskraftwerk Hamm Block 10,Nordrhein-Westfalen,Amprion,OCGT,market,387.15,95.67824956672445
-SEE900628853036,Trianel Gaskraftwerk Hamm,Trianel Gaskraftwerk Hamm Block 20,Nordrhein-Westfalen,Amprion,OCGT,market,387.15,95.67824956672445
-SEE909927513559,Kraftwerke Mainz-Wiesbaden AG,KW3 GT31,Rheinland-Pfalz,Amprion,CCGT,market,253.431,95.68853448275864
-SEE996285049943,Kraftwerke Mainz-Wiesbaden AG,KW3 DT32,Rheinland-Pfalz,Amprion,CCGT,market,121.539,95.68853448275864
-SEE984335626152,RheinEnergie AG,GT Niehl 2 RheinEnergie,Nordrhein-Westfalen,Amprion,CCGT,market,231.42,95.68853448275864
-SEE913896693631,Hamburger Energiewerke GmbH,Tiefstack GuD GT41,Hamburg,50Hertz,CCGT,market,43.5,95.6074074074074
-SEE925720506642,K+S Minerals and Agriculture GmbH,Kraftwerk WI GT,Hessen,TenneT_South,CCGT,market,14.616,95.6074074074074
-SEE979861364876,K+S Minerals and Agriculture GmbH,Kraftwerk WI DT 2.1,Hessen,TenneT_South,CCGT,market,45.849,95.6074074074074
-SEE993412996354,K+S Minerals and Agriculture GmbH,Kraftwerk WI DT3,Hessen,TenneT_South,CCGT,market,10.5009,95.6074074074074
-SEE975193004329,K+S Minerals and Agriculture GmbH,Kraftwerk WI DT4,Hessen,TenneT_South,CCGT,market,24.36,95.6074074074074
-SEE999106955379,Hamburger Energiewerke GmbH,Tiefstack GuD GT42,Hamburg,50Hertz,CCGT,market,43.5,95.6074074074074
-SEE983138549866,ArcelorMittal Eisenhüttenstadt GmbH,IKW Block 7,Brandenburg,50Hertz,Other,market,45.815,189.77076923076925
-SEE922395631839,Salzgitter Flachstahl GmbH,Block1,Niedersachsen,TenneT_North,Other,market,82.45,189.77076923076925
-SEE976320012538,Salzgitter Flachstahl GmbH,Block2,Niedersachsen,TenneT_North,Other,market,82.45,189.77076923076925
-SEE913203719740,AG der Dillinger Hüttenwerke,GKW,Saarland,Amprion,Other,market,75.93645000000001,189.77076923076925
-SEE973101826070,Kraftwerk Plattling GmbH,Kraftwerk Plattling GT,Bayern,TenneT_South,OCGT,market,67.99659,94.38350427350429
-SEE931001040675,Kraftwerk Plattling GmbH,KW Plattling DT,Bayern,TenneT_South,OCGT,market,33.99786,94.38350427350429
-SEE923244371197,Stadtwerke Leipzig GmbH,Heizkraftwerk Leipzig Nord GT81,Sachsen,50Hertz,OCGT,market,55.2798,94.38350427350429
-SEE936196276359,Stadtwerke Leipzig GmbH,Heizkraftwerk Leipzig Nord GT82,Sachsen,50Hertz,OCGT,market,56.204609999999995,94.38350427350429
-SEE967916097817,KRONOS TITAN GmbH,KRONOS TITAN Nordenham GuD,Niedersachsen,TenneT_North,OCGT,market,14.903099999999998,94.38350427350429
-SEE917096062495,ExxonMobil Production Deutschland GmbH,KWK Anlage Großenkneten,Niedersachsen,TenneT_North,CCGT,market,26.2392,94.88350427350429
-SEE904662075126,Sachsenmilch Leppersdorf GmbH,7712MKA10-GT2,Sachsen,50Hertz,CCGT,market,12.94995,94.88350427350429
-SEE989200392347,Sachsenmilch Leppersdorf GmbH,7711MKA10-GT1,Sachsen,50Hertz,CCGT,market,12.94995,94.88350427350429
-SEE920992144554,Braunschweiger Versorgungs-AG & Co. KG,HKW Mitte GuD BMHKW,Niedersachsen,TenneT_North,CCGT,market,85.347,94.88350427350429
-SEE991324265957,Smurfit Westrock Zülpich Paper GmbH,DT06,Nordrhein-Westfalen,Amprion,CCGT,market,12.51321,94.88350427350429
-SEE970806189455,Volkswagen Sachsen GmbH,BHKW-G66-KWK-groß,Sachsen,50Hertz,CCGT,market,11.08989,94.88350427350429
-SEE950895373805,Energie SaarLorLux AG,Dampfturbinenanlage DT3,Saarland,Amprion,CCGT,market,29.58,94.88350427350429
-SEE965067693100,DK Recycling und Roheisen GmbH,Kraftwerk DK,Nordrhein-Westfalen,Amprion,CCGT,market,18.1395,94.88350427350429
-SEE942982288260,Mark-E Aktiengesellschaft,Cuno Heizkraftwerk Herdecke H6,Nordrhein-Westfalen,Amprion,OCGT,market,362.79,93.5921186440678
-SEE911671792326,RWE Generation SE,Emsland D GT1,Niedersachsen,TenneT_North,OCGT,market,255.345,93.27930743243245
-SEE929022761297,RWE Generation SE,Emsland D GT2,Niedersachsen,TenneT_North,OCGT,market,255.345,93.27930743243245
-SEE903983424590,Statkraft Markets GmbH,Kraftwerk Knapsack II,Nordrhein-Westfalen,Amprion,CCGT,market,374.1,93.77930743243245
-SEE979958390276,RWE Generation SE,Emsland D DT,Niedersachsen,TenneT_North,CCGT,market,295.8,93.77930743243245
-SEE915883553447,Gemeinschaftskraftwerk Irsching GmbH,Irsching 5 DT,Bayern,TenneT_South,OCGT,market,245.34,92.50644891122278
-SEE973737205324,Gemeinschaftskraftwerk Irsching GmbH,Irsching 5 GT1,Bayern,TenneT_South,OCGT,market,245.34,92.50644891122278
-SEE924780675428,Gemeinschaftskraftwerk Irsching GmbH,Irsching 5 GT2,Bayern,TenneT_South,OCGT,market,245.34,92.50644891122278
-SEE915604855232,Sustainable Energy Aschaffenburg GmbH,GuD-Anlage (Gasturbine),Bayern,TenneT_South,OCGT,market,27.45024,92.27710944026732
-SEE970688261195,Dow Deutschland Anlagengesellschaft mbH,01 Std ST1,Niedersachsen,TenneT_North,Other,market,11.9,182.77925925925925
-SEE954183997452,Dow Deutschland Anlagengesellschaft mbH,01 Std ST2,Niedersachsen,TenneT_North,Other,market,11.05,182.77925925925925
-SEE982064018118,Moritz J. Weig GmbH & Co. KG,Gasturbine 2,Rheinland-Pfalz,Amprion,CCGT,market,12.615,92.77710944026732
-SEE937536026146,BEW Berliner Energie und Wärme AG,GuD Marzahn Gasturbine,Berlin,50Hertz,OCGT,market,164.865,92.04891666666666
-SEE930982693153,Knapsack Power GmbH & Co. KG,Knapsack I - Gasturbine  GT11,Nordrhein-Westfalen,Amprion,OCGT,market,267.96,92.04891666666666
-SEE959576281422,Knapsack Power GmbH & Co. KG,Knapsack I - Dampfturbine - DT 10,Nordrhein-Westfalen,Amprion,OCGT,market,243.6,92.04891666666666
-SEE948129095272,Uniper Kraftwerke GmbH,Irsching 4,Bayern,TenneT_South,CCGT,market,501.12,91.94594370860928
-SEE986097297199,Qemetica Energy Deutschland,QED_GuD_Staßfurt,Sachsen-Anhalt,50Hertz,CCGT,market,87.0,91.42485596707816
-SEE920864082298,Dow Deutschland Anlagengesellschaft mbH,01 Std GT1,Niedersachsen,TenneT_North,CCGT,market,39.12825,91.42485596707816
-SEE926897163430,Dow Deutschland Anlagengesellschaft mbH,01 Std GT2,Niedersachsen,TenneT_North,CCGT,market,39.12825,91.42485596707816
-SEE964077382691,Dow Deutschland Anlagengesellschaft mbH,01 Std GT3,Niedersachsen,TenneT_North,CCGT,market,39.12825,91.42485596707816
-SEE989202977269,Gemeinschaftskraftwerk Bremen GmbH & Co. KG,GUD Mibü,Bremen,TenneT_North,OCGT,market,386.715,90.26364379084968
-SEE975361659900,Stadtwerke Düsseldorf AG,SWD KWL GuD F,Nordrhein-Westfalen,Amprion,OCGT,market,517.65,90.26364379084968
-SEE966920434281,Stadtwerke Flensburg,Gasturbine 12,Schleswig-Holstein,TenneT_North,CCGT,market,43.587,90.76364379084968
-SEE999539592561,Stadtwerke Flensburg,Dampfturbine 12,Schleswig-Holstein,TenneT_North,CCGT,market,23.664,90.76364379084968
-SEE921877855527,Solvay GmbH,Gasturbine 01 Industriekraftwerk,Sachsen-Anhalt,50Hertz,OCGT,market,50.895,87.71325396825397
-SEE988178455061,Solvay GmbH,Gasturbine 02 Industriekraftwerk,Sachsen-Anhalt,50Hertz,OCGT,market,55.245,87.71325396825397
-SEE951684578067,Mitsubishi HiTec Paper Europe GmbH,Gasturbine 2 - GuD MPE,Nordrhein-Westfalen,Amprion,OCGT,market,13.2675,87.71325396825397
-SEE919939073064,Volkswagen AG,GT 31 GuD Süd Wolfsburg,Niedersachsen,TenneT_North,OCGT,market,42.978,87.71325396825397
-SEE984196895179,Volkswagen AG,GT32 GuD Süd Wolfsburg,Niedersachsen,TenneT_North,OCGT,market,42.978,87.71325396825397
-SEE927419839802,Energie- und Wasserversorgung Bonn/Rhein-Sieg GmbH,"Heizkraftwerk Bonn-Nord, Gasturbine 2 der GuD-Anlage",Nordrhein-Westfalen,Amprion,OCGT,market,34.09182,87.71325396825397
-SEE965660903200,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat I,Sachsen,50Hertz,CCGT,market,10.005,88.21325396825397
-SEE985036646654,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat II,Sachsen,50Hertz,CCGT,market,10.005,88.21325396825397
-SEE930647914081,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat III,Sachsen,50Hertz,CCGT,market,10.005,88.21325396825397
-SEE962395118756,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat IV,Sachsen,50Hertz,CCGT,market,10.005,88.21325396825397
-SEE924562445072,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat V,Sachsen,50Hertz,CCGT,market,10.005,88.21325396825397
-SEE963438570067,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat VI,Sachsen,50Hertz,CCGT,market,10.005,88.21325396825397
-SEE939899660715,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat VII,Sachsen,50Hertz,CCGT,market,10.005,88.21325396825397
-SEE923793340132,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat VIII,Sachsen,50Hertz,CCGT,market,10.005,88.21325396825397
-SEE944044057432,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Nord, Motor 1",Sachsen,50Hertz,CCGT,market,10.90806,88.21325396825397
-SEE936761155751,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Süd, Motor 1",Sachsen,50Hertz,CCGT,market,11.076318,88.21325396825397
-SEE928331694449,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Nord, Motor 2",Sachsen,50Hertz,CCGT,market,10.90806,88.21325396825397
-SEE909466066615,eins energie in sachsen GmbH & Co. KG,Motor-Heizkraftwerk Chemnitz-Nord. Motor 3,Sachsen,50Hertz,CCGT,market,10.90806,88.21325396825397
-SEE946709181179,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Nord, Motor 4",Sachsen,50Hertz,CCGT,market,10.90806,88.21325396825397
-SEE972779194474,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Nord, Motor 5",Sachsen,50Hertz,CCGT,market,10.90806,88.21325396825397
-SEE974236609859,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Nord, Motor 6",Sachsen,50Hertz,CCGT,market,10.90806,88.21325396825397
-SEE955076814825,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Nord, Motor 7",Sachsen,50Hertz,CCGT,market,10.90806,88.21325396825397
-SEE912224455828,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Süd, Motor 2",Sachsen,50Hertz,CCGT,market,11.076318,88.21325396825397
-SEE901205245022,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Süd, Motor 3",Sachsen,50Hertz,CCGT,market,11.076318,88.21325396825397
-SEE917303295586,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Süd, Motor 4",Sachsen,50Hertz,CCGT,market,11.076318,88.21325396825397
-SEE944148486770,ORION Engineered Carbons GmbH,Generator 4,Nordrhein-Westfalen,Amprion,Other,market,18.7,176.28714285714287
-SEE957163765348,ORION Engineered Carbons GmbH,Generator 3,Nordrhein-Westfalen,Amprion,Other,market,11.39,176.28714285714287
-SEE903779951637,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Süd, Motor 5",Sachsen,50Hertz,CCGT,market,11.076318,88.21325396825397
-SEE988601422752,TEAG Thüringer Energie AG,Gasmotor 1 Jena,Thüringen,50Hertz,CCGT,market,10.59225,88.21325396825397
-SEE936473203580,TEAG Thüringer Energie AG,Gasmotor 2 Jena,Thüringen,50Hertz,CCGT,market,10.59225,88.21325396825397
-SEE912583238223,TEAG Thüringer Energie AG,Gasmotor 3 Jena,Thüringen,50Hertz,CCGT,market,10.59225,88.21325396825397
-SEE969004747543,TEAG Thüringer Energie AG,Gasmotor 4 Jena,Thüringen,50Hertz,CCGT,market,10.59225,88.21325396825397
-SEE951160693116,TEAG Thüringer Energie AG,Gasmotor 5 Jena,Thüringen,50Hertz,CCGT,market,10.59225,88.21325396825397
-SEE911129038174,Stadtwerke Cottbus GmbH,BHKW-Anlage,Brandenburg,50Hertz,CCGT,market,46.52847,88.21325396825397
-SEE927282130440,Energie SaarLorLux AG,Gasmotorenkraftwerk Römerbrücke,Saarland,Amprion,CCGT,market,45.67152,88.21325396825397
-SEE909553236495,Arla Foods Deutschland GmbH,Turbine Pronsfeld,Rheinland-Pfalz,Amprion,CCGT,market,10.66185,88.21325396825397
-SEE909438607068,Infraserv GmbH & Co. Höchst KG,IPH Strom VT3,Hessen,TenneT_South,CCGT,market,11.223,88.21325396825397
-SEE905366486355,Infraserv GmbH & Co. Höchst KG,IPH Strom VT4,Hessen,TenneT_South,CCGT,market,23.316,88.21325396825397
-SEE913088869400,Städtische Werke Energie + Wärme GmbH,Kombi-HKW GT1,Hessen,TenneT_South,CCGT,market,13.3023,88.21325396825397
-SEE999756197518,Moritz J. Weig GmbH & Co. KG,Dampfturbine 2,Rheinland-Pfalz,Amprion,CCGT,market,15.399,88.21325396825397
-SEE949216632202,Stadtwerke Flensburg,Dampfturbine 13,Schleswig-Holstein,TenneT_North,CCGT,market,33.234,88.21325396825397
-SEE936668903264,Fernwärme Ulm GmbH,BHKW1,Baden-Württemberg,TransnetBW,CCGT,market,17.87241,88.21325396825397
-SEE915851127786,STAWAG – Stadt- und Städteregionswerke Aachen AG,BHKW Schwarzer Weg,Nordrhein-Westfalen,Amprion,CCGT,market,18.70935,88.21325396825397
-SEE908964165929,SWE Energie GmbH,T-DT,Thüringen,50Hertz,CCGT,market,9.135,88.21325396825397
-SEE915666168653,EEW Energy from Waste Saarbrücken GmbH,MHKW  Pirmasens Verbrennung II,Rheinland-Pfalz,Amprion,Waste,market,13.939999999999998,1.0
-SEE959496642280,AVA Velsen GmbH,AVA Velsen GmbH,Saarland,Amprion,Waste,market,13.6,1.0
-SEE917925869486,Nordland Papier GmbH,Nordland GuD-Anlage HD-DTS,Niedersachsen,TenneT_North,CCGT,market,19.6707,88.21325396825397
-SEE971304457053,Erlanger Stadtwerke AG,HKW -  K6 DT2,Bayern,TenneT_South,CCGT,market,14.19579,88.21325396825397
-SEE994351082467,Evonik Operations GmbH,"Kraftwerk VI, Block 61, DT610",Nordrhein-Westfalen,Amprion,CCGT,market,31.059,88.21325396825397
-SEE970820981745,Evonik Operations GmbH,"Kraftwerk VI, Block 62, DT620",Nordrhein-Westfalen,Amprion,CCGT,market,31.3026,88.21325396825397
-SEE920801236685,Evonik Operations GmbH,"Kraftwerk VII, Block 71, DT710",Nordrhein-Westfalen,Amprion,CCGT,market,31.520099999999996,88.21325396825397
-SEE969775213346,Shell Deutschland GmbH,"Shell Energy and Chemicals Park, Kraftwerk Godorf",Nordrhein-Westfalen,Amprion,Oil,market,78.2,304.4421052631579
-SEE954086855965,PCK Raffinerie GmbH,1MKA,Brandenburg,50Hertz,Oil,market,90.1,302.22257053291537
-SEE995943794058,PCK Raffinerie GmbH,2MKA,Brandenburg,50Hertz,Oil,market,90.1,302.22257053291537
-SEE911613995433,EnBW Energie Baden-Württemberg AG,Kraftwerk Walheim GTD,Baden-Württemberg,TransnetBW,Oil,market,115.6,349.7840290381125
-SEE905588844841,Sustainable Energy Aschaffenburg GmbH,GuD-Anlage (Dampfturbine),Bayern,TenneT_South,Other,market,13.77,277.07725
-SEE973601397087,Hamburger Energiewerke GmbH,Tiefstack GuD DT40,Hamburg,50Hertz,Other,market,22.95,277.07725
-SEE987709592503,thyssenkrupp Steel Europe AG,ET HO 2,Nordrhein-Westfalen,Amprion,Other,market,15.3,277.07725
-SEE965350369514,thyssenkrupp Steel Europe AG,ET HO 1,Nordrhein-Westfalen,Amprion,Other,market,13.6,277.07725
-,Nicht-EEG-Anlagen < 10 MW,,,unlocated,OCGT,market,5366.16,155.32019774011297
-,Nicht-EEG-Anlagen < 10 MW,,,unlocated,Oil,market,3403.3983,309.3101604278075
-,Nicht-EEG-Anlagen < 10 MW,,,unlocated,Other,market,375.30135,316.5168571428572
-,Nicht-EEG-Anlagen < 10 MW,,,unlocated,Waste,market,230.4503,1.0
-,Nicht-EEG-Anlagen < 10 MW,,,unlocated,Lignite,market,61.91094,84.4590425531915
-SEE944503176377,EnBW Energie Baden-Württemberg AG,Heizkraftwerk  Altbach/Deizisau HKW 1,Baden-Württemberg,TransnetBW,Coal,grid_reserve,433.0,86.84054945054945
-SEE930596800480,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Ahrensfelde GT A,Brandenburg,50Hertz,CCGT,capacity_reserve,37.104,177.72370967741935
-SEE929797382345,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Ahrensfelde GT B,Brandenburg,50Hertz,CCGT,capacity_reserve,37.104,177.72370967741935
-SEE988046628214,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Ahrensfelde GT C,Brandenburg,50Hertz,CCGT,capacity_reserve,37.104,177.72370967741935
-SEE923527691592,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Ahrensfelde GT D,Brandenburg,50Hertz,CCGT,capacity_reserve,37.104,177.72370967741935
-SEE992841152355,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Thyrow GT A,Brandenburg,50Hertz,OCGT,capacity_reserve,37.104,154.28100448933782
-SEE957496380690,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Thyrow GT B,Brandenburg,50Hertz,OCGT,capacity_reserve,37.104,164.07268656716417
-SEE980421575656,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Thyrow GT C,Brandenburg,50Hertz,OCGT,capacity_reserve,37.104,164.07268656716417
-SEE989393516094,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Thyrow GT D,Brandenburg,50Hertz,OCGT,capacity_reserve,37.104,164.07268656716417
-SEE983877705974,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Thyrow GT E,Brandenburg,50Hertz,OCGT,capacity_reserve,38.34,164.07268656716417
-SEE964242179781,RWE Generation SE,Gersteinwerk K,Nordrhein-Westfalen,Amprion,OCGT,capacity_reserve,112.0,162.43424940898345
-SEE950589701143,Statkraft Markets GmbH,Gaskraftwerk Emden - Gasturbine,Niedersachsen,TenneT_North,OCGT,capacity_reserve,52.0,131.06988095238094
-SEE923304040681,RWE Generation SE,Gersteinwerk F GT (F1),Nordrhein-Westfalen,Amprion,OCGT,capacity_reserve,55.0,131.06988095238094
-SEE932787342328,RWE Generation SE,Gersteinwerk G GT (G1),Nordrhein-Westfalen,Amprion,OCGT,capacity_reserve,55.0,131.06988095238094
-SEE942237774470,RWE Generation SE,Gersteinwerk F DT (F2),Nordrhein-Westfalen,Amprion,CCGT,capacity_reserve,355.0,131.56988095238094
-SEE908672656115,RWE Generation SE,Gersteinwerk G DT (G2),Nordrhein-Westfalen,Amprion,CCGT,capacity_reserve,355.0,131.56988095238094
-SEE976333173899,Statkraft Markets GmbH,Gaskraftwerk Landesbergen - Gasturbine,Niedersachsen,TenneT_North,OCGT,capacity_reserve,56.0,128.04500000000002
-SEE994391041424,EnBW Energie Baden-Württemberg AG,Kraftwerk Marbach MAR 3 GT (solo),Baden-Württemberg,TransnetBW,Oil,grid_reserve,85.0,346.958595859586
-SEE975507584615,Grosskraftwerk Mannheim,GKM Block 8,Baden-Württemberg,TransnetBW,Coal,grid_reserve,435.0,96.81153374233128
-SEE945908806647,STEAG Power GmbH,Herne 4,Nordrhein-Westfalen,Amprion,Coal,grid_reserve,435.0,98.602375
-SEE958847865460,Onyx Kraftwerk Zolling GmbH &Co. KGaA,Kraftwerk Zolling,Bayern,TenneT_South,Coal,grid_reserve,472.0,87.31314917127072
-SEE980016033738,EnBW Energie Baden-Württemberg AG,Rheinhafen-Dampfkraftwerk RDK 7,Baden-Württemberg,TransnetBW,Coal,grid_reserve,517.0,90.26217142857142
-SEE929161243203,Uniper Kraftwerke GmbH,Staudinger 5,Hessen,TenneT_South,Coal,grid_reserve,522.0,97.4011111111111
-SEE943427876363,EnBW Energie Baden-Württemberg AG,Kraftwerk Rostock Block A,Mecklenburg-Vorpommern,50Hertz,Coal,market,411.2000000000001,91.39479166666668
-SEE906326984744,STEAG Power GmbH,Weiher 3,Saarland,Amprion,Coal,grid_reserve,655.6,107.9327397260274
-SEE930673793902,STEAG Power GmbH,Bergkamen A,Nordrhein-Westfalen,Amprion,Coal,grid_reserve,720.0,104.40185430463576
-SEE969670581717,Kraftwerke Mainz-Wiesbaden AG,KW2 DT27,Rheinland-Pfalz,Amprion,CCGT,grid_reserve,250.0,125.65761363636364
-SEE963398776042,ENTEGA AG,GT11,Hessen,TenneT_South,OCGT,grid_reserve,46.5,133.01872885451908
-SEE996136363488,ENTEGA AG,GT12,Hessen,TenneT_South,OCGT,grid_reserve,46.5,133.01872885451908
-SEE968136280119,EnBW Energie Baden-Württemberg AG,Rheinhafen- Dampfkraftwerk  RDK 4S DT,Baden-Württemberg,TransnetBW,CCGT,grid_reserve,114.0,104.380131826742
-SEE934927915690,EnBW Energie Baden-Württemberg AG,Rheinhafen- Dampfkraftwerk RDK 4S GT,Baden-Württemberg,TransnetBW,CCGT,grid_reserve,239.0,104.380131826742
-SEE988182827533,Uniper Kraftwerke GmbH,Staudinger 4,Hessen,TenneT_South,CCGT,grid_reserve,580.0,153.3747567417292
-SEE931986160672,UPM GmbH,UPM Schongau DKW T5,Bayern,TenneT_South,CCGT,grid_reserve,32.0,164.86528110047846
-SEE917211801770,UPM GmbH,UPM Schongau DKW T4,Bayern,TenneT_South,CCGT,grid_reserve,32.0,164.86528110047846
-SEE983645175053,Uniper Kraftwerke GmbH,Ingolstadt 4,Bayern,TenneT_South,Oil,grid_reserve,365.0,324.5353535353536
-SEE950675787617,Uniper Kraftwerke GmbH,Ingolstadt 3,Bayern,TenneT_South,Oil,grid_reserve,355.0,325.5370109766394
-SEE954971534470,STEAG Power GmbH,Bexbach,Saarland,Amprion,Coal,grid_reserve,726.0,103.05411764705882
-SEE918143230942,STEAG Power GmbH,Walsum 10,Nordrhein-Westfalen,Amprion,Coal,market,580.0,87.791
-SEE970425279599,Onyx Kraftwerk Wilhelmshaven GmbH & Co. KG,Kraftwerk Wilhelmshaven Onyx,Niedersachsen,TenneT_North,Coal,market,580.8000000000001,85.4534054054054
-SEE961029163353,Trianel Kohlekraftwerk Lünen GmbH & Co KG,Trianel Kohlekraftwerk Lünen,Nordrhein-Westfalen,Amprion,Coal,market,596.8000000000001,86.00282916213276
-SEE948609940009,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Heilbronn HLB 7,Baden-Württemberg,TransnetBW,Coal,market,622.4000000000001,88.27418994413408
-SEE988477355802,Grosskraftwerk Mannheim,GKM Block 9,Baden-Württemberg,TransnetBW,Coal,market,694.4000000000001,85.18135775862069
-SEE980331579218,EnBW Energie Baden-Württemberg AG,Rheinhafen-Dampfkraftwerk RDK 8,Baden-Württemberg,TransnetBW,Coal,market,667.2,85.91076086956521
-SEE913516809497,Uniper Kraftwerke GmbH,Datteln 4,Nordrhein-Westfalen,Amprion,Coal,market,841.6,87.791
+mastr_id,operator,unit,plz,state,node,node_by,type,role,p_nom_MW,marginal_cost_EUR_MWh
+SEE910950875330,RWE Generation SE,bnBm GasKW BIB GT1,68647,Hessen,Amprion,postcode,OCGT,market,29.927999999999997,139.30215189873417
+SEE960934136643,RWE Generation SE,bnBm GasKW BIB GT2,68647,Hessen,Amprion,postcode,OCGT,market,29.927999999999997,139.30215189873417
+SEE902280549463,RWE Generation SE,bnBm GasKW BIB GT3,68647,Hessen,Amprion,postcode,OCGT,market,29.927999999999997,139.30215189873417
+SEE920753145547,RWE Generation SE,bnBm GasKW BIB GT4,68647,Hessen,Amprion,postcode,OCGT,market,29.927999999999997,139.30215189873417
+SEE927542617698,RWE Generation SE,bnBm GasKW BIB GT5,68647,Hessen,Amprion,postcode,OCGT,market,29.927999999999997,139.30215189873417
+SEE915847711449,RWE Generation SE,bnBm GasKW BIB GT6,68647,Hessen,Amprion,postcode,OCGT,market,29.927999999999997,139.30215189873417
+SEE912980761904,RWE Generation SE,bnBm GasKW BIB GT7,68647,Hessen,Amprion,postcode,OCGT,market,29.927999999999997,139.30215189873417
+SEE918332839635,RWE Generation SE,bnBm GasKW BIB GT8,68647,Hessen,Amprion,postcode,OCGT,market,29.927999999999997,139.30215189873417
+SEE922908994215,RWE Generation SE,bnBm GasKW BIB GT9,68647,Hessen,Amprion,postcode,OCGT,market,29.927999999999997,139.30215189873417
+SEE931497805147,RWE Generation SE,bnBm GasKW BIB GT10,68647,Hessen,Amprion,postcode,OCGT,market,29.927999999999997,139.30215189873417
+SEE976107471893,RWE Generation SE,bnBm GasKW BIB GT11,68647,Hessen,Amprion,postcode,OCGT,market,29.927999999999997,139.30215189873417
+SEE916274994887,Gaskraftwerk Leipheim GmbH & Co. KG,bnBm Gaskraftwerk Leipheim,89340,Bayern,Amprion,postcode,OCGT,market,269.7,137.573375
+SEE915432109163,Uniper Systemstabilität GmbH,Irsching 6,85088,Bayern,TenneT_South,postcode,CCGT,market,261.0,138.073375
+SEE933361522259,EnBW Energie Baden-Württemberg AG,Kraftwerk Marbach MAR 4,71672,Baden-Württemberg,TransnetBW,postcode,Oil,market,260.525,346.958595859586
+SEE902096864651,Mineraloelraffinerie Oberrhein,Maschine 1,76187,Baden-Württemberg,TransnetBW,postcode,Oil,market,9.605,304.8418972332016
+SEE994335340088,Stadtwerke Frankfurt (Oder) GmbH,HKW DT,15236,Brandenburg,50Hertz,postcode,Lignite,market,14.75346,84.4590425531915
+SEE914187135533,Mineraloelraffinerie Oberrhein,Maschine 2,76187,Baden-Württemberg,TransnetBW,postcode,Oil,market,9.605,304.8418972332016
+SEE937538401125,Mineraloelraffinerie Oberrhein,Maschine 3,76187,Baden-Württemberg,TransnetBW,postcode,Oil,market,10.795,304.8418972332016
+SEE972526098451,Stadtwerke Würzburg AG,Heizkraftwerk an der Friedensbrücke DampfturbineIII,97080,Bayern,TenneT_South,postcode,CCGT,market,20.01,220.0174
+SEE910471578864,Stadtwerke Würzburg AG,Heizkraftwerk an der Friedensbrücke DampfturbineII,97080,Bayern,TenneT_South,postcode,CCGT,market,21.75,220.0174
+SEE992472260238,Städtische Werke Energie + Wärme GmbH,Fernwärmekraftwerk Kassel DT1,34134,Hessen,TenneT_South,postcode,Lignite,market,17.487000000000002,84.99068522483941
+SEE935397901879,INEOS Manufacturing Deutschland,Turbine 21,50769,Nordrhein-Westfalen,Amprion,postcode,Other,market,13.175,401.1119565217391
+SEE933851011843,INEOS Manufacturing Deutschland,Turbine 22,50769,Nordrhein-Westfalen,Amprion,postcode,Other,market,16.32,401.1119565217391
+SEE918791805134,INEOS Manufacturing Deutschland,Turbine 23,50769,Nordrhein-Westfalen,Amprion,postcode,Other,market,13.175,401.1119565217391
+SEE929865645150,INEOS Manufacturing Deutschland,Turbine 24,50769,Nordrhein-Westfalen,Amprion,postcode,Other,market,8.84,401.1119565217391
+SEE988668060393,INEOS Manufacturing Deutschland,Turbine 31,50769,Nordrhein-Westfalen,Amprion,postcode,Other,market,28.56,401.1119565217391
+SEE963817764100,Braunschweiger Versorgungs-AG & Co. KG,HKW Nord GT,38112,Niedersachsen,TenneT_North,postcode,CCGT,market,21.75,190.528892733564
+SEE971282697380,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Altbach/Deizisau Block 4 GT A (solo),73776,Baden-Württemberg,TransnetBW,postcode,OCGT,market,39.15,180.3478332239002
+SEE955482235511,Mineraloelraffinerie Oberrhein,Maschine 4,76187,Baden-Württemberg,TransnetBW,postcode,Oil,market,10.795,304.8418972332016
+SEE932949912406,e.distherm Energielösungen GmbH,Energiezentrale Notstrom,12529,Brandenburg,50Hertz,postcode,Oil,market,12.342,285.00985221674875
+SEE909106315790,Mineraloelraffinerie Oberrhein,TG-1904,76187,Baden-Württemberg,TransnetBW,postcode,Oil,market,11.475,304.8418972332016
+SEE963975943188,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Altbach/Deizisau GT B,73776,Baden-Württemberg,TransnetBW,postcode,OCGT,market,49.59,177.33747579083277
+SEE989503748513,Stadtwerke Düsseldorf AG,SWD KWL GTE1,40221,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,58.029,175.8698783610755
+SEE972458947407,Stadtwerke Düsseldorf AG,SWD KWL GTE2,40221,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,56.289,174.42650793650793
+SEE904161631090,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Altbach/Deizisau GT C,73776,Baden-Württemberg,TransnetBW,postcode,OCGT,market,70.47,174.42650793650793
+SEE963909310185,BEW Berliner Energie und Wärme AG,HKW Moabit Gasturbine 5,13353,Berlin,50Hertz,postcode,Oil,market,14.45,379.55548260013137
+SEE973793127974,ArcelorMittal Bremen GmbH,KW Mittelsbüren Block 4,28237,Bremen,TenneT_North,postcode,Other,market,136.0,351.57428571428574
+SEE956216040883,GKS-Gemeinschaftskraftwerk Schweinfurt GmbH,Turbine 2,97424,Bayern,TenneT_South,postcode,Coal,market,8.16,119.24227272727272
+SEE992645841813,BEW Berliner Energie und Wärme AG,HKW Moabit Gasturbine 6,13353,Berlin,50Hertz,postcode,Oil,market,14.45,379.55548260013137
+SEE967390177067,Holcim (Süddeutschland) GmbH,GOES Anlagen Dotternhausen Blöcke 1+2+3+4,72359,Baden-Württemberg,TransnetBW,postcode,Oil,market,12.75,350.4181818181818
+SEE902796244388,Sappi Alfeld,Turbine 4,31061,Niedersachsen,TenneT_North,postcode,CCGT,market,9.57,168.7156412610958
+SEE949722134498,Henkel AG & Co. KGaA,F03G2,40589,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,10.3356,168.1545149481391
+SEE952807166543,Henkel AG & Co. KGaA,F03G3,40589,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,10.3356,168.1545149481391
+SEE945580171361,Henkel AG & Co. KGaA,F13G5,40589,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,15.66,168.1545149481391
+SEE907828499484,Henkel AG & Co. KGaA,F13G6,40589,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,15.66,168.1545149481391
+SEE987512757786,ArcelorMittal Eisenhüttenstadt GmbH,IKW Block 8,15890,Brandenburg,50Hertz,postcode,OCGT,market,76.6557,166.54348484848484
+SEE941568476039,AVG Abfallentsorgungs- und Verwertungsgesellschaft Köln mbH,Turbosatz 1,50735,Nordrhein-Westfalen,Amprion,postcode,Waste,market,39.1,1.0
+SEE942956157011,AVG Abfallentsorgungs- und Verwertungsgesellschaft Köln mbH,Turbosatz 2,50735,Nordrhein-Westfalen,Amprion,postcode,Waste,market,15.3,1.0
+SEE951648072822,Zweckverband für Abfallwirtschaft Südwestthüringen (ZASt),ZASt,98544,Thüringen,50Hertz,postcode,Waste,market,10.285,1.0
+SEE932127408097,PreZero Energy Zorbau GmbH,Generator Zorbau,06686,Sachsen-Anhalt,50Hertz,postcode,Waste,market,23.119999999999997,1.0
+SEE912912423627,Mineraloelraffinerie Oberrhein,Expander,76187,Baden-Württemberg,TransnetBW,postcode,Oil,market,16.064999999999998,304.8418972332016
+SEE942366584926,SWM Services GmbH,SWM HKW Nord 1 T10,85774,Bayern,TenneT_South,postcode,Waste,market,15.3,1.0
+SEE971796321603,Zweckverband Abfallwirtschaft Raum Würzburg,TS II,97076,Bayern,TenneT_South,postcode,Waste,market,10.2,1.0
+SEE942777699660,EBS Kraftwerk GmbH,EBKW Knapsack,50354,Nordrhein-Westfalen,Amprion,postcode,Waste,market,25.415,1.0
+SEE992947793209,Kreis Weseler Abfallgesellschaft mbH & Co.KG,Dampfturbine,47475,Nordrhein-Westfalen,Amprion,postcode,Waste,market,13.6,1.0
+SEE998278854237,SWM Services GmbH,SWM HKW Nord 3 T30,85774,Bayern,TenneT_South,postcode,Waste,market,18.7,1.0
+SEE957830042178,AVEA Entsorgungsbetriebe,Turbine 3,51373,Nordrhein-Westfalen,Amprion,postcode,Waste,market,15.8525,1.0
+SEE945150729886,AGR Abfallentsorgungs-Gesellschaft Ruhrgebiet mbH,RZR I Turbine1,45699,Nordrhein-Westfalen,Amprion,postcode,Waste,market,12.648,1.0
+SEE941166182769,Currenta GmbH & Co. OHG,LEV KWG G22,51373,Nordrhein-Westfalen,Amprion,postcode,Coal,market,10.1368,119.24227272727272
+SEE900664653232,AMK-Abfallentsorgungsgesellschaft des Märkischen Kreises mbH,Turbine 1,58636,Nordrhein-Westfalen,Amprion,postcode,Waste,market,9.095,1.0
+SEE937544161082,SpreeStromErzeugungs GmbH,EBS Heizkraftwerk Spremberg,03130,Brandenburg,50Hertz,postcode,Waste,market,14.875,1.0
+SEE942253705168,Technische Werke Ludwigshafen am Rhein,FHKW DT 2,67063,Rheinland-Pfalz,Amprion,postcode,Other,market,10.2595,335.6390909090909
+SEE994551453975,EkoCity,Generator A,42349,Nordrhein-Westfalen,Amprion,postcode,Waste,market,17.0,1.0
+SEE945602121718,EkoCity,Generator B,42349,Nordrhein-Westfalen,Amprion,postcode,Waste,market,17.0,1.0
+SEE941568392261,AGR Abfallentsorgungs-Gesellschaft Ruhrgebiet mbH,RZR I Turbine2,45699,Nordrhein-Westfalen,Amprion,postcode,Waste,market,12.648,1.0
+SEE923271533315,RZR II Herten GmbH,RZR II Turbine3,45699,Nordrhein-Westfalen,Amprion,postcode,Waste,market,19.975,1.0
+SEE947996339434,RZR II Herten GmbH,RZR II Turbine4,45699,Nordrhein-Westfalen,Amprion,postcode,Waste,market,10.421,1.0
+SEE974051053875,Klingele Paper Weener SE & Co. KG,Turbine 4,26826,Niedersachsen,TenneT_North,postcode,Waste,market,11.7725,1.0
+SEE958909269267,Infraserv GmbH & Co. Höchst KG,IPH Ersatzbrennstoffverbrennung Turbine,65929,Hessen,TenneT_South,postcode,Waste,market,60.35,1.0
+SEE900128586359,N-ERGIE Kraftwerke GmbH,HKW-Sandreuth (Müll),90441,Bayern,TenneT_South,postcode,Other,market,15.98,335.6390909090909
+SEE940474859066,BASF SE,Z564 VT1,67063,Rheinland-Pfalz,Amprion,postcode,Other,market,10.2,335.6390909090909
+SEE938782869693,Energieversorgung Offenbach AG,Müllheizkraftwerk Offenbach Turbine 1,63069,Hessen,TenneT_South,postcode,Waste,market,14.2477,1.0
+SEE988841475051,B+T Energie GmbH,HKW Witzenhausen,37213,Hessen,TenneT_South,postcode,Waste,market,23.8,1.0
+SEE955548455112,Zweckverband Restmüllheizkraftwerk Böblingen,Restmüllheizkraftwerk,71032,Baden-Württemberg,TransnetBW,postcode,Other,market,10.71,335.6390909090909
+SEE976589352260,Müllheizkraftwerk Kassel GmbH,Müllheizkraftwerk Kassel M8,34123,Hessen,TenneT_South,postcode,Waste,market,12.495,1.0
+SEE958335974377,IHKW Industrieheizkraftwerk Andernach GmbH,Dampfturbine,56626,Rheinland-Pfalz,Amprion,postcode,Waste,market,10.625,1.0
+SEE988429673565,EEW Energy from Waste Saarbrücken GmbH,TREA Breisgau,79427,Baden-Württemberg,TransnetBW,postcode,Waste,market,11.9,1.0
+SEE956268312785,Solvay GmbH,Kondensationsturbine EKT,06406,Sachsen-Anhalt,50Hertz,postcode,Other,market,25.5,335.6390909090909
+SEE971280976463,EEW Energy from Waste Göppingen,MHKW Turbine,73037,Baden-Württemberg,TransnetBW,postcode,Waste,market,9.35,1.0
+SEE958310939391,swb Entsorgung GmbH&Co. KG,MKK,28237,Bremen,TenneT_North,postcode,Waste,market,27.2,1.0
+SEE928761575349,EEW Energy from Waste Großräschen GmbH,EEW Großräschen GmbH,01983,Brandenburg,50Hertz,postcode,Waste,market,21.25,1.0
+SEE986413873564,swb Entsorgung GmbH&Co. KG,MHKW_Gen2,28219,Bremen,TenneT_North,postcode,Waste,market,11.305,1.0
+SEE950201173198,swb Entsorgung GmbH&Co. KG,MHKW_Gen4,28219,Bremen,TenneT_North,postcode,Waste,market,41.82,1.0
+SEE944111876263,Progroup Power 1 GmbH,PPO1 - Eisenhüttenstadt,15890,Brandenburg,50Hertz,postcode,Waste,market,27.2,1.0
+SEE976193474983,Currenta GmbH & Co. OHG,LEV KWG G21,51373,Nordrhein-Westfalen,Amprion,postcode,Coal,market,10.1368,119.24227272727272
+SEE917110358740,Steinbeis Energie GmbH,Steinbeis Energie EBS Kessel 6,25348,Schleswig-Holstein,TenneT_North,postcode,Waste,market,14.45,1.0
+SEE950593842498,Remondis Thermische Abfallverwertung GmbH,Remondis Thermische Abfallverwertung GmbH,39418,Sachsen-Anhalt,50Hertz,postcode,Waste,market,20.4,1.0
+SEE981003349412,SWN Stadtwerke Neumünster GmbH Matthias Krökel,T6,24534,Schleswig-Holstein,TenneT_North,postcode,Waste,market,12.274,1.0
+SEE924286409503,IKW Rüdersdorf,IKW Rüdersdorf,15562,Brandenburg,50Hertz,postcode,Waste,market,25.5,1.0
+SEE977898966292,MVR Müllverwertung Rugenberger Damm GmbH,MVR Rugenberger Damm Müll,21129,Hamburg,50Hertz,postcode,Waste,market,20.29375,1.0
+SEE927716043575,EEW Energy from Waste Hannover GmbH,MVA EEW Hannover,30659,Niedersachsen,TenneT_North,postcode,Waste,market,23.119999999999997,1.0
+SEE906215229154,EEW Energy from Waste Helmstedt GmbH,MVA EEW Helmstedt,38372,Niedersachsen,TenneT_North,postcode,Waste,market,31.875,1.0
+SEE923959807806,BASF SE,Turbine 3,68169,Baden-Württemberg,Amprion,postcode,Waste,market,9.469,1.0
+SEE946934017984,Vattenfall Europe New Energy Ecopower GmbH,EBS-HKW Rostock,18147,Mecklenburg-Vorpommern,50Hertz,postcode,Waste,market,15.725,1.0
+SEE988848971327,BEW Berliner Energie und Wärme AG,"HKW Reuter, Dampfturbine M",13599,Berlin,50Hertz,postcode,Other,market,30.6,335.6390909090909
+SEE981876305560,MVV Umwelt Asset GmbH,TREA Leuna 1,06237,Sachsen-Anhalt,50Hertz,postcode,Waste,market,13.80825,1.0
+SEE925794342412,MVV Umwelt Asset GmbH,TREA Leuna 2,06237,Sachsen-Anhalt,50Hertz,postcode,Waste,market,13.80825,1.0
+SEE918623387630,EEW Energy from Waste Stapelfeld GmbH,EEW Stapelfeld GmbH,22145,Schleswig-Holstein,TenneT_North,postcode,Waste,market,9.69,1.0
+SEE944429192826,Zweckverband Abfallverwertung Südostbayern,SEE944429192826 (MHKW Burgkirchen (Müllverbrennung)),84508,Bayern,TenneT_South,postcode,Waste,market,10.88,1.0
+SEE912994271871,thyssenkrupp Steel Europe AG,Hamborn 3,47166,Nordrhein-Westfalen,Amprion,postcode,Other,market,50.66,335.6390909090909
+SEE988421065542,Currenta GmbH & Co. OHG,UER N230 NST2,47829,Nordrhein-Westfalen,Amprion,postcode,Coal,market,12.16,111.7140425531915
+SEE943766131437,GKS-Gemeinschaftskraftwerk Schweinfurt GmbH,Turbine 1,97424,Bayern,TenneT_South,postcode,Coal,market,11.36,119.24227272727272
+SEE902686859227,Nordzucker AG Werk Uelzen,Generator 2,29525,Niedersachsen,TenneT_North,postcode,Coal,market,11.920000000000002,116.62133333333333
+SEE956973616802,Currenta GmbH & Co. OHG,LEV KWG G12,51373,Nordrhein-Westfalen,Amprion,postcode,Coal,market,13.788,119.24227272727272
+SEE924302504816,Energie- und Wasserversorgung Bonn/Rhein-Sieg GmbH,"HKW Bonn-Nord, Turbogruppe 4",53115,Nordrhein-Westfalen,Amprion,postcode,Other,market,10.302,335.6390909090909
+SEE957686843929,Zweckverband Abfallverwertung Südhessen (ZAS),Turbine 1,64293,Hessen,Amprion,postcode,Waste,market,8.688699999999999,1.0
+SEE912020488365,thyssenkrupp Steel Europe AG,Ruhrort 2,47166,Nordrhein-Westfalen,Amprion,postcode,Other,market,50.66,335.6390909090909
+SEE912257091857,MHKW Müllheizkraftwerk Frankfurt am Main GmbH,Turbine 7,60439,Hessen,TenneT_South,postcode,Waste,market,39.525,1.0
+SEE934298270268,Thermische Abfallbehandlung Lauta GmbH & Co. oHG,T.A. Lauta,02991,Sachsen,50Hertz,postcode,Waste,market,13.345,1.0
+SEE999588015110,MHKW Müllheizkraftwerk Frankfurt am Main GmbH,Turbine 3,60439,Hessen,TenneT_South,postcode,Waste,market,22.1,1.0
+SEE904983741502,MVV Umwelt Asset GmbH,MHKW Mannheim Generator T60,68169,Baden-Württemberg,Amprion,postcode,Waste,market,21.76,1.0
+SEE999705546763,Südzucker AG,Dampfturbine III Südzucker Rain,86641,Bayern,Amprion,postcode,Other,market,8.806,335.6390909090909
+SEE997526539162,Energieservice Westfalen Weser GmbH,Kraftwerk-Kirchlengern_GT2,32278,Nordrhein-Westfalen,TenneT_North,postcode,Oil,market,16.15,254.70297029702968
+SEE973464796218,LEIPA Georg Leinfelder GmbH,Dampfturbine FSK Kuhheide 32a,16303,Brandenburg,50Hertz,postcode,Waste,market,24.5684,1.0
+SEE962737235608,Müllheizkraftwerk Rothensee GmbH,Block 1,39126,Sachsen-Anhalt,50Hertz,postcode,Waste,market,24.82,1.0
+SEE999819576335,Müllheizkraftwerk Rothensee GmbH,Block 2,39126,Sachsen-Anhalt,50Hertz,postcode,Waste,market,28.56,1.0
+SEE986030306643,Entsorgungsgesellschaft Mainz mbH,MHKW DTS,55120,Rheinland-Pfalz,Amprion,postcode,Waste,market,12.75,1.0
+SEE977770417713,SWN Stadtwerke Neumünster GmbH Matthias Krökel,T3,24534,Schleswig-Holstein,TenneT_North,postcode,Waste,market,10.6437,1.0
+SEE904604163027,RWE Generation SE,Karnap B,45329,Nordrhein-Westfalen,Amprion,postcode,Waste,market,32.3,1.0
+SEE955937262338,GMVA Gemeinschafts-Müll-Verbrennungsanlage Niederrhein GmbH,„Turbosatz 1“,46049,Nordrhein-Westfalen,Amprion,postcode,Waste,market,17.935000000000002,1.0
+SEE993054223955,GMVA Gemeinschafts-Müll-Verbrennungsanlage Niederrhein GmbH,„Turbosatz 2“,46049,Nordrhein-Westfalen,Amprion,postcode,Waste,market,34.339999999999996,1.0
+SEE964170331206,Zweckverband für Abfallwirtschaft in Nordwest-Oberfranken,MHKW Coburg,96450,Bayern,TenneT_South,postcode,Waste,market,9.01,1.0
+SEE910161577337,Currenta GmbH & Co. OHG,UER L57 M1,47829,Nordrhein-Westfalen,Amprion,postcode,Coal,market,13.677600000000002,123.88566929133856
+SEE925011950635,Zweckverband Müllverwertungsanlage Ingolstadt,Turbine VE 40 ZV MVA IN,85055,Bayern,TenneT_South,postcode,Waste,market,15.503999999999998,1.0
+SEE927727929912,MVA Weisweiler GmbH & Co. KG,MVA-Turbine,52249,Nordrhein-Westfalen,Amprion,postcode,Waste,market,22.95,1.0
+SEE940303116315,EEW Energy from Waste Premnitz GmbH,Turbosatz 5,14727,Brandenburg,50Hertz,postcode,Waste,market,27.472,1.0
+SEE993546424112,Enertec Hameln GmbH,Turbine 2,31789,Niedersachsen,TenneT_North,postcode,Waste,market,10.727,1.0
+SEE989887901764,Enertec Hameln GmbH,Turbine 5,31789,Niedersachsen,TenneT_North,postcode,Waste,market,10.421,1.0
+SEE907370296296,Zweckverband Müllverwertung Schwandorf,MKW SAD Turbine 5,92421,Bayern,TenneT_South,postcode,Waste,market,25.5,1.0
+SEE990015251552,DS Smith Paper Deutschland GmbH,ABR990388771138,37213,Hessen,TenneT_South,postcode,CCGT,market,11.136,167.04348484848484
+SEE956884287917,Röhm GmbH,Generator 2,67547,Rheinland-Pfalz,Amprion,postcode,CCGT,market,10.353,167.04348484848484
+SEE945462188876,Currenta GmbH & Co. OHG,LEV KWG G19,51373,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,23.8989,167.04348484848484
+SEE984166693200,Boehringer Ingelheim Pharma GmbH&Co.KG,Boehringer Ingelheim - 6482 - PSI - KWK,55218,Rheinland-Pfalz,Amprion,postcode,Waste,market,10.2,1.0
+SEE974059990561,EEW Energy from Waste Saarbrücken GmbH  AHKW-Neunkirchen,AHKW-Neunkirchen Turbine 5,66538,Saarland,Amprion,postcode,Waste,market,9.35,1.0
+SEE973931205885,GSH Green Steam Hürth GmbH,GSH Green Steam Hürth - Stromerzeugung nach KWKG,50354,Nordrhein-Westfalen,Amprion,postcode,Waste,market,15.555,1.0
+SEE987789318420,Stadt Kandern,KWK Anlage Kläranlage,79400,Baden-Württemberg,TransnetBW,postcode,Other,market,19.55,335.6390909090909
+SEE963848288279,Müllheizkraftwerk Rothensee GmbH,Dampfturbine Block 3,39126,Sachsen-Anhalt,50Hertz,postcode,Waste,market,28.475,1.0
+SEE913657334902,AUDI,NEC_WERK_PST_SÜD,74172,Baden-Württemberg,TransnetBW,postcode,Oil,market,17.4845,326.728813559322
+SEE948481095354,Nordzucker AG Werk Nordstemmen,Generator 1,31171,Niedersachsen,TenneT_North,postcode,CCGT,market,11.31,165.4044404440444
+SEE930751125922,Nordzucker AG Werk Nordstemmen,Generator 2,31171,Niedersachsen,TenneT_North,postcode,CCGT,market,11.31,165.4044404440444
+SEE962877818310,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Stuttgart-Münster DT 19,70376,Baden-Württemberg,TransnetBW,postcode,Coal,market,15.6,119.24227272727272
+SEE976489828827,Currenta GmbH & Co. OHG,LEV KWG G11,51373,Nordrhein-Westfalen,Amprion,postcode,Coal,market,15.388,119.24227272727272
+SEE949799257847,thyssenkrupp Steel Europe AG,Ruhrort 3,47166,Nordrhein-Westfalen,Amprion,postcode,Other,market,79.89999999999999,324.84428152492666
+SEE936262825863,thyssenkrupp Steel Europe AG,Ruhrort 4,47166,Nordrhein-Westfalen,Amprion,postcode,Other,market,139.99499999999998,324.84428152492666
+SEE964450365167,Solvay GmbH,Solvay Rb TA9,47495,Nordrhein-Westfalen,Amprion,postcode,Other,market,23.119999999999997,323.80298158433203
+SEE970931306376,Solvay GmbH,Solvay Rb TA10,47495,Nordrhein-Westfalen,Amprion,postcode,Other,market,23.119999999999997,323.80298158433203
+SEE986520256656,Solvay GmbH,Solvay Rb TA7,47495,Nordrhein-Westfalen,Amprion,postcode,Other,market,10.88,323.80298158433203
+SEE993292613167,Solvay GmbH,Solvay Rb TA8,47495,Nordrhein-Westfalen,Amprion,postcode,Other,market,13.549,323.80298158433203
+SEE969051180959,Südzucker AG,Dampfturbine I Südzucker Offstein,67283,Rheinland-Pfalz,Amprion,postcode,Other,market,10.27922,323.80298158433203
+SEE952058615067,Solvay GmbH,Solvay Rb TA1,47495,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,46.98,161.18824904998536
+SEE929182899328,Daimler Truck AG,Prüfstände Brühl 3/52,73733,Baden-Württemberg,TransnetBW,postcode,Oil,market,17.644299999999998,267.9166666666667
+SEE934706805181,Dr. Ing. h.c. F. Porsche AG,W08_PST_Mantelobjekt,71287,Baden-Württemberg,TransnetBW,postcode,Oil,market,16.89137,284.31203931203936
+SEE976459856379,BASF SE,S300 VT1,67063,Rheinland-Pfalz,Amprion,postcode,Other,market,23.8,321.08956521739134
+SEE958518628752,Stadtwerke Bielefeld GmbH,HKW Schildescher Straße DT 3,33611,Nordrhein-Westfalen,TenneT_North,postcode,CCGT,market,17.4,158.66153624856153
+SEE995462815548,Stadtwerke Bielefeld GmbH,HKW Schildescher Straße DT 4,33611,Nordrhein-Westfalen,TenneT_North,postcode,CCGT,market,24.795,158.66153624856153
+SEE953718174887,Allgäuer Überlandwerk GmbH,Spitzenlastkraftwerk Veits Gasturbine,87448,Bayern,Amprion,postcode,OCGT,market,17.4,157.62084288990826
+SEE906830618081,RWE Power AG,Fab Fortuna,50129,Nordrhein-Westfalen,Amprion,postcode,Lignite,market,13.05,124.40268138801262
+SEE994422897143,Universität Stuttgart,"HKW Pfaffenwald, Generator 60",70569,Baden-Württemberg,TransnetBW,postcode,CCGT,market,10.092,157.67309891366494
+SEE998111672394,MIBRAG GmbH,IKW Wählitz,06679,Sachsen-Anhalt,50Hertz,postcode,Lignite,market,26.97,82.52441558441559
+SEE928076311489,Städtische Werke Energie + Wärme GmbH,Fernwärmekraftwerk Kassel DT2,34134,Hessen,TenneT_South,postcode,Lignite,market,29.145,84.99068522483941
+SEE956337212497,Südzucker AG,Dampfturbine I Südzucker Ochsenfurt,97199,Bayern,TenneT_South,postcode,Other,market,11.61695,316.5168571428572
+SEE998479256069,Südzucker AG,Dampfturbine III Südzucker AG Ochsenfurt,97199,Bayern,TenneT_South,postcode,Other,market,14.06495,316.5168571428572
+SEE902329484380,Südzucker AG,Dampfturbine I Südzucker Wabern,34590,Hessen,TenneT_South,postcode,Other,market,10.09409,316.5168571428572
+SEE960507530304,Universität Stuttgart,"HKW Pfaffenwald, Generator 50",70569,Baden-Württemberg,TransnetBW,postcode,CCGT,market,9.831,157.1835280706754
+SEE945740636167,Nordzucker AG Werk Uelzen,Generator 1,29525,Niedersachsen,TenneT_North,postcode,Coal,market,16.0,116.62133333333333
+SEE980525088564,Currenta GmbH & Co. OHG,UER N230 NST3,47829,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,28.014000000000003,156.47687943262412
+SEE993301547841,Currenta GmbH & Co. OHG,UER N230 NST4,47829,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,25.23,156.47687943262412
+SEE917033307511,Currenta GmbH & Co. OHG,UER N230 VST4,47829,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,11.571,156.47687943262412
+SEE922153723905,Energieversorgung Oberhausen,Heizkraftwerk I,46045,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,18.6615,156.2135372415746
+SEE921785427038,OQ Chemicals Produktion GmbH & Co.KG,T/G 6,46147,Nordrhein-Westfalen,Amprion,postcode,Oil,market,10.2,350.4181818181818
+SEE951401550147,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Stuttgart-Münster GT 17,70376,Baden-Württemberg,TransnetBW,postcode,Oil,market,19.805,502.33913043478265
+SEE985887784048,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Stuttgart-Münster GT 18,70376,Baden-Württemberg,TransnetBW,postcode,Oil,market,19.889999999999997,502.33913043478265
+SEE926090463146,BEW Berliner Energie und Wärme AG,HKW Charlottenburg Gasturbine 4,10589,Berlin,50Hertz,postcode,CCGT,market,62.64,154.30937062937062
+SEE962934119541,BEW Berliner Energie und Wärme AG,HKW Charlottenburg Gasturbine 5,10589,Berlin,50Hertz,postcode,CCGT,market,62.64,154.30937062937062
+SEE982512881400,Stadtwerke Augsburg Energie GmbH,"HKW, Dampfturbine 2",86152,Bayern,Amprion,postcode,CCGT,market,17.747999999999998,153.84063022866704
+SEE985796237000,Stadtwerke Bielefeld GmbH,HKW Schildescher Str GT,33611,Nordrhein-Westfalen,TenneT_North,postcode,CCGT,market,20.445,153.3747567417292
+SEE927630371594,ROMONTA GmbH,Grubenheizkraftwerk Amsdorf,06317,Sachsen-Anhalt,50Hertz,postcode,Lignite,market,39.31443,90.70858123569792
+SEE957285549260,Stadtwerke Flensburg,Dampfturbine 9,24939,Schleswig-Holstein,TenneT_North,postcode,Coal,market,26.32,83.67238095238095
+SEE905714722562,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Stuttgart-Münster DT 15,70376,Baden-Württemberg,TransnetBW,postcode,Coal,market,36.0,102.39337662337662
+SEE905721866655,RWE Power AG,Fab Frechen,50226,Nordrhein-Westfalen,Amprion,postcode,Lignite,market,48.72,85.52920258620689
+SEE999145467468,RWE Power AG,GoWerk F,50354,Nordrhein-Westfalen,Amprion,postcode,Lignite,market,54.81,82.90407098121085
+SEE956085205437,Wacker Chemie,Turbine/Generator 8,84489,Bayern,TenneT_South,postcode,CCGT,market,39.846,152.45150594086763
+SEE921503407342,Wacker Chemie,Turbine/Generator 10,84489,Bayern,TenneT_South,postcode,CCGT,market,32.712,152.45150594086763
+SEE903050601572,Wacker Chemie,Turbine/Generator 9,84489,Bayern,TenneT_South,postcode,CCGT,market,11.745,152.45150594086763
+SEE962777669616,Onyx Kraftwerk Zolling GmbH &Co. KGaA,Zolling GT1,85406,Bayern,TenneT_South,postcode,Oil,market,20.825,364.06045340050383
+SEE997242656822,SWE Energie GmbH,GT 3,99087,Thüringen,50Hertz,postcode,OCGT,market,28.71,151.08063186813186
+SEE968234156613,Currenta GmbH & Co. OHG,LEV KWX G20,51373,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,21.75,151.53941224938202
+SEE949509046600,Onyx Kraftwerk Zolling GmbH &Co. KGaA,Zolling GT2,85406,Bayern,TenneT_South,postcode,Oil,market,20.825,364.06045340050383
+SEE906257837416,PCK Raffinerie GmbH,5MKA,16303,Brandenburg,50Hertz,postcode,Oil,market,23.8,326.54488989271596
+SEE982556430190,TotalEnergies Raffinerie Mitteldeutschland GmbH,Raffineriekraftwerk Leuna HDT,06237,Sachsen-Anhalt,50Hertz,postcode,Oil,market,24.905,304.4421052631579
+SEE982928435068,BEW Berliner Energie und Wärme AG,GuD Marzahn Dampfturbine,12681,Berlin,50Hertz,postcode,Other,market,58.904999999999994,303.5504109589041
+SEE940039139749,Stadtwerke Karlsruhe GmbH,SW Karlsruhe Heizkraftwerk West Generator 3,76189,Baden-Württemberg,TransnetBW,postcode,CCGT,market,28.71,150.1917528579205
+SEE971914041024,Basell Polyolefine GmbH,Gasturbine Basell Wesseling,50389,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,45.153,149.30668290043292
+SEE997020557907,KG Deutsche Gasrusswerke GmbH u Co,DGW TG 15,44147,Nordrhein-Westfalen,Amprion,postcode,Other,market,14.1236,299.46189189189187
+SEE980608407671,N-ERGIE Kraftwerke GmbH,HKW Sandreuth (DT1),90441,Bayern,TenneT_South,postcode,CCGT,market,13.56852,149.14689189189187
+SEE915426748132,RheinEnergie AG,Block 6 Merkenich RheinEnergie,50769,Nordrhein-Westfalen,Amprion,postcode,Lignite,market,65.511,75.09009433962265
+SEE982127973149,Städtische Werke Energie + Wärme GmbH,Kombi-HKW GT2,34134,Hessen,TenneT_South,postcode,CCGT,market,27.1005,148.43208714362558
+SEE987913244618,Papier- u. Kartonfabrik Varel GmbH & Co. KG,PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 7,26316,Niedersachsen,TenneT_North,postcode,Other,market,10.22125,297.1407884151247
+SEE953784241926,Papier- u. Kartonfabrik Varel GmbH & Co. KG,PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 9,26316,Niedersachsen,TenneT_North,postcode,Other,market,11.19195,297.1407884151247
+SEE957723162266,SWK Stadtwerke Kaiserslautern Versorgungs-AG,HKW Karcherstraße,67655,Rheinland-Pfalz,Amprion,postcode,CCGT,market,52.896,147.99865915795118
+SEE986331287955,RWE Power AG,Fab Berrenrath,50354,Nordrhein-Westfalen,Amprion,postcode,Lignite,market,85.26,156.66713147410357
+SEE974711013546,TotalEnergies Raffinerie Mitteldeutschland GmbH,Raffineriekraftwerk Leuna NDT,06237,Sachsen-Anhalt,50Hertz,postcode,Oil,market,25.33,304.4421052631579
+SEE960652233358,Saale Energie GmbH,Schkopau A,06258,Sachsen-Anhalt,50Hertz,postcode,Lignite,market,391.5,79.4935
+SEE947677200282,Saale Energie GmbH,Schkopau B,06258,Sachsen-Anhalt,50Hertz,postcode,Lignite,market,391.5,79.4935
+SEE991817093418,Lausitz Energie Kraftwerke AG,Kraftwerk Jänschwalde Block A,03185,Brandenburg,50Hertz,postcode,Lignite,market,435.0,84.67973333333335
+SEE938669585906,Lausitz Energie Kraftwerke AG,Kraftwerk Jänschwalde Block B,03185,Brandenburg,50Hertz,postcode,Lignite,market,435.0,84.67973333333335
+SEE989591633753,Lausitz Energie Kraftwerke AG,Kraftwerk Jänschwalde Block C,03185,Brandenburg,50Hertz,postcode,Lignite,market,435.0,84.67973333333335
+SEE942369834141,Zanders Paper GmbH,Kraftwerk Zanders Paper GmbH,51465,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,18.3222,147.99865915795118
+SEE911097916719,Model Sachsen Papier GmbH,Gasturbine Model Sachsen Papier,04838,Sachsen,50Hertz,postcode,OCGT,market,26.6648562,145.79021998409752
+SEE945682618689,Model Sachsen Papier GmbH,Dampfturbine Model Sachsen Papier,04838,Sachsen,50Hertz,postcode,OCGT,market,14.138744099999998,145.79021998409752
+SEE924053403383,Shell Deutschland GmbH,"Shell Energy and Chemicals Park, Kraftwerk Wesseling, Turbine 5",50389,Nordrhein-Westfalen,Amprion,postcode,Oil,market,25.5,318.6528925619835
+SEE905257392765,Cosun Beet Company GmbH & Co. KG,Kesselhaus,17389,Mecklenburg-Vorpommern,50Hertz,postcode,CCGT,market,13.05,146.29021998409752
+SEE994429144455,Mainova AG,HKW West Block 4,60327,Hessen,TenneT_South,postcode,CCGT,market,96.35685,145.86931818181816
+SEE964073339897,"Stadtwerke - Altmärkische Gas-, Wasser-und Elektrizitätswerke GmbH Stendal",Heizkraftwerk Stendal,39576,Sachsen-Anhalt,50Hertz,postcode,CCGT,market,11.4927,145.86931818181816
+SEE998526561375,Energieversorgung Schwerin GmbH & Co. Erzeugung KG,SN-Süd-GUD-DT,19061,Mecklenburg-Vorpommern,50Hertz,postcode,CCGT,market,16.44561,145.86931818181816
+SEE941053107073,Cargill Deutschland GmbH,Stromerzeugung Barby,39249,Sachsen-Anhalt,50Hertz,postcode,CCGT,market,15.4686,145.86931818181816
+SEE990523934756,Shell Deutschland GmbH,"Shell Energy and Chemicals Park, Kraftwerk Wesseling, Turbine 1",50389,Nordrhein-Westfalen,Amprion,postcode,Oil,market,26.35,309.3101604278075
+SEE923485223774,STEAG Power GmbH,Fenne MKV Gasturbine,66333,Saarland,Amprion,postcode,Oil,market,29.631,289.27
+SEE960529046555,PCK Raffinerie GmbH,6MKA,16303,Brandenburg,50Hertz,postcode,Oil,market,29.325,305.7251585623679
+SEE912935247576,TotalEnergies Raffinerie Mitteldeutschland GmbH,Raffineriekraftwerk Leuna MDT,06237,Sachsen-Anhalt,50Hertz,postcode,Oil,market,28.389999999999997,304.4421052631579
+SEE954780579013,AUDI,IN_WERK_PST_Gesamt,85057,Bayern,TenneT_South,postcode,Oil,market,38.4013,326.728813559322
+SEE966844914388,envia THERM GmbH,Großkayna GT1,06242,Sachsen-Anhalt,50Hertz,postcode,Oil,market,38.78125,317.4324917672887
+SEE926471060193,K+S Minerals and Agriculture GmbH,Kraftwerk UB DT1,36414,Thüringen,50Hertz,postcode,Other,market,9.605,291.9905138339921
+SEE970114818481,K+S Minerals and Agriculture GmbH,Kraftwerk UB DT3,36414,Thüringen,50Hertz,postcode,Other,market,10.2,291.9905138339921
+SEE935952275827,"Nordzucker, Werk Klein Wanzleben",Dampfturbine,39164,Sachsen-Anhalt,50Hertz,postcode,CCGT,market,12.3366,145.86931818181816
+SEE949133098242,Maxauer Papierfarbik GmbH,Turbine 7,76187,Baden-Württemberg,TransnetBW,postcode,Other,market,15.3,291.60763157894735
+SEE904455926604,Maxauer Papierfarbik GmbH,Turbine 4,76187,Baden-Württemberg,TransnetBW,postcode,Other,market,16.15,291.60763157894735
+SEE980046698020,Maxauer Papierfarbik GmbH,Turbine 5,76187,Baden-Württemberg,TransnetBW,postcode,Other,market,45.9,291.60763157894735
+SEE941844408532,envia THERM GmbH,Großkayna GT2,06242,Sachsen-Anhalt,50Hertz,postcode,Oil,market,38.78125,317.4324917672887
+SEE998383491525,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Stuttgart-Münster DT 12,70376,Baden-Württemberg,TransnetBW,postcode,Coal,market,36.0,103.72355263157895
+SEE905270326723,envia THERM GmbH,Großkayna GT3,06242,Sachsen-Anhalt,50Hertz,postcode,Oil,market,38.78125,317.4324917672887
+SEE981258814888,Raffinerie Heide GmbH,Kraftwerk Raffinerie Heide GmbH,25770,Schleswig-Holstein,TenneT_North,postcode,Oil,market,38.42,336.979020979021
+SEE943750140889,PCK Raffinerie GmbH,4MKA,16303,Brandenburg,50Hertz,postcode,Oil,market,50.15,291.37522034751953
+SEE946501569267,INEOS SOLVENTS GERMANY GMBH,TG8,47443,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,10.44,145.45085638998682
+SEE919366422664,Essity Operations Mannheim GmbH,DTS 3,68305,Baden-Württemberg,Amprion,postcode,CCGT,market,14.79783,145.26144736842105
+SEE906120609386,Essity Operations Mannheim GmbH,DTS 2,68305,Baden-Württemberg,Amprion,postcode,CCGT,market,24.74976,145.26144736842105
+SEE976907281142,Fernwärmeversorgungs- GmbH Dessau,HKW Dessau,06842,Sachsen-Anhalt,50Hertz,postcode,OCGT,market,34.0344,144.5348134524435
+SEE999966551940,Energie und Wasser Potsdam GmbH,HKW Potsdam-Süd Block1,14478,Brandenburg,50Hertz,postcode,OCGT,market,35.583,144.5348134524435
+SEE950355589975,K+S Minerals and Agriculture GmbH,Kraftwerk ZI DT 2,39326,Sachsen-Anhalt,50Hertz,postcode,Other,market,25.0665,291.1495007882291
+SEE979396678813,K+S Minerals and Agriculture GmbH,Kraftwerk ZI DT1,39326,Sachsen-Anhalt,50Hertz,postcode,Other,market,15.385000000000002,291.1495007882291
+SEE914878135613,Energie und Wasser Potsdam GmbH,HKW Potsdam-Süd Block2,14478,Brandenburg,50Hertz,postcode,OCGT,market,35.583,144.5348134524435
+SEE960254517375,BP Europa SE,TG6,49808,Niedersachsen,Amprion,postcode,CCGT,market,8.786999999999999,145.0348134524435
+SEE918916993708,envia THERM GmbH,Wolfen GT,06766,Sachsen-Anhalt,50Hertz,postcode,OCGT,market,43.5,144.12116845690332
+SEE924172977710,swb Erzeugung AG & Co. KG,Mittelsbüren GT3,28237,Bremen,TenneT_North,postcode,Oil,market,73.1,367.0571428571429
+SEE987361570932,StWB Stadtwerke Brandenburg an der Havel,HKW BRB,14772,Brandenburg,50Hertz,postcode,CCGT,market,32.016,144.62116845690332
+SEE970305352633,Südzucker AG,Dampfturbine III Südzucker Zeitz,06712,Sachsen-Anhalt,50Hertz,postcode,Other,market,14.322500000000002,289.1808455114823
+SEE923943268279,Lausitz Energie Kraftwerke AG,Kraftwerk Jänschwalde Block D,03185,Brandenburg,50Hertz,postcode,Lignite,market,435.0,84.67973333333335
+SEE973250051972,Georg-August-Universität Göttingen,Gasturbine HKW,37075,Niedersachsen,TenneT_North,postcode,CCGT,market,16.356,144.20990073145245
+SEE961057667205,Pirelli Deutschland,Gasturbine Kraftwerk,64747,Hessen,Amprion,postcode,CCGT,market,9.0219,143.80098984110444
+SEE926239714443,Cargill Deutschland GmbH,DT Kre,47809,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,22.37118,143.80098984110444
+SEE906899424722,BASF SE,S300 NT7,67063,Rheinland-Pfalz,Amprion,postcode,Other,market,20.4,287.8335064935065
+SEE985842749525,Lausitz Energie Kraftwerke AG,Boxberg Block N,02943,Sachsen,50Hertz,postcode,Lignite,market,435.0,90.60685714285717
+SEE991050894971,InfraLeuna GmbH,EKT,06237,Sachsen-Anhalt,50Hertz,postcode,Other,market,11.9,287.8335064935065
+SEE954169155876,Energieversorgung Offenbach AG,Heizkraftwerk-Offenbach-EVO,63067,Hessen,TenneT_South,postcode,Coal,market,43.2,98.602375
+SEE957952105034,MEGGLE GmbH & Co. KG,Heizkraftwerk Meggle,83512,Bayern,TenneT_South,postcode,OCGT,market,11.832,142.89441558441558
+SEE953991032447,Universitätsklinikum Heidelberg,KWKK Heidelberg,69120,Baden-Württemberg,TransnetBW,postcode,CCGT,market,11.56056,142.99015799015797
+SEE901884895389,Universitätsklinkum Freiburg Standort Bad Krozingen,Dampfturbine 1,79106,Baden-Württemberg,TransnetBW,postcode,CCGT,market,11.136,142.99015799015797
+SEE964745752825,Stadtwerke Duisburg AG,HKW III  Block A,47249,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,34.974000000000004,142.58819731404958
+SEE927473609168,InfraServ GmbH & Co. Gendorf KG,BNA0174,84508,Bayern,TenneT_South,postcode,CCGT,market,63.04019999999999,142.58819731404958
+SEE946744372112,Infraserv GmbH & Co. Höchst KG,IPH Strom GTX1,65929,Hessen,TenneT_South,postcode,OCGT,market,46.632,141.68851403553953
+SEE987326760026,Nordzucker,Generator 1,31249,Niedersachsen,TenneT_North,postcode,CCGT,market,15.3555,142.18851403553953
+SEE971867565370,Mainova AG,HKW Niederrad Block 1,60528,Hessen,TenneT_South,postcode,OCGT,market,60.9,141.29108885464817
+SEE918373264410,Stadtwerke Augsburg Energie GmbH,BHKW GT-Ost,86167,Bayern,Amprion,postcode,CCGT,market,26.709,141.43173668032784
+SEE914438115895,EVH GmbH,Heizkraftwerk Dieselstraße Block A,06130,Sachsen-Anhalt,50Hertz,postcode,OCGT,market,49.45515,140.89590268886042
+SEE946568262484,EVH GmbH,Heizkraftwerk Dieselstraße Block B,06130,Sachsen-Anhalt,50Hertz,postcode,OCGT,market,49.71528,140.89590268886042
+SEE968474056711,Infraserv GmbH & Co. Wiesbaden KG,Generator 6,65203,Hessen,Amprion,postcode,CCGT,market,19.01907,141.0029366700715
+SEE919189403703,Infraserv GmbH & Co. Wiesbaden KG,Generator 7,65203,Hessen,Amprion,postcode,CCGT,market,19.01907,141.0029366700715
+SEE988616317180,Infraserv GmbH & Co. Wiesbaden KG,Generator 4,65203,Hessen,Amprion,postcode,CCGT,market,9.9267,141.0029366700715
+SEE964717210810,Infraserv GmbH & Co. Wiesbaden KG,Generator 3,65203,Hessen,Amprion,postcode,CCGT,market,8.98101,141.0029366700715
+SEE912906399075,Palm Power GmbH & Co. KG,HKW Eltmann,97483,Bayern,TenneT_South,postcode,OCGT,market,65.41095,140.11217214158393
+SEE915289541482,Mainova AG,HKW West Block 3,60327,Hessen,TenneT_South,postcode,Coal,market,49.2,99.2143396226415
+SEE956943312185,BASF SE,A718 KT9,67063,Rheinland-Pfalz,Amprion,postcode,Other,market,38.675,279.8659090909091
+SEE900957573537,InfraLeuna GmbH,KT1,06237,Sachsen-Anhalt,50Hertz,postcode,Other,market,17.0,279.8659090909091
+SEE976549634931,Stadtwerke Düsseldorf AG,SWD KWF GTKW,40233,Nordrhein-Westfalen,Amprion,postcode,Oil,market,73.27,376.35156250000006
+SEE917943562765,Mainova AG,HKW West Block 2,60327,Hessen,TenneT_South,postcode,Coal,market,49.2,99.8340506329114
+,Nicht-EEG-Anlagen < 10 MW,,,,unlocated,unlocated,Coal,market,56.4288,105.0892
+SEE981109871657,BEW Berliner Energie und Wärme AG,HKW Moabit Dampfturbine,13353,Berlin,50Hertz,postcode,Coal,market,71.2,98.602375
+SEE995077047419,Palm Power GmbH & Co. KG,HKW Wörth,76744,Rheinland-Pfalz,Amprion,postcode,OCGT,market,78.98208000000001,140.11217214158393
+SEE928072880231,Infraserv GmbH & Co. Höchst KG,IPH Strom VT5,65929,Hessen,TenneT_South,postcode,CCGT,market,12.006,138.93232704402516
+SEE919137629452,Infraserv GmbH & Co. Höchst KG,IPH Strom VT1,65929,Hessen,TenneT_South,postcode,CCGT,market,15.1206,138.93232704402516
+SEE948546582201,Infraserv GmbH & Co. Höchst KG,IPH Strom VT2,65929,Hessen,TenneT_South,postcode,CCGT,market,15.1206,138.93232704402516
+SEE943297204990,Stadtwerke Saarbrücken GmbH,ZF-SBR-GuD-Heizkraftwerk,66117,Saarland,Amprion,postcode,OCGT,market,33.590874,138.1907332998493
+SEE914989602134,Infraserv GmbH & Co. Höchst KG,IPH Strom GTX2,65929,Hessen,TenneT_South,postcode,CCGT,market,43.326,138.6907332998493
+SEE969540726491,Infraserv GmbH & Co. Höchst KG,IPH Strom GTX3,65929,Hessen,TenneT_South,postcode,CCGT,market,43.326,138.6907332998493
+SEE993957305321,Papierfabrik Adolf Jass GmbH & Co. KG,G25,36039,Hessen,TenneT_South,postcode,CCGT,market,11.7624,138.6907332998493
+SEE942845579245,Stadtwerke Bochum Holding GmbH,KWK Hiltrop,44805,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,37.76844,137.81279739544203
+SEE970554561831,K+S Minerals and Agriculture GmbH,Kraftwerk HA DT2,36269,Hessen,TenneT_South,postcode,Other,market,18.16875,277.5612321562735
+SEE913280112274,K+S Minerals and Agriculture GmbH,Kraftwerk HA DT4,36269,Hessen,TenneT_South,postcode,Other,market,17.849999999999998,277.5612321562735
+SEE952488583202,K+S Minerals and Agriculture GmbH,Kraftwerk HA DT1,36269,Hessen,TenneT_South,postcode,Other,market,23.8,277.5612321562735
+SEE990603147649,Energie- und Wasserversorgung Bonn/Rhein-Sieg GmbH,"Heizkraftwerk Bonn-Nord, Gasturbine 1 der GuD-Anlage",53115,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,17.835,137.81279739544203
+SEE911283118750,Industriekraftwerk Greifswald GmbH,Industriekraftwerk Greifswald GmbH,17509,Mecklenburg-Vorpommern,50Hertz,postcode,CCGT,market,33.234,138.31279739544203
+SEE949085992346,Firma Mercedes-Benz AG Werk 050 HPC NC50 LN-Nr.: 17319765,W050-TS_Mercedes-Benz Werk Sindelfingen HKW Turbine 2,71063,Baden-Württemberg,TransnetBW,postcode,CCGT,market,14.9727,138.31279739544203
+SEE986713152253,Firma Mercedes-Benz AG Werk 050 HPC NC50 LN-Nr.: 17319765,W050-TS_Mercedes-Benz Werk Sindelfingen HKW Turbine 4,71063,Baden-Württemberg,TransnetBW,postcode,CCGT,market,24.2991,138.31279739544203
+SEE993713255198,Firma Mercedes-Benz AG Werk 050 HPC NC50 LN-Nr.: 17319765,W050-TS_Mercedes-Benz Werk Sindelfingen HKW Turbine 5,71063,Baden-Württemberg,TransnetBW,postcode,CCGT,market,17.200770000000002,138.31279739544203
+SEE924343365650,Firma Mercedes-Benz AG Werk 050 HPC NC50 LN-Nr.: 17319765,W050-TS_Mercedes-Benz Werk Sindelfingen HKW Gasturbine 1,71063,Baden-Württemberg,TransnetBW,postcode,CCGT,market,26.04867,138.31279739544203
+SEE997867646000,Energie- und Wasserversorgung Bonn/Rhein-Sieg GmbH,"Heizkraftwerk Bonn-Nord, Dampfturbine GuD-Anlage",53115,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,53.94,138.31279739544203
+SEE979791664664,Salzgitter Flachstahl GmbH,Ma 2,38239,Niedersachsen,TenneT_North,postcode,Other,market,42.075,277.07725
+SEE941875842596,Salzgitter Flachstahl GmbH,Ma 1,38239,Niedersachsen,TenneT_North,postcode,Other,market,29.75,277.07725
+SEE934530018092,Hamburger Energiewerke GmbH,HKW Wedel Block 2,22880,Schleswig-Holstein,TenneT_North,postcode,Coal,market,92.8,109.41375
+SEE911567250299,Uniper Kraftwerke GmbH,Itzehoe GT,25588,Schleswig-Holstein,TenneT_North,postcode,Oil,market,73.95,326.54488989271596
+SEE935086224739,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Heilbronn HLB 6,74076,Baden-Württemberg,TransnetBW,postcode,Coal,grid_reserve,125.0,87.791
+SEE968847258773,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Heilbronn HLB 5,74076,Baden-Württemberg,TransnetBW,postcode,Coal,grid_reserve,125.0,87.791
+SEE932928232242,enercity AG,GKH 2,30419,Niedersachsen,TenneT_North,postcode,Coal,market,108.8,99.2143396226415
+SEE908125004449,Lausitz Energie Kraftwerke AG,Boxberg Block P,02943,Sachsen,50Hertz,postcode,Lignite,market,435.0,90.60685714285717
+SEE968582186379,Lausitz Energie Kraftwerke AG,Boxberg Block R,02943,Sachsen,50Hertz,postcode,Lignite,market,548.1,72.90686498855835
+SEE919134316447,Saale Energie GmbH,Schkopau A+B Bahngenerator,06258,Sachsen-Anhalt,50Hertz,postcode,Other,market,93.5,277.07725
+SEE987278903410,Salzgitter Flachstahl GmbH,Ma 4,38239,Niedersachsen,TenneT_North,postcode,Other,market,26.775,277.07725
+SEE943210695102,Volkswagen AG,DT30 GuD Süd Wolfsburg,38440,Niedersachsen,TenneT_North,postcode,Other,market,30.770000000000003,277.07725
+SEE998623498277,InfraLeuna GmbH,DT3,06237,Sachsen-Anhalt,50Hertz,postcode,Other,market,20.315,277.07725
+SEE916865356940,K+S Minerals and Agriculture GmbH,Kraftwerk HA GT4,36269,Hessen,TenneT_South,postcode,CCGT,market,27.84,138.31279739544203
+SEE945217244789,SWM Services GmbH,SWM HKW Freimann GT11,80807,Bayern,TenneT_South,postcode,CCGT,market,45.63237,138.073375
+SEE959229794460,SWE Energie GmbH,DT,99087,Thüringen,50Hertz,postcode,CCGT,market,29.58,138.073375
+SEE929826629465,FFR Fernwärmeversorgung Flugplatz Ramstein,BHKW Ramstein,66877,Rheinland-Pfalz,Amprion,postcode,CCGT,market,11.0925,138.073375
+SEE920560912882,SWM Services GmbH,SWM HKW Freimann GT12,80807,Bayern,TenneT_South,postcode,CCGT,market,45.90816,138.073375
+SEE978888539755,Stadtwerke Cottbus GmbH,Mittel-Niederdruckdampfturbine,03052,Brandenburg,50Hertz,postcode,CCGT,market,39.15,138.073375
+SEE972128015696,RheinEnergie AG,BHKW Merheim RheinEnergie,51109,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,26.77599,138.073375
+SEE980823248912,Kelheim Fibres GmbH,Turbine 7,93309,Bayern,TenneT_South,postcode,CCGT,market,22.55823,138.073375
+SEE946476002431,Kelheim Fibres GmbH,Turbine 6,93309,Bayern,TenneT_South,postcode,CCGT,market,18.10905,138.073375
+SEE957639615832,MAN Energy Solutions SE,Prüfstand 15,86153,Bayern,Amprion,postcode,CCGT,market,12.0408,138.073375
+SEE919544829094,Braunschweiger Versorgungs-AG & Co. KG,HKW Mitte GTHKW,38114,Niedersachsen,TenneT_North,postcode,CCGT,market,59.5167,138.073375
+SEE971995083203,VW Kraftwerk GmbH,BHKW Braunschweig,38112,Niedersachsen,TenneT_North,postcode,CCGT,market,9.048,137.93693806193806
+SEE912975333499,UPM GmbH,UPM Schongau HKW 3 GT,86956,Bayern,Amprion,postcode,CCGT,market,38.565360000000005,137.93693806193806
+SEE933094075404,UPM GmbH,UPM Schongau HKW 3 DT,86956,Bayern,Amprion,postcode,CCGT,market,25.812900000000003,137.93693806193806
+SEE908293161302,Buchmann Karton,Dampfturbine 7,76855,Rheinland-Pfalz,Amprion,postcode,CCGT,market,9.396,137.93693806193806
+SEE945093389369,Evonik Operations GmbH,"Kraftwerk IV, GT 421",45772,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,40.89,136.6913810233482
+SEE931050475398,RheinEnergie AG,GuD Niehl 3 RheinEnergie,50735,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,394.023,136.6913810233482
+SEE958184152735,Stadtwerke Flensburg,Dampfturbine 7,24939,Schleswig-Holstein,TenneT_North,postcode,CCGT,market,24.36,137.1913810233482
+SEE977273010268,Evonik Operations GmbH,"Kraftwerk IV, DT 411",45772,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,11.9712,137.1913810233482
+SEE934531299087,DSM Nutritional Products GmbH,Gasturbine GT,79639,Baden-Württemberg,TransnetBW,postcode,CCGT,market,19.14,136.8216497399059
+SEE997719859992,BEW Berliner Energie und Wärme AG,HKW Klingenberg Dampfturbine 1,10317,Berlin,50Hertz,postcode,CCGT,market,45.24,136.8216497399059
+SEE988684097793,BEW Berliner Energie und Wärme AG,HKW Klingenberg Dampfturbine 2,10317,Berlin,50Hertz,postcode,CCGT,market,48.72,136.8216497399059
+SEE965333653821,BEW Berliner Energie und Wärme AG,HKW Klingenberg Dampfturbine 3,10317,Berlin,50Hertz,postcode,CCGT,market,48.72,136.8216497399059
+SEE957769851605,Mainova AG,HKW West Turbine 5,60327,Hessen,TenneT_South,postcode,CCGT,market,34.04919,136.45392786561266
+SEE929077603696,BEW Berliner Energie und Wärme AG,GuD Lichterfelde Dampfturbine,12207,Berlin,50Hertz,postcode,Other,market,97.75,273.06430155210643
+SEE907667929555,DREWAG - Stadtwerke Dresden GmbH,HKW Dresden-Nord,01099,Sachsen,50Hertz,postcode,CCGT,market,10.005,136.45392786561266
+SEE901246020381,TEAG Thüringer Energie AG,Gasmotor Bad Salzungen,36433,Thüringen,50Hertz,postcode,CCGT,market,8.70261,136.45392786561266
+SEE998984420832,Volkswagen AG,HKW Nord Generator A,38440,Niedersachsen,TenneT_North,postcode,CCGT,market,53.07,136.08819906380882
+SEE923401813959,BEW Berliner Energie und Wärme AG,GuD Lichterfelde Gasturbine,12207,Berlin,50Hertz,postcode,CCGT,market,160.95,136.08819906380882
+SEE952372080091,SWM Services GmbH,SWM HKW Nord 2 T20,85774,Bayern,TenneT_South,postcode,CCGT,market,289.71,136.08819906380882
+SEE921449009914,CropEnergies Bioethanol GmbH,Dampfturbine IV CropEnergies Zeitz,06712,Sachsen-Anhalt,50Hertz,postcode,CCGT,market,15.46251,135.72444717444716
+SEE970579995963,Uniper Kraftwerke GmbH,Scholven 1 DT,45896,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,26.1,135.22444717444716
+SEE987633796220,enercity AG,GKH 1,30419,Niedersachsen,TenneT_North,postcode,Coal,market,108.8,99.2143396226415
+SEE950981928360,BP Europa SE,TG4,49808,Niedersachsen,Amprion,postcode,CCGT,market,9.483,135.72444717444716
+SEE950477241393,DREWAG - Stadtwerke Dresden GmbH,DT,01159,Sachsen,50Hertz,postcode,CCGT,market,64.38,135.72444717444716
+SEE921905907730,RWE Power AG,Niederaußem G,50129,Nordrhein-Westfalen,Amprion,postcode,Lignite,market,546.36,75.93043893129772
+SEE957229968300,RWE Power AG,Niederaußem H,50129,Nordrhein-Westfalen,Amprion,postcode,Lignite,market,563.76,75.50787476280836
+SEE955314088254,RWE Power AG,Weisweiler H,52249,Nordrhein-Westfalen,Amprion,postcode,Lignite,market,570.72,88.13722222222222
+SEE998558143099,Pfeifer & Langen GmbH ＆ Co. KG,Generator Jülich,52428,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,19.8882,134.8724365234375
+SEE995899706617,RWE Generation SE,Gersteinwerk I GT (I1),59368,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,47.85,134.24231707317074
+SEE917497526305,Aluminium Oxid Stade GmbH,KWK GT1,21683,Niedersachsen,TenneT_North,postcode,CCGT,market,13.3632,134.35347762645912
+SEE987007884447,RWE Power AG,Weisweiler G,52249,Nordrhein-Westfalen,Amprion,postcode,Lignite,market,576.81,88.13722222222222
+SEE989834346082,Aluminium Oxid Stade GmbH,KWK GT2,21683,Niedersachsen,TenneT_North,postcode,CCGT,market,13.3632,134.35347762645912
+SEE938337436349,Lausitz Energie Kraftwerke AG,Kraftwerk Schwarze Pumpe Block A,03130,Brandenburg,50Hertz,postcode,Lignite,market,656.85,77.59609756097562
+SEE973424276200,Heidrun und Stefan Cermak GbR,ABR942688540273,85456,Bayern,TenneT_South,postcode,CCGT,market,59.95431,134.35347762645912
+SEE911764038249,Uniper Kraftwerke GmbH,Franken DT1,90449,Bayern,TenneT_South,postcode,CCGT,market,333.21,132.03608124253284
+SEE974201537415,Uniper Kraftwerke GmbH,Huntorf GT,26931,Niedersachsen,TenneT_North,postcode,OCGT,market,279.27,131.06988095238094
+SEE952672318108,Lausitz Energie Kraftwerke AG,Kraftwerk Schwarze Pumpe Block B,03130,Brandenburg,50Hertz,postcode,Lignite,market,656.85,77.59609756097562
+SEE907389779292,Lausitz Energie Kraftwerke AG,Boxberg Block Q,02943,Sachsen,50Hertz,postcode,Lignite,market,730.8,75.26359338061467
+SEE966331411864,Lausitz Energie Kraftwerke AG,Kraftwerk Lippendorf Block R,04575,Sachsen,50Hertz,postcode,Lignite,market,775.17,77.59609756097562
+SEE979779484642,Energie SaarLorLux AG,HKW-Römerbrücke Dampfturbinenanlage DT2,66121,Saarland,Amprion,postcode,CCGT,market,46.11,131.56988095238094
+SEE955310827123,Stadtwerke Leipzig GmbH,Heizkraftwerk Leipzig Nord DT8B,04105,Sachsen,50Hertz,postcode,CCGT,market,21.96663,131.56988095238094
+SEE976850689781,BASF SE,GuD Mitte DT10,67063,Rheinland-Pfalz,Amprion,postcode,Other,market,76.075,257.8160465116279
+SEE998199911088,EnBW Energie Baden-Württemberg AG,Kraftwerk Lippendorf Block S,04575,Sachsen,50Hertz,postcode,Lignite,market,775.17,75.78904761904762
+SEE983252937631,RWE Power AG,Niederaußem K,50129,Nordrhein-Westfalen,Amprion,postcode,Lignite,market,821.28,74.0660465116279
+SEE925599434282,RWE Power AG,Neurath F,41517,Nordrhein-Westfalen,Amprion,postcode,Lignite,market,922.2,74.0660465116279
+SEE986249505394,Stadtwerke Leipzig GmbH,Heizkraftwerk Leipzig Nord DT8C,04105,Sachsen,50Hertz,postcode,CCGT,market,22.27983,131.56988095238094
+SEE920494524915,BASF SE,GuD Mitte GT11,67063,Rheinland-Pfalz,Amprion,postcode,OCGT,market,177.48,128.04500000000002
+SEE914414538991,BASF SE,GuD Mitte GT12,67063,Rheinland-Pfalz,Amprion,postcode,OCGT,market,177.48,128.04500000000002
+SEE982367992610,Uniper Kraftwerke GmbH,Franken GT2,90449,Bayern,TenneT_South,postcode,OCGT,market,46.11,127.4568287037037
+SEE939692270074,Uniper Kraftwerke GmbH,Scholven 1 GT1,45896,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,46.98,127.4568287037037
+SEE960100973492,Hamburger Energiewerke GmbH,HKW Wedel Block 1,22880,Schleswig-Holstein,TenneT_North,postcode,Coal,market,109.6,109.41375
+SEE938587513135,Uniper Kraftwerke GmbH,Scholven 1 GT2,45896,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,46.98,127.4568287037037
+SEE982563254987,Kraftwerke Mainz-Wiesbaden AG,KW2 GT26,55120,Rheinland-Pfalz,Amprion,postcode,OCGT,market,78.3,127.4568287037037
+SEE978654614532,RWE Generation SE,Gersteinwerk H1,59368,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,40.02,127.4568287037037
+SEE983237534152,INEOS Manufacturing Deutschland,GT11800,50769,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,25.7085,127.9568287037037
+SEE936502086450,Infraserv GmbH & Co. Höchst KG,IPH Strom GTX 7,65929,Hessen,TenneT_South,postcode,CCGT,market,77.76843,127.9568287037037
+SEE974805767829,Infraserv GmbH & Co. Höchst KG,IPH Strom GTX 8,65929,Hessen,TenneT_South,postcode,CCGT,market,77.53092,127.9568287037037
+SEE918609979057,Stadtwerke Leipzig GmbH,Heizkraftwerk Leipzig Süd GTA 9A,04279,Sachsen,50Hertz,postcode,CCGT,market,57.69927,127.9568287037037
+SEE980915157566,Stadtwerke Leipzig GmbH,Heizkraftwerk Leipzig Süd GTA 9B,04279,Sachsen,50Hertz,postcode,CCGT,market,57.4374,127.9568287037037
+SEE922477386435,Uniper Kraftwerke GmbH,Franken DT2,90449,Bayern,TenneT_South,postcode,CCGT,market,336.69,127.9568287037037
+SEE970667868155,Stadtwerke Flensburg,Gasturbine 13,24939,Schleswig-Holstein,TenneT_North,postcode,CCGT,market,52.2,127.9568287037037
+SEE987807988154,Uniper Kraftwerke GmbH,Audorf GT,24783,Schleswig-Holstein,TenneT_North,postcode,Oil,market,76.5,325.5370109766394
+SEE993592183001,RWE Power AG,Neurath G,41517,Nordrhein-Westfalen,Amprion,postcode,Lignite,market,922.2,74.0660465116279
+SEE919393178787,STEAG Power GmbH,Fenne MKV,66333,Saarland,Amprion,postcode,Coal,grid_reserve,179.0,98.602375
+SEE987197130805,Hamburger Energiewerke GmbH,Tiefstack HKW Block 20,22113,Hamburg,50Hertz,postcode,Coal,market,151.20000000000002,96.81153374233128
+SEE992864019192,InfraLeuna GmbH,GT5,06237,Sachsen-Anhalt,50Hertz,postcode,CCGT,market,48.198,127.9568287037037
+SEE977613214097,Energieversorgung Schwerin GmbH & Co. Erzeugung KG,SN-Süd-GUD-GT01,19061,Mecklenburg-Vorpommern,50Hertz,postcode,CCGT,market,19.721421,127.9568287037037
+SEE950689982695,Energieversorgung Schwerin GmbH & Co. Erzeugung KG,SN-Süd-GUD-GT02,19061,Mecklenburg-Vorpommern,50Hertz,postcode,CCGT,market,19.721421,127.9568287037037
+SEE987838157994,STEAG Power GmbH,Fenne HKV,66333,Saarland,Amprion,postcode,Coal,grid_reserve,211.0,106.49175675675676
+SEE909002940690,Grosskraftwerk Mannheim,GKM Block 6,68199,Baden-Württemberg,Amprion,postcode,Coal,market,204.0,90.26217142857142
+SEE974883809046,BEW Berliner Energie und Wärme AG,HKW Reuter West Dampfturbine E,13599,Berlin,50Hertz,postcode,Coal,market,225.6,98.602375
+SEE916877868585,thyssenkrupp Steel Europe AG,Hamborn 4,47166,Nordrhein-Westfalen,Amprion,postcode,Other,market,86.10499999999999,246.402
+SEE939242219362,Hüttenwerke Krupp Mannesmann GmbH,Huckingen A,47259,Nordrhein-Westfalen,Amprion,postcode,Other,market,257.55,246.402
+SEE992213654456,Hüttenwerke Krupp Mannesmann GmbH,Huckingen B,47259,Nordrhein-Westfalen,Amprion,postcode,Other,market,257.55,246.402
+SEE901050642113,EVH GmbH,Heizkraftwerk Dieselstraße Block C,06130,Sachsen-Anhalt,50Hertz,postcode,CCGT,market,49.87014,125.65761363636364
+SEE975556152230,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Altbach/Deizisau HKW 2 GT E (Solobetrieb),73776,Baden-Württemberg,TransnetBW,postcode,CCGT,market,56.55,125.65761363636364
+SEE976415135319,Cargill Deutschland GmbH,BHKW Kre,47809,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,12.18,125.4885383567862
+SEE901789931854,SWM Services GmbH,SWM HKW Sued GuD1 GT2,81371,Bayern,TenneT_South,postcode,CCGT,market,85.173,122.89855555555556
+SEE985585573104,SWM Services GmbH,SWM HKW Sued GuD1 GT3,81371,Bayern,TenneT_South,postcode,CCGT,market,85.173,122.89855555555556
+SEE977368296324,SWP Stadtwerke Pforzheim,MOT 1,75175,Baden-Württemberg,TransnetBW,postcode,CCGT,market,8.94795,122.89855555555556
+SEE914740925915,SWP Stadtwerke Pforzheim,MOT 2,75175,Baden-Württemberg,TransnetBW,postcode,CCGT,market,8.94795,122.89855555555556
+SEE956308510836,SWP Stadtwerke Pforzheim,MOT 3,75175,Baden-Württemberg,TransnetBW,postcode,CCGT,market,8.94795,122.89855555555556
+SEE963197749315,SWP Stadtwerke Pforzheim,MOT 4,75175,Baden-Württemberg,TransnetBW,postcode,CCGT,market,8.94795,122.89855555555556
+SEE915108754215,Basell Polyolefine GmbH,Kraftwerk Basell Wesseling,50389,Nordrhein-Westfalen,Amprion,postcode,Oil,market,76.5,336.979020979021
+SEE989328541450,BEW Berliner Energie und Wärme AG,HKW Reuter West Dampfturbine D,13599,Berlin,50Hertz,postcode,Coal,market,225.6,98.602375
+SEE976252866650,SWP Stadtwerke Pforzheim,MOT 5,75175,Baden-Württemberg,TransnetBW,postcode,CCGT,market,8.94795,122.89855555555556
+SEE967243760361,Smurfit Westrock Herzberg Solid Board GmbH,Dampfturbine 3,37412,Niedersachsen,TenneT_North,postcode,CCGT,market,11.7363,122.89855555555556
+SEE959343099212,Energieservice Westfalen Weser GmbH,Kraftwerk Kirchlengern_GT1,32278,Nordrhein-Westfalen,TenneT_North,postcode,OCGT,market,72.21,121.19658965896588
+SEE965782597448,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Altbach/Deizisau HKW 2 DT (Solobetrieb),73776,Baden-Württemberg,TransnetBW,postcode,Coal,market,258.40000000000003,89.75670454545455
+SEE933564106935,RWE Generation SE,Emsland B GT1,49808,Niedersachsen,Amprion,postcode,OCGT,market,50.46,119.75945652173912
+SEE951620659119,RWE Generation SE,Emsland B GT2,49808,Niedersachsen,Amprion,postcode,OCGT,market,50.46,119.75945652173912
+SEE925192446583,RWE Generation SE,Emsland C GT2,49808,Niedersachsen,Amprion,postcode,OCGT,market,50.46,119.75945652173912
+SEE933236950972,Uniper Kraftwerke GmbH,Scholven C,45896,Nordrhein-Westfalen,Amprion,postcode,Coal,grid_reserve,345.0,113.30273381294964
+SEE952352206145,Uniper Kraftwerke GmbH,Scholven B,45896,Nordrhein-Westfalen,Amprion,postcode,Coal,grid_reserve,345.0,114.11434782608696
+SEE985908351792,RWE Generation SE,Emsland B DT,49808,Niedersachsen,Amprion,postcode,CCGT,market,312.33,120.25945652173912
+SEE994418588468,RWE Generation SE,Emsland C DT,49808,Niedersachsen,Amprion,postcode,CCGT,market,312.33,120.25945652173912
+SEE921098709050,RWE Generation SE,Emsland C GT1,49808,Niedersachsen,Amprion,postcode,CCGT,market,50.46,120.25945652173912
+SEE907282834715,Evonik Operations GmbH,"Kraftwerk VI, Block 61, GT611",45772,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,48.111,117.2326595744681
+SEE926313104276,Evonik Operations GmbH,"Kraftwerk VI, Block 62, GT621",45772,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,47.86218,117.2326595744681
+SEE948351715917,GuD Herne,GuD Herne,44653,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,571.59,117.2326595744681
+SEE920575296687,Evonik Operations GmbH,"Kraftwerk VII, Block 71, GT711",45772,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,48.5199,117.2326595744681
+SEE946736241334,Palm Power GmbH & Co. KG,HKW Aalen,73432,Baden-Württemberg,TransnetBW,postcode,OCGT,market,68.12274000000001,117.2326595744681
+SEE998387657606,VW Kraftwerk GmbH,VW Baunatal Dampfturbine,34225,Hessen,TenneT_South,postcode,Other,market,24.908399999999997,235.9593617021277
+SEE961847934449,VW Kraftwerk GmbH,VW Baunatal Gasturbine,34225,Hessen,TenneT_South,postcode,OCGT,market,39.2109,117.2326595744681
+SEE917960395155,Nordland Papier GmbH,Nordland GuD-Anlage Gasturbine,26892,Niedersachsen,TenneT_North,postcode,OCGT,market,51.05247,117.2326595744681
+SEE955053582136,Volkswagen AG,GuD West 40 Dampfturbine,38440,Niedersachsen,TenneT_North,postcode,Other,market,41.6415,235.9593617021277
+SEE956527009524,Volkswagen AG,GuD West 50 Dampfturbine,38440,Niedersachsen,TenneT_North,postcode,Other,market,41.6415,235.9593617021277
+SEE967441234602,BP Europa SE,GT1,49808,Niedersachsen,Amprion,postcode,CCGT,market,19.488,117.7326595744681
+SEE909297051026,BP Europa SE,GT2,49808,Niedersachsen,Amprion,postcode,CCGT,market,19.749,117.7326595744681
+SEE936042422251,Kraftwerk Neuss GmbH,GT,41460,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,14.37762,117.7326595744681
+SEE976404468497,Energieversorgung Schwerin GmbH & Co. Erzeugung KG,SN-Lankow-GUD-2023,19057,Mecklenburg-Vorpommern,50Hertz,postcode,CCGT,market,12.18,117.7326595744681
+SEE988699847857,Grosskraftwerk Mannheim,GKM Block 7,68199,Baden-Württemberg,Amprion,postcode,Coal,grid_reserve,425.0,96.22914634146342
+SEE987007882719,Volkswagen AG,GuD West 40 Gasturbine,38440,Niedersachsen,TenneT_North,postcode,CCGT,market,87.87,117.7326595744681
+SEE990778985312,Volkswagen AG,GuD West 50 Gasturbine,38440,Niedersachsen,TenneT_North,postcode,CCGT,market,87.87,117.7326595744681
+SEE926982393704,Fernheizwerk Neukölln AG,BHKW 10,12059,Berlin,50Hertz,postcode,CCGT,market,8.94969,117.7326595744681
+SEE972922507168,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 01,28207,Bremen,TenneT_North,postcode,CCGT,market,10.1611128,115.54874739039666
+SEE906392287978,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 02,28207,Bremen,TenneT_North,postcode,CCGT,market,10.1611128,115.54874739039666
+SEE910929866741,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 03,28207,Bremen,TenneT_North,postcode,CCGT,market,10.1611128,115.54874739039666
+SEE927787059284,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 04,28207,Bremen,TenneT_North,postcode,CCGT,market,10.1611128,115.54874739039666
+SEE915137840866,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 05,28207,Bremen,TenneT_North,postcode,CCGT,market,10.1611128,115.54874739039666
+SEE905751443291,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 06,28207,Bremen,TenneT_North,postcode,CCGT,market,10.1611128,115.54874739039666
+SEE960175509510,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 07,28207,Bremen,TenneT_North,postcode,CCGT,market,10.1611128,115.54874739039666
+SEE940200876787,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 08,28207,Bremen,TenneT_North,postcode,CCGT,market,10.1611128,115.54874739039666
+SEE966202630769,swb Erzeugung AG & Co. KG,BHKW Hastedt Motor 09,28207,Bremen,TenneT_North,postcode,CCGT,market,10.1611128,115.54874739039666
+SEE946069613440,Stadtwerke Frankfurt (Oder) GmbH,HKW FFO GM1,15236,Brandenburg,50Hertz,postcode,CCGT,market,9.011808,115.31114583333331
+SEE969511682320,Stadtwerke Frankfurt (Oder) GmbH,HKW FFO GM2,15236,Brandenburg,50Hertz,postcode,CCGT,market,9.011808,115.31114583333331
+SEE937997291855,Stadtwerke Frankfurt (Oder) GmbH,HKW FFO GM3,15236,Brandenburg,50Hertz,postcode,CCGT,market,9.011808,115.31114583333331
+SEE900549498521,Stadtwerke Frankfurt (Oder) GmbH,HKW FFO GM4,15236,Brandenburg,50Hertz,postcode,CCGT,market,9.011808,115.31114583333331
+SEE992187994404,BEW Berliner Energie und Wärme AG,HKW Mitte Dampfturbine,10179,Berlin,50Hertz,postcode,Other,market,98.6,226.3691836734694
+SEE939848582457,Stadtwerke Frankfurt (Oder) GmbH,HKW FFO GM5,15236,Brandenburg,50Hertz,postcode,CCGT,market,9.011808,115.31114583333331
+SEE975793104498,Stadtwerke Rosenheim GmbH & Co. KG,GM4,83022,Bayern,TenneT_South,postcode,CCGT,market,8.946209999999999,113.67525667351129
+SEE985331675700,Fernwärme Ulm GmbH,HKW Magirusstraße,89077,Baden-Württemberg,TransnetBW,postcode,CCGT,market,10.962,113.4453893442623
+SEE904819420762,BEW Berliner Energie und Wärme AG,HKW Mitte Gasturbine 1,10179,Berlin,50Hertz,postcode,CCGT,market,142.68,112.98846938775507
+SEE948541471333,BEW Berliner Energie und Wärme AG,HKW Mitte Gasturbine 2,10179,Berlin,50Hertz,postcode,CCGT,market,142.68,112.98846938775507
+SEE966530598731,Solvay GmbH,Gegendruckdampfturbine Industriekraftwerk,06406,Sachsen-Anhalt,50Hertz,postcode,CCGT,market,18.879,111.86232323232322
+SEE940780197517,Felix Schoeller GmbH & Co. KG,Felix Schoeller GmbH & Co.KG Osnabrück,49086,Niedersachsen,Amprion,postcode,OCGT,market,12.58716,110.2587
+SEE967844487346,Stadtwerke Würzburg AG,Heizkraftwerk an der Friedensbrücke GasturbineI,97080,Bayern,TenneT_South,postcode,CCGT,market,44.37,110.7587
+SEE944095305490,Stadtwerke Würzburg AG,Heizkraftwerk an der Friedensbrücke GasturbineII,97080,Bayern,TenneT_South,postcode,CCGT,market,26.1,110.7587
+SEE909886576275,RWE Power AG,Weisweiler G VGT,52249,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,174.0,110.7587
+SEE999117793854,RWE Power AG,Weisweiler H VGT,52249,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,174.0,110.7587
+SEE994055148599,Stadtwerke Würzburg AG,Heizkraftwerk an der Friedensbrücke DampfturbineIV,97080,Bayern,TenneT_South,postcode,CCGT,market,17.835,110.7587
+SEE905035807238,Uniper Kraftwerke GmbH,Kirchmöser GT 1,14774,Brandenburg,50Hertz,postcode,OCGT,market,52.2,107.4899610136452
+SEE902267138956,Uniper Kraftwerke GmbH,Kirchmöser GT 2,14774,Brandenburg,50Hertz,postcode,OCGT,market,52.2,107.4899610136452
+SEE904165703137,BASF Schwarzheide GmbH,GT1,01987,Brandenburg,50Hertz,postcode,OCGT,market,44.6745,107.4899610136452
+SEE918705951896,BASF Schwarzheide GmbH,GT2,01987,Brandenburg,50Hertz,postcode,OCGT,market,35.17236,107.4899610136452
+SEE963827374382,Uniper Kraftwerke GmbH,Kirchmöser DT,14774,Brandenburg,50Hertz,postcode,CCGT,market,48.72,107.9899610136452
+SEE947225300921,InfraLeuna GmbH,GT1,06237,Sachsen-Anhalt,50Hertz,postcode,CCGT,market,32.19,107.9899610136452
+SEE971164680486,BASF Schwarzheide GmbH,DT1,01987,Brandenburg,50Hertz,postcode,CCGT,market,22.19979,107.9899610136452
+SEE961788817153,BASF Schwarzheide GmbH,DT2,01987,Brandenburg,50Hertz,postcode,CCGT,market,10.44,107.9899610136452
+SEE930522848685,InfraLeuna GmbH,GT3,06237,Sachsen-Anhalt,50Hertz,postcode,CCGT,market,32.19,107.9899610136452
+SEE912160334607,TotalEnergies Raffinerie Mitteldeutschland GmbH,Leuna GT2,06237,Sachsen-Anhalt,50Hertz,postcode,CCGT,market,32.19,107.9899610136452
+SEE919296928137,Kraftwerk Obernburg,Sammelschienen-Kraftwerk Gas- und Dampfturbinen,63906,Bayern,Amprion,postcode,OCGT,market,98.06553,106.563961352657
+SEE967194778880,DREWAG - Stadtwerke Dresden GmbH,GT1,01159,Sachsen,50Hertz,postcode,OCGT,market,53.94,106.563961352657
+SEE968254365774,DREWAG - Stadtwerke Dresden GmbH,GT2,01159,Sachsen,50Hertz,postcode,OCGT,market,53.94,106.563961352657
+SEE901410470721,DREWAG - Stadtwerke Dresden GmbH,GT3,01159,Sachsen,50Hertz,postcode,OCGT,market,53.94,106.563961352657
+SEE916662059105,Stadtwerke Rostock Aktiengesellschaft,GuD-Block 1,18069,Mecklenburg-Vorpommern,50Hertz,postcode,OCGT,market,31.32,105.65392720306512
+SEE942226311273,Stadtwerke Rostock Aktiengesellschaft,GuD-Block 2,18069,Mecklenburg-Vorpommern,50Hertz,postcode,OCGT,market,31.32,105.65392720306512
+SEE908746529123,Stadtwerke Rostock Aktiengesellschaft,GuD-Block 3,18069,Mecklenburg-Vorpommern,50Hertz,postcode,OCGT,market,31.32,105.65392720306512
+SEE998644964959,TEAG Thüringer Energie AG,Gasturbine 1 Jena,07745,Thüringen,50Hertz,postcode,CCGT,market,33.93,106.15392720306512
+SEE994538470544,TEAG Thüringer Energie AG,Gasturbine 2 Jena,07745,Thüringen,50Hertz,postcode,CCGT,market,33.93,106.15392720306512
+SEE959025997980,TEAG Thüringer Energie AG,Gasturbine 3 Jena,07745,Thüringen,50Hertz,postcode,CCGT,market,33.93,106.15392720306512
+SEE991087959599,TEAG Thüringer Energie AG,Dampfturbine 1 Jena,07745,Thüringen,50Hertz,postcode,CCGT,market,21.75,106.15392720306512
+SEE963454497492,TEAG Thüringer Energie AG,Dampfturbine 2 Jena,07745,Thüringen,50Hertz,postcode,CCGT,market,33.93,106.15392720306512
+SEE965768299069,Heizkraftwerk Halle-Trotha GmbH,Heizkraftwerk Halle-Trotha - Gasturbine,06118,Sachsen-Anhalt,50Hertz,postcode,OCGT,market,47.704303710000005,105.05590476190474
+SEE900403199748,Heizkraftwerk Halle-Trotha GmbH,Heizkraftwerk Halle-Trotha - Dampfturbine,06118,Sachsen-Anhalt,50Hertz,postcode,CCGT,market,10.57786629,105.55590476190474
+SEE944122961347,BASF SE,GuD Süd GT1,67063,Rheinland-Pfalz,Amprion,postcode,OCGT,market,150.51,104.75944919278253
+SEE943309807898,BASF SE,GuD Süd DT,67063,Rheinland-Pfalz,Amprion,postcode,Other,market,60.775,210.74529914529916
+SEE923421872301,BASF SE,GuD Süd GT2,67063,Rheinland-Pfalz,Amprion,postcode,OCGT,market,143.985,104.75944919278253
+SEE975464070619,Neubrandenburger Stadtwerke GmbH,GT1,17034,Mecklenburg-Vorpommern,50Hertz,postcode,OCGT,market,20.67207,104.75944919278253
+SEE932265704129,Neubrandenburger Stadtwerke GmbH,GT2,17034,Mecklenburg-Vorpommern,50Hertz,postcode,OCGT,market,20.11875,104.75944919278253
+SEE964935453853,Neubrandenburger Stadtwerke GmbH,DT,17034,Mecklenburg-Vorpommern,50Hertz,postcode,CCGT,market,23.01933,105.25944919278253
+SEE961660070034,RheinEnergie AG,Block 4 Merkenich RheinEnergie,50769,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,13.485,104.57424528301884
+SEE978207781308,RheinEnergie AG,GuD Merkenich RheinEnergie,50769,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,94.134,104.57424528301884
+SEE972356296461,Cerdia Produktions GmbH,Gasturbine,79108,Baden-Württemberg,TransnetBW,postcode,OCGT,market,33.49326,103.880131826742
+SEE903153060207,Cerdia Produktions GmbH,Dampfturbine9,79108,Baden-Württemberg,TransnetBW,postcode,CCGT,market,15.95493,104.380131826742
+SEE959858570855,InfraLeuna GmbH,GT4,06237,Sachsen-Anhalt,50Hertz,postcode,CCGT,market,33.408,104.380131826742
+SEE928580946900,Konsortium Energieversorgung Opel beschränkt haftende oHG,GuD-Heizkraftwerk M120,65428,Hessen,Amprion,postcode,OCGT,market,89.61,103.0155929038282
+SEE915645322953,SWE Energie GmbH,GT 1,99087,Thüringen,50Hertz,postcode,OCGT,market,20.01,102.16546296296296
+SEE996548424685,ArcelorMittal Eisenhüttenstadt GmbH,IKW Block 4,15890,Brandenburg,50Hertz,postcode,Other,market,29.495,205.50166666666664
+SEE915966254872,thyssenkrupp Steel Europe AG,Hamborn 5,47166,Nordrhein-Westfalen,Amprion,postcode,Other,market,191.25,205.50166666666664
+SEE924373150776,SWE Energie GmbH,GT 2,99087,Thüringen,50Hertz,postcode,OCGT,market,20.01,102.16546296296296
+SEE934669010578,envia THERM GmbH,Bitterfeld GuD,06749,Sachsen-Anhalt,50Hertz,postcode,OCGT,market,93.96,102.16546296296296
+SEE957083466325,Stadtwerke Düsseldorf AG,SWD KWL AGuD,40221,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,87.0,102.16546296296296
+SEE991220769276,RWE Generation SE,Dormagen DT,41540,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,168.78,102.66546296296296
+SEE914857304191,RWE Generation SE,Dormagen GT1,41540,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,160.08,102.66546296296296
+SEE908089235248,RWE Generation SE,Dormagen GT2,41540,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,160.08,102.66546296296296
+SEE947816911833,Wacker Chemie,Gasturbinenanlage 12,84489,Bayern,TenneT_South,postcode,CCGT,market,119.19,101.82938475665748
+SEE999585452499,enercity AG,HKW Linden GT1,30449,Niedersachsen,TenneT_North,postcode,OCGT,market,71.34,100.3260909090909
+SEE965551192713,enercity AG,HKW Linden GT3,30449,Niedersachsen,TenneT_North,postcode,OCGT,market,60.9,100.3260909090909
+SEE983959934148,enercity AG,HKW Linden DT,30449,Niedersachsen,TenneT_North,postcode,CCGT,market,67.86,100.8260909090909
+SEE980327120226,SWM Services GmbH,SWM HKW Sued GuD2 GT61,81371,Bayern,TenneT_South,postcode,OCGT,market,127.281,98.90206093189964
+SEE976219797843,SWM Services GmbH,SWM HKW Sued GuD2 GT62,81371,Bayern,TenneT_South,postcode,OCGT,market,127.281,98.90206093189964
+SEE996720450723,SWM Services GmbH,SWM HKW Sued GuD2 DT60,81371,Bayern,TenneT_South,postcode,CCGT,market,111.012,99.40206093189964
+SEE916495905242,Stadtwerke Duisburg AG,HKW III  Block B,47249,Nordrhein-Westfalen,Amprion,postcode,Other,market,71.39999999999999,197.3216
+SEE953872640426,Stadtwerke Münster GmbH,Dampfturbine,48155,Nordrhein-Westfalen,Amprion,postcode,Other,market,29.92,197.3216
+SEE923769915258,N-ERGIE Kraftwerke GmbH,HKW Sandreuth (GT1),90441,Bayern,TenneT_South,postcode,OCGT,market,46.11,98.11884444444443
+SEE912764206645,Erlanger Stadtwerke AG,HKW - GuD1,91052,Bayern,TenneT_South,postcode,OCGT,market,10.79235,98.11884444444443
+SEE942019110397,N-ERGIE Kraftwerke GmbH,HKW Sandreuth (GT2),90441,Bayern,TenneT_South,postcode,OCGT,market,46.11,98.11884444444443
+SEE915885358156,Stadtwerke Duisburg AG,HKW III  Block B,47249,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,65.424,98.61884444444443
+SEE922855765289,Stadtwerke Duisburg AG,HKW III  Block B,47249,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,65.424,98.61884444444443
+SEE991633857065,Stadtwerke Münster GmbH,GUD-1-1 (GT1),48155,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,26.97,98.61884444444443
+SEE924909675933,Stadtwerke Münster GmbH,GUD-1-2 (GT2),48155,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,26.97,98.61884444444443
+SEE960352714492,WSW Energie & Wasser AG,GT11,42275,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,24.012,98.61884444444443
+SEE978399772948,WSW Energie & Wasser AG,GT12,42275,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,24.012,98.61884444444443
+SEE968471468838,WSW Energie & Wasser AG,DT23,42275,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,25.404,98.61884444444443
+SEE975188536989,Energie SaarLorLux AG,HKW-Römerbrücke GuD-Anlage,66121,Saarland,Amprion,postcode,CCGT,market,34.8,98.61884444444443
+SEE976880282228,N-ERGIE Kraftwerke GmbH,HKW Sandreuth (DT2),90441,Bayern,TenneT_South,postcode,CCGT,market,34.365,98.61884444444443
+SEE949895584069,N-ERGIE Kraftwerke GmbH,HKW Sandreuth (DT3),90441,Bayern,TenneT_South,postcode,CCGT,market,33.733380000000004,98.61884444444443
+SEE916609233650,RheinEnergie AG,DT Niehl 2 RheinEnergie,50735,Nordrhein-Westfalen,Amprion,postcode,Other,market,124.95,191.3981034482759
+SEE938158660541,Mitsubishi HiTec Paper Europe GmbH,Gasturbine 1 - GuD MPE,33699,Nordrhein-Westfalen,TenneT_North,postcode,OCGT,market,12.2235,98.11884444444443
+SEE905192478234,Knapsack Power GmbH & Co. KG,Knapsack I - Gasturbine GT12,50354,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,267.96,96.58941382327208
+SEE987970110314,Trianel Gaskraftwerk Hamm,Trianel Gaskraftwerk Hamm Block 10,59071,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,387.15,95.67824956672445
+SEE900628853036,Trianel Gaskraftwerk Hamm,Trianel Gaskraftwerk Hamm Block 20,59071,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,387.15,95.67824956672445
+SEE909927513559,Kraftwerke Mainz-Wiesbaden AG,KW3 GT31,55120,Rheinland-Pfalz,Amprion,postcode,CCGT,market,253.431,95.68853448275864
+SEE996285049943,Kraftwerke Mainz-Wiesbaden AG,KW3 DT32,55120,Rheinland-Pfalz,Amprion,postcode,CCGT,market,121.539,95.68853448275864
+SEE984335626152,RheinEnergie AG,GT Niehl 2 RheinEnergie,50735,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,231.42,95.68853448275864
+SEE913896693631,Hamburger Energiewerke GmbH,Tiefstack GuD GT41,22113,Hamburg,50Hertz,postcode,CCGT,market,43.5,95.6074074074074
+SEE925720506642,K+S Minerals and Agriculture GmbH,Kraftwerk WI GT,36266,Hessen,TenneT_South,postcode,CCGT,market,14.616,95.6074074074074
+SEE979861364876,K+S Minerals and Agriculture GmbH,Kraftwerk WI DT 2.1,36266,Hessen,TenneT_South,postcode,CCGT,market,45.849,95.6074074074074
+SEE993412996354,K+S Minerals and Agriculture GmbH,Kraftwerk WI DT3,36266,Hessen,TenneT_South,postcode,CCGT,market,10.5009,95.6074074074074
+SEE975193004329,K+S Minerals and Agriculture GmbH,Kraftwerk WI DT4,36266,Hessen,TenneT_South,postcode,CCGT,market,24.36,95.6074074074074
+SEE999106955379,Hamburger Energiewerke GmbH,Tiefstack GuD GT42,22113,Hamburg,50Hertz,postcode,CCGT,market,43.5,95.6074074074074
+SEE983138549866,ArcelorMittal Eisenhüttenstadt GmbH,IKW Block 7,15890,Brandenburg,50Hertz,postcode,Other,market,45.815,189.77076923076925
+SEE922395631839,Salzgitter Flachstahl GmbH,Block1,38239,Niedersachsen,TenneT_North,postcode,Other,market,82.45,189.77076923076925
+SEE976320012538,Salzgitter Flachstahl GmbH,Block2,38239,Niedersachsen,TenneT_North,postcode,Other,market,82.45,189.77076923076925
+SEE913203719740,AG der Dillinger Hüttenwerke,GKW,66763,Saarland,Amprion,postcode,Other,market,75.93645000000001,189.77076923076925
+SEE973101826070,Kraftwerk Plattling GmbH,Kraftwerk Plattling GT,94447,Bayern,TenneT_South,postcode,OCGT,market,67.99659,94.38350427350429
+SEE931001040675,Kraftwerk Plattling GmbH,KW Plattling DT,94447,Bayern,TenneT_South,postcode,OCGT,market,33.99786,94.38350427350429
+SEE923244371197,Stadtwerke Leipzig GmbH,Heizkraftwerk Leipzig Nord GT81,04105,Sachsen,50Hertz,postcode,OCGT,market,55.2798,94.38350427350429
+SEE936196276359,Stadtwerke Leipzig GmbH,Heizkraftwerk Leipzig Nord GT82,04105,Sachsen,50Hertz,postcode,OCGT,market,56.204609999999995,94.38350427350429
+SEE967916097817,KRONOS TITAN GmbH,KRONOS TITAN Nordenham GuD,26954,Niedersachsen,TenneT_North,postcode,OCGT,market,14.903099999999998,94.38350427350429
+SEE917096062495,ExxonMobil Production Deutschland GmbH,KWK Anlage Großenkneten,26197,Niedersachsen,TenneT_North,postcode,CCGT,market,26.2392,94.88350427350429
+SEE904662075126,Sachsenmilch Leppersdorf GmbH,7712MKA10-GT2,01454,Sachsen,50Hertz,postcode,CCGT,market,12.94995,94.88350427350429
+SEE989200392347,Sachsenmilch Leppersdorf GmbH,7711MKA10-GT1,01454,Sachsen,50Hertz,postcode,CCGT,market,12.94995,94.88350427350429
+SEE920992144554,Braunschweiger Versorgungs-AG & Co. KG,HKW Mitte GuD BMHKW,38114,Niedersachsen,TenneT_North,postcode,CCGT,market,85.347,94.88350427350429
+SEE991324265957,Smurfit Westrock Zülpich Paper GmbH,DT06,53909,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,12.51321,94.88350427350429
+SEE970806189455,Volkswagen Sachsen GmbH,BHKW-G66-KWK-groß,08058,Sachsen,50Hertz,postcode,CCGT,market,11.08989,94.88350427350429
+SEE950895373805,Energie SaarLorLux AG,Dampfturbinenanlage DT3,66121,Saarland,Amprion,postcode,CCGT,market,29.58,94.88350427350429
+SEE965067693100,DK Recycling und Roheisen GmbH,Kraftwerk DK,47053,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,18.1395,94.88350427350429
+SEE942982288260,Mark-E Aktiengesellschaft,Cuno Heizkraftwerk Herdecke H6,58313,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,362.79,93.5921186440678
+SEE911671792326,RWE Generation SE,Emsland D GT1,49808,Niedersachsen,Amprion,postcode,OCGT,market,255.345,93.27930743243245
+SEE929022761297,RWE Generation SE,Emsland D GT2,49808,Niedersachsen,Amprion,postcode,OCGT,market,255.345,93.27930743243245
+SEE903983424590,Statkraft Markets GmbH,Kraftwerk Knapsack II,50354,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,374.1,93.77930743243245
+SEE979958390276,RWE Generation SE,Emsland D DT,49808,Niedersachsen,Amprion,postcode,CCGT,market,295.8,93.77930743243245
+SEE915883553447,Gemeinschaftskraftwerk Irsching GmbH,Irsching 5 DT,85088,Bayern,TenneT_South,postcode,OCGT,market,245.34,92.50644891122278
+SEE973737205324,Gemeinschaftskraftwerk Irsching GmbH,Irsching 5 GT1,85088,Bayern,TenneT_South,postcode,OCGT,market,245.34,92.50644891122278
+SEE924780675428,Gemeinschaftskraftwerk Irsching GmbH,Irsching 5 GT2,85088,Bayern,TenneT_South,postcode,OCGT,market,245.34,92.50644891122278
+SEE915604855232,Sustainable Energy Aschaffenburg GmbH,GuD-Anlage (Gasturbine),63741,Bayern,Amprion,postcode,OCGT,market,27.45024,92.27710944026732
+SEE970688261195,Dow Deutschland Anlagengesellschaft mbH,01 Std ST1,21683,Niedersachsen,TenneT_North,postcode,Other,market,11.9,182.77925925925925
+SEE954183997452,Dow Deutschland Anlagengesellschaft mbH,01 Std ST2,21683,Niedersachsen,TenneT_North,postcode,Other,market,11.05,182.77925925925925
+SEE982064018118,Moritz J. Weig GmbH & Co. KG,Gasturbine 2,56727,Rheinland-Pfalz,Amprion,postcode,CCGT,market,12.615,92.77710944026732
+SEE937536026146,BEW Berliner Energie und Wärme AG,GuD Marzahn Gasturbine,12681,Berlin,50Hertz,postcode,OCGT,market,164.865,92.04891666666666
+SEE930982693153,Knapsack Power GmbH & Co. KG,Knapsack I - Gasturbine  GT11,50354,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,267.96,92.04891666666666
+SEE959576281422,Knapsack Power GmbH & Co. KG,Knapsack I - Dampfturbine - DT 10,50354,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,243.6,92.04891666666666
+SEE948129095272,Uniper Kraftwerke GmbH,Irsching 4,85088,Bayern,TenneT_South,postcode,CCGT,market,501.12,91.94594370860928
+SEE986097297199,Qemetica Energy Deutschland,QED_GuD_Staßfurt,39418,Sachsen-Anhalt,50Hertz,postcode,CCGT,market,87.0,91.42485596707816
+SEE920864082298,Dow Deutschland Anlagengesellschaft mbH,01 Std GT1,21683,Niedersachsen,TenneT_North,postcode,CCGT,market,39.12825,91.42485596707816
+SEE926897163430,Dow Deutschland Anlagengesellschaft mbH,01 Std GT2,21683,Niedersachsen,TenneT_North,postcode,CCGT,market,39.12825,91.42485596707816
+SEE964077382691,Dow Deutschland Anlagengesellschaft mbH,01 Std GT3,21683,Niedersachsen,TenneT_North,postcode,CCGT,market,39.12825,91.42485596707816
+SEE989202977269,Gemeinschaftskraftwerk Bremen GmbH & Co. KG,GUD Mibü,28237,Bremen,TenneT_North,postcode,OCGT,market,386.715,90.26364379084968
+SEE975361659900,Stadtwerke Düsseldorf AG,SWD KWL GuD F,40221,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,517.65,90.26364379084968
+SEE966920434281,Stadtwerke Flensburg,Gasturbine 12,24939,Schleswig-Holstein,TenneT_North,postcode,CCGT,market,43.587,90.76364379084968
+SEE999539592561,Stadtwerke Flensburg,Dampfturbine 12,24939,Schleswig-Holstein,TenneT_North,postcode,CCGT,market,23.664,90.76364379084968
+SEE921877855527,Solvay GmbH,Gasturbine 01 Industriekraftwerk,06406,Sachsen-Anhalt,50Hertz,postcode,OCGT,market,50.895,87.71325396825397
+SEE988178455061,Solvay GmbH,Gasturbine 02 Industriekraftwerk,06406,Sachsen-Anhalt,50Hertz,postcode,OCGT,market,55.245,87.71325396825397
+SEE951684578067,Mitsubishi HiTec Paper Europe GmbH,Gasturbine 2 - GuD MPE,33699,Nordrhein-Westfalen,TenneT_North,postcode,OCGT,market,13.2675,87.71325396825397
+SEE919939073064,Volkswagen AG,GT 31 GuD Süd Wolfsburg,38440,Niedersachsen,TenneT_North,postcode,OCGT,market,42.978,87.71325396825397
+SEE984196895179,Volkswagen AG,GT32 GuD Süd Wolfsburg,38440,Niedersachsen,TenneT_North,postcode,OCGT,market,42.978,87.71325396825397
+SEE927419839802,Energie- und Wasserversorgung Bonn/Rhein-Sieg GmbH,"Heizkraftwerk Bonn-Nord, Gasturbine 2 der GuD-Anlage",53115,Nordrhein-Westfalen,Amprion,postcode,OCGT,market,34.09182,87.71325396825397
+SEE965660903200,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat I,01277,Sachsen,50Hertz,postcode,CCGT,market,10.005,88.21325396825397
+SEE985036646654,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat II,01277,Sachsen,50Hertz,postcode,CCGT,market,10.005,88.21325396825397
+SEE930647914081,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat III,01277,Sachsen,50Hertz,postcode,CCGT,market,10.005,88.21325396825397
+SEE962395118756,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat IV,01277,Sachsen,50Hertz,postcode,CCGT,market,10.005,88.21325396825397
+SEE924562445072,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat V,01277,Sachsen,50Hertz,postcode,CCGT,market,10.005,88.21325396825397
+SEE963438570067,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat VI,01277,Sachsen,50Hertz,postcode,CCGT,market,10.005,88.21325396825397
+SEE939899660715,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat VII,01277,Sachsen,50Hertz,postcode,CCGT,market,10.005,88.21325396825397
+SEE923793340132,DREWAG - Stadtwerke Dresden GmbH,Gasmotoren-Heizkraftwerk Dresden-Reick - Aggregat VIII,01277,Sachsen,50Hertz,postcode,CCGT,market,10.005,88.21325396825397
+SEE944044057432,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Nord, Motor 1",09114,Sachsen,50Hertz,postcode,CCGT,market,10.90806,88.21325396825397
+SEE936761155751,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Süd, Motor 1",09125,Sachsen,50Hertz,postcode,CCGT,market,11.076318,88.21325396825397
+SEE928331694449,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Nord, Motor 2",09114,Sachsen,50Hertz,postcode,CCGT,market,10.90806,88.21325396825397
+SEE909466066615,eins energie in sachsen GmbH & Co. KG,Motor-Heizkraftwerk Chemnitz-Nord. Motor 3,09114,Sachsen,50Hertz,postcode,CCGT,market,10.90806,88.21325396825397
+SEE946709181179,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Nord, Motor 4",09114,Sachsen,50Hertz,postcode,CCGT,market,10.90806,88.21325396825397
+SEE972779194474,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Nord, Motor 5",09114,Sachsen,50Hertz,postcode,CCGT,market,10.90806,88.21325396825397
+SEE974236609859,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Nord, Motor 6",09114,Sachsen,50Hertz,postcode,CCGT,market,10.90806,88.21325396825397
+SEE955076814825,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Nord, Motor 7",09114,Sachsen,50Hertz,postcode,CCGT,market,10.90806,88.21325396825397
+SEE912224455828,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Süd, Motor 2",09125,Sachsen,50Hertz,postcode,CCGT,market,11.076318,88.21325396825397
+SEE901205245022,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Süd, Motor 3",09125,Sachsen,50Hertz,postcode,CCGT,market,11.076318,88.21325396825397
+SEE917303295586,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Süd, Motor 4",09125,Sachsen,50Hertz,postcode,CCGT,market,11.076318,88.21325396825397
+SEE944148486770,ORION Engineered Carbons GmbH,Generator 4,50997,Nordrhein-Westfalen,Amprion,postcode,Other,market,18.7,176.28714285714287
+SEE957163765348,ORION Engineered Carbons GmbH,Generator 3,50997,Nordrhein-Westfalen,Amprion,postcode,Other,market,11.39,176.28714285714287
+SEE903779951637,eins energie in sachsen GmbH & Co. KG,"Motor-Heizkraftwerk Chemnitz-Süd, Motor 5",09125,Sachsen,50Hertz,postcode,CCGT,market,11.076318,88.21325396825397
+SEE988601422752,TEAG Thüringer Energie AG,Gasmotor 1 Jena,07745,Thüringen,50Hertz,postcode,CCGT,market,10.59225,88.21325396825397
+SEE936473203580,TEAG Thüringer Energie AG,Gasmotor 2 Jena,07745,Thüringen,50Hertz,postcode,CCGT,market,10.59225,88.21325396825397
+SEE912583238223,TEAG Thüringer Energie AG,Gasmotor 3 Jena,07745,Thüringen,50Hertz,postcode,CCGT,market,10.59225,88.21325396825397
+SEE969004747543,TEAG Thüringer Energie AG,Gasmotor 4 Jena,07745,Thüringen,50Hertz,postcode,CCGT,market,10.59225,88.21325396825397
+SEE951160693116,TEAG Thüringer Energie AG,Gasmotor 5 Jena,07745,Thüringen,50Hertz,postcode,CCGT,market,10.59225,88.21325396825397
+SEE911129038174,Stadtwerke Cottbus GmbH,BHKW-Anlage,03052,Brandenburg,50Hertz,postcode,CCGT,market,46.52847,88.21325396825397
+SEE927282130440,Energie SaarLorLux AG,Gasmotorenkraftwerk Römerbrücke,66121,Saarland,Amprion,postcode,CCGT,market,45.67152,88.21325396825397
+SEE909553236495,Arla Foods Deutschland GmbH,Turbine Pronsfeld,54597,Rheinland-Pfalz,Amprion,postcode,CCGT,market,10.66185,88.21325396825397
+SEE909438607068,Infraserv GmbH & Co. Höchst KG,IPH Strom VT3,65929,Hessen,TenneT_South,postcode,CCGT,market,11.223,88.21325396825397
+SEE905366486355,Infraserv GmbH & Co. Höchst KG,IPH Strom VT4,65929,Hessen,TenneT_South,postcode,CCGT,market,23.316,88.21325396825397
+SEE913088869400,Städtische Werke Energie + Wärme GmbH,Kombi-HKW GT1,34134,Hessen,TenneT_South,postcode,CCGT,market,13.3023,88.21325396825397
+SEE999756197518,Moritz J. Weig GmbH & Co. KG,Dampfturbine 2,56727,Rheinland-Pfalz,Amprion,postcode,CCGT,market,15.399,88.21325396825397
+SEE949216632202,Stadtwerke Flensburg,Dampfturbine 13,24939,Schleswig-Holstein,TenneT_North,postcode,CCGT,market,33.234,88.21325396825397
+SEE936668903264,Fernwärme Ulm GmbH,BHKW1,89077,Baden-Württemberg,TransnetBW,postcode,CCGT,market,17.87241,88.21325396825397
+SEE915851127786,STAWAG – Stadt- und Städteregionswerke Aachen AG,BHKW Schwarzer Weg,52070,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,18.70935,88.21325396825397
+SEE908964165929,SWE Energie GmbH,T-DT,99087,Thüringen,50Hertz,postcode,CCGT,market,9.135,88.21325396825397
+SEE915666168653,EEW Energy from Waste Saarbrücken GmbH,MHKW  Pirmasens Verbrennung II,66954,Rheinland-Pfalz,Amprion,postcode,Waste,market,13.939999999999998,1.0
+SEE959496642280,AVA Velsen GmbH,AVA Velsen GmbH,66127,Saarland,Amprion,postcode,Waste,market,13.6,1.0
+SEE917925869486,Nordland Papier GmbH,Nordland GuD-Anlage HD-DTS,26892,Niedersachsen,TenneT_North,postcode,CCGT,market,19.6707,88.21325396825397
+SEE971304457053,Erlanger Stadtwerke AG,HKW -  K6 DT2,91052,Bayern,TenneT_South,postcode,CCGT,market,14.19579,88.21325396825397
+SEE994351082467,Evonik Operations GmbH,"Kraftwerk VI, Block 61, DT610",45772,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,31.059,88.21325396825397
+SEE970820981745,Evonik Operations GmbH,"Kraftwerk VI, Block 62, DT620",45772,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,31.3026,88.21325396825397
+SEE920801236685,Evonik Operations GmbH,"Kraftwerk VII, Block 71, DT710",45772,Nordrhein-Westfalen,Amprion,postcode,CCGT,market,31.520099999999996,88.21325396825397
+SEE969775213346,Shell Deutschland GmbH,"Shell Energy and Chemicals Park, Kraftwerk Godorf",50997,Nordrhein-Westfalen,Amprion,postcode,Oil,market,78.2,304.4421052631579
+SEE954086855965,PCK Raffinerie GmbH,1MKA,16303,Brandenburg,50Hertz,postcode,Oil,market,90.1,302.22257053291537
+SEE995943794058,PCK Raffinerie GmbH,2MKA,16303,Brandenburg,50Hertz,postcode,Oil,market,90.1,302.22257053291537
+SEE911613995433,EnBW Energie Baden-Württemberg AG,Kraftwerk Walheim GTD,74399,Baden-Württemberg,TransnetBW,postcode,Oil,market,115.6,349.7840290381125
+SEE905588844841,Sustainable Energy Aschaffenburg GmbH,GuD-Anlage (Dampfturbine),63741,Bayern,Amprion,postcode,Other,market,13.77,277.07725
+SEE973601397087,Hamburger Energiewerke GmbH,Tiefstack GuD DT40,22113,Hamburg,50Hertz,postcode,Other,market,22.95,277.07725
+SEE987709592503,thyssenkrupp Steel Europe AG,ET HO 2,47166,Nordrhein-Westfalen,Amprion,postcode,Other,market,15.3,277.07725
+SEE965350369514,thyssenkrupp Steel Europe AG,ET HO 1,47166,Nordrhein-Westfalen,Amprion,postcode,Other,market,13.6,277.07725
+,Nicht-EEG-Anlagen < 10 MW,,,,unlocated,unlocated,OCGT,market,5366.16,155.32019774011297
+,Nicht-EEG-Anlagen < 10 MW,,,,unlocated,unlocated,Oil,market,3403.3983,309.3101604278075
+,Nicht-EEG-Anlagen < 10 MW,,,,unlocated,unlocated,Other,market,375.30135,316.5168571428572
+,Nicht-EEG-Anlagen < 10 MW,,,,unlocated,unlocated,Waste,market,230.4503,1.0
+,Nicht-EEG-Anlagen < 10 MW,,,,unlocated,unlocated,Lignite,market,61.91094,84.4590425531915
+SEE944503176377,EnBW Energie Baden-Württemberg AG,Heizkraftwerk  Altbach/Deizisau HKW 1,73776,Baden-Württemberg,TransnetBW,postcode,Coal,grid_reserve,433.0,86.84054945054945
+SEE930596800480,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Ahrensfelde GT A,16356,Brandenburg,50Hertz,postcode,CCGT,capacity_reserve,37.104,177.72370967741935
+SEE929797382345,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Ahrensfelde GT B,16356,Brandenburg,50Hertz,postcode,CCGT,capacity_reserve,37.104,177.72370967741935
+SEE988046628214,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Ahrensfelde GT C,16356,Brandenburg,50Hertz,postcode,CCGT,capacity_reserve,37.104,177.72370967741935
+SEE923527691592,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Ahrensfelde GT D,16356,Brandenburg,50Hertz,postcode,CCGT,capacity_reserve,37.104,177.72370967741935
+SEE992841152355,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Thyrow GT A,15806,Brandenburg,50Hertz,postcode,OCGT,capacity_reserve,37.104,154.28100448933782
+SEE957496380690,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Thyrow GT B,15806,Brandenburg,50Hertz,postcode,OCGT,capacity_reserve,37.104,164.07268656716417
+SEE980421575656,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Thyrow GT C,15806,Brandenburg,50Hertz,postcode,OCGT,capacity_reserve,37.104,164.07268656716417
+SEE989393516094,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Thyrow GT D,15806,Brandenburg,50Hertz,postcode,OCGT,capacity_reserve,37.104,164.07268656716417
+SEE983877705974,Lausitz Energie Kraftwerke AG,Gasturbinenkraftwerk Thyrow GT E,15806,Brandenburg,50Hertz,postcode,OCGT,capacity_reserve,38.34,164.07268656716417
+SEE964242179781,RWE Generation SE,Gersteinwerk K,59368,Nordrhein-Westfalen,Amprion,postcode,OCGT,capacity_reserve,112.0,162.43424940898345
+SEE950589701143,Statkraft Markets GmbH,Gaskraftwerk Emden - Gasturbine,26725,Niedersachsen,TenneT_North,postcode,OCGT,capacity_reserve,52.0,131.06988095238094
+SEE923304040681,RWE Generation SE,Gersteinwerk F GT (F1),59368,Nordrhein-Westfalen,Amprion,postcode,OCGT,capacity_reserve,55.0,131.06988095238094
+SEE932787342328,RWE Generation SE,Gersteinwerk G GT (G1),59368,Nordrhein-Westfalen,Amprion,postcode,OCGT,capacity_reserve,55.0,131.06988095238094
+SEE942237774470,RWE Generation SE,Gersteinwerk F DT (F2),59368,Nordrhein-Westfalen,Amprion,postcode,CCGT,capacity_reserve,355.0,131.56988095238094
+SEE908672656115,RWE Generation SE,Gersteinwerk G DT (G2),59368,Nordrhein-Westfalen,Amprion,postcode,CCGT,capacity_reserve,355.0,131.56988095238094
+SEE976333173899,Statkraft Markets GmbH,Gaskraftwerk Landesbergen - Gasturbine,31628,Niedersachsen,TenneT_North,postcode,OCGT,capacity_reserve,56.0,128.04500000000002
+SEE994391041424,EnBW Energie Baden-Württemberg AG,Kraftwerk Marbach MAR 3 GT (solo),71672,Baden-Württemberg,TransnetBW,postcode,Oil,grid_reserve,85.0,346.958595859586
+SEE975507584615,Grosskraftwerk Mannheim,GKM Block 8,68199,Baden-Württemberg,Amprion,postcode,Coal,grid_reserve,435.0,96.81153374233128
+SEE945908806647,STEAG Power GmbH,Herne 4,44653,Nordrhein-Westfalen,Amprion,postcode,Coal,grid_reserve,435.0,98.602375
+SEE958847865460,Onyx Kraftwerk Zolling GmbH &Co. KGaA,Kraftwerk Zolling,85406,Bayern,TenneT_South,postcode,Coal,grid_reserve,472.0,87.31314917127072
+SEE980016033738,EnBW Energie Baden-Württemberg AG,Rheinhafen-Dampfkraftwerk RDK 7,76189,Baden-Württemberg,TransnetBW,postcode,Coal,grid_reserve,517.0,90.26217142857142
+SEE929161243203,Uniper Kraftwerke GmbH,Staudinger 5,63538,Hessen,TenneT_South,postcode,Coal,grid_reserve,522.0,97.4011111111111
+SEE943427876363,EnBW Energie Baden-Württemberg AG,Kraftwerk Rostock Block A,18147,Mecklenburg-Vorpommern,50Hertz,postcode,Coal,market,411.2000000000001,91.39479166666668
+SEE906326984744,STEAG Power GmbH,Weiher 3,66287,Saarland,Amprion,postcode,Coal,grid_reserve,655.6,107.9327397260274
+SEE930673793902,STEAG Power GmbH,Bergkamen A,59192,Nordrhein-Westfalen,Amprion,postcode,Coal,grid_reserve,720.0,104.40185430463576
+SEE969670581717,Kraftwerke Mainz-Wiesbaden AG,KW2 DT27,55120,Rheinland-Pfalz,Amprion,postcode,CCGT,grid_reserve,250.0,125.65761363636364
+SEE963398776042,ENTEGA AG,GT11,64293,Hessen,Amprion,postcode,OCGT,grid_reserve,46.5,133.01872885451908
+SEE996136363488,ENTEGA AG,GT12,64293,Hessen,Amprion,postcode,OCGT,grid_reserve,46.5,133.01872885451908
+SEE968136280119,EnBW Energie Baden-Württemberg AG,Rheinhafen- Dampfkraftwerk  RDK 4S DT,76189,Baden-Württemberg,TransnetBW,postcode,CCGT,grid_reserve,114.0,104.380131826742
+SEE934927915690,EnBW Energie Baden-Württemberg AG,Rheinhafen- Dampfkraftwerk RDK 4S GT,76189,Baden-Württemberg,TransnetBW,postcode,CCGT,grid_reserve,239.0,104.380131826742
+SEE988182827533,Uniper Kraftwerke GmbH,Staudinger 4,63538,Hessen,TenneT_South,postcode,CCGT,grid_reserve,580.0,153.3747567417292
+SEE931986160672,UPM GmbH,UPM Schongau DKW T5,86956,Bayern,Amprion,postcode,CCGT,grid_reserve,32.0,164.86528110047846
+SEE917211801770,UPM GmbH,UPM Schongau DKW T4,86956,Bayern,Amprion,postcode,CCGT,grid_reserve,32.0,164.86528110047846
+SEE983645175053,Uniper Kraftwerke GmbH,Ingolstadt 4,85098,Bayern,TenneT_South,postcode,Oil,grid_reserve,365.0,324.5353535353536
+SEE950675787617,Uniper Kraftwerke GmbH,Ingolstadt 3,85098,Bayern,TenneT_South,postcode,Oil,grid_reserve,355.0,325.5370109766394
+SEE954971534470,STEAG Power GmbH,Bexbach,66450,Saarland,Amprion,postcode,Coal,grid_reserve,726.0,103.05411764705882
+SEE918143230942,STEAG Power GmbH,Walsum 10,47179,Nordrhein-Westfalen,Amprion,postcode,Coal,market,580.0,87.791
+SEE970425279599,Onyx Kraftwerk Wilhelmshaven GmbH & Co. KG,Kraftwerk Wilhelmshaven Onyx,26386,Niedersachsen,TenneT_North,postcode,Coal,market,580.8000000000001,85.4534054054054
+SEE961029163353,Trianel Kohlekraftwerk Lünen GmbH & Co KG,Trianel Kohlekraftwerk Lünen,44536,Nordrhein-Westfalen,Amprion,postcode,Coal,market,596.8000000000001,86.00282916213276
+SEE948609940009,EnBW Energie Baden-Württemberg AG,Heizkraftwerk Heilbronn HLB 7,74076,Baden-Württemberg,TransnetBW,postcode,Coal,market,622.4000000000001,88.27418994413408
+SEE988477355802,Grosskraftwerk Mannheim,GKM Block 9,68199,Baden-Württemberg,Amprion,postcode,Coal,market,694.4000000000001,85.18135775862069
+SEE980331579218,EnBW Energie Baden-Württemberg AG,Rheinhafen-Dampfkraftwerk RDK 8,76189,Baden-Württemberg,TransnetBW,postcode,Coal,market,667.2,85.91076086956521
+SEE913516809497,Uniper Kraftwerke GmbH,Datteln 4,45711,Nordrhein-Westfalen,Amprion,postcode,Coal,market,841.6,87.791

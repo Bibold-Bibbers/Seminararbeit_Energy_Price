@@ -1,0 +1,13 @@
+series,north_share,north,south,basis
+load,0.4462,65866774259.5,81736249575.4,population x LAK consumption per head
+wind_onshore,0.8274,22912.7,4781.1,MaStR wind_onshore capacity [MW]
+wind_offshore,1.0,7386.9,0.0,MaStR wind_offshore capacity [MW]
+solar,0.3271,13715.2,28214.7,MaStR solar capacity [MW]
+biomass,0.5795,2332.7,1692.7,MaStR biomass capacity [MW]
+hydro,0.0289,88.9,2984.1,MaStR hydro capacity [MW]
+other_renewable,0.5795,2332.7,1692.7,MaStR biomass capacity [MW]
+gas,0.2825,2117.0,5378.0,EWI market + grid reserve capacity [MW] (CCGT/OCGT)
+hard_coal,0.4774,1055.0,1155.1,EWI market + grid reserve capacity [MW] (Coal)
+lignite,0.0,0.0,46.6,EWI market + grid reserve capacity [MW] (Lignite)
+other_conventional,0.4641,1051.3,1214.1,EWI market + grid reserve capacity [MW] (Oil/Other/Waste)
+pumped_storage,0.0832,319.1,3515.3,MaStR pumped-storage capacity [MW]

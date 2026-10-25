@@ -1,0 +1,8 @@
+from,to,lines,circuits,lines_380kV,lines_220kV,s_nom_MVA,capacity_60pct_MW,capacity_70pct_MW,capacity_80pct_MW
+Amprion,TransnetBW,16,23,10,6,29404.0,17642.0,20583.0,23523.0
+50Hertz,TenneT_North,11,16,10,1,24757.0,14854.0,17330.0,19805.0
+TenneT_South,Amprion,9,12,9,0,20377.0,12226.0,14264.0,16302.0
+TenneT_North,Amprion,6,8,6,0,13585.0,8151.0,9509.0,10868.0
+50Hertz,TenneT_South,6,6,6,0,10189.0,6113.0,7132.0,8151.0
+TenneT_North,TenneT_South,4,7,3,1,9474.0,5684.0,6632.0,7579.0
+TenneT_South,TransnetBW,2,2,2,0,3396.0,2038.0,2377.0,2717.0
