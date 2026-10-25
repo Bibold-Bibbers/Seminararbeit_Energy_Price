@@ -27,6 +27,12 @@ Output: data/processed/fuel_co2_prices_annual.csv
   eua_de_eur_t           the same, German auctions only (the figure DEHSt/UBA report)
   eua_auctions           number of auctions in the mean
 
+Output: data/processed/fuel_co2_prices_monthly.csv (same sources, one row per month; used by the grid model for
+monthly plant costs)
+  gas_ttf_eur_mwh        monthly TTF, €/MWh (Hs)
+  coal_sa_eur_mwh        monthly South African coal, €/MWh_th (Hi)
+  eua_eur_t              volume-weighted mean clearing price of all EEX EUA auctions in the month, €/t CO2
+
 Run:  .venv/bin/python scripts/fetch_fuel_co2_prices.py   (use --refresh to re-download raw data)
 """
 
@@ -67,12 +73,17 @@ def fx_rate(refresh: bool) -> pd.Series:
     return fx.set_index(pd.to_datetime(fx["TIME_PERIOD"]))["OBS_VALUE"]
 
 
-def gas(refresh: bool) -> pd.DataFrame:
+def gas_monthly(refresh: bool) -> pd.DataFrame:
     g = pd.read_csv(io.BytesIO(download(GAS_URL, RAW / "gas_ttf_PNGASEUUSDM.csv", refresh)),
                     index_col=0, parse_dates=True).iloc[:, 0]
     m = pd.concat({"usd_mmbtu": g, "usd_per_eur": fx_rate(refresh)}, axis=1).dropna()
     m = m[m.index.year >= START_YEAR]
     m["eur_mwh"] = m["usd_mmbtu"] / m["usd_per_eur"] / MWH_PER_MMBTU
+    return m
+
+
+def gas(refresh: bool) -> pd.DataFrame:
+    m = gas_monthly(refresh)
     y = m.groupby(m.index.year).agg(gas_ttf_usd_mmbtu=("usd_mmbtu", "mean"), gas_ttf_eur_mwh=("eur_mwh", "mean"),
                                     gas_months=("eur_mwh", "count"))
     return y
@@ -88,7 +99,7 @@ def pink_sheet(refresh: bool) -> bytes:
     return download(url, path, refresh=True)
 
 
-def coal(refresh: bool) -> pd.DataFrame:
+def coal_monthly(refresh: bool) -> pd.DataFrame:
     x = pd.read_excel(io.BytesIO(pink_sheet(refresh)), sheet_name="Monthly Prices", header=None)
     header = x.index[x.eq("Coal, Australian").any(axis=1)][0]
     x = x.iloc[header + 2:].set_axis(x.iloc[header], axis=1)
@@ -102,7 +113,11 @@ def coal(refresh: bool) -> pd.DataFrame:
         out[f"coal_{k}_usd_t"] = usd[k].loc[eur.index]
         out[f"coal_{k}_eur_t"] = eur[k]
         out[f"coal_{k}_eur_mwh"] = eur[k] / MWH_PER_T_COAL
-    m = pd.DataFrame(out)
+    return pd.DataFrame(out)
+
+
+def coal(refresh: bool) -> pd.DataFrame:
+    m = coal_monthly(refresh)
     y = m.groupby(m.index.year).mean()
     y["coal_months"] = m.groupby(m.index.year).size()
     return y
@@ -124,7 +139,7 @@ def read_auction_sheet(data: bytes) -> pd.DataFrame:
                          "volume": df["Auction Volume tCO2"].astype(float)}).dropna()
 
 
-def eua(refresh: bool) -> pd.DataFrame:
+def auctions(refresh: bool) -> pd.DataFrame:
     EEX_DIR.mkdir(exist_ok=True)
     frames = []
     archive = zipfile.ZipFile(io.BytesIO(download(EEX_ARCHIVE, EEX_DIR / "auction_report_2012-2025.zip", refresh)))
@@ -133,8 +148,13 @@ def eua(refresh: bool) -> pd.DataFrame:
             frames.append(read_auction_sheet(archive.read(name)))
     frames.append(read_auction_sheet(download(EEX_CURRENT, EEX_DIR / "auction_report_2026.xlsx", refresh)))
     a = pd.concat(frames)
-    a["year"] = a["date"].dt.year
     a["value"] = a["price"] * a["volume"]
+    return a
+
+
+def eua(refresh: bool) -> pd.DataFrame:
+    a = auctions(refresh)
+    a["year"] = a["date"].dt.year
     de = a[a["auction"].str.contains(r"\bDE\b")]
 
     def vwap(d):
@@ -155,6 +175,16 @@ def main():
     df = df.rename_axis("year")
     df.to_csv(OUT / "fuel_co2_prices_annual.csv", float_format="%.2f")
     print(df.round(2).to_string())
+
+    a = auctions(args.refresh)
+    by_month = a.groupby(a["date"].dt.to_period("M"))
+    eua_m = (by_month["value"].sum() / by_month["volume"].sum()).rename("eua_eur_t")
+    eua_m.index = eua_m.index.to_timestamp()
+    monthly = pd.concat([gas_monthly(args.refresh)["eur_mwh"].rename("gas_ttf_eur_mwh"),
+                         coal_monthly(args.refresh)["coal_sa_eur_mwh"], eua_m], axis=1)
+    monthly.index = monthly.index.strftime("%Y-%m")
+    monthly.rename_axis("month").to_csv(OUT / "fuel_co2_prices_monthly.csv", float_format="%.2f")
+    print(monthly.loc["2025-01":"2025-12"].round(2).to_string())
 
 
 if __name__ == "__main__":

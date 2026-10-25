@@ -1,14 +1,17 @@
 """Tests for the one-zone market run (step 2, market_run.py): balance, capacity limits and the backtest.
 
-Reference values as of 2026-10-25 (with the CHP must-run floor, option B); update together with TASK.md when the
+Reference values as of 2026-10-25 (CHP must-run floor, option B; monthly fuel and CO2 prices); update together with TASK.md when the
 market run is deliberately changed.
 """
 
+import pandas as pd
 import pytest
 from conftest import GRID, read
 
 REFERENCE = {
-    "price_model_mean": (88.3, 0.1),
+    "price_model_mean": (92.0, 0.1),
+    "lignite_TWh": (78.4, 0.1),
+    "gas_TWh": (51.2, 0.1),
     "price_actual_mean": (89.3, 0.05),  # SMARD / Energy-Charts day-ahead DE-LU 2025
 }
 
@@ -40,9 +43,21 @@ def test_conventional_matches_actual_every_hour(hourly):
 
 
 def test_prices_within_merit_order(hourly, plants):
-    """Every hourly price is the marginal cost of some market block (no scarcity, no slack)."""
-    costs = plants.loc[plants["role"] == "market", "marginal_cost_EUR_MWh"]
-    assert hourly["price_model"].between(costs.min() - 1e-6, costs.max() + 1e-6).all()
+    """Every hourly price lies within the range of that month's block costs (no scarcity, no slack)."""
+    from network import monthly_costs, monthly_fuel_prices
+    blocks = plants[plants["role"] == "market"].reset_index(drop=True)
+    costs = monthly_costs(blocks, monthly_fuel_prices())
+    month = hourly.index.month
+    assert (hourly["price_model"] >= costs.min(axis=1).loc[month].values - 1e-6).all()
+    assert (hourly["price_model"] <= costs.max(axis=1).loc[month].values + 1e-6).all()
+
+
+def test_monthly_costs_reproduce_ewi(plants):
+    """At EWI's own fuel and CO2 prices, the monthly cost formula gives back every block's EWI cost."""
+    from network import EWI_EUA, EWI_FUEL, monthly_costs
+    blocks = plants[plants["role"] == "market"].reset_index(drop=True)
+    ewi = pd.DataFrame({"gas": [EWI_FUEL["CCGT"]], "coal": [EWI_FUEL["Coal"]], "eua": [EWI_EUA]}, index=[1])
+    assert (monthly_costs(blocks, ewi).iloc[0] - blocks["marginal_cost_EUR_MWh"]).abs().max() < 1e-9
 
 
 def test_dispatch_within_capacity(dispatch, plants):
@@ -65,9 +80,22 @@ def test_backtest_reference(hourly, key, column):
 
 
 def test_backtest_plausible(hourly):
-    """Independent of the reference: model within 5 €/MWh of the actual mean and clearly correlated."""
-    assert abs(hourly["price_model"].mean() - hourly["price_actual"].mean()) < 5
-    assert hourly["price_model"].corr(hourly["price_actual"]) > 0.6
+    """Independent of the reference: model within 5 €/MWh of the actual mean, and hours clearly correlated within
+    each month (the pooled correlation is lower because the model's spread sits mostly in the gas-expensive winter)."""
+    m, a = hourly["price_model"], hourly["price_actual"]
+    assert abs(m.mean() - a.mean()) < 5
+    assert m.corr(a) > 0.6
+    by_month = [m[m.index.month == k].corr(a[a.index.month == k]) for k in range(1, 13)]
+    assert min(by_month) > 0.7, by_month
+    monthly = m.groupby(m.index.month).mean().corr(a.groupby(a.index.month).mean())
+    assert monthly > 0.9, monthly
+
+
+@pytest.mark.parametrize("key, series", [("lignite_TWh", "lignite"), ("gas_TWh", "gas")])
+def test_fuel_mix_reference(node_check, key, series):
+    ref, tol = REFERENCE[key]
+    value = node_check.loc[node_check["series"] == series, "model_TWh"].sum()
+    assert abs(value - ref) <= tol, value
 
 
 def test_chp_must_run_respected(dispatch):

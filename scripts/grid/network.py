@@ -17,6 +17,13 @@ Nodes = the TSO control areas, TenneT split into North and South. Per node and h
   must produce at least the rolling 7-day minimum of the node's actual SMARD gas generation, shared over the blocks
   in proportion to capacity. 2025: 23.9 TWh of 60.5 TWh gas. Uses generation only, no prices, so the price
   backtest stays independent. mustrun_window=None switches it off (pure merit order).
+- Monthly fuel and CO2 prices (added 2026-10-25): EWI uses one fuel and CO2 price for the whole year. Here every
+  block's marginal cost is recomputed per month of 2025 with the EWI formula
+  MC = fuel / efficiency + EUA × emission factor / efficiency + other variable cost, using the real monthly TTF gas
+  price (× 1.11 Hs→Hi, + 0.50 transport, as EWI), South African coal scaled to the API2 level (× 14.30 / 13.44,
+  + 1.25 transport) and the monthly EUA auction price (data/processed/fuel_co2_prices_monthly.csv). Each block's
+  efficiency is recovered from its EWI cost (each EWI plant type has exactly one fuel). Lignite, oil, other and
+  waste keep the EWI fuel price (no monthly market price). fuel_prices="ewi" keeps the EWI annual defaults.
 - Lines: one equivalent line per node border with s_nom = summed thermal rating × security margin
   (border_capacities_5node.csv). Reactance is a placeholder (inversely proportional to capacity) and only
   matters once limits are binding, i.e. from step 3 on.
@@ -45,6 +52,42 @@ MARGIN = 0.7  # share of the thermal rating usable for flows (n-1 proxy), sensit
 MUSTRUN_WINDOW = 168  # hours; CHP must-run floor = rolling minimum of actual gas generation over this window
 GAS_TYPES = ["CCGT", "OCGT"]
 
+# EWI Merit-Order Tool 2025 defaults (documentation tables 1-6, as in plot_merit_order.py), per EWI plant type
+EWI_EUA = 69.35  # €/t CO2
+EWI_FUEL = {"Lignite": 3.10, "Coal": 14.30 + 1.25, "CCGT": 40.19 + 0.50, "OCGT": 40.19 + 0.50, "Oil": 95.59 + 0.30,
+            "Other": 95.59, "Waste": 0.0}  # €/MWh_th incl. transport
+EMISSION = {"Lignite": 0.404, "Coal": 0.337, "CCGT": 0.201, "OCGT": 0.201, "Oil": 0.28, "Other": 0.214, "Waste": 0.0}
+OTHER_VAR = {"Lignite": 1.7, "Coal": 1.3, "CCGT": 1.5, "OCGT": 1.0, "Oil": 1.0, "Other": 1.0, "Waste": 1.0}
+HS_TO_HI = 1.11  # TTF is quoted on the gross calorific value; EWI's gas price = 2025 TTF mean × 1.11
+COAL_TO_API2 = 14.30 / 13.44  # EWI API2 vs. World Bank South African coal, H2 2024 - H1 2025 (fetch_fuel_co2_prices.py)
+GAS_TRANSPORT, COAL_TRANSPORT = 0.50, 1.25
+
+
+def monthly_fuel_prices(year: int = 2025) -> pd.DataFrame:
+    """Fuel incl. transport (€/MWh_th) and EUA (€/t) per month 1-12, from fetch_fuel_co2_prices.py."""
+    m = pd.read_csv(ROOT / "data" / "processed" / "fuel_co2_prices_monthly.csv", index_col="month")
+    m = m[m.index.str.startswith(str(year))]
+    assert len(m) == 12 and m.notna().all().all(), f"monthly fuel prices for {year} incomplete"
+    m.index = m.index.str[5:].astype(int)
+    return pd.DataFrame({"gas": m["gas_ttf_eur_mwh"] * HS_TO_HI + GAS_TRANSPORT,
+                         "coal": m["coal_sa_eur_mwh"] * COAL_TO_API2 + COAL_TRANSPORT,
+                         "eua": m["eua_eur_t"]})
+
+
+def monthly_costs(blocks: pd.DataFrame, prices: pd.DataFrame) -> pd.DataFrame:
+    """Marginal cost (€/MWh) per month (rows) and block (columns), with each block's efficiency taken from its EWI
+    cost: efficiency = (fuel + EUA × emission factor) / (cost − other variable cost)."""
+    kind = blocks["type"]
+    fuel, ef, ov = kind.map(EWI_FUEL), kind.map(EMISSION), kind.map(OTHER_VAR)
+    eta = (fuel + EWI_EUA * ef) / (blocks["marginal_cost_EUR_MWh"] - ov)
+    month_fuel = pd.DataFrame({b: fuel[b] for b in blocks.index}, index=prices.index)
+    month_fuel.loc[:, kind.isin(GAS_TYPES).values] = prices[["gas"]].values
+    month_fuel.loc[:, (kind == "Coal").values] = prices[["coal"]].values
+    cost = (month_fuel + prices["eua"].values[:, None] * ef.values) / eta.values + ov.values
+    waste = (kind == "Waste").values  # no fuel cost and no CO2 in EWI: cost = other variable cost
+    cost.loc[:, waste] = blocks.loc[waste, "marginal_cost_EUR_MWh"].values
+    return cost
+
 
 def read_inputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     smard = pd.read_csv(GRID / "smard_nodes_hourly_2025.csv", parse_dates=["time"])
@@ -60,7 +103,8 @@ def chp_floor(series: pd.DataFrame, window: int = MUSTRUN_WINDOW) -> pd.DataFram
     return series["gas"].rolling(window, center=True, min_periods=1).min()
 
 
-def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_WINDOW) -> pypsa.Network:
+def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_WINDOW,
+                  fuel_prices: str = "monthly") -> pypsa.Network:
     series, plants, borders = read_inputs()
     n = pypsa.Network()
     n.set_snapshots(series.index)
@@ -97,6 +141,11 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
     blocks.index = blocks["node"] + " " + blocks["type"] + " " + blocks["marginal_cost_EUR_MWh"].round(2).astype(str)
     n.add("Generator", blocks.index, bus=blocks["node"], carrier=blocks["type"], p_nom=blocks["p_nom_MW"],
           marginal_cost=blocks["marginal_cost_EUR_MWh"])
+    if fuel_prices == "monthly":
+        cost = monthly_costs(blocks, monthly_fuel_prices())
+        n.generators_t.marginal_cost[blocks.index] = cost.loc[n.snapshots.month].values
+    else:
+        assert fuel_prices == "ewi", fuel_prices
 
     if mustrun_window:
         floor = chp_floor(series, mustrun_window)

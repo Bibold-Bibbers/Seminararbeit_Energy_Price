@@ -8,9 +8,10 @@ With feed-in and net import fixed at their actual values, the model only decides
 rest. That rest equals the actual conventional generation in every hour, so the run is the hourly merit-order
 backtest of plot_merit_order.py done in PyPSA, now with a location for every MWh. The hourly price is the dual of
 the energy balance = marginal cost of the most expensive running block. Gas blocks carry a CHP must-run floor
-(network.py); --no-mustrun gives the pure merit order as a sensitivity (outputs with suffix _no_mustrun).
+(network.py) and plant costs follow the monthly fuel and CO2 prices of 2025 (network.py). Sensitivities:
+--no-mustrun = pure merit order (suffix _no_mustrun), --ewi-prices = EWI annual fuel/CO2 prices (suffix _ewi_prices).
 
-Blocks with exactly the same marginal cost (the spread "< 10 MW" units, EWI default costs) make the dispatch
+Blocks of the same type with exactly the same EWI cost (the spread "< 10 MW" units, EWI default costs) make the dispatch
 non-unique: the solver may run one node's copy and not another's. Their dispatch is therefore shared out in
 proportion to capacity after solving; prices and total cost are unchanged.
 
@@ -56,7 +57,8 @@ def share_equal_cost(n, conv: pd.Index) -> pd.DataFrame:
     to each block's room between minimum and capacity in that hour.
     """
     p = n.generators_t.p[conv]
-    cost = n.generators.loc[conv, "marginal_cost"].round(6)
+    # same type + same EWI cost = same efficiency, so the same cost in every month
+    cost = n.generators.loc[conv, "carrier"] + " " + n.generators.loc[conv, "marginal_cost"].round(6).astype(str)
     p_nom = n.generators.loc[conv, "p_nom"]
     p_min = n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * p_nom
     out = p.copy()
@@ -73,9 +75,11 @@ def main() -> None:
     logging.getLogger("linopy").setLevel(logging.WARNING)
     parser = argparse.ArgumentParser()
     parser.add_argument("--no-mustrun", action="store_true", help="pure merit order, no CHP must-run floor")
-    pure = parser.parse_args().no_mustrun
-    suffix = "_no_mustrun" if pure else ""
-    n = build_network(mustrun_window=None if pure else MUSTRUN_WINDOW)
+    parser.add_argument("--ewi-prices", action="store_true", help="EWI annual fuel/CO2 prices instead of monthly")
+    args = parser.parse_args()
+    suffix = ("_no_mustrun" if args.no_mustrun else "") + ("_ewi_prices" if args.ewi_prices else "")
+    n = build_network(mustrun_window=None if args.no_mustrun else MUSTRUN_WINDOW,
+                      fuel_prices="ewi" if args.ewi_prices else "monthly")
     solve(n)
 
     gen = n.generators
