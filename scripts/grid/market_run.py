@@ -7,7 +7,8 @@ unlimited lines (a "copper plate"), so every node gets the same price.
 With feed-in and net import fixed at their actual values, the model only decides which conventional plants cover the
 rest. That rest equals the actual conventional generation in every hour, so the run is the hourly merit-order
 backtest of plot_merit_order.py done in PyPSA, now with a location for every MWh. The hourly price is the dual of
-the energy balance = marginal cost of the most expensive running block.
+the energy balance = marginal cost of the most expensive running block. Gas blocks carry a CHP must-run floor
+(network.py); --no-mustrun gives the pure merit order as a sensitivity (outputs with suffix _no_mustrun).
 
 Blocks with exactly the same marginal cost (the spread "< 10 MW" units, EWI default costs) make the dispatch
 non-unique: the solver may run one node's copy and not another's. Their dispatch is therefore shared out in
@@ -20,14 +21,15 @@ Outputs (times in UTC)
 - data/processed/grid/market_run_dispatch_2025.csv   model dispatch per node × plant type, hourly, long format
 - data/processed/grid/market_run_node_check_2025.csv model vs. SMARD generation per node × fuel, TWh
 
-Run:  .venv/bin/python scripts/grid/market_run.py   (after the step-1 scripts, ~1 min)
+Run:  .venv/bin/python scripts/grid/market_run.py [--no-mustrun]   (after the step-1 scripts, ~30 s)
 """
 
+import argparse
 import logging
 
 import numpy as np
 import pandas as pd
-from network import CONVENTIONAL, FIXED, GRID, NODES, ROOT, build_network, read_inputs
+from network import CONVENTIONAL, FIXED, GRID, MUSTRUN_WINDOW, NODES, ROOT, build_network, read_inputs
 
 # EWI plant type → SMARD series, to compare the model with SMARD's generation per control area
 TYPE_TO_SMARD = {"Lignite": "lignite", "Coal": "hard_coal", "CCGT": "gas", "OCGT": "gas",
@@ -48,27 +50,40 @@ def solve(n) -> None:
 
 
 def share_equal_cost(n, conv: pd.Index) -> pd.DataFrame:
-    """Spread the dispatch of blocks with identical marginal cost in proportion to their capacity."""
+    """Spread the dispatch of blocks with identical marginal cost in proportion to their free capacity.
+
+    Each block keeps its must-run minimum; what the group produces above the minima is shared out in proportion
+    to each block's room between minimum and capacity in that hour.
+    """
     p = n.generators_t.p[conv]
     cost = n.generators.loc[conv, "marginal_cost"].round(6)
     p_nom = n.generators.loc[conv, "p_nom"]
+    p_min = n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * p_nom
     out = p.copy()
     for _, names in cost.groupby(cost).groups.items():
         if len(names) > 1:
-            out[names] = np.outer(p[names].sum(axis=1), p_nom[names] / p_nom[names].sum())
+            room = p_nom[names] - p_min[names]
+            above = (p[names] - p_min[names]).sum(axis=1)
+            out[names] = p_min[names] + room.mul(above / room.sum(axis=1), axis=0).fillna(0)
     return out
 
 
 def main() -> None:
     logging.getLogger("pypsa").setLevel(logging.WARNING)
     logging.getLogger("linopy").setLevel(logging.WARNING)
-    n = build_network()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--no-mustrun", action="store_true", help="pure merit order, no CHP must-run floor")
+    pure = parser.parse_args().no_mustrun
+    suffix = "_no_mustrun" if pure else ""
+    n = build_network(mustrun_window=None if pure else MUSTRUN_WINDOW)
     solve(n)
 
     gen = n.generators
     conv = gen.index[~gen.carrier.isin(FIXED + ["net_import"])]
     dispatch = share_equal_cost(n, conv)
     assert (dispatch.le(gen.loc[conv, "p_nom"] + 1e-3)).all().all(), "redistributed dispatch above capacity"
+    p_min = n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * gen.loc[conv, "p_nom"]
+    assert (dispatch.ge(p_min - 1e-3)).all().all(), "redistributed dispatch below must-run"
 
     price = n.buses_t.marginal_price[NODES]
     assert price.sub(price.iloc[:, 0], axis=0).abs().max().max() < 1e-6, "one zone must have one price"
@@ -81,17 +96,17 @@ def main() -> None:
         "load_MW": series["load"].sum(axis=1),
     })
     hourly.index.name = "time_utc"
-    hourly.round(3).to_csv(GRID / "market_run_hourly_2025.csv")
+    hourly.round(3).to_csv(GRID / f"market_run_hourly_2025{suffix}.csv")
 
     by_type = dispatch.T.groupby([gen.loc[conv, "bus"], gen.loc[conv, "carrier"]]).sum().T
     long = by_type.stack(["bus", "carrier"]).rename("MW").reset_index()
     long.columns = ["time_utc", "node", "type", "MW"]
-    long.round(1).to_csv(GRID / "market_run_dispatch_2025.csv", index=False)
+    long.round(1).to_csv(GRID / f"market_run_dispatch_2025{suffix}.csv", index=False)
 
     model_twh = long.assign(series=long["type"].map(TYPE_TO_SMARD)).groupby(["node", "series"])["MW"].sum() / 1e6
     smard_twh = series[CONVENTIONAL].sum().rename_axis(["series", "node"]).swaplevel() / 1e6
     check = pd.DataFrame({"model_TWh": model_twh, "smard_TWh": smard_twh}).fillna(0)
-    check.round(2).to_csv(GRID / "market_run_node_check_2025.csv")
+    check.round(2).to_csv(GRID / f"market_run_node_check_2025{suffix}.csv")
 
     # Backtest
     m, a = hourly["price_model"], hourly["price_actual"]

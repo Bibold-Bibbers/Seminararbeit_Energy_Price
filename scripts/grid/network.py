@@ -12,6 +12,11 @@ Nodes = the TSO control areas, TenneT split into North and South. Per node and h
   node × type × marginal cost (blocks with identical cost at one node are merged, which does not change the LP).
   The six aggregated "< 10 MW" rows have no location and are spread by load share. The model dispatches these to
   cover what remains (= actual conventional generation, because feed-in and net import are fixed).
+- CHP must-run (decided 2026-10-25, option B): heat-driven CHP gas plants run whatever the power price (43 % of
+  2025 gas generation ran below gas cost, ~2 GW even at negative prices). Per node, the gas blocks (CCGT, OCGT)
+  must produce at least the rolling 7-day minimum of the node's actual SMARD gas generation, shared over the blocks
+  in proportion to capacity. 2025: 23.9 TWh of 60.5 TWh gas. Uses generation only, no prices, so the price
+  backtest stays independent. mustrun_window=None switches it off (pure merit order).
 - Lines: one equivalent line per node border with s_nom = summed thermal rating × security margin
   (border_capacities_5node.csv). Reactance is a placeholder (inversely proportional to capacity) and only
   matters once limits are binding, i.e. from step 3 on.
@@ -37,6 +42,8 @@ NODES = ["50Hertz", "TenneT_North", "TenneT_South", "Amprion", "TransnetBW"]
 FIXED = ["wind_onshore", "wind_offshore", "solar", "biomass", "hydro", "other_renewable", "pumped_storage"]
 CONVENTIONAL = ["lignite", "hard_coal", "gas", "other_conventional"]  # SMARD series the model replaces
 MARGIN = 0.7  # share of the thermal rating usable for flows (n-1 proxy), sensitivities 0.6 / 0.8
+MUSTRUN_WINDOW = 168  # hours; CHP must-run floor = rolling minimum of actual gas generation over this window
+GAS_TYPES = ["CCGT", "OCGT"]
 
 
 def read_inputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
@@ -48,7 +55,12 @@ def read_inputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     return series, plants, borders
 
 
-def build_network(margin: float = MARGIN) -> pypsa.Network:
+def chp_floor(series: pd.DataFrame, window: int = MUSTRUN_WINDOW) -> pd.DataFrame:
+    """Must-run gas generation per node and hour [MW]: rolling minimum of the actual gas generation."""
+    return series["gas"].rolling(window, center=True, min_periods=1).min()
+
+
+def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_WINDOW) -> pypsa.Network:
     series, plants, borders = read_inputs()
     n = pypsa.Network()
     n.set_snapshots(series.index)
@@ -85,6 +97,14 @@ def build_network(margin: float = MARGIN) -> pypsa.Network:
     blocks.index = blocks["node"] + " " + blocks["type"] + " " + blocks["marginal_cost_EUR_MWh"].round(2).astype(str)
     n.add("Generator", blocks.index, bus=blocks["node"], carrier=blocks["type"], p_nom=blocks["p_nom_MW"],
           marginal_cost=blocks["marginal_cost_EUR_MWh"])
+
+    if mustrun_window:
+        floor = chp_floor(series, mustrun_window)
+        gas = blocks[blocks["type"].isin(GAS_TYPES)]
+        gas_cap = gas.groupby("node")["p_nom_MW"].sum()
+        assert (floor.max() <= gas_cap[floor.columns]).all(), "must-run floor above the node's gas capacity"
+        min_pu = (floor / gas_cap[floor.columns]).reindex(columns=gas["node"])  # same share for all gas blocks
+        n.generators_t.p_min_pu[gas.index] = min_pu.set_axis(gas.index, axis=1).values
 
     s_nom = borders["s_nom_MVA"] * margin
     names = borders["from"] + "-" + borders["to"]

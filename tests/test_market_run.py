@@ -1,15 +1,14 @@
 """Tests for the one-zone market run (step 2, market_run.py): balance, capacity limits and the backtest.
 
-Reference values as of 2026-10-25 (pure merit order, no CHP must-run); update together with TASK.md when the
+Reference values as of 2026-10-25 (with the CHP must-run floor, option B); update together with TASK.md when the
 market run is deliberately changed.
 """
 
-import pandas as pd
 import pytest
 from conftest import GRID, read
 
 REFERENCE = {
-    "price_model_mean": (91.7, 0.1),
+    "price_model_mean": (88.3, 0.1),
     "price_actual_mean": (89.3, 0.05),  # SMARD / Energy-Charts day-ahead DE-LU 2025
 }
 
@@ -69,3 +68,15 @@ def test_backtest_plausible(hourly):
     """Independent of the reference: model within 5 €/MWh of the actual mean and clearly correlated."""
     assert abs(hourly["price_model"].mean() - hourly["price_actual"].mean()) < 5
     assert hourly["price_model"].corr(hourly["price_actual"]) > 0.6
+
+
+def test_chp_must_run_respected(dispatch):
+    """Gas generation per node never falls below the CHP floor (rolling weekly minimum of actual gas)."""
+    from network import GAS_TYPES, chp_floor, read_inputs
+    series, _, _ = read_inputs()
+    floor = chp_floor(series)
+    gas = dispatch[dispatch["type"].isin(GAS_TYPES)].pivot_table(index="time_utc", columns="node", values="MW",
+                                                                   aggfunc="sum")
+    gas.index = floor.index
+    assert (gas[floor.columns] >= floor - 1).all().all()
+    assert abs(floor.sum().sum() / 1e6 - 23.9) < 0.1  # TWh, TASK.md
