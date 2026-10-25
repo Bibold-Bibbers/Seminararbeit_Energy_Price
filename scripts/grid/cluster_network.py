@@ -8,7 +8,8 @@ Five nodes hide the bottlenecks inside the control areas (step 3 found almost no
    one node, so SMARD's control-area series and the 5-node results remain comparable.
 2. Within a node: agglomerative Ward clustering on the substations' coordinates with a connectivity constraint, i.e.
    only two clusters joined by a line or transformer may merge (each step merges the adjacent pair whose merge
-   raises the within-cluster spread least). Clusters therefore follow the grid, not just the map. Substations
+   raises the within-cluster spread least; scikit-learn AgglomerativeClustering, linkage="ward", connectivity =
+   the line/transformer graph). Clusters therefore follow the grid, not just the map. Substations
    without a line inside their node (and pieces that only connect through another node) are first linked to their
    nearest substation in the node, otherwise they would end up as one-substation clusters.
 3. Equivalent line per cluster pair: all lines between them, thermal ratings summed, reactances in parallel at a
@@ -41,6 +42,8 @@ import geopandas as gpd
 import numpy as np
 import pandas as pd
 import shapely
+from scipy import sparse
+from sklearn.cluster import AgglomerativeClustering
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from border_capacities import CRS, read_net  # noqa: E402
@@ -110,40 +113,16 @@ def connect_islands(points: pd.DataFrame, edges: list[tuple[str, str]]) -> list[
 
 
 def ward(points: pd.DataFrame, edges: list[tuple[str, str]], k: int) -> pd.Series:
-    """Agglomerative Ward clustering of points (X, Y) into k clusters; only clusters linked by an edge may merge."""
-    label = {b: i for i, b in enumerate(points.index)}
-    size = {i: 1 for i in label.values()}
-    sx = {label[b]: x for b, x in points["X"].items()}
-    sy = {label[b]: y for b, y in points["Y"].items()}
-    adj = {i: set() for i in size}
-    for a, b in edges + connect_islands(points, edges):
-        if a in label and b in label and label[a] != label[b]:
-            adj[label[a]].add(label[b])
-            adj[label[b]].add(label[a])
-
-    def cost(i, j):
-        dx = sx[i] / size[i] - sx[j] / size[j]
-        dy = sy[i] / size[i] - sy[j] / size[j]
-        return size[i] * size[j] / (size[i] + size[j]) * (dx * dx + dy * dy)
-
-    while len(size) > k:
-        pairs = [(cost(i, j), i, j) for i in adj for j in adj[i] if i < j]
-        if not pairs:  # parts of the node not connected inside it: merge the closest ones
-            ids = list(size)
-            pairs = [(cost(i, j), i, j) for x, i in enumerate(ids) for j in ids[x + 1:]]
-        _, i, j = min(pairs)
-        size[i] += size.pop(j)
-        sx[i] += sx.pop(j)
-        sy[i] += sy.pop(j)
-        for m in adj.pop(j):
-            adj[m].discard(j)
-            if m != i:
-                adj[m].add(i)
-                adj[i].add(m)
-        for b, lab in label.items():
-            if lab == j:
-                label[b] = i
-    return pd.Series(label)
+    """Agglomerative Ward clustering of points (X, Y) into k clusters; only clusters linked by an edge may merge
+    (scikit-learn AgglomerativeClustering with a connectivity matrix)."""
+    pos = {b: i for i, b in enumerate(points.index)}
+    pairs = [(pos[a], pos[b]) for a, b in edges + connect_islands(points, edges)
+             if a in pos and b in pos and a != b]
+    i, j = np.array(pairs).T
+    connectivity = sparse.coo_matrix((np.ones(len(i)), (i, j)), shape=(len(pos), len(pos)))
+    connectivity = ((connectivity + connectivity.T) > 0).astype(int)  # symmetric
+    model = AgglomerativeClustering(n_clusters=k, linkage="ward", connectivity=connectivity)
+    return pd.Series(model.fit_predict(points[["X", "Y"]].values), index=points.index)
 
 
 def cluster_areas(buses: pd.DataFrame) -> gpd.GeoDataFrame:
