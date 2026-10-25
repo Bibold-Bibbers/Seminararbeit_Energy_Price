@@ -1,0 +1,111 @@
+"""Grid model step 2: one-zone market run for 2025 (one price for Germany, no grid limits) and backtest.
+
+What the day-ahead market does: all of Germany (DE-LU) is one bidding zone, so the exchange ignores the internal grid
+and runs the cheapest plants wherever they are. The model copies that: the 5-node network from network.py with
+unlimited lines (a "copper plate"), so every node gets the same price.
+
+With feed-in and net import fixed at their actual values, the model only decides which conventional plants cover the
+rest. That rest equals the actual conventional generation in every hour, so the run is the hourly merit-order
+backtest of plot_merit_order.py done in PyPSA, now with a location for every MWh. The hourly price is the dual of
+the energy balance = marginal cost of the most expensive running block.
+
+Blocks with exactly the same marginal cost (the spread "< 10 MW" units, EWI default costs) make the dispatch
+non-unique: the solver may run one node's copy and not another's. Their dispatch is therefore shared out in
+proportion to capacity after solving; prices and total cost are unchanged.
+
+The year is solved month by month (no storage or ramping links the hours, so this gives the same result).
+
+Outputs (times in UTC)
+- data/processed/grid/market_run_hourly_2025.csv     model vs. actual day-ahead price and conventional generation
+- data/processed/grid/market_run_dispatch_2025.csv   model dispatch per node × plant type, hourly, long format
+- data/processed/grid/market_run_node_check_2025.csv model vs. SMARD generation per node × fuel, TWh
+
+Run:  .venv/bin/python scripts/grid/market_run.py   (after the step-1 scripts, ~1 min)
+"""
+
+import logging
+
+import numpy as np
+import pandas as pd
+from network import CONVENTIONAL, FIXED, GRID, NODES, ROOT, build_network, read_inputs
+
+# EWI plant type → SMARD series, to compare the model with SMARD's generation per control area
+TYPE_TO_SMARD = {"Lignite": "lignite", "Coal": "hard_coal", "CCGT": "gas", "OCGT": "gas",
+                 "Oil": "other_conventional", "Other": "other_conventional", "Waste": "other_conventional"}
+
+
+def day_ahead_2025(snapshots: pd.DatetimeIndex) -> pd.Series:
+    s = pd.read_csv(ROOT / "data" / "raw" / "wholesale_DE-LU.csv", index_col=0).iloc[:, 0]
+    s.index = pd.to_datetime(s.index, utc=True).tz_localize(None)
+    return s.resample("h").mean().reindex(snapshots)  # 15-min products since Oct 2025
+
+
+def solve(n) -> None:
+    n.lines["s_nom"] = 1e6  # one bidding zone: no internal grid limits
+    for _, month in n.snapshots.to_series().groupby(n.snapshots.month):
+        status, condition = n.optimize(snapshots=month.index, solver_name="highs", log_to_console=False)
+        assert status == "ok", f"month {month.index[0]:%Y-%m}: {status} {condition}"
+
+
+def share_equal_cost(n, conv: pd.Index) -> pd.DataFrame:
+    """Spread the dispatch of blocks with identical marginal cost in proportion to their capacity."""
+    p = n.generators_t.p[conv]
+    cost = n.generators.loc[conv, "marginal_cost"].round(6)
+    p_nom = n.generators.loc[conv, "p_nom"]
+    out = p.copy()
+    for _, names in cost.groupby(cost).groups.items():
+        if len(names) > 1:
+            out[names] = np.outer(p[names].sum(axis=1), p_nom[names] / p_nom[names].sum())
+    return out
+
+
+def main() -> None:
+    logging.getLogger("pypsa").setLevel(logging.WARNING)
+    logging.getLogger("linopy").setLevel(logging.WARNING)
+    n = build_network()
+    solve(n)
+
+    gen = n.generators
+    conv = gen.index[~gen.carrier.isin(FIXED + ["net_import"])]
+    dispatch = share_equal_cost(n, conv)
+    assert (dispatch.le(gen.loc[conv, "p_nom"] + 1e-3)).all().all(), "redistributed dispatch above capacity"
+
+    price = n.buses_t.marginal_price[NODES]
+    assert price.sub(price.iloc[:, 0], axis=0).abs().max().max() < 1e-6, "one zone must have one price"
+    series, _, _ = read_inputs()
+    hourly = pd.DataFrame({
+        "price_model": price.iloc[:, 0],
+        "price_actual": day_ahead_2025(n.snapshots),
+        "conventional_model_MW": dispatch.sum(axis=1),
+        "conventional_actual_MW": series[CONVENTIONAL].sum(axis=1),
+        "load_MW": series["load"].sum(axis=1),
+    })
+    hourly.index.name = "time_utc"
+    hourly.round(3).to_csv(GRID / "market_run_hourly_2025.csv")
+
+    by_type = dispatch.T.groupby([gen.loc[conv, "bus"], gen.loc[conv, "carrier"]]).sum().T
+    long = by_type.stack(["bus", "carrier"]).rename("MW").reset_index()
+    long.columns = ["time_utc", "node", "type", "MW"]
+    long.round(1).to_csv(GRID / "market_run_dispatch_2025.csv", index=False)
+
+    model_twh = long.assign(series=long["type"].map(TYPE_TO_SMARD)).groupby(["node", "series"])["MW"].sum() / 1e6
+    smard_twh = series[CONVENTIONAL].sum().rename_axis(["series", "node"]).swaplevel() / 1e6
+    check = pd.DataFrame({"model_TWh": model_twh, "smard_TWh": smard_twh}).fillna(0)
+    check.round(2).to_csv(GRID / "market_run_node_check_2025.csv")
+
+    # Backtest
+    m, a = hourly["price_model"], hourly["price_actual"]
+    ok = a.notna()
+    print(f"hours {len(hourly)} (with day-ahead price {ok.sum()}), objective {n.objective / 1e9:.2f} bn €")
+    print(f"mean price  model {m.mean():.1f}  actual {a.mean():.1f} €/MWh  (target 89.3, EWI curve backtest 90.1)")
+    print(f"correlation {np.corrcoef(m[ok], a[ok])[0, 1]:.2f}, mean absolute error {(m - a).abs().mean():.1f} €/MWh")
+    neg = a < 0
+    print(f"hours with a negative actual price: {neg.sum()}, model mean there {m[neg].mean():.1f} €/MWh")
+    monthly = hourly[["price_model", "price_actual"]].groupby(hourly.index.month).mean().round(1)
+    print("\nmonthly mean price (€/MWh)\n", monthly.T.to_string())
+    print("\nconventional generation per node and fuel, model vs. SMARD (TWh)")
+    print(check.unstack("series").round(1).to_string())
+
+
+if __name__ == "__main__":
+    main()
