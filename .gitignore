@@ -19,3 +19,4 @@ data/processed/grid/redispatch_hourly_2025*clusters*.csv
 
 # Netztransparenz API credentials (archive/netztransparenz/fetch_netztransparenz.py)
 archive/netztransparenz/client_PW.txt
+slurm/logs/
