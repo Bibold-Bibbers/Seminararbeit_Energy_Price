@@ -89,9 +89,10 @@ solar,TenneT_South_5,3993.0,TenneT_South
 solar,TransnetBW_1,3174.2,TransnetBW
 solar,TransnetBW_2,6887.4,TransnetBW
 solar,TransnetBW_3,2929.4,TransnetBW
-wind_offshore,50Hertz_1,1828.2,50Hertz
-wind_offshore,TenneT_North_1,934.4,TenneT_North
-wind_offshore,TenneT_North_2,6452.5,TenneT_North
+wind_offshore,50Hertz_1,1477.5,50Hertz
+wind_offshore,50Hertz_2,350.7,50Hertz
+wind_offshore,TenneT_North_1,2134.8,TenneT_North
+wind_offshore,TenneT_North_2,5252.1,TenneT_North
 wind_onshore,50Hertz_1,1233.0,50Hertz
 wind_onshore,50Hertz_2,3814.8,50Hertz
 wind_onshore,50Hertz_3,5225.8,50Hertz

@@ -56,7 +56,7 @@ def read_units():
     con = sqlite3.connect(DB)
     frames = []
     for name, table in TABLES.items():
-        extra = ", WindAnLandOderAufSee" if name == "wind" else ""
+        extra = ", WindAnLandOderAufSee, NameWindpark" if name == "wind" else ""
         df = pd.read_sql(f"select {CAPACITY[name]} as kW, {COLUMNS}{extra} from {table}", con)
         if name == "wind":
             df["technology"] = df.pop("WindAnLandOderAufSee").map(

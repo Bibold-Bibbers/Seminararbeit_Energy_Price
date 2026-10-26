@@ -5,9 +5,12 @@ one fixed share per series, as split_tennet.py does for TenneT North/South (the 
 the node in every hour and keep its hourly profile):
 - load: population × state consumption per head of the municipalities (municipality_load_weights.csv), placed by
   their representative point
-- wind onshore, wind offshore, solar, biomass, hydro: MaStR capacity on 1 Jul 2025, placed as in assign_units.py
-  (coordinates, else municipality, else postcode; offshore parks go to the nearest coastal cluster);
-  other_renewable follows biomass
+- wind onshore, solar, biomass, hydro: MaStR capacity on 1 Jul 2025, placed as in assign_units.py
+  (coordinates, else municipality, else postcode); other_renewable follows biomass
+- wind offshore: at the onshore substation where the park's grid connection lands (data/raw/grid/
+  offshore_connections.csv: park name in MaStR -> connection, e.g. SylWin1 -> Büttel, DolWin2 -> Dörpen/West), not
+  at the park's own location (changed 2026-10-26: by location 87 % of North Sea capacity went to the Ems area,
+  although the HelWin and SylWin parks land at Büttel). Every offshore unit must match one pattern
 - lignite, hard coal, gas, other conventional: EWI market + grid-reserve capacity
 - pumped storage: MaStR pumped-storage units by coordinates
 A series a node has but none of its clusters has capacity for (rare, tiny) is shared by load.
@@ -43,6 +46,7 @@ from split_tennet import pumped_storage_by_node as _ps  # noqa: E402,F401  (same
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "processed" / "grid"
+OFFSHORE = ROOT / "data" / "raw" / "grid" / "offshore_connections.csv"
 SERIES = ["load", "wind_onshore", "wind_offshore", "solar", "biomass", "hydro", "other_renewable", "lignite",
           "hard_coal", "gas", "other_conventional", "pumped_storage"]
 
@@ -78,6 +82,25 @@ def place_units(areas: gpd.GeoDataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     units.loc[todo, "cluster"] = pd.MultiIndex.from_frame(units.loc[todo, keys]).map(best.to_dict().get)
     units.loc[todo & units["cluster"].notna(), "located_by"] = "postcode"
     counts = counts.rename(columns={"Postleitzahl": "plz", "Bundesland": "state"})
+
+    # offshore wind: cluster of the landing substation instead of the park location
+    off = units["technology"] == "wind_offshore"
+    conn = pd.read_csv(OFFSHORE)
+    pts = gpd.GeoDataFrame(conn[["landing"]], crs="EPSG:4326",
+                           geometry=gpd.points_from_xy(conn["lon"], conn["lat"])).to_crs(CRS)
+    conn["cluster"] = nearest_cluster(pts, areas).values
+    match = pd.Series(pd.NA, index=units.index[off], dtype="object")
+    for pattern, cluster in zip(conn["park_pattern"], conn["cluster"]):
+        hit = units.loc[off, "NameWindpark"].str.contains(pattern, case=False, regex=False, na=False)
+        assert not (hit & match.notna()).any(), f"offshore park matched twice: {pattern}"
+        match[hit] = cluster
+    missing = units.loc[off & match.reindex(units.index).isna(), "NameWindpark"].unique()
+    assert len(missing) == 0, f"offshore parks without a grid connection in {OFFSHORE.name}: {missing}"
+    moved = (units.loc[off, "cluster"] != match).groupby(match).sum()
+    units.loc[off, "cluster"] = match
+    units.loc[off, "located_by"] = "landing point"
+    print(f"offshore wind placed at its landing substation ({moved.sum()} of {off.sum()} units moved cluster):\n"
+          + (units[off].groupby("cluster")["MW"].sum() / 1e3).round(2).to_string())
     return units, counts
 
 

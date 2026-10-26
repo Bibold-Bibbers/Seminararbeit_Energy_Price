@@ -1,0 +1,31 @@
+park_pattern,connection,type,landing,lat,lon,source
+Bard Offshore,BorWin1,HVDC,Diele,53.125,7.309,en.wikipedia.org/wiki/HVDC_BorWin1
+Global Tech,BorWin2,HVDC,Diele,53.125,7.309,en.wikipedia.org/wiki/HVDC_BorWin2
+Veja Mate,BorWin2,HVDC,Diele,53.125,7.309,en.wikipedia.org/wiki/HVDC_BorWin2
+Deutsche Bucht,BorWin2,HVDC,Diele,53.125,7.309,en.wikipedia.org/wiki/HVDC_BorWin2 (lists Deutsche Bucht and Albatros; capacity suggests BorWin3 for one of them; both land in the Ems area)
+Hohe See,BorWin3,HVDC,Emden/Ost,53.37,7.25,en.wikipedia.org/wiki/HVDC_BorWin3 (platform BorWin gamma; Hohe See and Albatros by operator EnBW)
+Albatros,BorWin3,HVDC,Emden/Ost,53.37,7.25,see Hohe See
+Trianel Windpark Borkum,DolWin1,HVDC,Dörpen/West,52.981,7.257,en.wikipedia.org/wiki/HVDC_DolWin1 (both phases)
+Borkum Riffgrund 1,DolWin1,HVDC,Dörpen/West,52.981,7.257,en.wikipedia.org/wiki/HVDC_DolWin1
+Gode Wind 1,DolWin2,HVDC,Dörpen/West,52.981,7.257,en.wikipedia.org/wiki/HVDC_DolWin2
+Gode Wind 2,DolWin2,HVDC,Dörpen/West,52.981,7.257,en.wikipedia.org/wiki/HVDC_DolWin2
+Nordsee One,DolWin2,HVDC,Dörpen/West,52.981,7.257,en.wikipedia.org/wiki/HVDC_DolWin2
+Merkur,DolWin3,HVDC,Dörpen/West,52.981,7.257,en.wikipedia.org/wiki/HVDC_DolWin3
+Borkum Riffgrund 2,DolWin3,HVDC,Dörpen/West,52.981,7.257,en.wikipedia.org/wiki/HVDC_DolWin3
+Gode Wind 3,DolWin6,HVDC,Emden/Ost,53.37,7.25,TenneT (DolWin6 / DolWin epsilon to Emden/Ost)
+Meerwind,HelWin1,HVDC,Büttel,53.92,9.23,en.wikipedia.org/wiki/HVDC_HelWin1
+Nordsee Ost,HelWin1,HVDC,Büttel,53.92,9.23,en.wikipedia.org/wiki/HVDC_HelWin1
+Amrumbank,HelWin2,HVDC,Büttel,53.92,9.23,en.wikipedia.org/wiki/HVDC_HelWin2
+Kaskasi,HelWin2,HVDC,Büttel,53.92,9.23,en.wikipedia.org/wiki/HVDC_HelWin2
+Butendiek,SylWin1,HVDC,Büttel,53.92,9.23,en.wikipedia.org/wiki/HVDC_SylWin1
+DanTysk,SylWin1,HVDC,Büttel,53.92,9.23,en.wikipedia.org/wiki/HVDC_SylWin1
+Sandbank,SylWin1,HVDC,Büttel,53.92,9.23,en.wikipedia.org/wiki/HVDC_SylWin1
+Riffgat,Riffgat AC,AC,Emden/Borßum,53.345,7.235,TenneT (155 kV AC cable to Emden/Borßum)
+Nordergründe,Nordergründe AC,AC,Inhausen,53.60,8.06,TenneT (155 kV AC cable to Inhausen)
+alpha ventus,alpha ventus AC,AC,Hagermarsch,53.60,7.26,TenneT (110 kV AC to Hagermarsch; nearest extra-high-voltage substation used)
+Baltic 1,Baltic 1 AC,AC,Bentwisch,54.11,12.21,50Hertz (150 kV AC to Bentwisch)
+Baltic 2,Baltic 2 AC,AC,Bentwisch,54.11,12.21,50Hertz (150 kV AC to Bentwisch)
+WIKINGER,Ostwind 1,AC,Lubmin,54.14,13.66,50Hertz (Ostwind 1 to Lubmin)
+Arkona,Ostwind 1,AC,Lubmin,54.14,13.66,50Hertz (Ostwind 1 to Lubmin)
+Baltic Eagle,Ostwind 2,AC,Lubmin,54.14,13.66,50Hertz (Ostwind 2 to Lubmin)
+Arcadis Ost,Ostwind 2,AC,Lubmin,54.14,13.66,50Hertz (Ostwind 2 to Lubmin)

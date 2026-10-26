@@ -59,8 +59,8 @@ TenneT_South_5,TenneT_South,wind_onshore,0.024795,capacity
 TransnetBW_1,TransnetBW,wind_onshore,0.220848,capacity
 TransnetBW_2,TransnetBW,wind_onshore,0.707123,capacity
 TransnetBW_3,TransnetBW,wind_onshore,0.072029,capacity
-50Hertz_1,50Hertz,wind_offshore,1.0,capacity
-50Hertz_2,50Hertz,wind_offshore,0.0,capacity
+50Hertz_1,50Hertz,wind_offshore,0.808175,capacity
+50Hertz_2,50Hertz,wind_offshore,0.191825,capacity
 50Hertz_3,50Hertz,wind_offshore,0.0,capacity
 50Hertz_4,50Hertz,wind_offshore,0.0,capacity
 50Hertz_5,50Hertz,wind_offshore,0.0,capacity
@@ -77,8 +77,8 @@ Amprion_6,Amprion,wind_offshore,0.058982,load (no capacity in node)
 Amprion_7,Amprion,wind_offshore,0.079194,load (no capacity in node)
 Amprion_8,Amprion,wind_offshore,0.020618,load (no capacity in node)
 Amprion_9,Amprion,wind_offshore,0.062047,load (no capacity in node)
-TenneT_North_1,TenneT_North,wind_offshore,0.126492,capacity
-TenneT_North_2,TenneT_North,wind_offshore,0.873508,capacity
+TenneT_North_1,TenneT_North,wind_offshore,0.288999,capacity
+TenneT_North_2,TenneT_North,wind_offshore,0.711001,capacity
 TenneT_North_3,TenneT_North,wind_offshore,0.0,capacity
 TenneT_North_4,TenneT_North,wind_offshore,0.0,capacity
 TenneT_South_1,TenneT_South,wind_offshore,0.09007,load (no capacity in node)
