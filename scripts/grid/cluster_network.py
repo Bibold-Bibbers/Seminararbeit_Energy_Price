@@ -1,7 +1,7 @@
-"""Cluster the German transmission grid into ~30 nodes, each inside one of the five TSO nodes (grid model, refinement).
+"""Cluster the German transmission grid into 34 nodes, each inside one of the five TSO nodes (grid model, refinement).
 
 Five nodes hide the bottlenecks inside the control areas (step 3 found almost no congestion). This script groups the
-781 German 220/380 kV substations of the PyPSA-Eur OSM network into N_CLUSTERS contiguous clusters:
+781 German 220/380 kV substations of the PyPSA-Eur OSM network into N_CLUSTERS + EXTRA = 30 + 4 contiguous clusters:
 
 1. Clusters per TSO node in proportion to what the grid there has to carry: the mean of the node's share of German
    load, of renewable capacity and of conventional capacity (largest-remainder rounding). Each cluster stays inside
@@ -30,8 +30,13 @@ Outputs
 
 Check: the lines between clusters of different nodes add up to border_capacities_5node.csv.
 
-Run:  .venv/bin/python scripts/grid/cluster_network.py [--clusters 30]   (after tso_areas.py, assign_units.py,
-      assign_plants.py, split_tennet.py)
+EXTRA adds clusters to single nodes on top of their proportional count, without changing the other nodes'
+clusters (Ward runs per node). Default since 2026-10-26: TenneT_North 4 + 4 = 8, for a finer grid at the coast,
+where wind is curtailed but 4 clusters hid the bottlenecks (Schleswig-Holstein was one cluster); wind curtailment
+went from 1.4 to 2.5 TWh. --extra NODE=K replaces the default (--extra TenneT_North=0 gives the old 30 clusters).
+
+Run:  .venv/bin/python scripts/grid/cluster_network.py [--clusters 30] [--extra TenneT_North=4]   (after
+      tso_areas.py, assign_units.py, assign_plants.py, split_tennet.py)
 """
 
 import argparse
@@ -51,7 +56,8 @@ from border_capacities import CRS, read_net  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "processed" / "grid"
 NODES = ["50Hertz", "TenneT_North", "TenneT_South", "Amprion", "TransnetBW"]
-N_CLUSTERS = 30
+N_CLUSTERS = 30  # shared out over the nodes in proportion (cluster_counts)
+EXTRA = {"TenneT_North": 4}  # clusters on top, see docstring
 TRAFO_X_PU = 0.1  # transformer reactance on its own rating, only for transformers between clusters
 
 
@@ -146,10 +152,16 @@ def cluster_areas(buses: pd.DataFrame) -> gpd.GeoDataFrame:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--clusters", type=int, default=N_CLUSTERS)
+    parser.add_argument("--extra", action="append", metavar="NODE=K",
+                        help=f"K more clusters for NODE on top of the proportional count (replaces the default {EXTRA})")
     args = parser.parse_args()
 
     buses, lines, trafos = load_grid()
     counts = cluster_counts(args.clusters)
+    extra = EXTRA if args.extra is None else {n: int(k) for n, k in (item.split("=") for item in args.extra)}
+    for node, k in extra.items():
+        assert node in NODES, node
+        counts[node] += k
     edges = list(zip(lines["bus0"], lines["bus1"])) + list(zip(trafos["bus0"], trafos["bus1"]))
 
     buses["cluster"] = ""

@@ -26,7 +26,7 @@ What can be compared
   whether its 1,176 m€ is net of the refunds for going down; this comparison uses net (up minus down), as the
   model does.
 
-Runs compared (whatever redispatch outputs exist): 5 nodes and 30 clusters, lines at 60 / 70 / 80 % of rating,
+Runs compared (whatever redispatch outputs exist): 5 nodes and 34 clusters, lines at 60 / 70 / 80 % of rating,
 with the default minimum stable output (lignite 40 %, hard coal 30 % of market output), without it, with a
 stricter one (60 / 40 %), and with the old curtailment cost of 70 €/MWh (default 46 since 2026-10-26).
 
@@ -44,10 +44,10 @@ GRID = ROOT / "data" / "processed" / "grid"
 REF = ROOT / "data" / "raw" / "grid" / "bnetza_congestion_management_2025.csv"
 CALC = ROOT / "data" / "raw" / "grid" / "redispatch_calculatory_prices.csv"
 PERIODS = {"2526": "2025-10-01", "2627": "2026-10-01"}  # calculatory price periods by start date
-RUNS = {"5 nodes, 70 %": "", "30 cl., 70 %, no min. output": "_no_minstable_clusters",
-        "30 cl., 60 %": "_margin60_clusters", "30 cl., 70 %": "_clusters", "30 cl., 80 %": "_margin80_clusters",
-        "30 cl., 70 %, min. 60/40 %": "_minstable6040_clusters",
-        "30 cl., 70 %, curtail. 70 €/MWh": "_curtail70_clusters"}
+RUNS = {"5 nodes, 70 %": "", "34 cl., 70 %, no min. output": "_no_minstable_clusters",
+        "34 cl., 60 %": "_margin60_clusters", "34 cl., 70 %": "_clusters", "34 cl., 80 %": "_margin80_clusters",
+        "34 cl., 70 %, min. 60/40 %": "_minstable6040_clusters",
+        "34 cl., 70 %, curtail. 70 €/MWh": "_curtail70_clusters"}
 FUEL = {"lignite": ["Lignite"], "hard_coal": ["Coal"], "gas": ["CCGT", "OCGT"]}
 
 # metric: label, unit

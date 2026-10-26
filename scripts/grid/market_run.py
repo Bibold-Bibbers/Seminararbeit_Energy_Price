@@ -10,7 +10,7 @@ backtest of plot_merit_order.py done in PyPSA, now with a location for every MWh
 the energy balance = marginal cost of the most expensive running block. Gas blocks carry a CHP must-run floor
 (network.py) and plant costs follow the monthly fuel and CO2 prices of 2025 (network.py). Sensitivities:
 --no-mustrun = pure merit order (suffix _no_mustrun), --ewi-prices = EWI annual fuel/CO2 prices (suffix _ewi_prices).
---level clusters runs the ~30-cluster network (cluster_network.py, suffix _clusters); in one zone the price is the same.
+--level clusters runs the 34-cluster network (cluster_network.py, suffix _clusters); in one zone the price is the same.
 
 Blocks of the same type with exactly the same EWI cost (the spread "< 10 MW" units, EWI default costs) make the dispatch
 non-unique: the solver may run one node's copy and not another's. Their dispatch is therefore shared out in

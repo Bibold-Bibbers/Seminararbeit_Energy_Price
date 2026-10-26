@@ -17,10 +17,14 @@ Amprion_6,Amprion,load,0.058982,load
 Amprion_7,Amprion,load,0.079194,load
 Amprion_8,Amprion,load,0.020618,load
 Amprion_9,Amprion,load,0.062047,load
-TenneT_North_1,TenneT_North,load,0.218685,load
-TenneT_North_2,TenneT_North,load,0.254004,load
-TenneT_North_3,TenneT_North,load,0.310932,load
-TenneT_North_4,TenneT_North,load,0.216379,load
+TenneT_North_1,TenneT_North,load,0.015735,load
+TenneT_North_2,TenneT_North,load,0.066777,load
+TenneT_North_3,TenneT_North,load,0.136173,load
+TenneT_North_4,TenneT_North,load,0.097059,load
+TenneT_North_5,TenneT_North,load,0.064337,load
+TenneT_North_6,TenneT_North,load,0.156945,load
+TenneT_North_7,TenneT_North,load,0.246595,load
+TenneT_North_8,TenneT_North,load,0.216379,load
 TenneT_South_1,TenneT_South,load,0.09007,load
 TenneT_South_2,TenneT_South,load,0.196281,load
 TenneT_South_3,TenneT_South,load,0.30382,load
@@ -47,10 +51,14 @@ Amprion_6,Amprion,wind_onshore,0.123967,capacity
 Amprion_7,Amprion,wind_onshore,0.01061,capacity
 Amprion_8,Amprion,wind_onshore,0.104649,capacity
 Amprion_9,Amprion,wind_onshore,0.049073,capacity
-TenneT_North_1,TenneT_North,wind_onshore,0.468102,capacity
-TenneT_North_2,TenneT_North,wind_onshore,0.270202,capacity
-TenneT_North_3,TenneT_North,wind_onshore,0.146001,capacity
-TenneT_North_4,TenneT_North,wind_onshore,0.115695,capacity
+TenneT_North_1,TenneT_North,wind_onshore,0.153652,capacity
+TenneT_North_2,TenneT_North,wind_onshore,0.108995,capacity
+TenneT_North_3,TenneT_North,wind_onshore,0.205455,capacity
+TenneT_North_4,TenneT_North,wind_onshore,0.164063,capacity
+TenneT_North_5,TenneT_North,wind_onshore,0.059282,capacity
+TenneT_North_6,TenneT_North,wind_onshore,0.106138,capacity
+TenneT_North_7,TenneT_North,wind_onshore,0.086719,capacity
+TenneT_North_8,TenneT_North,wind_onshore,0.115695,capacity
 TenneT_South_1,TenneT_South,wind_onshore,0.343187,capacity
 TenneT_South_2,TenneT_South,wind_onshore,0.167072,capacity
 TenneT_South_3,TenneT_South,wind_onshore,0.418982,capacity
@@ -77,10 +85,14 @@ Amprion_6,Amprion,wind_offshore,0.058982,load (no capacity in node)
 Amprion_7,Amprion,wind_offshore,0.079194,load (no capacity in node)
 Amprion_8,Amprion,wind_offshore,0.020618,load (no capacity in node)
 Amprion_9,Amprion,wind_offshore,0.062047,load (no capacity in node)
-TenneT_North_1,TenneT_North,wind_offshore,0.288999,capacity
-TenneT_North_2,TenneT_North,wind_offshore,0.711001,capacity
-TenneT_North_3,TenneT_North,wind_offshore,0.0,capacity
-TenneT_North_4,TenneT_North,wind_offshore,0.0,capacity
+TenneT_North_1,TenneT_North,wind_offshore,0.0,capacity
+TenneT_North_2,TenneT_North,wind_offshore,0.0,capacity
+TenneT_North_3,TenneT_North,wind_offshore,0.288999,capacity
+TenneT_North_4,TenneT_North,wind_offshore,0.711001,capacity
+TenneT_North_5,TenneT_North,wind_offshore,0.0,capacity
+TenneT_North_6,TenneT_North,wind_offshore,0.0,capacity
+TenneT_North_7,TenneT_North,wind_offshore,0.0,capacity
+TenneT_North_8,TenneT_North,wind_offshore,0.0,capacity
 TenneT_South_1,TenneT_South,wind_offshore,0.09007,load (no capacity in node)
 TenneT_South_2,TenneT_South,wind_offshore,0.196281,load (no capacity in node)
 TenneT_South_3,TenneT_South,wind_offshore,0.30382,load (no capacity in node)
@@ -107,10 +119,14 @@ Amprion_6,Amprion,solar,0.077833,capacity
 Amprion_7,Amprion,solar,0.052737,capacity
 Amprion_8,Amprion,solar,0.050933,capacity
 Amprion_9,Amprion,solar,0.051699,capacity
-TenneT_North_1,TenneT_North,solar,0.337233,capacity
-TenneT_North_2,TenneT_North,solar,0.256629,capacity
-TenneT_North_3,TenneT_North,solar,0.205773,capacity
-TenneT_North_4,TenneT_North,solar,0.200366,capacity
+TenneT_North_1,TenneT_North,solar,0.05539,capacity
+TenneT_North_2,TenneT_North,solar,0.125529,capacity
+TenneT_North_3,TenneT_North,solar,0.156314,capacity
+TenneT_North_4,TenneT_North,solar,0.154759,capacity
+TenneT_North_5,TenneT_North,solar,0.055396,capacity
+TenneT_North_6,TenneT_North,solar,0.101869,capacity
+TenneT_North_7,TenneT_North,solar,0.150377,capacity
+TenneT_North_8,TenneT_North,solar,0.200366,capacity
 TenneT_South_1,TenneT_South,solar,0.082833,capacity
 TenneT_South_2,TenneT_South,solar,0.082433,capacity
 TenneT_South_3,TenneT_South,solar,0.413392,capacity
@@ -137,10 +153,14 @@ Amprion_6,Amprion,biomass,0.026996,capacity
 Amprion_7,Amprion,biomass,0.041403,capacity
 Amprion_8,Amprion,biomass,0.029899,capacity
 Amprion_9,Amprion,biomass,0.032867,capacity
-TenneT_North_1,TenneT_North,biomass,0.331418,capacity
-TenneT_North_2,TenneT_North,biomass,0.276684,capacity
-TenneT_North_3,TenneT_North,biomass,0.218931,capacity
-TenneT_North_4,TenneT_North,biomass,0.172967,capacity
+TenneT_North_1,TenneT_North,biomass,0.062644,capacity
+TenneT_North_2,TenneT_North,biomass,0.120763,capacity
+TenneT_North_3,TenneT_North,biomass,0.148011,capacity
+TenneT_North_4,TenneT_North,biomass,0.153925,capacity
+TenneT_North_5,TenneT_North,biomass,0.084627,capacity
+TenneT_North_6,TenneT_North,biomass,0.122759,capacity
+TenneT_North_7,TenneT_North,biomass,0.134304,capacity
+TenneT_North_8,TenneT_North,biomass,0.172967,capacity
 TenneT_South_1,TenneT_South,biomass,0.08501,capacity
 TenneT_South_2,TenneT_South,biomass,0.056061,capacity
 TenneT_South_3,TenneT_South,biomass,0.445611,capacity
@@ -167,10 +187,14 @@ Amprion_6,Amprion,hydro,0.125323,capacity
 Amprion_7,Amprion,hydro,0.026346,capacity
 Amprion_8,Amprion,hydro,0.085718,capacity
 Amprion_9,Amprion,hydro,0.013186,capacity
-TenneT_North_1,TenneT_North,hydro,0.055508,capacity
-TenneT_North_2,TenneT_North,hydro,0.251844,capacity
-TenneT_North_3,TenneT_North,hydro,0.376461,capacity
-TenneT_North_4,TenneT_North,hydro,0.316186,capacity
+TenneT_North_1,TenneT_North,hydro,0.0,capacity
+TenneT_North_2,TenneT_North,hydro,0.029565,capacity
+TenneT_North_3,TenneT_North,hydro,0.025944,capacity
+TenneT_North_4,TenneT_North,hydro,0.000643,capacity
+TenneT_North_5,TenneT_North,hydro,0.008535,capacity
+TenneT_North_6,TenneT_North,hydro,0.251201,capacity
+TenneT_North_7,TenneT_North,hydro,0.367926,capacity
+TenneT_North_8,TenneT_North,hydro,0.316186,capacity
 TenneT_South_1,TenneT_South,hydro,0.016348,capacity
 TenneT_South_2,TenneT_South,hydro,0.022977,capacity
 TenneT_South_3,TenneT_South,hydro,0.060258,capacity
@@ -197,10 +221,14 @@ Amprion_6,Amprion,other_renewable,0.026996,capacity
 Amprion_7,Amprion,other_renewable,0.041403,capacity
 Amprion_8,Amprion,other_renewable,0.029899,capacity
 Amprion_9,Amprion,other_renewable,0.032867,capacity
-TenneT_North_1,TenneT_North,other_renewable,0.331418,capacity
-TenneT_North_2,TenneT_North,other_renewable,0.276684,capacity
-TenneT_North_3,TenneT_North,other_renewable,0.218931,capacity
-TenneT_North_4,TenneT_North,other_renewable,0.172967,capacity
+TenneT_North_1,TenneT_North,other_renewable,0.062644,capacity
+TenneT_North_2,TenneT_North,other_renewable,0.120763,capacity
+TenneT_North_3,TenneT_North,other_renewable,0.148011,capacity
+TenneT_North_4,TenneT_North,other_renewable,0.153925,capacity
+TenneT_North_5,TenneT_North,other_renewable,0.084627,capacity
+TenneT_North_6,TenneT_North,other_renewable,0.122759,capacity
+TenneT_North_7,TenneT_North,other_renewable,0.134304,capacity
+TenneT_North_8,TenneT_North,other_renewable,0.172967,capacity
 TenneT_South_1,TenneT_South,other_renewable,0.08501,capacity
 TenneT_South_2,TenneT_South,other_renewable,0.056061,capacity
 TenneT_South_3,TenneT_South,other_renewable,0.445611,capacity
@@ -227,10 +255,14 @@ Amprion_6,Amprion,lignite,0.0,capacity
 Amprion_7,Amprion,lignite,0.0,capacity
 Amprion_8,Amprion,lignite,0.0,capacity
 Amprion_9,Amprion,lignite,0.0,capacity
-TenneT_North_1,TenneT_North,lignite,0.218685,load (no capacity in node)
-TenneT_North_2,TenneT_North,lignite,0.254004,load (no capacity in node)
-TenneT_North_3,TenneT_North,lignite,0.310932,load (no capacity in node)
-TenneT_North_4,TenneT_North,lignite,0.216379,load (no capacity in node)
+TenneT_North_1,TenneT_North,lignite,0.015735,load (no capacity in node)
+TenneT_North_2,TenneT_North,lignite,0.066777,load (no capacity in node)
+TenneT_North_3,TenneT_North,lignite,0.136173,load (no capacity in node)
+TenneT_North_4,TenneT_North,lignite,0.097059,load (no capacity in node)
+TenneT_North_5,TenneT_North,lignite,0.064337,load (no capacity in node)
+TenneT_North_6,TenneT_North,lignite,0.156945,load (no capacity in node)
+TenneT_North_7,TenneT_North,lignite,0.246595,load (no capacity in node)
+TenneT_North_8,TenneT_North,lignite,0.216379,load (no capacity in node)
 TenneT_South_1,TenneT_South,lignite,1.0,capacity
 TenneT_South_2,TenneT_South,lignite,0.0,capacity
 TenneT_South_3,TenneT_South,lignite,0.0,capacity
@@ -257,10 +289,14 @@ Amprion_6,Amprion,hard_coal,0.0,capacity
 Amprion_7,Amprion,hard_coal,0.0,capacity
 Amprion_8,Amprion,hard_coal,0.0,capacity
 Amprion_9,Amprion,hard_coal,0.235436,capacity
-TenneT_North_1,TenneT_North,hard_coal,0.216788,capacity
-TenneT_North_2,TenneT_North,hard_coal,0.5505,capacity
-TenneT_North_3,TenneT_North,hard_coal,0.232712,capacity
-TenneT_North_4,TenneT_North,hard_coal,0.0,capacity
+TenneT_North_1,TenneT_North,hard_coal,0.0,capacity
+TenneT_North_2,TenneT_North,hard_coal,0.024947,capacity
+TenneT_North_3,TenneT_North,hard_coal,0.191841,capacity
+TenneT_North_4,TenneT_North,hard_coal,0.5505,capacity
+TenneT_North_5,TenneT_North,hard_coal,0.026463,capacity
+TenneT_North_6,TenneT_North,hard_coal,0.0,capacity
+TenneT_North_7,TenneT_North,hard_coal,0.206248,capacity
+TenneT_North_8,TenneT_North,hard_coal,0.0,capacity
 TenneT_South_1,TenneT_South,hard_coal,0.0,capacity
 TenneT_South_2,TenneT_South,hard_coal,0.574486,capacity
 TenneT_South_3,TenneT_South,hard_coal,0.016899,capacity
@@ -287,10 +323,14 @@ Amprion_6,Amprion,gas,0.002496,capacity
 Amprion_7,Amprion,gas,0.096007,capacity
 Amprion_8,Amprion,gas,0.00095,capacity
 Amprion_9,Amprion,gas,0.099534,capacity
-TenneT_North_1,TenneT_North,gas,0.151706,capacity
-TenneT_North_2,TenneT_North,gas,0.410636,capacity
-TenneT_North_3,TenneT_North,gas,0.361917,capacity
-TenneT_North_4,TenneT_North,gas,0.075741,capacity
+TenneT_North_1,TenneT_North,gas,0.0,capacity
+TenneT_North_2,TenneT_North,gas,0.083632,capacity
+TenneT_North_3,TenneT_North,gas,0.068074,capacity
+TenneT_North_4,TenneT_North,gas,0.045803,capacity
+TenneT_North_5,TenneT_North,gas,0.0,capacity
+TenneT_North_6,TenneT_North,gas,0.364833,capacity
+TenneT_North_7,TenneT_North,gas,0.361917,capacity
+TenneT_North_8,TenneT_North,gas,0.075741,capacity
 TenneT_South_1,TenneT_South,gas,0.041964,capacity
 TenneT_South_2,TenneT_South,gas,0.235543,capacity
 TenneT_South_3,TenneT_South,gas,0.182281,capacity
@@ -317,10 +357,14 @@ Amprion_6,Amprion,other_conventional,0.007758,capacity
 Amprion_7,Amprion,other_conventional,0.013117,capacity
 Amprion_8,Amprion,other_conventional,0.0,capacity
 Amprion_9,Amprion,other_conventional,0.104943,capacity
-TenneT_North_1,TenneT_North,other_conventional,0.246237,capacity
-TenneT_North_2,TenneT_North,other_conventional,0.306858,capacity
-TenneT_North_3,TenneT_North,other_conventional,0.411428,capacity
-TenneT_North_4,TenneT_North,other_conventional,0.035477,capacity
+TenneT_North_1,TenneT_North,other_conventional,0.036544,capacity
+TenneT_North_2,TenneT_North,other_conventional,0.094563,capacity
+TenneT_North_3,TenneT_North,other_conventional,0.11513,capacity
+TenneT_North_4,TenneT_North,other_conventional,0.031565,capacity
+TenneT_North_5,TenneT_North,other_conventional,0.0,capacity
+TenneT_North_6,TenneT_North,other_conventional,0.275293,capacity
+TenneT_North_7,TenneT_North,other_conventional,0.411428,capacity
+TenneT_North_8,TenneT_North,other_conventional,0.035477,capacity
 TenneT_South_1,TenneT_South,other_conventional,0.10799,capacity
 TenneT_South_2,TenneT_South,other_conventional,0.141749,capacity
 TenneT_South_3,TenneT_South,other_conventional,0.041585,capacity
@@ -349,8 +393,12 @@ Amprion_8,Amprion,pumped_storage,0.66908,capacity
 Amprion_9,Amprion,pumped_storage,0.0,capacity
 TenneT_North_1,TenneT_North,pumped_storage,0.0,capacity
 TenneT_North_2,TenneT_North,pumped_storage,0.0,capacity
-TenneT_North_3,TenneT_North,pumped_storage,1.0,capacity
+TenneT_North_3,TenneT_North,pumped_storage,0.0,capacity
 TenneT_North_4,TenneT_North,pumped_storage,0.0,capacity
+TenneT_North_5,TenneT_North,pumped_storage,0.373237,capacity
+TenneT_North_6,TenneT_North,pumped_storage,0.0,capacity
+TenneT_North_7,TenneT_North,pumped_storage,0.626763,capacity
+TenneT_North_8,TenneT_North,pumped_storage,0.0,capacity
 TenneT_South_1,TenneT_South,pumped_storage,0.177794,capacity
 TenneT_South_2,TenneT_South,pumped_storage,0.046653,capacity
 TenneT_South_3,TenneT_South,pumped_storage,0.081928,capacity

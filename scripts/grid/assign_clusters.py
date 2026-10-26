@@ -1,4 +1,4 @@
-"""Place load, renewables, plants, pumped storage and interconnectors in the ~30 grid clusters (cluster_network.py).
+"""Place load, renewables, plants, pumped storage and interconnectors in the 34 grid clusters (cluster_network.py).
 
 The clusters lie inside the five TSO nodes, so every SMARD node series is shared out over the node's clusters with
 one fixed share per series, as split_tennet.py does for TenneT North/South (the clusters of a node then add up to

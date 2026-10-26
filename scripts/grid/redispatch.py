@@ -33,7 +33,7 @@ Implementation as in the PyPSA redispatch example: the market dispatch is fixed 
 "up" generator (positive output, cost = marginal cost) and a "down" generator (negative output, cost = marginal cost,
 so going down saves money); curtailment is a "down" generator with negative cost (curtailing costs money).
 
---level clusters runs it on the ~30-cluster network (suffix _clusters).
+--level clusters runs it on the 34-cluster network (suffix _clusters).
 
 Outputs (times UTC; suffix _curtail<cost> for other curtailment costs)
 - data/processed/grid/redispatch_hourly_2025.csv   per node: up, down, grid reserve, curtailment, shedding [MW]

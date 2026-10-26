@@ -1,6 +1,6 @@
-"""Tests for the ~30-cluster grid (cluster_network.py, assign_clusters.py) and the runs on it (--level clusters).
+"""Tests for the 34-cluster grid (cluster_network.py, assign_clusters.py) and the runs on it (--level clusters).
 
-Reference values as of 2026-10-26 (30 clusters, 70 % line limits, curtailment cost 46 €/MWh, offshore at landing points, minimum stable output
+Reference values as of 2026-10-26 (34 clusters: 30 proportional + 4 extra in TenneT North, 70 % line limits, curtailment cost 46 €/MWh, offshore at landing points, minimum stable output
 lignite 40 % / hard coal 30 %); update together with
 TASK.md when the clusters are deliberately rebuilt.
 """
@@ -11,10 +11,10 @@ from conftest import read
 
 NODES = ["50Hertz", "TenneT_North", "TenneT_South", "Amprion", "TransnetBW"]
 REFERENCE = {
-    "clusters": {"50Hertz": 7, "TenneT_North": 4, "TenneT_South": 5, "Amprion": 11, "TransnetBW": 3},
-    "cluster_pairs": 57,
-    "redispatch_up_TWh": (10.06, 0.05),
-    "curtail_TWh": (1.43, 0.05),
+    "clusters": {"50Hertz": 7, "TenneT_North": 8, "TenneT_South": 5, "Amprion": 11, "TransnetBW": 3},
+    "cluster_pairs": 63,
+    "redispatch_up_TWh": (12.09, 0.05),
+    "curtail_TWh": (2.48, 0.05),
 }
 
 
@@ -36,7 +36,9 @@ def test_every_substation_in_one_cluster_of_its_node(buses, clusters):
 
 def test_cluster_counts(clusters):
     assert clusters.groupby("node").size().to_dict() == REFERENCE["clusters"]
-    assert clusters["substations"].min() >= 5  # no one-substation islands
+    # no one-substation islands; the smallest are corridors: TenneT_North_1 = the Schleswig-Holstein west-coast line
+    # (Niebüll/Klixbüll - Husum - Heide, 4 substations), TenneT_North_5 = Krümmel - Lüneburg - Uelzen area (3)
+    assert clusters["substations"].min() >= 3
 
 
 def test_network_connected(clusters, cluster_lines):
@@ -74,12 +76,12 @@ def test_re_capacity_matches_nodes(re_capacity):
 
 
 def test_offshore_at_landing_points():
-    """Offshore wind sits at the substation its connection lands at: HelWin1/2 and SylWin1 at Büttel (TenneT_North_1),
-    BorWin/DolWin and the AC cables in the Ems area (TenneT_North_2), Baltic 1/2 at Bentwisch, the rest at Lubmin."""
+    """Offshore wind sits at the substation its connection lands at: HelWin1/2 and SylWin1 at Büttel (TenneT_North_3),
+    BorWin/DolWin and the AC cables at the Ems/East Frisian coast (TenneT_North_4), Baltic 1/2 at Bentwisch, the rest at Lubmin."""
     c = read("re_capacity_clusters_2025.csv")
     off = c[c["technology"] == "wind_offshore"].set_index("cluster")["MW"]
-    assert set(off.index) == {"TenneT_North_1", "TenneT_North_2", "50Hertz_1", "50Hertz_2"}
-    assert abs(off["TenneT_North_1"] - 2135) < 5  # 9 parks on HelWin1, HelWin2, SylWin1
+    assert set(off.index) == {"TenneT_North_3", "TenneT_North_4", "50Hertz_1", "50Hertz_2"}
+    assert abs(off["TenneT_North_3"] - 2135) < 5  # 9 parks on HelWin1, HelWin2, SylWin1
     assert abs(off["50Hertz_2"] - 351) < 5  # Baltic 1 + Baltic 2
     assert abs(off.sum() - 9215) < 5  # total unchanged
 
