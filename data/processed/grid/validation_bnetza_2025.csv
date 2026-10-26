@@ -1,27 +1,27 @@
 metric,label,unit,BNetzA 2025,"5 nodes, 70 %","34 cl., 70 %, no min. output","34 cl., 60 %","34 cl., 70 %","34 cl., 80 %","34 cl., 70 %, min. 60/40 %","34 cl., 70 %, curtail. 70 €/MWh"
-up_market,Plants up (market),TWh,7.73,0.3,13.03,17.03,12.09,8.04,11.42,12.33
+up_market,Plants up (market),TWh,7.73,0.25,13.03,17.03,11.44,8.04,11.42,12.33
 up_grid_reserve,Grid reserve up,TWh,1.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0
-up_incl_countertrading,"Up + reserve + countertrading, without distribution share",TWh,10.96,0.3,13.03,17.04,12.09,8.04,11.42,12.33
-up_gas,  up: gas (incl. reserve),TWh,4.14,0.17,6.19,8.47,5.78,3.7,5.41,6.0
-up_hard_coal,  up: hard coal (incl. reserve),TWh,3.14,0.11,5.21,6.37,4.78,3.36,4.57,4.72
-up_lignite,  up: lignite (incl. reserve),TWh,0.85,0.02,1.61,2.17,1.52,0.98,1.43,1.59
-down_conventional,Conventional plants down,TWh,6.17,0.3,11.25,12.53,9.61,6.9,8.47,10.01
-down_lignite,  down: lignite,TWh,1.4,0.14,6.83,6.92,5.18,3.69,3.92,5.34
-down_gas,  down: gas,TWh,0.98,0.08,2.82,3.8,3.11,2.3,3.27,3.18
-down_hard_coal,  down: hard coal,TWh,0.66,0.09,1.49,1.57,1.18,0.83,1.1,1.21
-down_renewables,Renewables curtailed,TWh,9.38,0.0,1.78,4.51,2.48,1.14,2.96,2.32
-down_renewables_transmission,  of which transmission congestion (BNetzA ~65 %),TWh,6.1,0.0,1.78,4.51,2.48,1.14,2.96,2.32
-down_wind_offshore,  wind offshore,TWh,3.35,0.0,0.0,0.25,0.02,0.0,0.06,0.01
-down_wind_onshore,  wind onshore,TWh,3.22,0.0,1.72,4.01,2.36,1.11,2.76,2.21
-down_solar,  solar,TWh,2.7,0.0,0.06,0.25,0.1,0.03,0.14,0.09
+up_incl_countertrading,"Up + reserve + countertrading, without distribution share",TWh,10.96,0.25,13.03,17.04,11.44,8.04,11.42,12.33
+up_gas,  up: gas (incl. reserve),TWh,4.14,0.12,6.19,8.47,5.35,3.7,5.41,6.0
+up_hard_coal,  up: hard coal (incl. reserve),TWh,3.14,0.1,5.21,6.37,4.14,3.36,4.57,4.72
+up_lignite,  up: lignite (incl. reserve),TWh,0.85,0.03,1.61,2.17,1.94,0.98,1.43,1.59
+down_conventional,Conventional plants down,TWh,6.17,0.25,11.25,12.53,8.38,6.9,8.47,10.01
+down_lignite,  down: lignite,TWh,1.4,0.16,6.83,6.92,4.63,3.69,3.92,5.34
+down_gas,  down: gas,TWh,0.98,0.04,2.82,3.8,2.73,2.3,3.27,3.18
+down_hard_coal,  down: hard coal,TWh,0.66,0.05,1.49,1.57,0.84,0.83,1.1,1.21
+down_renewables,Renewables curtailed,TWh,9.38,0.0,1.78,4.51,3.06,1.14,2.96,2.32
+down_renewables_transmission,  of which transmission congestion (BNetzA ~65 %),TWh,6.1,0.0,1.78,4.51,3.06,1.14,2.96,2.32
+down_wind_offshore,  wind offshore,TWh,3.35,0.0,0.0,0.25,0.09,0.0,0.06,0.01
+down_wind_onshore,  wind onshore,TWh,3.22,0.0,1.72,4.01,2.85,1.11,2.76,2.21
+down_solar,  solar,TWh,2.7,0.0,0.06,0.25,0.13,0.03,0.14,0.09
 countertrading,Countertrading (not modelled),TWh,5.21,,,,,,,
-price_up,Price up (TSO: calc. price 2026/27),€/MWh,181.3,108.54,100.77,101.49,100.68,100.19,100.45,101.36
-price_down,Saving down (TSO: calc. price 2026/27),€/MWh,83.31,98.56,86.08,85.03,85.55,86.27,85.21,84.34
-price_re_compensation,RE compensation per MWh curtailed,€/MWh,46.17,,46.0,46.0,46.0,46.02,46.0,70.0
-cost_conventional_redispatch,Cost: conventional redispatch,m€,1176.0,3.05,344.6,663.24,395.47,210.35,426.07,405.02
-cost_conventional_at_tso_prices_2526,  model volumes at TSO prices 2025/26,m€,1176.0,33.31,1494.49,2040.85,1420.64,924.34,1366.52,1439.52
-cost_conventional_at_tso_prices_2627,  model volumes at TSO prices 2026/27,m€,1176.0,29.89,1425.0,2044.0,1392.03,883.2,1365.8,1400.98
-cost_re_compensation,Cost: RE compensation,m€,433.0,0.0,81.88,207.37,114.26,52.46,135.99,162.13
-cost_grid_reserve_calloff,Cost: grid reserve call-off,m€,407.0,0.0,0.02,0.45,0.01,0.0,0.02,0.02
+price_up,Price up (TSO: calc. price 2026/27),€/MWh,181.3,105.98,100.77,101.49,98.99,100.19,100.45,101.36
+price_down,Saving down (TSO: calc. price 2026/27),€/MWh,83.31,94.79,86.08,85.03,83.6,86.27,85.21,84.34
+price_re_compensation,RE compensation per MWh curtailed,€/MWh,46.17,,46.0,46.0,46.01,46.02,46.0,70.0
+cost_conventional_redispatch,Cost: conventional redispatch,m€,1176.0,2.8,344.6,663.24,432.17,210.35,426.07,405.02
+cost_conventional_at_tso_prices_2526,  model volumes at TSO prices 2025/26,m€,1176.0,27.3,1494.49,2040.85,1372.39,924.34,1366.52,1439.52
+cost_conventional_at_tso_prices_2627,  model volumes at TSO prices 2026/27,m€,1176.0,24.5,1425.0,2044.0,1376.17,883.2,1365.8,1400.98
+cost_re_compensation,Cost: RE compensation,m€,433.0,0.0,81.88,207.37,140.92,52.46,135.99,162.13
+cost_grid_reserve_calloff,Cost: grid reserve call-off,m€,407.0,0.0,0.02,0.45,0.02,0.0,0.02,0.02
 cost_grid_reserve_fixed,Cost: grid reserve fixed (not modelled),m€,952.0,,,,,,,
 cost_countertrading,Cost: countertrading (not modelled),m€,102.0,,,,,,,

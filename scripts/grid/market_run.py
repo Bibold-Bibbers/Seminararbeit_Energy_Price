@@ -9,7 +9,10 @@ rest. That rest equals the actual conventional generation in every hour, so the 
 backtest of plot_merit_order.py done in PyPSA, now with a location for every MWh. The hourly price is the dual of
 the energy balance = marginal cost of the most expensive running block. Gas blocks carry a CHP must-run floor
 (network.py) and plant costs follow the monthly fuel and CO2 prices of 2025 (network.py). Sensitivities:
---no-mustrun = pure merit order (suffix _no_mustrun), --ewi-prices = EWI annual fuel/CO2 prices (suffix _ewi_prices).
+--no-mustrun = pure merit order without CHP floor and lignite cap (suffix _no_mustrun), --ewi-prices = EWI annual fuel/CO2 prices (suffix _ewi_prices),
+--mustrun-window H = other CHP window (suffix _mr<H>), --no-coal-mustrun = gas-only floor (_nocoalmr),
+--no-lignite-cap = no monthly lignite availability (_noligcap); the setup before 2026-10-26 is
+--mustrun-window 168 --no-coal-mustrun --no-lignite-cap.
 --level clusters runs the 34-cluster network (cluster_network.py, suffix _clusters); in one zone the price is the same.
 
 Blocks of the same type with exactly the same EWI cost (the spread "< 10 MW" units, EWI default costs) make the dispatch
@@ -55,17 +58,19 @@ def share_equal_cost(n, conv: pd.Index) -> pd.DataFrame:
     """Spread the dispatch of blocks with identical marginal cost in proportion to their free capacity.
 
     Each block keeps its must-run minimum; what the group produces above the minima is shared out in proportion
-    to each block's room between minimum and capacity in that hour.
+    to each block's room between minimum and available capacity (p_max_pu, e.g. the monthly lignite cap) in that
+    hour.
     """
     p = n.generators_t.p[conv]
     # same type + same EWI cost = same efficiency, so the same cost in every month
     cost = n.generators.loc[conv, "carrier"] + " " + n.generators.loc[conv, "marginal_cost"].round(6).astype(str)
     p_nom = n.generators.loc[conv, "p_nom"]
     p_min = n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * p_nom
+    p_max = n.get_switchable_as_dense("Generator", "p_max_pu")[conv] * p_nom
     out = p.copy()
     for _, names in cost.groupby(cost).groups.items():
         if len(names) > 1:
-            room = p_nom[names] - p_min[names]
+            room = p_max[names] - p_min[names]
             above = (p[names] - p_min[names]).sum(axis=1)
             out[names] = p_min[names] + room.mul(above / room.sum(axis=1), axis=0).fillna(0)
     return out
@@ -75,14 +80,22 @@ def main() -> None:
     logging.getLogger("pypsa").setLevel(logging.WARNING)
     logging.getLogger("linopy").setLevel(logging.WARNING)
     parser = argparse.ArgumentParser()
-    parser.add_argument("--no-mustrun", action="store_true", help="pure merit order, no CHP must-run floor")
+    parser.add_argument("--no-mustrun", action="store_true",
+                        help="pure merit order: no CHP must-run floor and no monthly lignite cap")
     parser.add_argument("--ewi-prices", action="store_true", help="EWI annual fuel/CO2 prices instead of monthly")
     parser.add_argument("--level", choices=["nodes", "clusters"], default="nodes")
+    parser.add_argument("--mustrun-window", type=int, default=MUSTRUN_WINDOW, help="hours of the rolling minimum")
+    parser.add_argument("--no-coal-mustrun", action="store_true", help="CHP floor for gas only")
+    parser.add_argument("--no-lignite-cap", action="store_true", help="no monthly lignite availability")
     args = parser.parse_args()
     suffix = (("_no_mustrun" if args.no_mustrun else "") + ("_ewi_prices" if args.ewi_prices else "")
+              + ("" if args.mustrun_window == MUSTRUN_WINDOW else f"_mr{args.mustrun_window}")
+              + ("_nocoalmr" if args.no_coal_mustrun else "") + ("_noligcap" if args.no_lignite_cap else "")
               + ("_clusters" if args.level == "clusters" else ""))
-    n = build_network(mustrun_window=None if args.no_mustrun else MUSTRUN_WINDOW,
-                      fuel_prices="ewi" if args.ewi_prices else "monthly", level=args.level)
+    n = build_network(mustrun_window=None if args.no_mustrun else args.mustrun_window,
+                      fuel_prices="ewi" if args.ewi_prices else "monthly", level=args.level,
+                      mustrun_fuels=("gas",) if args.no_coal_mustrun else ("gas", "hard_coal"),
+                      lignite_cap=None if args.no_lignite_cap or args.no_mustrun else "monthly")
     solve(n)
 
     gen = n.generators

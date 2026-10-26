@@ -1,6 +1,7 @@
 """Tests for the one-zone market run (step 2, market_run.py): balance, capacity limits and the backtest.
 
-Reference values as of 2026-10-25 (CHP must-run floor, option B; monthly fuel and CO2 prices); update together with TASK.md when the
+Reference values as of 2026-10-26 (CHP must-run floor for gas and hard coal, 24 h window; monthly lignite
+availability; monthly fuel and CO2 prices); update together with TASK.md when the
 market run is deliberately changed.
 """
 
@@ -9,9 +10,9 @@ import pytest
 from conftest import GRID, read
 
 REFERENCE = {
-    "price_model_mean": (92.0, 0.1),
-    "lignite_TWh": (78.4, 0.1),
-    "gas_TWh": (51.2, 0.1),
+    "price_model_mean": (89.2, 0.1),
+    "lignite_TWh": (68.5, 0.1),
+    "gas_TWh": (57.1, 0.1),
     "price_actual_mean": (89.3, 0.05),  # SMARD / Energy-Charts day-ahead DE-LU 2025
 }
 
@@ -98,13 +99,27 @@ def test_fuel_mix_reference(node_check, key, series):
     assert abs(value - ref) <= tol, value
 
 
-def test_chp_must_run_respected(dispatch):
-    """Gas generation per node never falls below the CHP floor (rolling weekly minimum of actual gas)."""
-    from network import GAS_TYPES, chp_floor, read_inputs
+@pytest.mark.parametrize("fuel,twh", [("gas", 38.4), ("hard_coal", 16.8)])
+def test_chp_must_run_respected(dispatch, fuel, twh):
+    """Gas and hard-coal generation per node never fall below the CHP floor (rolling daily minimum of SMARD)."""
+    from network import MUSTRUN_TYPES, chp_floor, read_inputs
+    series, plants, _ = read_inputs()
+    floor = chp_floor(series, fuel=fuel)
+    assert abs(floor.sum().sum() / 1e6 - twh) < 0.1  # TWh, TASK.md (before clipping to market capacity)
+    cap = plants[(plants["role"] == "market") & plants["type"].isin(MUSTRUN_TYPES[fuel])].groupby("node")["p_nom_MW"].sum()
+    floor = floor.clip(upper=cap.reindex(floor.columns).fillna(0), axis=1)  # hard coal: SMARD includes reserve plants
+    out = dispatch[dispatch["type"].isin(MUSTRUN_TYPES[fuel])].pivot_table(index="time_utc", columns="node",
+                                                                           values="MW", aggfunc="sum")
+    out.index = floor.index
+    assert (out[floor.columns] >= floor - 1).all().all()
+
+
+def test_lignite_within_monthly_availability(dispatch):
+    """Lignite per node never exceeds the node's highest hourly SMARD lignite output of that month."""
+    from network import read_inputs
     series, _, _ = read_inputs()
-    floor = chp_floor(series)
-    gas = dispatch[dispatch["type"].isin(GAS_TYPES)].pivot_table(index="time_utc", columns="node", values="MW",
-                                                                   aggfunc="sum")
-    gas.index = floor.index
-    assert (gas[floor.columns] >= floor - 1).all().all()
-    assert abs(floor.sum().sum() / 1e6 - 23.9) < 0.1  # TWh, TASK.md
+    top = series["lignite"].groupby(series.index.month).transform("max")
+    lig = dispatch[dispatch["type"] == "Lignite"].pivot_table(index="time_utc", columns="node", values="MW",
+                                                             aggfunc="sum")
+    lig.index = top.index
+    assert (lig[top.columns] <= top + 1).all().all()

@@ -75,6 +75,7 @@ def add_redispatch(n, dispatch: pd.DataFrame, curtail_cost: float, level: str = 
     p_nom = gen.loc[conv, "p_nom"]
     cost = n.get_switchable_as_dense("Generator", "marginal_cost")[conv]
     p_min = n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * p_nom
+    max_pu = n.get_switchable_as_dense("Generator", "p_max_pu")[conv]  # e.g. monthly lignite availability
     p_set = dispatch.clip(lower=p_min)  # guard against solver tolerances below the must-run floor
     for kind, share in (min_stable or {}).items():  # running units only down to their minimum stable output
         cols = conv[gen.loc[conv, "carrier"] == kind]
@@ -91,7 +92,7 @@ def add_redispatch(n, dispatch: pd.DataFrame, curtail_cost: float, level: str = 
               p_max_pu=p_max_pu.set_axis(names, axis=1), marginal_cost=mc.set_axis(names, axis=1))
 
     zero = fixed_pu * 0
-    copies(" up", zero, (1 - fixed_pu).clip(lower=0), cost + EPS)
+    copies(" up", zero, (max_pu - fixed_pu).clip(lower=0), cost + EPS)
     copies(" down", -((p_set - p_min) / p_nom).clip(lower=0), zero, cost - EPS)
 
     # Curtailment of wind and solar at their node

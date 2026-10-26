@@ -11,11 +11,21 @@ Nodes = the TSO control areas, TenneT split into North and South. Per node and h
   node × type × marginal cost (blocks with identical cost at one node are merged, which does not change the LP).
   The six aggregated "< 10 MW" rows have no location and are spread by load share. The model dispatches these to
   cover what remains (= actual conventional generation, because feed-in and net import are fixed).
-- CHP must-run (decided 2026-10-25, option B): heat-driven CHP gas plants run whatever the power price (43 % of
-  2025 gas generation ran below gas cost, ~2 GW even at negative prices). Per node, the gas blocks (CCGT, OCGT)
-  must produce at least the rolling 7-day minimum of the node's actual SMARD gas generation, shared over the blocks
-  in proportion to capacity. 2025: 23.9 TWh of 60.5 TWh gas. Uses generation only, no prices, so the price
-  backtest stays independent. mustrun_window=None switches it off (pure merit order).
+- CHP must-run (decided 2026-10-25, option B; tightened 2026-10-26): heat-driven CHP plants run whatever the power
+  price (43 % of 2025 gas generation ran below gas cost, ~2 GW even at negative prices). Per node, the gas blocks
+  (CCGT, OCGT) and the hard-coal blocks must produce at least the rolling minimum of the node's actual SMARD gas /
+  hard-coal generation over MUSTRUN_WINDOW = 24 h (centred), shared over the blocks in proportion to capacity
+  (hard coal clipped to the market capacity, because SMARD includes grid-reserve plants). 2025: gas 38.4 of
+  60.5 TWh, hard coal 16.8 of 28.2 TWh. The floor is never above what actually ran in an hour and only binds where
+  the plant would otherwise be switched off (hours with much wind and solar). Uses generation only, no prices, so
+  the price backtest stays independent. Until 2026-10-26 the floor was gas only over 7 days (23.9 TWh): the model
+  then ran 11 TWh too much lignite in place of gas and coal CHP (lignite diagnosis, mainly in hours with much RE).
+  mustrun_window=None switches it off (pure merit order), mustrun_fuels=("gas",) gives the gas-only floor.
+- Lignite availability (added 2026-10-26): lignite_cap="monthly" (default) caps each TSO node's lignite blocks at
+  the highest hourly SMARD lignite output of the node in that month (maintenance in spring/summer, outages), as a
+  share of the node's EWI lignite capacity (never above 1). Without it the model ran lignite at ≥ 95 % of its
+  maximum in 1,951 hours, SMARD in 52. With both changes: lignite 68.5 vs. SMARD 67.2 TWh (was 78.4), gas 57.1
+  vs. 60.6 (51.2), mean price 89.2 vs. 89.3 €/MWh.
 - Monthly fuel and CO2 prices (added 2026-10-25): EWI uses one fuel and CO2 price for the whole year. Here every
   block's marginal cost is recomputed per month of 2025 with the EWI formula
   MC = fuel / efficiency + EUA × emission factor / efficiency + other variable cost, using the real monthly TTF gas
@@ -51,8 +61,9 @@ NODES = ["50Hertz", "TenneT_North", "TenneT_South", "Amprion", "TransnetBW"]
 FIXED = ["wind_onshore", "wind_offshore", "solar", "biomass", "hydro", "other_renewable", "pumped_storage"]
 CONVENTIONAL = ["lignite", "hard_coal", "gas", "other_conventional"]  # SMARD series the model replaces
 MARGIN = 0.7  # share of the thermal rating usable for flows (n-1 proxy), sensitivities 0.6 / 0.8
-MUSTRUN_WINDOW = 168  # hours; CHP must-run floor = rolling minimum of actual gas generation over this window
+MUSTRUN_WINDOW = 24  # hours; CHP must-run floor = rolling minimum of actual generation over this window (was 168)
 GAS_TYPES = ["CCGT", "OCGT"]
+MUSTRUN_TYPES = {"gas": GAS_TYPES, "hard_coal": ["Coal"]}  # SMARD series -> EWI plant types with a CHP floor
 
 # EWI Merit-Order Tool 2025 defaults (documentation tables 1-6, as in plot_merit_order.py), per EWI plant type
 EWI_EUA = 69.35  # €/t CO2
@@ -126,9 +137,9 @@ def read_inputs(level: str = "nodes") -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
     return clusters, plants, borders
 
 
-def chp_floor(series: pd.DataFrame, window: int = MUSTRUN_WINDOW) -> pd.DataFrame:
-    """Must-run gas generation per node and hour [MW]: rolling minimum of the actual gas generation."""
-    return series["gas"].rolling(window, center=True, min_periods=1).min()
+def chp_floor(series: pd.DataFrame, window: int = MUSTRUN_WINDOW, fuel: str = "gas") -> pd.DataFrame:
+    """Must-run generation of one fuel per node and hour [MW]: rolling minimum of its actual SMARD generation."""
+    return series[fuel].rolling(window, center=True, min_periods=1).min()
 
 
 def conventional_blocks(plants: pd.DataFrame, role: str, load_share: pd.Series) -> pd.DataFrame:
@@ -178,7 +189,8 @@ def node_imports(series: pd.DataFrame, level: str = "nodes") -> pd.DataFrame:
 
 
 def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_WINDOW,
-                  fuel_prices: str = "monthly", level: str = "nodes") -> pypsa.Network:
+                  fuel_prices: str = "monthly", level: str = "nodes", mustrun_fuels: tuple = ("gas", "hard_coal"),
+                  lignite_cap: str | None = "monthly") -> pypsa.Network:
     series, plants, borders = read_inputs(level)
     buses = list(series["load"].columns)
     n = pypsa.Network()
@@ -220,17 +232,30 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
     else:
         assert fuel_prices == "ewi", fuel_prices
 
-    if mustrun_window:
-        # floor per TSO node from its SMARD gas, shared over the node's buses by market gas capacity
-        floor_node = chp_floor(node_series(), mustrun_window)
-        gas = blocks[blocks["type"].isin(GAS_TYPES)]
-        gas_cap = gas.groupby("node")["p_nom_MW"].sum()
-        node_of = bus_nodes(level)[gas_cap.index]
-        floor = floor_node[node_of.values] * (gas_cap / gas_cap.groupby(node_of.values).transform("sum")).values
-        floor.columns = gas_cap.index
-        assert (floor.max() <= gas_cap + 1e-6).all(), "must-run floor above the bus's gas capacity"
-        min_pu = (floor / gas_cap).reindex(columns=gas["node"])  # same share for all gas blocks of a bus
-        n.generators_t.p_min_pu[gas.index] = min_pu.set_axis(gas.index, axis=1).values
+    for fuel in (mustrun_fuels if mustrun_window else ()):
+        # floor per TSO node from its SMARD series, shared over the node's buses by market capacity of that fuel
+        floor_node = chp_floor(node_series(), mustrun_window, fuel)
+        units = blocks[blocks["type"].isin(MUSTRUN_TYPES[fuel])]
+        cap = units.groupby("node")["p_nom_MW"].sum()
+        node_of = bus_nodes(level)[cap.index]
+        floor = floor_node[node_of.values] * (cap / cap.groupby(node_of.values).transform("sum")).values
+        floor.columns = cap.index
+        if fuel != "gas":  # SMARD hard coal includes plants outside the market (grid reserve): never above capacity
+            floor = floor.clip(upper=cap, axis=1)
+        assert (floor.max() <= cap + 1e-6).all(), f"must-run floor above the bus's {fuel} capacity"
+        min_pu = (floor / cap).reindex(columns=units["node"])  # same share for all blocks of a bus
+        n.generators_t.p_min_pu[units.index] = min_pu.set_axis(units.index, axis=1).values
+
+    if lignite_cap == "monthly":
+        smard = node_series()["lignite"]
+        top = smard.groupby(smard.index.month).transform("max")  # monthly maximum per TSO node, every hour
+        lig = blocks[blocks["type"] == "Lignite"]
+        node_of = bus_nodes(level)[lig["node"]].values
+        cap_node = lig.groupby(node_of)["p_nom_MW"].sum()
+        ratio = (top.reindex(columns=cap_node.index, fill_value=0) / cap_node).clip(upper=1)  # no SMARD lignite -> 0
+        n.generators_t.p_max_pu[lig.index] = ratio[node_of].values
+    else:
+        assert lignite_cap is None, lignite_cap
 
     s_nom = borders["s_nom_MVA"] * margin
     names = borders["from"] + "-" + borders["to"]
