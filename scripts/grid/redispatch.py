@@ -35,11 +35,22 @@ so going down saves money); curtailment is a "down" generator with negative cost
 
 --level clusters runs it on the 34-cluster network (suffix _clusters).
 
+--critical-lines (clusters only, suffix _critical; added 2026-10-26): instead of the equivalent lines between the
+clusters, the redispatch must keep the real critical lines of critical_lines.py below 70 % of their rating, as in
+flow-based market coupling. Flow of critical line l in hour t = fixed part (load, renewables, pumped storage at their
+actual feed-in, cross-border flows) + Σ over (cluster, category) of sensitivity × the clusters' injection of that
+category (conventional plants per type, grid reserve, curtailment per technology, load shedding). The equivalent
+lines get no limit. Constraints are added only where needed: first the line-hours above the limit in the market,
+then, after each solve, any line-hour the redispatch pushes above the limit, until none is left (iterative
+constraint generation; checking all ~100 lines in all hours at once would make the LP far too large).
+
 Outputs (times UTC; suffix _curtail<cost> for other curtailment costs)
 - data/processed/grid/redispatch_hourly_2025.csv   per node: up, down, grid reserve, curtailment, shedding [MW]
 - data/processed/grid/redispatch_lines_2025.csv    per line and hour: market flow, redispatch flow, limit, shadow price
 - data/processed/grid/redispatch_summary_2025.csv  annual totals: volumes [TWh] and cost [€] by node and kind
 - data/processed/grid/redispatch_by_type_2025.csv  annual volumes [TWh] by kind and plant type / technology
+- data/processed/grid/redispatch_critical_lines_2025_clusters_critical.csv  per critical line: market overload hours,
+  hours at the limit after redispatch (only with --critical-lines)
 
 Run:  .venv/bin/python scripts/grid/redispatch.py [--curtail-cost 46] [--margin 0.7]   (after market_run.py, ~3 min)
 """
@@ -47,7 +58,9 @@ Run:  .venv/bin/python scripts/grid/redispatch.py [--curtail-cost 46] [--margin 
 import argparse
 import logging
 
+import numpy as np
 import pandas as pd
+import xarray as xr
 from market_run import share_equal_cost, solve
 from network import (FIXED, GRID, MARGIN, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices,
                      read_inputs)
@@ -59,6 +72,91 @@ EPS = 0.01  # €/MWh on every change
 RESERVE_MARKUP = 200.0  # €/MWh, objective only: grid reserve is used after market plants
 # minimum stable output of a running unit, as share of its market output (typical minimum loads of German units)
 MIN_STABLE = {"Lignite": 0.4, "Coal": 0.3}
+CRITICAL = GRID / "critical_lines_2025.npz"
+
+
+class CriticalLines:
+    """Real-line limits for the cluster redispatch: flow = fixed part + sensitivities × cluster injections."""
+
+    def __init__(self, n, margin: float):
+        d = np.load(CRITICAL)
+        times = pd.DatetimeIndex(d["times"])
+        self.limit = pd.Series(d["limit"] * margin / MARGIN, index=d["lines"])  # stored at MARGIN
+        self.s = pd.DataFrame(d["s"], index=d["lines"], columns=d["groups"])
+        self.f_fixed = pd.DataFrame(d["f_fixed"], index=times, columns=d["lines"])
+        self.f_market = pd.DataFrame(d["f_market"], index=times, columns=d["lines"])
+        self.group = self.generator_groups(n)
+        missing = set(self.group) - set(self.s.columns)
+        assert not missing, f"no sensitivities for {sorted(missing)[:5]}"
+        self.active: dict[str, set] = {}
+        self.flows_after = []
+
+    @staticmethod
+    def generator_groups(n) -> pd.Series:
+        """Generator -> 'cluster|category' for everything the redispatch can change; fixed feed-in is left out."""
+        gen = n.generators
+        car = gen["carrier"]
+        kind = car.str.rsplit(" ", n=1).str[0].where(car.str.endswith((" up", " down")), car)
+        out = pd.Series(np.nan, index=gen.index, dtype=object)
+        plant = ~kind.isin(FIXED + ["net_import", "curtail", "grid_reserve", "shed"])
+        out[plant] = gen.loc[plant, "bus"] + "|plant_" + kind[plant]
+        out[car == "grid_reserve"] = gen.loc[car == "grid_reserve", "bus"] + "|plant_reserve"
+        curt = car == "curtail"
+        out[curt] = gen.loc[curt, "bus"] + "|curtail_" + gen.index[curt].str.split(" ").str[1]
+        out[car == "shed"] = gen.loc[car == "shed", "bus"] + "|load"
+        return out.dropna()
+
+    def flows(self, n, snapshots) -> pd.DataFrame:
+        p = n.generators_t.p.loc[snapshots, self.group.index]
+        q = p.T.groupby(self.group.values).sum().T.reindex(columns=self.s.columns, fill_value=0)
+        return self.f_fixed.loc[snapshots] + q.values @ self.s.T.values
+
+    def add_violations(self, flows: pd.DataFrame) -> int:
+        """Add line-hours above the limit to the constraint set; returns how many are new."""
+        over = flows.abs().gt(self.limit + 1)
+        new = 0
+        for line in over.columns[over.any()]:
+            hours = set(over.index[over[line]])
+            new += len(hours - self.active.get(line, set()))
+            self.active[line] = self.active.get(line, set()) | hours
+        return new
+
+    def constraints(self, n, snapshots) -> None:
+        m = n.model
+        p = m["Generator-p"]
+        gdim = next(d for d in p.dims if d != "snapshot")  # generator dimension ("name" in PyPSA 1.x)
+        grp = xr.DataArray(self.group.values, coords={gdim: self.group.index.values}, dims=gdim, name="group")
+        q = p.sel({gdim: self.group.index.values}).groupby(grp).sum()
+        used = list(q.indexes["group"])
+        snaps = set(snapshots)
+        slacks = []
+        for i, (line, hours) in enumerate(self.active.items()):
+            hrs = sorted(h for h in hours if h in snaps)
+            if not hrs:
+                continue
+            sens = xr.DataArray(self.s.loc[line, used].values, coords={"group": used}, dims="group")
+            expr = (q.sel(snapshot=hrs) * sens).sum("group")
+            const = xr.DataArray(self.f_fixed.loc[hrs, line].values, coords={"snapshot": hrs}, dims="snapshot")
+            # slack: a line the redispatch cannot relieve (flow driven by fixed injections, e.g. cross-border
+            # flows) may stay above its limit at SHED_COST per MWh instead of making the month infeasible
+            slack = m.add_variables(lower=0, coords=[pd.Index(hrs, name="snapshot")], name=f"critical_slack_{i}")
+            m.add_constraints(expr - slack <= self.limit[line] - const, name=f"critical_up_{i}")
+            m.add_constraints(expr + slack >= -self.limit[line] - const, name=f"critical_down_{i}")
+            slacks.append(slack.sum())
+        if slacks:
+            m.add_objective(m.objective.expression + SHED_COST * sum(slacks), overwrite=True)
+
+    def summary(self, suffix: str) -> pd.DataFrame:
+        after = pd.concat(self.flows_after)
+        market = self.f_market.loc[after.index]
+        excess = (after.abs() - self.limit).clip(lower=0)
+        out = pd.DataFrame({"limit_MW": self.limit, "market_overload_h": market.abs().gt(self.limit + 1).sum(),
+                            "at_limit_after_h": after.abs().ge(self.limit - 1).sum(),
+                            "above_limit_after_h": excess.gt(1).sum(), "excess_after_TWh": excess.sum() / 1e6,
+                            "max_after_loading": (after.abs() / self.limit).max().round(3)})
+        out.index.name = "line_id"
+        out.to_csv(GRID / f"redispatch_critical_lines_2025{suffix}.csv")
+        return out
 
 
 def market(n) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -204,7 +302,10 @@ def main() -> None:
     parser.add_argument("--no-min-stable", action="store_true", help="lignite/coal can be turned down to 0")
     parser.add_argument("--lignite-min", type=float, default=MIN_STABLE["Lignite"])
     parser.add_argument("--coal-min", type=float, default=MIN_STABLE["Coal"])
+    parser.add_argument("--critical-lines", action="store_true",
+                        help="limit the real critical lines (critical_lines.py) instead of the equivalent lines")
     args = parser.parse_args()
+    assert not args.critical_lines or args.level == "clusters", "--critical-lines needs --level clusters"
     suffix = ("" if args.curtail_cost == CURTAIL_COST else f"_curtail{args.curtail_cost:.0f}") + \
              ("" if args.margin == MARGIN else f"_margin{args.margin * 100:.0f}")
 
@@ -214,14 +315,43 @@ def main() -> None:
     elif min_stable != MIN_STABLE:
         suffix += f"_minstable{args.lignite_min * 100:.0f}{args.coal_min * 100:.0f}"
     suffix += "_clusters" if args.level == "clusters" else ""
+    suffix += "_critical" if args.critical_lines else ""
     dispatch, market_flows = market(build_network(margin=args.margin, level=args.level))
     n = build_network(margin=args.margin, level=args.level)
     add_redispatch(n, dispatch, args.curtail_cost, args.level, None if args.no_min_stable else min_stable)
+    crit = None
+    if args.critical_lines:
+        n.lines["s_nom"] = 1e6  # the critical real lines replace the equivalent-line limits
+        crit = CriticalLines(n, args.margin)
+        crit.add_violations(crit.f_market)
+        print(f"critical lines: {len(crit.limit)}, line-hours above the limit in the market: "
+              f"{sum(len(h) for h in crit.active.values()):,}")
     for _, month in n.snapshots.to_series().groupby(n.snapshots.month):
-        status, condition = n.optimize(snapshots=month.index, solver_name="highs", log_to_console=False,
-                                       assign_all_duals=True)
-        assert status == "ok", f"month {month.index[0]:%Y-%m}: {status} {condition}"
+        for it in range(8):
+            status, condition = n.optimize(snapshots=month.index, solver_name="highs", log_to_console=False,
+                                           assign_all_duals=True,
+                                           extra_functionality=crit.constraints if crit else None)
+            assert status == "ok", f"month {month.index[0]:%Y-%m}: {status} {condition}"
+            if crit is None:
+                break
+            flows = crit.flows(n, month.index)
+            new = crit.add_violations(flows)
+            if not new:
+                crit.flows_after.append(flows)
+                break
+            print(f"  {month.index[0]:%Y-%m} round {it + 1}: {new} new line-hours above the limit, solving again")
+        else:
+            raise RuntimeError(f"month {month.index[0]:%Y-%m}: critical lines still violated after 8 rounds")
     summarise(n, dispatch, market_flows, args.curtail_cost, suffix)
+    if crit:
+        s = crit.summary(suffix)
+        print(f"\ncritical lines: {(s['market_overload_h'] > 0).sum()} above the limit in the market, "
+              f"{(s['at_limit_after_h'] > 0).sum()} at the limit after redispatch, "
+              f"{(s['above_limit_after_h'] > 0).sum()} still above it (cannot be relieved), max loading after "
+              f"{s['max_after_loading'].max():.3f}")
+        print(s.sort_values("at_limit_after_h", ascending=False).head(15).round(3).to_string())
+        print("lines that redispatch cannot relieve:")
+        print(s[s["above_limit_after_h"] > 0].sort_values("excess_after_TWh", ascending=False).round(3).to_string())
 
 
 if __name__ == "__main__":

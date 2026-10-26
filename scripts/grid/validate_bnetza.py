@@ -47,7 +47,8 @@ PERIODS = {"2526": "2025-10-01", "2627": "2026-10-01"}  # calculatory price peri
 RUNS = {"5 nodes, 70 %": "", "34 cl., 70 %, no min. output": "_no_minstable_clusters",
         "34 cl., 60 %": "_margin60_clusters", "34 cl., 70 %": "_clusters", "34 cl., 80 %": "_margin80_clusters",
         "34 cl., 70 %, min. 60/40 %": "_minstable6040_clusters",
-        "34 cl., 70 %, curtail. 70 €/MWh": "_curtail70_clusters"}
+        "34 cl., 70 %, curtail. 70 €/MWh": "_curtail70_clusters",
+        "34 cl., critical real lines, 70 %": "_clusters_critical"}
 FUEL = {"lignite": ["Lignite"], "hard_coal": ["Coal"], "gas": ["CCGT", "OCGT"]}
 
 # metric: label, unit
