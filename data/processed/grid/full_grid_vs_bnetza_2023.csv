@@ -1,0 +1,42 @@
+element,bnetza_h_2023,full_grid_overload_h,max_loading_70,verdict,cluster_model_h
+Dörpen (Dörpen-Niederlangen-Meppen-Hanekenfähr),20197.0,3930.0,2.21,congested on the full grid,785
+Ovenstädt-Bechterdissen (Ovenstädt-Eickum-Bechterdissen),5468.0,725.0,1.39,congested on the full grid,0
+Großkrotzenburg - Dettingen/Urberach,4930.0,50.0,1.21,rarely (< 100 h),117
+Ensdorf - Vigy / Oberzier - Maasbracht,4499.0,,,cross-border (not modelled),0
+Dollern-Sottrum,3168.0,0.0,0.88,not congested on the full grid,1
+Vierraden - Krajnik,3064.0,,,cross-border (not modelled),0
+Landesbergen (Landesbergen-Wechold-Sottrum),3048.0,698.0,1.28,congested on the full grid,5
+Hagenwerder - Mikulowa,2929.0,,,cross-border (not modelled),0
+Neuenhagen - Vierraden - Pasewalk,2913.0,0.0,0.91,not congested on the full grid,0
+Würgassen - Sandershausen/Bergshausen,2339.0,23.0,1.08,rarely (< 100 h),0
+Altheim (Altheim-Sittling / Altheim-Simbach-Sankt Peter),2327.0,,,cross-border (not modelled),0
+Bergshausen - Borken,1936.0,2.0,1.03,rarely (< 100 h),0
+St. Hülfe - Ganderkesee,1860.0,0.0,0.93,not congested on the full grid,6
+Mecklar - Dipperz,1786.0,137.0,1.18,congested on the full grid,0
+Dipperz - Großkrotzenburg,1529.0,125.0,1.19,congested on the full grid,0
+Wahle - Mecklar,1483.0,466.0,1.41,congested on the full grid,156
+Stadorf - Lüneburg - Krümmel,1343.0,0.0,0.9,not congested on the full grid,0
+Borken/Gießen,1291.0,777.0,1.52,congested on the full grid,0
+Grohnde - Vörden - Bergshausen,1284.0,28.0,1.08,rarely (< 100 h),0
+Bechterdissen - Gütersloh,1254.0,502.0,1.62,congested on the full grid,509
+Oberbachern - Ottenhofen,1109.0,0.0,0.92,not congested on the full grid,0
+Wahle - Stadorf,1088.0,15.0,1.04,rarely (< 100 h),0
+Grafenrheinfeld - Stalldorf,1024.0,60.0,1.15,rarely (< 100 h),76
+Diele - Rhede - Dörpen,1020.0,0.0,0.88,not congested on the full grid,0
+Landesbergen - Ovenstädt,891.0,747.0,1.39,congested on the full grid,0
+Bürstadt - Pfungstadt - Hoheneck,759.0,1170.0,1.67,congested on the full grid,326
+Daxlanden (Daxlanden-Maximiliansau-Goldgrund / Daxlanden-Weingarten),730.0,5388.0,5.22,congested on the full grid,0
+Tiengen - Beznau / Aare Ost,686.0,,,cross-border (not modelled),0
+Emscherbruch - Mengede,658.0,0.0,0.69,not congested on the full grid,0
+Gronau - Hanekenfähr,645.0,325.0,1.3,congested on the full grid,0
+Elbe-Weser-Leitung,602.0,0.0,0.76,not congested on the full grid,1
+Urberach - Daxlanden,571.0,1927.0,1.87,congested on the full grid,0
+Helmstedt - Wolmirstedt,458.0,62.0,1.2,rarely (< 100 h),32
+Lambsheim - Weingarten,412.0,993.0,1.47,congested on the full grid,0
+Bischofsheim - Pfungstadt,339.0,476.0,1.72,congested on the full grid,0
+Diele - Meeden,218.0,,,cross-border (not modelled),0
+Dollern - Ovenstädt,117.0,1520.0,1.44,congested on the full grid,0
+Mecklar - Vieselbach,116.0,52.0,1.19,rarely (< 100 h),0
+Mecklar - Eisenach,114.0,41.0,1.16,rarely (< 100 h),0
+Grohnde - Würgassen,113.0,5.0,1.03,rarely (< 100 h),0
+Wilster - Audorf,111.0,0.0,0.66,not congested on the full grid,0

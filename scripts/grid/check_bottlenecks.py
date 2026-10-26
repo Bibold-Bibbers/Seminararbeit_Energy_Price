@@ -86,7 +86,7 @@ def buses() -> pd.DataFrame:
 
 
 def locate(b: pd.DataFrame) -> pd.DataFrame:
-    """Substation -> lon, lat, cluster, node."""
+    """Substation -> lon, lat, cluster, node, model bus."""
     rows = {}
     for name, ref in SUBSTATIONS.items():
         node = None
@@ -102,7 +102,7 @@ def locate(b: pd.DataFrame) -> pd.DataFrame:
             d = np.hypot((b["x"] - ref[0]) * np.cos(np.radians(ref[1])), b["y"] - ref[1])
             r = b.loc[d.idxmin()]
             assert d.min() * 111 < 15, f"{name}: nearest bus {d.min() * 111:.0f} km away"
-        rows[name] = {"lon": r["x"], "lat": r["y"], "cluster": r["cluster"], "node": r["node"]}
+        rows[name] = {"lon": r["x"], "lat": r["y"], "cluster": r["cluster"], "node": r["node"], "bus_id": r["bus_id"]}
     return pd.DataFrame(rows).T
 
 
@@ -156,11 +156,57 @@ def klass(h: float) -> int:
     return int(np.digitize(h, BINS)) - 1  # -1 = below 1 h
 
 
+def background(ax, areas: gpd.GeoDataFrame, inside: gpd.GeoSeries | None = None) -> None:
+    """Cluster areas, TSO node borders, other lines and the DE2-like north/south border."""
+    zones = areas.assign(zone=np.where(areas["node"].isin(NORTH), "north", "south")).dissolve("zone")
+    areas.plot(ax=ax, color="#f1f0ec", edgecolor="white", linewidth=0.8)
+    areas.dissolve("node").boundary.plot(ax=ax, color="#b3b2ab", linewidth=0.8)
+    if inside is not None:
+        inside.plot(ax=ax, color="#dddcd6", linewidth=0.35)
+    b = zones.loc["north"].geometry.intersection(zones.loc["south"].geometry.buffer(1500))
+    gpd.GeoSeries([b], crs=CRS).plot(ax=ax, color="#b4462c", linewidth=1.6, linestyle=(0, (4, 2)))
+    ax.set_axis_off()
+
+
+def draw_bnetza(ax, elements: pd.DataFrame, subs: pd.DataFrame, verdict: pd.Series, verdict_label: str = "") -> None:
+    """BNetzA 2023 elements as straight segments between their substations, numbered top 10 with a key below."""
+    pts = gpd.GeoSeries([Point(lon, lat) for lon, lat in zip(subs["lon"], subs["lat"])], index=subs.index,
+                        crs="EPSG:4326").to_crs(CRS)
+    order = elements.sort_values("total_h", ascending=False).reset_index(drop=True)
+    for _, e in order[::-1].iterrows():  # strongest last, on top
+        chain = [s.strip() for s in e["substations"].replace(";", ">").split(">")]
+        k = klass(e["total_h"])
+        if pd.notna(e["abroad"]) or len(chain) == 1:
+            for s in chain:
+                ax.scatter(pts[s].x, pts[s].y, s=28 + 10 * k, marker="o", color=RAMP[k], edgecolor="white",
+                           linewidth=0.8, zorder=4)
+            continue
+        line = LineString([(pts[s].x, pts[s].y) for s in chain])
+        gpd.GeoSeries([line], crs=CRS).plot(ax=ax, color=RAMP[k], linewidth=WIDTHS[k], capstyle="round", zorder=3)
+    for i, e in order.head(10).iterrows():
+        chain = [s.strip() for s in e["substations"].replace(";", ">").split(">")]
+        p = pts[chain[len(chain) // 2]] if len(chain) > 1 else pts[chain[0]]
+        ax.annotate(str(i + 1), (p.x, p.y), xytext=(6, 4), textcoords="offset points", fontsize=7.5,
+                    fontweight="bold", color=INK, bbox=dict(boxstyle="circle,pad=0.18", fc="white", ec=INK, lw=0.6),
+                    zorder=5)
+    ax.set_title("Bundesnetzagentur 2023: most overloaded grid elements\n(duration summed over Q1–Q4, circuits added up)",
+                 loc="left", fontsize=10.5, color=INK)
+    key = "\n".join(f"{i + 1}  {e['element'].split(' (')[0]}: {int(e['total_h']):,} h  –  {verdict_label}"
+                    f"{verdict[e['element']]}" for i, e in order.head(10).iterrows())
+    ax.text(0.0, -0.005, key, transform=ax.transAxes, va="top", fontsize=7.2, color=INK, linespacing=1.35)
+
+
+def legend(fig, grey_label: str) -> None:
+    handles = [Line2D([], [], color=c, lw=w, label=lab) for c, w, lab in zip(RAMP, WIDTHS, BIN_LABELS)]
+    handles += [Line2D([], [], color=GREY, lw=0.8, label=grey_label),
+                Line2D([], [], color="#b4462c", lw=1.6, ls=(0, (4, 2)), label="north/south border (DE2-like)"),
+                Line2D([], [], marker="o", color="w", markerfacecolor=RAMP[2], markersize=7,
+                       label="cross-border element (German end)")]
+    fig.legend(handles=handles, loc="upper center", ncol=4, frameon=False, fontsize=8, bbox_to_anchor=(0.5, 0.995))
+
+
 def plot(subs, stats, elements, result, names) -> None:
     areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
-    areas["zone"] = np.where(areas["node"].isin(NORTH), "north", "south")
-    zones = areas.dissolve("zone")
-    nodes = areas.dissolve("node")
 
     # model: the real lines between two clusters, coloured by the hours of their equivalent line
     real = read_net("lines.csv").set_index("line_id")
@@ -174,17 +220,9 @@ def plot(subs, stats, elements, result, names) -> None:
     inside = gpd.GeoSeries(other["geometry"].map(wkt.loads).values, crs="EPSG:4326").to_crs(CRS)
     inside = inside.clip(areas.union_all().buffer(2000))
 
-    pts = gpd.GeoSeries([Point(lon, lat) for lon, lat in zip(subs["lon"], subs["lat"])], index=subs.index,
-                        crs="EPSG:4326").to_crs(CRS)
-
     fig, axes = plt.subplots(1, 2, figsize=(13, 9.2))
     for ax in axes:
-        areas.plot(ax=ax, color="#f1f0ec", edgecolor="white", linewidth=0.8)
-        nodes.boundary.plot(ax=ax, color="#b3b2ab", linewidth=0.8)
-        inside.plot(ax=ax, color="#dddcd6", linewidth=0.35)
-        b = zones.loc["north"].geometry.intersection(zones.loc["south"].geometry.buffer(1500))
-        gpd.GeoSeries([b], crs=CRS).plot(ax=ax, color="#b4462c", linewidth=1.6, linestyle=(0, (4, 2)))
-        ax.set_axis_off()
+        background(ax, areas, inside)
 
     # left: model 2025
     ax = axes[0]
@@ -207,37 +245,8 @@ def plot(subs, stats, elements, result, names) -> None:
     ax.text(0.0, -0.005, key, transform=ax.transAxes, va="top", fontsize=7.2, color=INK, linespacing=1.35)
 
     # right: BNetzA 2023
-    ax = axes[1]
-    order = elements.sort_values("total_h", ascending=False).reset_index(drop=True)
-    for _, e in order[::-1].iterrows():  # strongest last, on top
-        chain = [s.strip() for s in e["substations"].replace(";", ">").split(">")]
-        k = klass(e["total_h"])
-        if pd.notna(e["abroad"]) or len(chain) == 1:
-            for s in chain:
-                ax.scatter(pts[s].x, pts[s].y, s=28 + 10 * k, marker="o", color=RAMP[k], edgecolor="white",
-                           linewidth=0.8, zorder=4)
-            continue
-        line = LineString([(pts[s].x, pts[s].y) for s in chain])
-        gpd.GeoSeries([line], crs=CRS).plot(ax=ax, color=RAMP[k], linewidth=WIDTHS[k], capstyle="round", zorder=3)
-    for i, e in order.head(10).iterrows():
-        chain = [s.strip() for s in e["substations"].replace(";", ">").split(">")]
-        p = pts[chain[len(chain) // 2]] if len(chain) > 1 else pts[chain[0]]
-        ax.annotate(str(i + 1), (p.x, p.y), xytext=(6, 4), textcoords="offset points", fontsize=7.5,
-                    fontweight="bold", color=INK, bbox=dict(boxstyle="circle,pad=0.18", fc="white", ec=INK, lw=0.6),
-                    zorder=5)
-    ax.set_title("Bundesnetzagentur 2023: most overloaded grid elements\n(duration summed over Q1–Q4, circuits added up)",
-                 loc="left", fontsize=10.5, color=INK)
-    verdict = result.set_index("element")["verdict"]
-    key = "\n".join(f"{i + 1}  {e['element'].split(' (')[0]}: {int(e['total_h']):,} h  –  {verdict[e['element']]}"
-                    for i, e in order.head(10).iterrows())
-    ax.text(0.0, -0.005, key, transform=ax.transAxes, va="top", fontsize=7.2, color=INK, linespacing=1.35)
-
-    handles = [Line2D([], [], color=c, lw=w, label=l) for c, w, l in zip(RAMP, WIDTHS, BIN_LABELS)]
-    handles += [Line2D([], [], color=GREY, lw=0.8, label="model line, never above limit"),
-                Line2D([], [], color="#b4462c", lw=1.6, ls=(0, (4, 2)), label="north/south border (DE2-like)"),
-                Line2D([], [], marker="o", color="w", markerfacecolor=RAMP[2], markersize=7,
-                       label="cross-border element (German end)")]
-    fig.legend(handles=handles, loc="upper center", ncol=4, frameon=False, fontsize=8, bbox_to_anchor=(0.5, 0.995))
+    draw_bnetza(axes[1], elements, subs, result.set_index("element")["verdict"])
+    legend(fig, "model line, never above limit")
     fig.text(0.01, -0.03,
              "Model: lines between two clusters, coloured by the hours their equivalent line is above its limit in the "
              "one-zone market (before redispatch); lines inside a cluster have no limit (light grey). Cluster names = "
@@ -251,11 +260,16 @@ def plot(subs, stats, elements, result, names) -> None:
     plt.close(fig)
 
 
-def main() -> None:
+def read_elements() -> pd.DataFrame:
     elements = pd.read_csv(RAW)
     q = ["q1_h", "q2_h", "q3_h", "q4_h"]
     elements["total_h"] = elements[q].sum(axis=1)
     elements["quarters"] = elements[q].notna().sum(axis=1)
+    return elements
+
+
+def main() -> None:
+    elements = read_elements()
     b = buses()
     subs = locate(b)
     stats = model_lines()

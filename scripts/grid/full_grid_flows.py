@@ -1,0 +1,355 @@
+"""Grid model, diagnosis A: the 2025 market dispatch on the full German transmission grid (781 substations).
+
+Why: the 34-cluster model merges all lines between two clusters into one equivalent line (ratings summed, flow spread
+evenly). In the real meshed grid the flow follows the impedances, and the first circuit that reaches its limit limits
+the whole corridor. The bottleneck check (check_bottlenecks.py) showed that the model misses TenneT's north-south axis
+into Hesse and the Elbe-Weser area, which BNetzA reports as heavily overloaded. This script tests whether that is
+caused by the aggregation: it puts the model's own market dispatch on the full grid and computes the flow on every
+real line.
+
+Method
+- Grid: the 781 German 220/380 kV substations, 1,019 lines and 153 transformers of the PyPSA-Eur OSM network v0.7
+  (reactances at a 380 kV base, transformers x = 0.1 p.u. on their rating, as in cluster_network.py). One substation
+  without a line is merged into its nearest neighbour. Cross-border lines are cut: their flows are fixed injections
+  at the German substation (as in the model; loop flows through neighbouring countries are ignored).
+- Injections per substation and hour = the model's injections per cluster (one-zone market run 2025: SMARD-based
+  load, renewables and pumped storage per cluster, market dispatch per cluster and plant type) shared out over the
+  cluster's substations:
+  load by municipality (population × consumption per head) to its nearest substation; wind, solar, biomass, hydro by
+  MaStR units (coordinates, else municipality) to the nearest substation; offshore wind at its landing substation;
+  plants at the median location of the MaStR units in their postcode (no plant coordinates in our export); pumped storage by MaStR coordinates; units without a location by load.
+  Cross-border flows at the interconnectors' German substations, shared by capacity per country; the residual
+  (losses, unmetered generation) by load within each TSO node.
+- DC power flow for all 8,760 hours with the PTDF matrix (flow = PTDF × injections); the slack substation only
+  absorbs rounding imbalances (< 50 MW, checked).
+- Overload = flow above 70 % of the line's thermal rating (the same limit as the cluster model).
+
+Outputs
+- data/processed/grid/full_grid_lines_2025.csv     per real line: clusters, voltage, rating, overload hours at
+                                                   70 % / 100 %, max loading, mean |flow|
+- data/processed/grid/full_grid_vs_bnetza_2023.csv per BNetzA element: hours in which a line on its path is overloaded
+- figures/grid_full_network_vs_bnetza.{png,pdf}    map: full-grid overload hours (left), BNetzA 2023 (right)
+
+Run:  .venv/bin/python scripts/grid/full_grid_flows.py   (after market_run.py --level clusters; needs MaStR, ~2 min)
+"""
+
+import sqlite3
+import sys
+from pathlib import Path
+
+import geopandas as gpd
+import matplotlib.pyplot as plt
+import networkx as nx
+import numpy as np
+import pandas as pd
+from scipy.spatial import cKDTree
+from shapely import wkt
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from assign_clusters import OFFSHORE, place_units  # noqa: E402
+from assign_units import DB, REF_DATE  # noqa: E402
+from border_capacities import CRS, load_municipalities, read_net  # noqa: E402
+from check_bottlenecks import (FIG, GREY, INK, MUTED, RAMP, WIDTHS, background, buses, draw_bnetza,  # noqa: E402
+                               klass, legend, locate, read_elements)
+from cluster_network import TRAFO_X_PU  # noqa: E402
+from network import FIXED, GRID, read_inputs  # noqa: E402
+from split_tennet import load_population  # noqa: E402
+
+MARGIN = 0.7
+RE_TECH = {"wind_onshore": "wind_onshore", "solar": "solar", "biomass": "biomass", "hydro": "hydro",
+           "other_renewable": "biomass"}  # model series -> MaStR technology whose units place it
+
+
+def grid(b: pd.DataFrame) -> tuple[pd.DataFrame, list[str], dict[str, str]]:
+    """Branches (lines + transformers) with x [Ω at 380 kV] and rating; connected buses; merged bus -> bus."""
+    ids = set(b["bus_id"])
+    lines = read_net("lines.csv")
+    lines = lines[lines["bus0"].isin(ids) & lines["bus1"].isin(ids) & (lines["under_construction"] == "f")]
+    lines = lines.assign(kind="line", x_ohm=lines["x"] * (380 / lines["voltage"]) ** 2)
+    trafos = read_net("transformers.csv")
+    trafos = trafos[trafos["bus0"].isin(ids) & trafos["bus1"].isin(ids)]
+    trafos = trafos.assign(kind="transformer", line_id=trafos["transformer_id"], x_ohm=TRAFO_X_PU * 380 ** 2 / trafos["s_nom"],
+                           voltage=trafos[["voltage_bus0", "voltage_bus1"]].max(axis=1), length=0.0)
+    cols = ["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "x_ohm", "length", "geometry"]
+    branches = pd.concat([lines[cols], trafos[cols]], ignore_index=True)
+    g = nx.Graph(list(zip(branches["bus0"], branches["bus1"])))
+    g.add_nodes_from(ids)
+    main = max(nx.connected_components(g), key=len)
+    connected = b[b["bus_id"].isin(main)]
+    tree = cKDTree(connected[["x", "y"]].values)
+    merged = {}
+    for _, r in b[~b["bus_id"].isin(main)].iterrows():  # buses without a line: to the nearest connected bus
+        merged[r["bus_id"]] = connected["bus_id"].iloc[tree.query([r["x"], r["y"]])[1]]
+    print(f"{len(lines)} lines, {len(trafos)} transformers, {len(main)} connected substations, merged: {merged}")
+    return branches, sorted(main), merged
+
+
+def ptdf(branches: pd.DataFrame, bus_list: list[str]) -> np.ndarray:
+    """Branch × bus PTDF of the DC power flow; slack = first bus in bus_list (its column is 0)."""
+    idx = {bus: i for i, bus in enumerate(bus_list)}
+    n_b, n_l = len(bus_list), len(branches)
+    a = np.zeros((n_l, n_b))
+    a[np.arange(n_l), branches["bus0"].map(idx).values] = 1
+    a[np.arange(n_l), branches["bus1"].map(idx).values] = -1
+    bl = 1 / branches["x_ohm"].values
+    bbus = a.T @ (bl[:, None] * a)
+    out = np.zeros((n_l, n_b))
+    out[:, 1:] = (bl[:, None] * a[:, 1:]) @ np.linalg.inv(bbus[1:, 1:])
+    return out
+
+
+class Placer:
+    """Points -> nearest connected substation of a given cluster."""
+
+    def __init__(self, b: pd.DataFrame, connected: list[str], merged: dict[str, str]):
+        self.b = b.assign(bus=b["bus_id"].map(lambda x: merged.get(x, x)))
+        xy = gpd.GeoSeries(gpd.points_from_xy(self.b["x"], self.b["y"]), crs="EPSG:4326").to_crs(CRS)
+        self.b["X"], self.b["Y"] = xy.x.values, xy.y.values
+        self.trees = {c: (cKDTree(g[["X", "Y"]].values), g["bus"].values) for c, g in self.b.groupby("cluster")}
+
+    def nearest(self, cluster: pd.Series, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        out = np.empty(len(cluster), dtype=object)
+        for c in pd.unique(cluster):
+            m = (cluster == c).values
+            tree, names = self.trees[c]
+            out[m] = names[tree.query(np.c_[x[m], y[m]])[1]]
+        return out
+
+
+def shares(df: pd.DataFrame, key: list[str]) -> pd.DataFrame:
+    """Rows (key..., bus, w) -> share of w per bus within key."""
+    g = df.groupby(key + ["bus"])["w"].sum().reset_index()
+    g["share"] = g["w"] / g.groupby(key)["w"].transform("sum")
+    return g.drop(columns="w")
+
+
+def bus_weights(placer: Placer, areas: gpd.GeoDataFrame, plants: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """Per category: rows cluster, bus, share (shares of a cluster sum to 1)."""
+    out = {}
+    # load: municipalities to their nearest substation within their cluster
+    gem = load_population(False)
+    w = pd.read_csv(GRID / "municipality_load_weights.csv", dtype={"AGS": str}).set_index("AGS")
+    gem = gem[gem["AGS"].isin(w.index)].copy()
+    pts = gem.representative_point().to_crs(CRS)
+    gem["cluster"] = gpd.sjoin_nearest(gpd.GeoDataFrame(geometry=pts), areas[["cluster", "geometry"]])["cluster"]\
+        .groupby(level=0).first()
+    gem["bus"] = placer.nearest(gem["cluster"], pts.x.values, pts.y.values)
+    gem["w"] = gem["AGS"].map(w["load_weight"])
+    out["load"] = shares(gem, ["cluster"])
+    load = out["load"]
+
+    # renewables: MaStR units with coordinates or a municipality; the rest follows load
+    units, _ = place_units(areas)
+    units = units[units["cluster"].notna()]
+    mun = load_municipalities(False)
+    mun_xy = mun.set_index("AGS").representative_point().to_crs(CRS)
+    mun_xy = mun_xy[~mun_xy.index.duplicated()]
+    xy = gpd.GeoSeries(gpd.points_from_xy(units["Laengengrad"], units["Breitengrad"]), crs="EPSG:4326").to_crs(CRS)
+    units["X"], units["Y"] = xy.x.values, xy.y.values
+    by_mun = units["X"].isna() & units["Gemeindeschluessel"].isin(mun_xy.index)
+    units.loc[by_mun, "X"] = units.loc[by_mun, "Gemeindeschluessel"].map(mun_xy.x).values
+    units.loc[by_mun, "Y"] = units.loc[by_mun, "Gemeindeschluessel"].map(mun_xy.y).values
+    for series, tech in RE_TECH.items():
+        u = units[(units["technology"] == tech)]
+        located = u[u["X"].notna()].copy()
+        located["bus"] = placer.nearest(located["cluster"], located["X"].values, located["Y"].values)
+        located["w"] = located["MW"]
+        rest = u[u["X"].isna()].groupby("cluster")["MW"].sum()  # postcode only: spread like load
+        spread = load[load["cluster"].isin(rest.index)].assign(w=lambda d: d["share"] * d["cluster"].map(rest))
+        out[series] = shares(pd.concat([located[["cluster", "bus", "w"]], spread[["cluster", "bus", "w"]]]), ["cluster"])
+        print(f"{series}: {located['MW'].sum() / 1e3:.1f} GW located, {rest.sum() / 1e3:.1f} GW by load")
+
+    # offshore wind at its landing substation
+    off = units[units["technology"] == "wind_offshore"].copy()
+    conn = pd.read_csv(OFFSHORE)
+    lxy = gpd.GeoSeries(gpd.points_from_xy(conn["lon"], conn["lat"]), crs="EPSG:4326").to_crs(CRS)
+    conn["X"], conn["Y"] = lxy.x.values, lxy.y.values
+    for _, c in conn.iterrows():
+        hit = off["NameWindpark"].str.contains(c["park_pattern"], case=False, regex=False, na=False)
+        off.loc[hit, "X"], off.loc[hit, "Y"] = c["X"], c["Y"]
+    off["bus"] = placer.nearest(off["cluster"], off["X"].values, off["Y"].values)
+    out["wind_offshore"] = shares(off.assign(w=off["MW"]), ["cluster"])
+
+    # plants by postcode (our MaStR export has no combustion units, so no plant coordinates): the median location
+    # of all located MaStR units with the same postcode, then the nearest substation of the plant's cluster;
+    # unlocated (aggregated < 10 MW units) or unknown postcode: like load
+    plz_xy = units[units["X"].notna()].groupby("Postleitzahl")[["X", "Y"]].median()
+    p = plants[plants["role"] == "market"].copy()
+    p = p.join(plz_xy, on=p["plz"].astype("string").str.zfill(5))
+    ok = p["X"].notna() & p["cluster"].notna()
+    p.loc[ok, "bus"] = placer.nearest(p.loc[ok, "cluster"], p.loc[ok, "X"].values, p.loc[ok, "Y"].values)
+    print(f"plants: {p.loc[ok, 'p_nom_MW'].sum() / 1e3:.1f} GW by postcode location, "
+          f"{p.loc[~ok, 'p_nom_MW'].sum() / 1e3:.1f} GW by load (incl. aggregated < 10 MW units)")
+    for typ, g in p.groupby("type"):
+        located = g[g["bus"].notna()].assign(w=lambda d: d["p_nom_MW"])[["cluster", "bus", "w"]]
+        out[f"plant_{typ}"] = shares(located, ["cluster"]) if len(located) else load.iloc[:0]
+
+    # pumped storage by MaStR coordinates
+    con = sqlite3.connect(DB)
+    st = pd.read_sql("select coalesce(NettonennleistungDeutschland, Nettonennleistung) as kW, Laengengrad, Breitengrad, "
+                     "Inbetriebnahmedatum, DatumEndgueltigeStilllegung from storage_extended "
+                     "where Technologie = 'Pumpspeicher' and Laengengrad is not null", con)
+    start = pd.to_datetime(st["Inbetriebnahmedatum"], errors="coerce")
+    end = pd.to_datetime(st["DatumEndgueltigeStilllegung"], errors="coerce")
+    st = st[(start <= pd.Timestamp(REF_DATE)) & (end.isna() | (end > pd.Timestamp(REF_DATE)))]
+    sxy = gpd.GeoDataFrame(st, geometry=gpd.points_from_xy(st["Laengengrad"], st["Breitengrad"]), crs="EPSG:4326")\
+        .to_crs(CRS)
+    st["cluster"] = gpd.sjoin_nearest(sxy, areas[["cluster", "geometry"]])["cluster"].groupby(level=0).first()
+    st["bus"] = placer.nearest(st["cluster"], sxy.geometry.x.values, sxy.geometry.y.values)
+    out["pumped_storage"] = shares(st.assign(w=st["kW"]), ["cluster"])
+    return out
+
+
+def to_matrix(w: pd.DataFrame, fallback: pd.DataFrame, clusters: list[str], bus_list: list[str]) -> np.ndarray:
+    """Cluster × bus share matrix; clusters without own weights use the fallback (load)."""
+    have = set(w["cluster"])
+    w = pd.concat([w, fallback[~fallback["cluster"].isin(have)]])
+    m = np.zeros((len(clusters), len(bus_list)))
+    ci, bi = {c: i for i, c in enumerate(clusters)}, {b: i for i, b in enumerate(bus_list)}
+    np.add.at(m, (w["cluster"].map(ci).values, w["bus"].map(bi).values), w["share"].values)
+    return m
+
+
+def injections(weights, bus_list, b, merged) -> tuple[np.ndarray, pd.DatetimeIndex]:
+    """Hourly net injection per substation [MW] (generation + import − load)."""
+    series, _, _ = read_inputs("clusters")
+    clusters = sorted(series["load"].columns)
+    load_w = weights["load"]
+    p = -series["load"][clusters].values @ to_matrix(load_w, load_w, clusters, bus_list)
+    for s in FIXED:
+        if s in series:
+            x = series[s].reindex(columns=clusters, fill_value=0).values
+            p += x @ to_matrix(weights[s], load_w, clusters, bus_list)
+    disp = pd.read_csv(GRID / "market_run_dispatch_2025_clusters.csv", parse_dates=["time_utc"])
+    for typ, g in disp.groupby("type"):
+        x = g.pivot_table(index="time_utc", columns="node", values="MW").reindex(columns=clusters, fill_value=0)
+        p += x.values @ to_matrix(weights.get(f"plant_{typ}", load_w.iloc[:0]), load_w, clusters, bus_list)
+
+    # cross-border flows at the interconnectors' German substations, residual by load within the TSO node
+    bi = {bus: i for i, bus in enumerate(bus_list)}
+    flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
+    ic = pd.read_csv(GRID / "interconnectors_DE.csv")
+    ic["bus"] = ic["de_bus"].map(lambda x: merged.get(x, x))
+    if not ic["bus"].isin(bi).all():  # DC converters are not AC substations: nearest AC substation of the same node
+        bb = b.set_index("bus_id")
+        for i in ic.index[~ic["bus"].isin(bi)]:
+            cand = b[b["node"] == ic.at[i, "node"]]
+            ref = bb.loc[ic.at[i, "de_bus"]] if ic.at[i, "de_bus"] in bb.index else cand.iloc[0]
+            ic.at[i, "bus"] = cand.iloc[np.argmin(np.hypot(cand["x"] - ref["x"], cand["y"] - ref["y"]))]["bus_id"]
+    ic["share"] = ic["capacity_MW"] / ic.groupby("country")["capacity_MW"].transform("sum")
+    for _, r in ic.iterrows():
+        p[:, bi[r["bus"]]] += flows[r["country"]].values * r["share"]
+    res = pd.read_csv(GRID / "border_flows_nodes_hourly_2025.csv", parse_dates=["time"])
+    res = res.pivot_table(index="time", columns="node", values="residual_MW")
+    node_of = b.assign(bus=b["bus_id"].map(lambda x: merged.get(x, x))).groupby("bus")["node"].first()
+    cl_load = series["load"].sum()  # load share of each bus within its TSO node
+    lw = load_w.assign(node=load_w["bus"].map(node_of), w=load_w["share"] * load_w["cluster"].map(cl_load))
+    lw["share"] = lw["w"] / lw.groupby("node")["w"].transform("sum")
+    for node, g in lw.groupby("node"):
+        cols = g["bus"].map(bi).values
+        p[:, cols] += res[node].values[:, None] * g["share"].values[None, :]
+    gap = p.sum(axis=1)
+    print(f"balance check: |sum of injections| mean {np.abs(gap).mean():.1f} MW, max {np.abs(gap).max():.1f} MW")
+    assert np.abs(gap).max() < 50, "injections do not balance"
+    return p, series.index
+
+
+def main() -> None:
+    pd.set_option("display.width", 250)
+    b = buses()
+    branches, connected, merged = grid(b)
+    bus_list = connected  # the first one is the slack
+    placer = Placer(b, connected, merged)
+    areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
+    plants = pd.read_csv(GRID / "plants_clusters_2025.csv", dtype={"plz": str})
+    weights = bus_weights(placer, areas, plants)
+    p, times = injections(weights, bus_list, b, merged)
+
+    h = ptdf(branches, bus_list)
+    flow = p @ h.T  # hours × branches
+    flow -= np.outer(p.sum(axis=1), h[:, 0])  # slack column is 0: imbalance is absorbed at the slack
+    limit = MARGIN * branches["s_nom"].values
+    loading = np.abs(flow) / limit
+    cl = b.set_index("bus_id")["cluster"]
+    res = branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]].copy()
+    res["cluster0"], res["cluster1"] = res["bus0"].map(cl), res["bus1"].map(cl)
+    res["overload_h_70"] = (loading > 1).sum(axis=0)
+    res["overload_h_100"] = (loading > 1 / MARGIN).sum(axis=0)
+    res["max_loading_70"] = loading.max(axis=0).round(3)
+    res["mean_abs_flow_MW"] = np.abs(flow).mean(axis=0).round(1)
+    res.to_csv(GRID / "full_grid_lines_2025.csv", index=False)
+    lines_only = res[res["kind"] == "line"]
+    print(f"\nreal lines overloaded (> 70 % of rating) in at least 100 h: {(lines_only['overload_h_70'] >= 100).sum()} "
+          f"of {len(lines_only)}; inside one cluster: "
+          f"{((lines_only['overload_h_70'] >= 100) & (lines_only['cluster0'] == lines_only['cluster1'])).sum()}")
+    print(res.sort_values("overload_h_70", ascending=False).head(25)[
+        ["line_id", "voltage", "s_nom", "cluster0", "cluster1", "overload_h_70", "overload_h_100", "max_loading_70"]]
+        .to_string(index=False))
+
+    # BNetzA elements: hours in which any line on the path between consecutive substations is overloaded
+    elements = read_elements()
+    subs = locate(b)
+    subs["bus"] = subs["bus_id"].map(lambda x: merged.get(x, x))
+    g = nx.Graph()
+    for i, r in branches.iterrows():
+        g.add_edge(r["bus0"], r["bus1"], idx=i, weight=max(r["length"], 1.0))
+    rows = []
+    for _, e in elements.iterrows():
+        chain = [s.strip() for s in e["substations"].replace(";", ">").split(">")]
+        if pd.notna(e["abroad"]) or len(chain) == 1:
+            rows.append({"element": e["element"], "bnetza_h_2023": e["total_h"], "full_grid_overload_h": np.nan,
+                         "max_loading_70": np.nan, "verdict": "cross-border (not modelled)"})
+            continue
+        idx = []
+        for a, c in zip(chain, chain[1:]):
+            path = nx.shortest_path(g, subs.at[a, "bus"], subs.at[c, "bus"], weight="weight")
+            idx += [g.edges[u, v]["idx"] for u, v in zip(path, path[1:])]
+        over = (loading[:, idx] > 1).any(axis=1).sum()
+        verdict = ("congested on the full grid" if over >= 100 else
+                   "rarely (< 100 h)" if over > 0 else "not congested on the full grid")
+        rows.append({"element": e["element"], "bnetza_h_2023": e["total_h"], "full_grid_overload_h": int(over),
+                     "max_loading_70": round(float(loading[:, idx].max()), 2), "verdict": verdict})
+    cmp = pd.DataFrame(rows).sort_values("bnetza_h_2023", ascending=False)
+    old = pd.read_csv(GRID / "bottleneck_check_2023_vs_model.csv").set_index("element")
+    cmp["cluster_model_h"] = cmp["element"].map(old["model_market_overload_h"])
+    cmp.to_csv(GRID / "full_grid_vs_bnetza_2023.csv", index=False)
+    print("\n" + cmp.to_string(index=False))
+    print("\nBNetzA hours by verdict (full grid):")
+    print(cmp.groupby("verdict")["bnetza_h_2023"].agg(["size", "sum"]).assign(
+        share=lambda d: (d["sum"] / d["sum"].sum() * 100).round(0)).to_string())
+    plot(res, branches, elements, subs, cmp, areas)
+
+
+def plot(res, branches, elements, subs, cmp, areas) -> None:
+    geom = gpd.GeoSeries(branches["geometry"].map(wkt.loads).values, crs="EPSG:4326").to_crs(CRS)
+    lines = gpd.GeoDataFrame(res.reset_index(drop=True), geometry=geom.values, crs=CRS)
+    lines = lines[lines["kind"] == "line"]
+    fig, axes = plt.subplots(1, 2, figsize=(13, 9.2))
+    for ax in axes:
+        background(ax, areas)
+    ax = axes[0]
+    lines[lines["overload_h_70"] < 1].plot(ax=ax, color=GREY, linewidth=0.6)
+    for k in range(len(RAMP)):
+        part = lines[lines["overload_h_70"].map(klass) == k]
+        if len(part):
+            part.plot(ax=ax, color=RAMP[k], linewidth=WIDTHS[k], capstyle="round")
+    ax.set_title("Model dispatch 2025 on the full grid (781 substations):\nhours above 70 % of rating, per real line",
+                 loc="left", fontsize=10.5, color=INK)
+    n_over = int((lines["overload_h_70"] >= 100).sum())
+    ax.text(0.0, -0.005, f"{n_over} of {len(lines)} real lines above the limit in ≥ 100 h", transform=ax.transAxes,
+            va="top", fontsize=7.2, color=INK)
+    draw_bnetza(axes[1], elements, subs, cmp.set_index("element")["verdict"].astype(str))
+    legend(fig, "real line, never above limit")
+    fig.text(0.01, -0.03,
+             "Left: the one-zone market dispatch 2025 of the 34-cluster model, shared out over the real substations "
+             "(load by municipality, renewables by MaStR location, plants by postcode, cross-border flows "
+             "at the interconnectors),\nDC power flow on all 1,019 real lines; no redispatch. Right: as in "
+             "grid_bottlenecks_model_vs_bnetza. Sources: Bundesnetzagentur Q1–Q4 2023; PyPSA-Eur OSM network v0.7 "
+             "(ODbL); MaStR; BKG VG250 (dl-de/by-2-0); own model.", fontsize=7, color=MUTED, va="top")
+    for ext in ("png", "pdf"):
+        fig.savefig(FIG / f"grid_full_network_vs_bnetza.{ext}", dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    main()
