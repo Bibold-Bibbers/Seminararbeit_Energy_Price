@@ -48,7 +48,9 @@ RUNS = {"5 nodes, 70 %": "", "34 cl., 70 %, no min. output": "_no_minstable_clus
         "34 cl., 60 %": "_margin60_clusters", "34 cl., 70 %": "_clusters", "34 cl., 80 %": "_margin80_clusters",
         "34 cl., 70 %, min. 60/40 %": "_minstable6040_clusters",
         "34 cl., 70 %, curtail. 70 €/MWh": "_curtail70_clusters",
-        "34 cl., critical real lines, 70 %": "_clusters_critical"}
+        "34 cl., critical real lines, 70 %": "_margin70_clusters_critical",
+        "34 cl., critical real lines, 80 % (default)": "_clusters_critical",
+        "34 cl., critical real lines, 90 %": "_margin90_clusters_critical"}
 FUEL = {"lignite": ["Lignite"], "hard_coal": ["Coal"], "gas": ["CCGT", "OCGT"]}
 
 # metric: label, unit

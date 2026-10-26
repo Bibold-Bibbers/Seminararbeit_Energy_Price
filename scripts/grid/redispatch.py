@@ -43,6 +43,9 @@ category (conventional plants per type, grid reserve, curtailment per technology
 lines get no limit. Constraints are added only where needed: first the line-hours above the limit in the market,
 then, after each solve, any line-hour the redispatch pushes above the limit, until none is left (iterative
 constraint generation; checking all ~100 lines in all hours at once would make the LP far too large).
+Default limit for the critical lines: CRITICAL_MARGIN = 80 % of rating (calibrated 2026-10-26 on BNetzA 2025: at 70 / 80
+/ 90 % plants up incl. countertrading 16.8 / 11.0 / 7.0 TWh vs. ~11.0, wind/solar curtailment 6.8 / 3.7 / 1.8 TWh vs.
+~6.1; 80 % fits volume and cost of plant redispatch, 70 % the curtailment; report results at 70 / 80 / 90 %).
 
 Outputs (times UTC; suffix _curtail<cost> for other curtailment costs)
 - data/processed/grid/redispatch_hourly_2025.csv   per node: up, down, grid reserve, curtailment, shedding [MW]
@@ -73,6 +76,7 @@ RESERVE_MARKUP = 200.0  # €/MWh, objective only: grid reserve is used after ma
 # minimum stable output of a running unit, as share of its market output (typical minimum loads of German units)
 MIN_STABLE = {"Lignite": 0.4, "Coal": 0.3}
 CRITICAL = GRID / "critical_lines_2025.npz"
+CRITICAL_MARGIN = 0.8  # default share of the rating usable on the critical real lines (see docstring)
 
 
 class CriticalLines:
@@ -297,7 +301,8 @@ def main() -> None:
     logging.getLogger("linopy").setLevel(logging.WARNING)
     parser = argparse.ArgumentParser()
     parser.add_argument("--curtail-cost", type=float, default=CURTAIL_COST)
-    parser.add_argument("--margin", type=float, default=MARGIN)
+    parser.add_argument("--margin", type=float, default=None,
+                        help=f"share of the rating usable (default {MARGIN}, with --critical-lines {CRITICAL_MARGIN})")
     parser.add_argument("--level", choices=["nodes", "clusters"], default="nodes")
     parser.add_argument("--no-min-stable", action="store_true", help="lignite/coal can be turned down to 0")
     parser.add_argument("--lignite-min", type=float, default=MIN_STABLE["Lignite"])
@@ -306,8 +311,11 @@ def main() -> None:
                         help="limit the real critical lines (critical_lines.py) instead of the equivalent lines")
     args = parser.parse_args()
     assert not args.critical_lines or args.level == "clusters", "--critical-lines needs --level clusters"
+    default_margin = CRITICAL_MARGIN if args.critical_lines else MARGIN
+    margin_given = args.margin is not None and args.margin != default_margin
+    args.margin = args.margin if args.margin is not None else default_margin
     suffix = ("" if args.curtail_cost == CURTAIL_COST else f"_curtail{args.curtail_cost:.0f}") + \
-             ("" if args.margin == MARGIN else f"_margin{args.margin * 100:.0f}")
+             (f"_margin{args.margin * 100:.0f}" if margin_given else "")
 
     min_stable = {"Lignite": args.lignite_min, "Coal": args.coal_min}
     if args.no_min_stable:
