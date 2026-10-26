@@ -1,6 +1,6 @@
 """Tests for the redispatch run (step 3, redispatch.py) and the border flows it uses (border_flows.py).
 
-Reference values as of 2026-10-25 (5-node prototype, 70 % line limits, curtailment cost 70 €/MWh); update together
+Reference values as of 2026-10-26 (5-node prototype, 70 % line limits, curtailment cost 46 €/MWh); update together
 with TASK.md when the run is deliberately changed.
 """
 

@@ -20,3 +20,16 @@ def test_validation_table():
     t = read("validation_bnetza_2025.csv", index_col=0)
     assert "BNetzA 2025" in t and "30 cl., 70 %" in t
     assert abs(t.at["down_renewables", "BNetzA 2025"] - 9.379) < 0.01  # saved to 2 decimals
+    # up + reserve + countertrading - distribution share of RE curtailment = 7.73 + 1.30 + 5.21 - 3.28
+    assert abs(t.at["up_incl_countertrading", "BNetzA 2025"] - 10.96) < 0.01
+    # the curtailment cost used in the model is the real compensation per MWh (433 m€ / 9.379 TWh)
+    assert abs(t.at["price_re_compensation", "BNetzA 2025"] - 46.2) < 0.1
+    assert abs(t.at["price_re_compensation", "30 cl., 70 %"] - 46.0) < 0.1
+
+
+def test_calculatory_prices():
+    """TSO calculatory prices (netztransparenz.de): positive redispatch costs money, negative saves less than that."""
+    c = pd.read_csv(ROOT / "data" / "raw" / "grid" / "redispatch_calculatory_prices.csv")
+    assert (c["redispatch_cost_positive"] > 0).all() and (c["redispatch_cost_negative"] < 0).all()
+    assert (c["redispatch_cost_positive"] > -c["redispatch_cost_negative"]).all()
+    assert c["valid_from"].is_monotonic_increasing

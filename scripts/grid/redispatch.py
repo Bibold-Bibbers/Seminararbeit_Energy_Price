@@ -20,8 +20,11 @@ Model (per hour, solved month by month with HiGHS):
   on/off decisions, minimum load, start-up costs and minimum up/down times per unit, at a much higher solve time.
   --no-min-stable gives the run without it (suffix _no_minstable); --lignite-min / --coal-min change the shares
   (suffix _minstable<lignite><coal>, e.g. _minstable6040).
-- Curtailment: wind onshore, wind offshore and solar down to 0, at CURTAIL_COST €/MWh (compensation for lost revenue;
-  assumption, sensitivity 0 / 70 / 140).
+- Curtailment: wind onshore, wind offshore and solar down to 0, at CURTAIL_COST €/MWh = compensation paid per MWh
+  curtailed in 2025 (BNetzA: 433 m€ for 9,379 GWh = 46 €/MWh; changed from an assumed 70 €/MWh on 2026-10-26, kept as
+  sensitivity --curtail-cost 70). Since Redispatch 2.0 the TSO replaces the curtailed energy in the operator's
+  balance group, so the operator keeps its market revenue and is compensated mainly for the lost market premium; the
+  replacement energy is the "up" redispatch, paid separately.
 - A tiny penalty (EPS) on every change avoids pointless up/down swaps between blocks of the same cost.
 - Load shedding as a last resort at 10,000 €/MWh, to show if line limits cannot be met.
 - Lines: thermal rating × 70 % (n-1 proxy), reactance from the real border lines (network.py).
@@ -38,7 +41,7 @@ Outputs (times UTC; suffix _curtail<cost> for other curtailment costs)
 - data/processed/grid/redispatch_summary_2025.csv  annual totals: volumes [TWh] and cost [€] by node and kind
 - data/processed/grid/redispatch_by_type_2025.csv  annual volumes [TWh] by kind and plant type / technology
 
-Run:  .venv/bin/python scripts/grid/redispatch.py [--curtail-cost 70] [--margin 0.7]   (after market_run.py, ~3 min)
+Run:  .venv/bin/python scripts/grid/redispatch.py [--curtail-cost 46] [--margin 0.7]   (after market_run.py, ~3 min)
 """
 
 import argparse
@@ -49,7 +52,7 @@ from market_run import share_equal_cost, solve
 from network import (FIXED, GRID, MARGIN, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices,
                      read_inputs)
 
-CURTAIL_COST = 70.0  # €/MWh, compensation for curtailed wind/solar (≈ onshore wind auction values 2024/25)
+CURTAIL_COST = 46.0  # €/MWh, compensation for curtailed RE 2025 (BNetzA 433 m€ / 9,379 GWh)
 CURTAILABLE = ["wind_onshore", "wind_offshore", "solar"]
 SHED_COST = 10_000.0  # €/MWh
 EPS = 0.01  # €/MWh on every change

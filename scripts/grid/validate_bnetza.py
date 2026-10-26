@@ -12,10 +12,23 @@ What can be compared
   compensation for curtailed RE (model: curtailment × assumed 70 €/MWh), grid reserve call-off.
 - Not in the model: countertrading (cross-border), grid reserve fixed costs and test runs, congestion in the
   distribution grid.
+- Up side incl. countertrading: in reality the energy turned down is replaced by plants going up, the grid reserve
+  and countertrading (imports bought by the TSOs). The model has no countertrading, so its plants-up volume is
+  compared with up + reserve + countertrading minus the replacement for distribution-grid curtailment
+  (~35 % of RE curtailment), which the model does not cover. Approximate: BNetzA does not split countertrading by
+  direction.
+- Unit prices (€/MWh): the model pays fuel + CO₂ cost for going up and saves the same going down. Real cost-based
+  redispatch also pays wear (Werteverbrauch), lost revenue, start-ups and part-load operation (§ 13a EnWG). The
+  TSOs' calculatory prices are the average cost of positive and negative conventional redispatch
+  (netztransparenz.de, "Kalkulatorische Preise", in data/raw/grid/redispatch_calculatory_prices.csv); which past
+  period each is based on is not published, so the two newest periods (2025/26, 2026/27) are shown. Model volumes ×
+  these prices give the conventional redispatch cost the model would have at real prices. BNetzA does not state
+  whether its 1,176 m€ is net of the refunds for going down; this comparison uses net (up minus down), as the
+  model does.
 
 Runs compared (whatever redispatch outputs exist): 5 nodes and 30 clusters, lines at 60 / 70 / 80 % of rating,
-with the default minimum stable output (lignite 40 %, hard coal 30 % of market output), without it, and with a
-stricter one (60 / 40 %).
+with the default minimum stable output (lignite 40 %, hard coal 30 % of market output), without it, with a
+stricter one (60 / 40 %), and with the old curtailment cost of 70 €/MWh (default 46 since 2026-10-26).
 
 Output: data/processed/grid/validation_bnetza_2025.csv (metric × BNetzA / model runs) and a printed table.
 
@@ -29,15 +42,19 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 GRID = ROOT / "data" / "processed" / "grid"
 REF = ROOT / "data" / "raw" / "grid" / "bnetza_congestion_management_2025.csv"
+CALC = ROOT / "data" / "raw" / "grid" / "redispatch_calculatory_prices.csv"
+PERIODS = {"2526": "2025-10-01", "2627": "2026-10-01"}  # calculatory price periods by start date
 RUNS = {"5 nodes, 70 %": "", "30 cl., 70 %, no min. output": "_no_minstable_clusters",
         "30 cl., 60 %": "_margin60_clusters", "30 cl., 70 %": "_clusters", "30 cl., 80 %": "_margin80_clusters",
-        "30 cl., 70 %, min. 60/40 %": "_minstable6040_clusters"}
+        "30 cl., 70 %, min. 60/40 %": "_minstable6040_clusters",
+        "30 cl., 70 %, curtail. 70 €/MWh": "_curtail70_clusters"}
 FUEL = {"lignite": ["Lignite"], "hard_coal": ["Coal"], "gas": ["CCGT", "OCGT"]}
 
 # metric: label, unit
 METRICS = {
     "up_market": ("Plants up (market)", "TWh"),
     "up_grid_reserve": ("Grid reserve up", "TWh"),
+    "up_incl_countertrading": ("Up + reserve + countertrading, without distribution share", "TWh"),
     "up_gas": ("  up: gas (incl. reserve)", "TWh"),
     "up_hard_coal": ("  up: hard coal (incl. reserve)", "TWh"),
     "up_lignite": ("  up: lignite (incl. reserve)", "TWh"),
@@ -51,7 +68,12 @@ METRICS = {
     "down_wind_onshore": ("  wind onshore", "TWh"),
     "down_solar": ("  solar", "TWh"),
     "countertrading": ("Countertrading (not modelled)", "TWh"),
+    "price_up": ("Price up (TSO: calc. price 2026/27)", "€/MWh"),
+    "price_down": ("Saving down (TSO: calc. price 2026/27)", "€/MWh"),
+    "price_re_compensation": ("RE compensation per MWh curtailed", "€/MWh"),
     "cost_conventional_redispatch": ("Cost: conventional redispatch", "m€"),
+    "cost_conventional_at_tso_prices_2526": ("  model volumes at TSO prices 2025/26", "m€"),
+    "cost_conventional_at_tso_prices_2627": ("  model volumes at TSO prices 2026/27", "m€"),
     "cost_re_compensation": ("Cost: RE compensation", "m€"),
     "cost_grid_reserve_calloff": ("Cost: grid reserve call-off", "m€"),
     "cost_grid_reserve_fixed": ("Cost: grid reserve fixed (not modelled)", "m€"),
@@ -64,7 +86,19 @@ def reference() -> pd.Series:
     v = ref["y2025"].astype(float)
     out = v.where(ref["unit"] != "GWh", v / 1000)  # GWh -> TWh, EUR_m stays
     out["down_renewables_transmission"] = out["down_renewables"] * v["share_re_down_transmission"]
+    out["up_incl_countertrading"] = (out["up_market"] + out["up_grid_reserve"] + out["countertrading"]
+                                     - (out["down_renewables"] - out["down_renewables_transmission"]))
+    calc = calculatory_prices()
+    out["price_up"] = calc.at[PERIODS["2627"], "redispatch_cost_positive"]
+    out["price_down"] = -calc.at[PERIODS["2627"], "redispatch_cost_negative"]
+    out["price_re_compensation"] = out["cost_re_compensation"] / out["down_renewables"]  # m€ / TWh = €/MWh
+    for p in PERIODS:
+        out[f"cost_conventional_at_tso_prices_{p}"] = out["cost_conventional_redispatch"]
     return out
+
+
+def calculatory_prices() -> pd.DataFrame:
+    return pd.read_csv(CALC).set_index("valid_from")
 
 
 def model(suffix: str) -> pd.Series | None:
@@ -89,6 +123,15 @@ def model(suffix: str) -> pd.Series | None:
         "cost_re_compensation": s[("EUR", "curtail")] / 1e6,
         "cost_grid_reserve_calloff": s[("EUR", "grid_reserve")] / 1e6,
     }
+    out["up_incl_countertrading"] = out["up_market"] + out["up_grid_reserve"]
+    out["price_up"] = s[("EUR", "up")] / s[("TWh", "up")] / 1e6 if s[("TWh", "up")] else float("nan")
+    out["price_down"] = -s[("EUR", "down")] / s[("TWh", "down")] / 1e6 if s[("TWh", "down")] else float("nan")
+    out["price_re_compensation"] = (s[("EUR", "curtail")] / s[("TWh", "curtail")] / 1e6 if s[("TWh", "curtail")]
+                                    else float("nan"))
+    calc = calculatory_prices()
+    for p, start in PERIODS.items():  # TWh × €/MWh = m€
+        out[f"cost_conventional_at_tso_prices_{p}"] = (s[("TWh", "up")] * calc.at[start, "redispatch_cost_positive"]
+                                                       + s[("TWh", "down")] * calc.at[start, "redispatch_cost_negative"])
     for f, types in FUEL.items():
         out[f"up_{f}"] = fuel(["up", "grid_reserve"], types)
         out[f"down_{f}"] = fuel(["down"], types)

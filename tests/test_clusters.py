@@ -1,6 +1,6 @@
 """Tests for the ~30-cluster grid (cluster_network.py, assign_clusters.py) and the runs on it (--level clusters).
 
-Reference values as of 2026-10-25 (30 clusters, 70 % line limits, curtailment cost 70 €/MWh, minimum stable output
+Reference values as of 2026-10-26 (30 clusters, 70 % line limits, curtailment cost 46 €/MWh, minimum stable output
 lignite 40 % / hard coal 30 %); update together with
 TASK.md when the clusters are deliberately rebuilt.
 """
@@ -13,8 +13,8 @@ NODES = ["50Hertz", "TenneT_North", "TenneT_South", "Amprion", "TransnetBW"]
 REFERENCE = {
     "clusters": {"50Hertz": 7, "TenneT_North": 4, "TenneT_South": 5, "Amprion": 11, "TransnetBW": 3},
     "cluster_pairs": 57,
-    "redispatch_up_TWh": (10.66, 0.05),
-    "curtail_TWh": (1.47, 0.05),
+    "redispatch_up_TWh": (10.50, 0.05),
+    "curtail_TWh": (1.57, 0.05),
 }
 
 
