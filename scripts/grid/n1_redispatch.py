@@ -30,6 +30,14 @@ by n-1 on weak 220 kV lines): --n1-limit L lets a line carry L × its rating aft
 curative measures act; n-0 stays at 100 %), suffix _n1lim<L×100>; --n1-voltages 380 checks n-1 only on lines of those
 voltages (the others only n-0), suffix _n1v380.
 
+Dynamic line rating --dlr (2026-10-27, decided by Lukas, option 2 "DLR by TSO practice"): the German TSOs hardly use
+seasonal ratings but dynamic line rating (JAO handbook, Annex 1: TenneT "DLR is applied instead on many lines",
+TransnetBW "DLR is applied on many lines"); the static model uses the lowest value. With --dlr a line's rating in hour
+t is s_nom × (1 + uplift × w_t): uplift = the line's own JAO DLRmax / DLRmin − 1 where it is matched to JAO circuits
+with a DLR range (jao_lines.py), else for 380 kV lines inside the TenneT or TransnetBW area the median uplift of that
+TSO's DLR circuits, else 0; w_t = onshore wind feed-in of the line's TSO area (SMARD) / its 99th percentile, at most 1,
+as a proxy for wind cooling the conductors. Applies to the n-0 and the n-1 limit. Suffix _dlr.
+
 Outputs (suffix _every<k> for a sample of every k-th day, _days<list> for test days; times UTC)
 - data/processed/grid/n1_redispatch_hourly_2025{sfx}.csv    per cluster and hour: up, down, grid reserve,
                                                              curtailment, shedding [MW]
@@ -66,11 +74,14 @@ from border_capacities import CRS  # noqa: E402
 from check_bottlenecks import buses  # noqa: E402
 from full_grid_flows import Placer, bus_weights, grid, injections, ptdf, to_matrix  # noqa: E402
 from n1_screening import FOUND_H, compare, contingencies, loop_lines, screen  # noqa: E402
+from jao_lines import jao_circuits  # noqa: E402
 from network import GRID, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices, read_inputs  # noqa: E402
 from redispatch import (CURTAIL_COST, CURTAILABLE, EPS, MIN_STABLE, RESERVE_MARKUP, SHED_COST, block_bounds,  # noqa: E402
                         market)
 
 TOL = 1.0  # MW above the limit before a line-hour counts as violated
+DLR_TSOS = ["TenneT", "TransnetBW"]  # TSOs that apply dynamic line rating on many lines (JAO handbook, Annex 1)
+DLR_WIND_Q = 0.99  # wind proxy = feed-in / this quantile of the TSO area's onshore wind, capped at 1
 MAX_ROUNDS = 20
 HOURS = 24  # one LP per day
 
@@ -103,7 +114,32 @@ def block_shares(blocks: pd.DataFrame, plants: pd.DataFrame, role: str, rows: pd
     return w.drop(columns="w")
 
 
-def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None) -> dict:
+def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.DatetimeIndex) -> np.ndarray:
+    """Hours × branches: rating factor 1 + uplift × wind proxy of the line's TSO area (see docstring)."""
+    area = b.assign(bus=b["bus_id"].map(lambda x: merged.get(x, x))).groupby("bus")["node"].first()\
+        .str.replace(r"_(North|South)$", "", regex=True)
+    a0, a1 = branches["bus0"].map(area), branches["bus1"].map(area)
+    own = branches["line_id"].map(pd.read_csv(GRID / "jao_vs_osm_lines.csv").set_index("line_id")["jao_dlr_uplift"])
+    jao = jao_circuits()
+    tso = jao["tso"].astype(str).str.upper()
+    median = {t: jao.loc[tso.str.contains(t.upper()), "dlr_uplift"].median() for t in DLR_TSOS}
+    generic = np.where((branches["voltage"] == 380) & (a0 == a1) & a0.isin(DLR_TSOS), a0.map(median), 0.0)
+    uplift = own.fillna(pd.Series(generic, index=branches.index)).fillna(0.0).values
+    s = pd.read_csv(GRID / "smard_regions_hourly_2025.csv", parse_dates=["time"])
+    wind = s[s["series"] == "wind_onshore"].pivot_table(index="time", columns="region", values="MW")
+    wind.index = wind.index.tz_convert(None)
+    w = (wind / wind.quantile(DLR_WIND_Q)).clip(upper=1.0).reindex(times)
+    assert w.notna().all().all(), "wind proxy missing for some hours"
+    proxy = w[a0.values].values  # hours × branches
+    print(f"DLR: median uplift {', '.join(f'{t} {v:.2f}' for t, v in median.items())}; {np.isfinite(own).sum()} "
+          f"lines with their own JAO uplift, {((generic > 0) & own.isna().values).sum()} with the TSO median; mean "
+          f"rating factor {np.mean(1 + uplift * proxy):.3f}, in the windiest 10 % of hours "
+          f"{np.mean((1 + uplift * proxy)[proxy.mean(axis=1) >= np.quantile(proxy.mean(axis=1), 0.9)]):.3f}")
+    return (1 + uplift[None, :] * proxy).astype(np.float32)
+
+
+def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
+                  dlr: bool = False) -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     n = build_network(level="clusters")
@@ -162,6 +198,8 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         branches=branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]],
         x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
         f0=f0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
+        rating_t=(branches["s_nom"].values[None, :] * (dlr_factor(branches, b, merged, times) if dlr else 1.0))
+        .astype(np.float32) * np.ones((len(times), 1), dtype=np.float32),
         blocks=market_blocks[["node", "type", "p_nom_MW"]], pb=pb, pj=pj, ps=ps,
         up_room=(p_max - p_set).clip(lower=0).values, down_room=(p_set - p_min).clip(lower=0).values,
         cost=cost.values, reserve=reserve[["node", "type", "p_nom_MW"]], rb=rb, rj=rj, rs=rs, r_cost=r_cost,
@@ -265,7 +303,7 @@ class DayLP:
                 lodf = float(c["m"][mi[l], ki[k]])
                 const += lodf * c["f0"][t, k]
                 cols.append(base + k), vals.append(lodf)
-            r = c["rating"][l] * (c["n1_limit"] if k >= 0 else 1.0)
+            r = float(c["rating_t"][t, l]) * (c["n1_limit"] if k >= 0 else 1.0)
             for sign in (1.0, -1.0):  # sign × flow − slack ≤ rating − sign × const
                 starts.append(len(idx))
                 idx += cols + [first_slack + q]
@@ -287,18 +325,19 @@ class DayLP:
         return np.array(self.h.getSolution().col_value)
 
 
-def violations(f: np.ndarray, known: set) -> list[tuple]:
+def violations(f: np.ndarray, known: set, hours: np.ndarray) -> list[tuple]:
     """New (hour index, line, outage) above the limit: n-0, then per line and hour the worst n-1 outage."""
     c = CTX
-    mon, rating = c["mon"], c["rating"][c["mon"]]
+    mon = c["mon"]
+    rating = c["rating_t"][hours][:, mon]
     out = []
     n0 = np.abs(f[:, mon]) > rating + TOL
     for ti, j in zip(*np.nonzero(n0)):
         if (ti, mon[j], -1) not in known:
             out.append((ti, int(mon[j]), -1))
-    load, worst = screen(f[:, mon].astype(np.float32), f[:, c["outages"]].astype(np.float32),
-                         rating.astype(np.float32), c["m"])
-    for ti, j in zip(*np.nonzero(load * rating > c["n1_limit"] * rating + TOL)):
+    post, worst = screen(f[:, mon].astype(np.float32), f[:, c["outages"]].astype(np.float32),
+                         np.ones(len(mon), dtype=np.float32), c["m"])  # flow after the worst outage [MW]
+    for ti, j in zip(*np.nonzero(post > c["n1_limit"] * rating + TOL)):
         key = (ti, int(mon[j]), int(c["outages"][worst[ti, j]]))
         if key not in known and not n0[ti, j]:
             out.append(key)
@@ -312,7 +351,7 @@ def solve_day(args: tuple) -> dict:
     hours = np.arange(day * HOURS, min((day + 1) * HOURS, len(c["times"])))
     lp = DayLP(hours, curtail_cost)
     f_market = c["f0"][hours]
-    first = violations(f_market, set())
+    first = violations(f_market, set(), hours)
     market_n0 = int(sum(1 for _, _, k in first if k < 0))
     if first:
         lp.add(first)
@@ -320,7 +359,7 @@ def solve_day(args: tuple) -> dict:
     while True:
         x = lp.solve()
         rounds += 1
-        new = violations(lp.flows(x), set(lp.cons))
+        new = violations(lp.flows(x), set(lp.cons), hours)
         if not new:
             break
         assert rounds < MAX_ROUNDS, f"day {day}: still {len(new)} new violations after {MAX_ROUNDS} rounds"
@@ -415,11 +454,12 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
                         outage=cons[:, 2], dual=dual, slack=slack, times=c["times"].values.astype("datetime64[s]")
                         .astype(str), line_id=np.asarray(br["line_id"], dtype=str))
     f_market = c["f0"][hours]
-    rating = c["rating"][mon]
-    m_load, _ = screen(f_market[:, mon].astype(np.float32), f_market[:, c["outages"]].astype(np.float32),
-                       rating.astype(np.float32), c["m"])
-    a_load, _ = screen(f_after[:, mon].astype(np.float32), f_after[:, c["outages"]].astype(np.float32),
-                       rating.astype(np.float32), c["m"])
+    rating = c["rating_t"][hours][:, mon]  # hours × monitored lines (dynamic with --dlr)
+    ones = np.ones(len(mon), dtype=np.float32)
+    m_load, _ = screen(f_market[:, mon].astype(np.float32), f_market[:, c["outages"]].astype(np.float32), ones,
+                       c["m"])
+    a_load, _ = screen(f_after[:, mon].astype(np.float32), f_after[:, c["outages"]].astype(np.float32), ones, c["m"])
+    m_load, a_load = m_load / rating, a_load / rating  # loading after the worst outage
     a_n0 = np.abs(f_after[:, mon]) / rating
     d = pd.DataFrame({"hour": cons[:, 0], "line": cons[:, 1], "outage": cons[:, 2], "dual": np.abs(dual),
                       "slack": slack})
@@ -479,10 +519,11 @@ def main() -> None:
     parser.add_argument("--curtail-cost", type=float, default=CURTAIL_COST)
     parser.add_argument("--n1-limit", type=float, default=1.0, help="share of the rating allowed after an outage")
     parser.add_argument("--n1-voltages", default=None, help="comma-separated voltages checked n-1, e.g. 380")
+    parser.add_argument("--dlr", action="store_true", help="dynamic line rating (see docstring)")
     args = parser.parse_args()
     t0 = time.time()
     voltages = tuple(int(v) for v in args.n1_voltages.split(",")) if args.n1_voltages else None
-    ctx = build_context(MIN_STABLE, args.n1_limit, voltages)
+    ctx = build_context(MIN_STABLE, args.n1_limit, voltages, args.dlr)
     n_days = len(ctx["times"]) // HOURS
     if args.days:
         days = [int(d) for d in args.days.split(",")]
@@ -493,6 +534,7 @@ def main() -> None:
     sfx += "" if args.curtail_cost == CURTAIL_COST else f"_curtail{args.curtail_cost:.0f}"
     sfx += "" if args.n1_limit == 1.0 else f"_n1lim{args.n1_limit * 100:.0f}"
     sfx += "" if not voltages else "_n1v" + "-".join(str(v) for v in voltages)
+    sfx += "_dlr" if args.dlr else ""
     jobs = [(d, args.curtail_cost) for d in days]
     if args.workers > 1:
         with mp.get_context("spawn").Pool(args.workers, initializer=init_worker, initargs=(ctx,)) as pool:

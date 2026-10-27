@@ -18,6 +18,8 @@ Method
   if the path is at most 1.5 × the JAO length + 10 km (an OSM line is often split at junctions). Parallel circuits on
   one OSM line are added up.
 - Per matched OSM line: circuits and rating in OSM against JAO, and the reactance.
+- Dynamic line rating (added 2026-10-27 for n1_redispatch.py --dlr): per matched OSM line the median uplift
+  DLRmax / DLRmin − 1 of its circuits that have a DLR range (column jao_dlr_uplift, empty without DLR).
 
 Output: data/processed/grid/jao_vs_osm_lines.csv  per OSM line: OSM circuits, s_nom, x; JAO circuits, rating, x;
         the JAO names; n-1 loading of the screening
@@ -60,7 +62,9 @@ def jao_circuits() -> pd.DataFrame:
                                   "rating_MVA": np.sqrt(3) * kv * imax / 1e3,
                                   "length_km": pd.to_numeric(d["Length_(km)"], errors="coerce"),
                                   "x_ohm": pd.to_numeric(d[next(c for c in d.columns if c.startswith("Reactance"))],
-                                                         errors="coerce")}))  # the Ω in the header varies
+                                                         errors="coerce"),  # the Ω in the header varies
+                                  "dlr_uplift": pd.to_numeric(d["DLRmax(A)"], errors="coerce")
+                                  / pd.to_numeric(d["DLRmin(A)"], errors="coerce") - 1}))
     return pd.concat(rows, ignore_index=True)
 
 
@@ -106,11 +110,13 @@ def main() -> None:
         if best[0] > cap:
             continue
         for u, v in zip(best[1], best[1][1:]):
-            hits.append({"line_id": G.edges[u, v]["line"], **c[["name", "rating_MVA", "x_ohm", "kv"]].to_dict()})
+            hits.append({"line_id": G.edges[u, v]["line"],
+                         **c[["name", "rating_MVA", "x_ohm", "kv", "dlr_uplift"]].to_dict()})
     h = pd.DataFrame(hits)
     per = h.groupby("line_id").agg(jao_circuits=("name", "size"), jao_rating_MVA=("rating_MVA", lambda r: r.sum(min_count=1)),
                                    jao_x_ohm=("x_ohm", lambda x: 1 / (1 / x).sum()),
-                                   jao_names=("name", lambda s: "; ".join(sorted(set(s)))[:80]))
+                                   jao_names=("name", lambda s: "; ".join(sorted(set(s)))[:80]),
+                                   jao_dlr_uplift=("dlr_uplift", "median"))
     res = lines.set_index("line_id")[["voltage", "circuits", "s_nom", "x", "length"]].join(per, how="inner")
     n1 = pd.read_csv(GRID / "n1_lines_2025.csv").set_index("line_id")[["n1_overload_h", "max_n1_loading"]]
     res = res.join(n1)
