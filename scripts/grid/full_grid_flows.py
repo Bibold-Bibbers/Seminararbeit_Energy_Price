@@ -58,6 +58,7 @@ from split_tennet import load_population  # noqa: E402
 
 MARGIN = 0.7
 EHV_SITE_MW = 300  # plant sites (postcode) of at least this size connect to the nearest 380 kV substation
+LINE_CORRECTIONS = Path(__file__).resolve().parents[2] / "data" / "raw" / "grid" / "line_corrections.csv"  # JAO
 PLANT_CONNECTIONS = GRID / "plant_connections_2025.csv"  # real grid connection per unit, if built (phase B)
 K_SPREAD = 3  # load, renewables and small plants: spread over the k nearest substations (110 kV grid in between)
 RE_TECH = {"wind_onshore": "wind_onshore", "solar": "solar", "biomass": "biomass", "hydro": "hydro",
@@ -68,7 +69,13 @@ def grid(b: pd.DataFrame) -> tuple[pd.DataFrame, list[str], dict[str, str]]:
     """Branches (lines + transformers) with x [Ω at 380 kV] and rating; connected buses; merged bus -> bus."""
     ids = set(b["bus_id"])
     lines = read_net("lines.csv")
-    lines = lines[lines["bus0"].isin(ids) & lines["bus1"].isin(ids) & (lines["under_construction"] == "f")]
+    lines = lines[lines["bus0"].isin(ids) & lines["bus1"].isin(ids) & (lines["under_construction"] == "f")].copy()
+    if LINE_CORRECTIONS.exists():  # since 2026-10-27: circuits, rating and reactance from the TSOs (JAO), clear 1:1 cases
+        corr = pd.read_csv(LINE_CORRECTIONS).set_index("line_id")
+        hit = lines["line_id"].isin(corr.index)
+        for col, src in (("circuits", "circuits"), ("s_nom", "s_nom_MVA"), ("x", "x_ohm")):
+            lines.loc[hit, col] = lines.loc[hit, "line_id"].map(corr[src]).values
+        print(f"line data corrected from the TSOs' static grid model: {hit.sum()} lines")
     lines = lines.assign(kind="line", x_ohm=lines["x"] * (380 / lines["voltage"]) ** 2)
     trafos = read_net("transformers.csv")
     trafos = trafos[trafos["bus0"].isin(ids) & trafos["bus1"].isin(ids)]

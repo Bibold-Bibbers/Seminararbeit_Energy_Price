@@ -1,0 +1,6 @@
+line_id,circuits,s_nom_MVA,x_ohm,corridor,source,note
+merged_way/164112589-380+4,4,6792,1.91,Hamburg Nord - Hamburg/Ost (380 kV),JAO Core SGM 8th release (2025-09),OSM 2 circuits; JAO 4 circuits of 1698 MVA and 7.66 Ohm each
+relation/114252-220,1,762,9.47,Oberbachern - Oberbrunn (220 kV),JAO Core SGM 8th release (2025-09),OSM 492 MVA; JAO 762 MVA per circuit (2 circuits = 2 OSM lines); reactance agrees
+relation/19793428-220,1,762,9.47,Oberbachern - Oberbrunn (220 kV),JAO Core SGM 8th release (2025-09),as above
+relation/5247533-380,1,2369,6.78,Hamburg/Ost - Krümmel (380 kV),JAO Core SGM 8th release (2025-09),OSM 1698 MVA; JAO 2369 MVA per circuit (2 circuits = 2 OSM lines); reactance agrees
+relation/114782-380,1,2369,6.78,Hamburg/Ost - Krümmel (380 kV),JAO Core SGM 8th release (2025-09),as above
