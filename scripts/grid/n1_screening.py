@@ -25,6 +25,13 @@ Outputs
 - data/processed/grid/n1_vs_bnetza_2023.csv       per BNetzA element: n-1 overload hours on its path, verdict
 - figures/grid_n1_vs_bnetza.{png,pdf}              map: n-1 overload hours per real line (left), BNetzA 2023 (right)
 
+Curative rule --curative-lodf θ (2026-10-27, phase B option 3): for a monitored 220 kV line, outages of 380 kV lines
+with |LODF| ≥ θ are not counted. Such a weak line parallel to a strong 380 kV line would take a large share of its
+flow; the TSOs relieve it after the outage by switching (curative measure), not by redispatch before it. Only 0.1 % of
+all pairs of a 220 kV line and a 380 kV outage have |LODF| > 0.3. Default θ = CURATIVE_LODF = 0.5 (51 pairs; artefact
+lines 37 -> 27, BNetzA hours found unchanged at 79 %); θ = 0.3 also drops the real bottleneck Würgassen-Bergshausen.
+--curative-lodf 0 switches the rule off. Other values get the suffix _cur<θ×100>.
+
 Sensitivity --jao-ratings (2026-10-27): the ratings of the OSM lines matched to the TSOs' Core static grid model
 (jao_lines.py) are replaced by the TSO ratings; reactances and flows stay as in OSM. Outputs get the suffix _jao.
 
@@ -53,6 +60,7 @@ from network import GRID  # noqa: E402
 
 RADIAL = 0.999  # an outage with PTDF_k(k) above this splits the grid and is not screened
 FOUND_H = 100  # BNetzA element found when a line on its path is overloaded in at least this many hours
+CURATIVE_LODF = 0.5  # default of the curative rule (see docstring)
 CHUNK = 24  # hours per block of the outage calculation (memory: CHUNK × lines × outages floats)
 
 
@@ -149,8 +157,11 @@ def plot(res: pd.DataFrame, branches: pd.DataFrame, cmp: pd.DataFrame, elements,
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--jao-ratings", action="store_true", help="TSO ratings from jao_lines.py where matched")
+    parser.add_argument("--curative-lodf", type=float, default=CURATIVE_LODF,
+                        help="ignore 380 kV outages for 220 kV lines with |LODF| at least this value")
     args = parser.parse_args()
-    sfx = "_jao" if args.jao_ratings else ""
+    sfx = ("_jao" if args.jao_ratings else "") + ("" if args.curative_lodf == CURATIVE_LODF
+                                                    else f"_cur{args.curative_lodf * 100:.0f}")
     pd.set_option("display.width", 250)
     t0 = time.time()
     b = buses()
@@ -174,6 +185,12 @@ def main() -> None:
     print(f"{len(outages)} line outages screened, {is_line.sum() - len(outages)} radial lines skipped")
     mon = np.where(is_line)[0]
     m = lodf(h, branches, bus_list, outages)[mon]
+    if args.curative_lodf:
+        v = branches["voltage"].values
+        curative = (v[mon][:, None] == 220) & (v[outages][None, :] == 380) & (np.abs(m) >= args.curative_lodf)
+        m[curative] = 0.0  # the outage then leaves the line at its n-0 flow: the pair is not checked
+        print(f"curative rule: {curative.sum():,} of {curative.size:,} line-outage pairs not checked "
+              f"(220 kV line, 380 kV outage, |LODF| ≥ {args.curative_lodf})")
     if args.jao_ratings:
         jao = pd.read_csv(GRID / "jao_vs_osm_lines.csv").set_index("line_id")["jao_rating_MVA"].dropna()
         hit = branches["line_id"].isin(jao.index)
