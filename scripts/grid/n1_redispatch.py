@@ -37,6 +37,9 @@ t is s_nom × (1 + uplift × w_t): uplift = the line's own JAO DLRmax / DLRmin �
 with a DLR range (jao_lines.py), else for 380 kV lines inside the TenneT or TransnetBW area the median uplift of that
 TSO's DLR circuits, else 0; w_t = onshore wind feed-in of the line's TSO area (SMARD) / its 99th percentile, at most 1,
 as a proxy for wind cooling the conductors. Applies to the n-0 and the n-1 limit. Suffix _dlr.
+--dlr-jao-only uses only the lines' own JAO uplifts (no TSO median), suffix _dlrjao: the TSO median removed TenneT's
+north-south axis into Hesse from the overloaded lines (BNetzA elements found 69 % -> 57 %), although those elements are
+on BNetzA's list while TenneT already applies DLR, so the generic uplift is too generous there.
 
 Outputs (suffix _every<k> for a sample of every k-th day, _days<list> for test days; times UTC)
 - data/processed/grid/n1_redispatch_hourly_2025{sfx}.csv    per cluster and hour: up, down, grid reserve,
@@ -114,7 +117,8 @@ def block_shares(blocks: pd.DataFrame, plants: pd.DataFrame, role: str, rows: pd
     return w.drop(columns="w")
 
 
-def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.DatetimeIndex) -> np.ndarray:
+def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.DatetimeIndex,
+               jao_only: bool = False) -> np.ndarray:
     """Hours × branches: rating factor 1 + uplift × wind proxy of the line's TSO area (see docstring)."""
     area = b.assign(bus=b["bus_id"].map(lambda x: merged.get(x, x))).groupby("bus")["node"].first()\
         .str.replace(r"_(North|South)$", "", regex=True)
@@ -124,6 +128,8 @@ def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.
     tso = jao["tso"].astype(str).str.upper()
     median = {t: jao.loc[tso.str.contains(t.upper()), "dlr_uplift"].median() for t in DLR_TSOS}
     generic = np.where((branches["voltage"] == 380) & (a0 == a1) & a0.isin(DLR_TSOS), a0.map(median), 0.0)
+    if jao_only:
+        generic = np.zeros(len(branches))
     uplift = own.fillna(pd.Series(generic, index=branches.index)).fillna(0.0).values
     s = pd.read_csv(GRID / "smard_regions_hourly_2025.csv", parse_dates=["time"])
     wind = s[s["series"] == "wind_onshore"].pivot_table(index="time", columns="region", values="MW")
@@ -139,7 +145,7 @@ def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.
 
 
 def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
-                  dlr: bool = False) -> dict:
+                  dlr: str | None = None) -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     n = build_network(level="clusters")
@@ -198,7 +204,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         branches=branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]],
         x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
         f0=f0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
-        rating_t=(branches["s_nom"].values[None, :] * (dlr_factor(branches, b, merged, times) if dlr else 1.0))
+        rating_t=(branches["s_nom"].values[None, :] * (dlr_factor(branches, b, merged, times, dlr == "jao") if dlr else 1.0))
         .astype(np.float32) * np.ones((len(times), 1), dtype=np.float32),
         blocks=market_blocks[["node", "type", "p_nom_MW"]], pb=pb, pj=pj, ps=ps,
         up_room=(p_max - p_set).clip(lower=0).values, down_room=(p_set - p_min).clip(lower=0).values,
@@ -520,10 +526,12 @@ def main() -> None:
     parser.add_argument("--n1-limit", type=float, default=1.0, help="share of the rating allowed after an outage")
     parser.add_argument("--n1-voltages", default=None, help="comma-separated voltages checked n-1, e.g. 380")
     parser.add_argument("--dlr", action="store_true", help="dynamic line rating (see docstring)")
+    parser.add_argument("--dlr-jao-only", action="store_true", help="dynamic line rating from JAO values only")
     args = parser.parse_args()
     t0 = time.time()
     voltages = tuple(int(v) for v in args.n1_voltages.split(",")) if args.n1_voltages else None
-    ctx = build_context(MIN_STABLE, args.n1_limit, voltages, args.dlr)
+    dlr = "jao" if args.dlr_jao_only else "tso" if args.dlr else None
+    ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr)
     n_days = len(ctx["times"]) // HOURS
     if args.days:
         days = [int(d) for d in args.days.split(",")]
@@ -534,7 +542,7 @@ def main() -> None:
     sfx += "" if args.curtail_cost == CURTAIL_COST else f"_curtail{args.curtail_cost:.0f}"
     sfx += "" if args.n1_limit == 1.0 else f"_n1lim{args.n1_limit * 100:.0f}"
     sfx += "" if not voltages else "_n1v" + "-".join(str(v) for v in voltages)
-    sfx += "_dlr" if args.dlr else ""
+    sfx += {"jao": "_dlrjao", "tso": "_dlr", None: ""}[dlr]
     jobs = [(d, args.curtail_cost) for d in days]
     if args.workers > 1:
         with mp.get_context("spawn").Pool(args.workers, initializer=init_worker, initargs=(ctx,)) as pool:
