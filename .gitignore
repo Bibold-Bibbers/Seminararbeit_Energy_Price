@@ -25,3 +25,6 @@ data/processed/grid/critical_lines_2025.npz
 
 # Slurm job logs on the KiRegio server
 slurm/logs/
+
+# JAO static grid model: the download zip (the extracted Excel and handbook are tracked)
+data/raw/grid/jao_sgm_8th/*.zip
