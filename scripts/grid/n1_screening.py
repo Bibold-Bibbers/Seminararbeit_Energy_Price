@@ -154,7 +154,8 @@ def compare(branches: pd.DataFrame, over: np.ndarray, merged: dict, b: pd.DataFr
     return cmp, elements, subs
 
 
-def plot(res: pd.DataFrame, branches: pd.DataFrame, cmp: pd.DataFrame, elements, subs, sfx: str = "") -> None:
+def plot(res: pd.DataFrame, branches: pd.DataFrame, cmp: pd.DataFrame, elements, subs, sfx: str = "",
+         title: str | None = None, note: str | None = None, name: str = "grid_n1_vs_bnetza") -> None:
     areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
     geom = gpd.GeoSeries(branches["geometry"].map(wkt.loads).values, crs="EPSG:4326").to_crs(CRS)
     lines = gpd.GeoDataFrame(res.reset_index(drop=True), geometry=geom.values, crs=CRS)
@@ -168,11 +169,11 @@ def plot(res: pd.DataFrame, branches: pd.DataFrame, cmp: pd.DataFrame, elements,
         part = lines[lines["n1_overload_h"].map(klass) == k]
         if len(part):
             part.plot(ax=ax, color=RAMP[k], linewidth=WIDTHS[k], capstyle="round")
-    ax.set_title("Model dispatch 2025 on the full grid, n-1: hours in which a line\nexceeds 100 % of its rating "
-                 "after the worst single line outage", loc="left", fontsize=10.5, color=INK)
+    ax.set_title(title or "Model dispatch 2025 on the full grid, n-1: hours in which a line\nexceeds 100 % of its "
+                 "rating after the worst single line outage", loc="left", fontsize=10.5, color=INK)
     n_over = int((lines["n1_overload_h"] >= FOUND_H).sum())
-    ax.text(0.0, -0.005, f"{n_over} of {len(lines)} real lines overloaded n-1 in ≥ {FOUND_H} h "
-            f"(n-0 at 70 % of rating: {int((lines['n0_70pct_h'] >= FOUND_H).sum())})",
+    ax.text(0.0, -0.005, f"{n_over} of {len(lines)} real lines overloaded n-1 in ≥ {FOUND_H} h " + (
+            f"(n-0 at 70 % of rating: {int((lines['n0_70pct_h'] >= FOUND_H).sum())})" if "n0_70pct_h" in lines else ""),
             transform=ax.transAxes, va="top", fontsize=7.2, color=INK)
     draw_bnetza(axes[1], elements, subs, cmp.set_index("element")["verdict"].astype(str), "model: ")
     legend(fig, "real line, never overloaded n-1")
@@ -180,13 +181,14 @@ def plot(res: pd.DataFrame, branches: pd.DataFrame, cmp: pd.DataFrame, elements,
     share = dom.loc[dom["verdict"].str.startswith("found"), "bnetza_h_2023"].sum() / dom["bnetza_h_2023"].sum()
     fig.text(0.01, -0.03,
              f"Of the BNetzA hours on domestic elements, {share:.0%} lie on elements overloaded n-1 in ≥ {FOUND_H} h "
-             "(a line on the path between the substations).\nLeft: one-zone market dispatch 2025 of the 34-cluster "
-             "model shared out over the real substations (as in grid_full_network_vs_bnetza), DC power flow, every "
-             "line checked after the outage of every other line that does not split the grid; no redispatch.\n"
+             "(a line on the path between the substations).\n" + (note or "Left: one-zone market dispatch 2025 of "
+             "the 34-cluster model shared out over the real substations (as in grid_full_network_vs_bnetza), DC power "
+             "flow, every line checked after the outage of every other line that does not split the grid; no "
+             "redispatch.") + "\n"
              "Sources: Bundesnetzagentur, Quartalsberichte Netzengpassmanagement Q1–Q4 2023; PyPSA-Eur OSM network "
              "v0.7 (ODbL); MaStR; BKG VG250 (dl-de/by-2-0); own model.", fontsize=7, color=MUTED, va="top")
     for ext in ("png", "pdf"):
-        fig.savefig(FIG / f"grid_n1_vs_bnetza{sfx}.{ext}", dpi=200, bbox_inches="tight")
+        fig.savefig(FIG / f"{name}{sfx}.{ext}", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 

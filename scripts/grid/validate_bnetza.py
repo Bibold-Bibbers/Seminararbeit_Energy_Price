@@ -30,6 +30,11 @@ Runs compared (whatever redispatch outputs exist): 5 nodes and 34 clusters, line
 with the default minimum stable output (lignite 40 %, hard coal 30 % of market output), without it, with a
 stricter one (60 / 40 %), and with the old curtailment cost of 70 €/MWh (default 46 since 2026-10-26).
 
+n-1 model on the real substations (n1_redispatch.py, added 2026-10-27): main case = n-1 on 380 kV lines, static
+ratings with the JAO corrections; sensitivities +120 % after an outage, dynamic line rating (TSO practice, JAO only).
+Extra row: share of the BNetzA 2023 overload hours on domestic elements that the model also finds overloaded in the
+market under the same rule (n1_redispatch_vs_bnetza_2023*.csv).
+
 Output: data/processed/grid/validation_bnetza_2025.csv (metric × BNetzA / model runs) and a printed table.
 
 Run:  .venv/bin/python scripts/grid/validate_bnetza.py   (after redispatch.py runs)
@@ -51,6 +56,8 @@ RUNS = {"5 nodes, 70 %": "", "34 cl., 70 %, no min. output": "_no_minstable_clus
         "34 cl., critical real lines, 70 %": "_margin70_clusters_critical",
         "34 cl., critical real lines, 80 % (default)": "_clusters_critical",
         "34 cl., critical real lines, 90 %": "_margin90_clusters_critical"}
+RUNS_N1 = {"n-1 substations, 380 kV n-1 (main)": "_n1v380", "n-1, +120 % after outage": "_n1lim120_n1v380",
+           "n-1, DLR (TSO practice)": "_n1v380_dlr", "n-1, DLR (JAO only)": "_n1v380_dlrjao"}
 FUEL = {"lignite": ["Lignite"], "hard_coal": ["Coal"], "gas": ["CCGT", "OCGT"]}
 
 # metric: label, unit
@@ -81,6 +88,7 @@ METRICS = {
     "cost_grid_reserve_calloff": ("Cost: grid reserve call-off", "m€"),
     "cost_grid_reserve_fixed": ("Cost: grid reserve fixed (not modelled)", "m€"),
     "cost_countertrading": ("Cost: countertrading (not modelled)", "m€"),
+    "bnetza_elements_found": ("BNetzA 2023 overload hours on elements found (n-1 models)", "share"),
 }
 
 
@@ -104,13 +112,16 @@ def calculatory_prices() -> pd.DataFrame:
     return pd.read_csv(CALC).set_index("valid_from")
 
 
-def model(suffix: str) -> pd.Series | None:
-    path = GRID / f"redispatch_summary_2025{suffix}.csv"
-    by_type_path = GRID / f"redispatch_by_type_2025{suffix}.csv"
+def model(suffix: str, n1: bool = False) -> pd.Series | None:
+    prefix = "n1_redispatch" if n1 else "redispatch"
+    path = GRID / f"{prefix}_summary_2025{suffix}.csv"
+    by_type_path = GRID / f"{prefix}_by_type_2025{suffix}.csv"
     if not path.exists() or not by_type_path.exists():
         return None
     s = pd.read_csv(path, header=[0, 1], index_col=0).loc["Germany"]
-    t = pd.read_csv(by_type_path).set_index(["kind", "type"])["TWh"]
+    t = pd.read_csv(by_type_path).set_index(["kind", "type"])["TWh_per_year" if n1 else "TWh"]
+    if n1:  # n1_redispatch.py: TWh and m€ per year -> the layout of redispatch.py (TWh, EUR)
+        s = pd.concat({"TWh": s["TWh_per_year"], "EUR": s["mEUR_per_year"] * 1e6})
 
     def fuel(kinds, types):
         return sum(t.get((k, ty), 0.0) for k in kinds for ty in types)
@@ -138,6 +149,11 @@ def model(suffix: str) -> pd.Series | None:
     for f, types in FUEL.items():
         out[f"up_{f}"] = fuel(["up", "grid_reserve"], types)
         out[f"down_{f}"] = fuel(["down"], types)
+    if n1:
+        cmp = pd.read_csv(GRID / f"n1_redispatch_vs_bnetza_2023{suffix}.csv")
+        dom = cmp[~cmp["verdict"].str.startswith("cross")]
+        out["bnetza_elements_found"] = (dom.loc[dom["verdict"].str.startswith("found"), "bnetza_h_2023"].sum()
+                                        / dom["bnetza_h_2023"].sum())
     return pd.Series(out)
 
 
@@ -145,6 +161,10 @@ def main() -> None:
     table = pd.DataFrame({"BNetzA 2025": reference()})
     for name, suffix in RUNS.items():
         m = model(suffix)
+        if m is not None:
+            table[name] = m
+    for name, suffix in RUNS_N1.items():
+        m = model(suffix, n1=True)
         if m is not None:
             table[name] = m
     table = table.reindex(list(METRICS))
