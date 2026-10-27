@@ -94,6 +94,8 @@ class CriticalLines:
         assert not missing, f"no sensitivities for {sorted(missing)[:5]}"
         self.active: dict[str, set] = {}
         self.flows_after = []
+        self.names: dict[int, str] = {}  # constraint number -> line, for the current solve
+        self.duals = []  # per month: hours × lines, shadow price of the line limit (up + down constraint)
 
     @staticmethod
     def generator_groups(n) -> pd.Series:
@@ -101,19 +103,28 @@ class CriticalLines:
         gen = n.generators
         car = gen["carrier"]
         kind = car.str.rsplit(" ", n=1).str[0].where(car.str.endswith((" up", " down")), car)
+        bus = gen["bus"].astype(str)
+        tech = pd.Series(gen.index.str.split(" ").str[1], index=gen.index).astype(str)  # "<bus> <tech> curtail"
+        label = pd.Series({"curtail": "", "grid_reserve": "|plant_reserve", "shed": "|load"})
         out = pd.Series(np.nan, index=gen.index, dtype=object)
         plant = ~kind.isin(FIXED + ["net_import", "curtail", "grid_reserve", "shed"])
-        out[plant] = gen.loc[plant, "bus"] + "|plant_" + kind[plant]
-        out[car == "grid_reserve"] = gen.loc[car == "grid_reserve", "bus"] + "|plant_reserve"
-        curt = car == "curtail"
-        out[curt] = gen.loc[curt, "bus"] + "|curtail_" + gen.index[curt].str.split(" ").str[1]
-        out[car == "shed"] = gen.loc[car == "shed", "bus"] + "|load"
+        out[plant] = bus[plant] + "|plant_" + kind[plant].astype(str)
+        for c, suffix in label.items():
+            m = car == c
+            if m.any():
+                out[m] = bus[m] + (("|curtail_" + tech[m]) if c == "curtail" else suffix)
         return out.dropna()
 
     def flows(self, n, snapshots) -> pd.DataFrame:
         p = n.generators_t.p.loc[snapshots, self.group.index]
         q = p.T.groupby(self.group.values).sum().T.reindex(columns=self.s.columns, fill_value=0)
         return self.f_fixed.loc[snapshots] + q.values @ self.s.T.values
+
+    def flows_of(self, dispatch: pd.DataFrame) -> pd.DataFrame:
+        """Critical-line flows of a market dispatch (conventional blocks only, hours × lines)."""
+        g = self.group.reindex(dispatch.columns)
+        q = dispatch.T.groupby(g.values).sum().T.reindex(columns=self.s.columns, fill_value=0)
+        return self.f_fixed.loc[dispatch.index] + q.values @ self.s.T.values
 
     def add_violations(self, flows: pd.DataFrame) -> int:
         """Add line-hours above the limit to the constraint set; returns how many are new."""
@@ -134,6 +145,7 @@ class CriticalLines:
         used = list(q.indexes["group"])
         snaps = set(snapshots)
         slacks = []
+        self.names = {}
         for i, (line, hours) in enumerate(self.active.items()):
             hrs = sorted(h for h in hours if h in snaps)
             if not hrs:
@@ -147,8 +159,18 @@ class CriticalLines:
             m.add_constraints(expr - slack <= self.limit[line] - const, name=f"critical_up_{i}")
             m.add_constraints(expr + slack >= -self.limit[line] - const, name=f"critical_down_{i}")
             slacks.append(slack.sum())
+            self.names[i] = line
         if slacks:
             m.add_objective(m.objective.expression + SHED_COST * sum(slacks), overwrite=True)
+
+    def capture_duals(self, n, snapshots) -> None:
+        """Shadow prices of the critical-line limits of the last solve [€/MWh per MW of flow]."""
+        out = pd.DataFrame(0.0, index=snapshots, columns=self.s.index)
+        for i, line in self.names.items():
+            for kind in ("up", "down"):
+                d = n.model.constraints[f"critical_{kind}_{i}"].dual.to_series()
+                out.loc[d.index, line] += d.values
+        self.duals.append(out)
 
     def summary(self, suffix: str) -> pd.DataFrame:
         after = pd.concat(self.flows_after)
@@ -197,12 +219,7 @@ def add_redispatch(n, dispatch: pd.DataFrame, curtail_cost: float, level: str = 
     copies(" up", zero, (max_pu - fixed_pu).clip(lower=0), cost + EPS)
     copies(" down", -((p_set - p_min) / p_nom).clip(lower=0), zero, cost - EPS)
 
-    # Curtailment of wind and solar at their node
-    re = gen.index[gen.carrier.isin(CURTAILABLE)]
-    profile = n.get_switchable_as_dense("Generator", "p_max_pu")[re]
-    names = re + " curtail"
-    n.add("Generator", names, bus=gen.loc[re, "bus"].values, carrier="curtail", p_nom=gen.loc[re, "p_nom"].values,
-          p_min_pu=-profile.set_axis(names, axis=1), p_max_pu=0.0, marginal_cost=-(curtail_cost + EPS))
+    add_curtailment(n, curtail_cost)
 
     # Grid reserve: only up, at its monthly cost
     series, plants, _ = read_inputs(level)
@@ -217,6 +234,50 @@ def add_redispatch(n, dispatch: pd.DataFrame, curtail_cost: float, level: str = 
     n.add("Generator", [f"{bus} shed" for bus in buses], bus=buses, carrier="shed", p_nom=1e5,
           marginal_cost=SHED_COST)
     n.add("Carrier", sorted(set(n.generators.carrier) - set(n.carriers.index)))
+
+
+def add_curtailment(n, curtail_cost: float) -> None:
+    """Curtailment of wind and solar at their node, compensated at curtail_cost per MWh."""
+    gen = n.generators
+    re = gen.index[gen.carrier.isin(CURTAILABLE)]
+    profile = n.get_switchable_as_dense("Generator", "p_max_pu")[re]
+    names = re + " curtail"
+    n.add("Generator", names, bus=gen.loc[re, "bus"].values, carrier="curtail", p_nom=gen.loc[re, "p_nom"].values,
+          p_min_pu=-profile.set_axis(names, axis=1), p_max_pu=0.0, marginal_cost=-(curtail_cost + EPS))
+    if "curtail" not in n.carriers.index:
+        n.add("Carrier", "curtail")
+
+
+def solve_months(n, crit: "CriticalLines | None") -> None:
+    """Solve month by month; with critical lines, add line-hours above the limit and solve again until none."""
+    for _, month in n.snapshots.to_series().groupby(n.snapshots.month):
+        for it in range(8):
+            status, condition = n.optimize(snapshots=month.index, solver_name="highs", log_to_console=False,
+                                           assign_all_duals=True,
+                                           extra_functionality=crit.constraints if crit else None)
+            assert status == "ok", f"month {month.index[0]:%Y-%m}: {status} {condition}"
+            if crit is None:
+                break
+            flows = crit.flows(n, month.index)
+            new = crit.add_violations(flows)
+            if not new:
+                crit.flows_after.append(flows)
+                crit.capture_duals(n, month.index)
+                break
+            print(f"  {month.index[0]:%Y-%m} round {it + 1}: {new} new line-hours above the limit, solving again")
+        else:
+            raise RuntimeError(f"month {month.index[0]:%Y-%m}: critical lines still violated after 8 rounds")
+
+
+def report_critical(crit: "CriticalLines", suffix: str) -> None:
+    s = crit.summary(suffix)
+    print(f"\ncritical lines: {(s['market_overload_h'] > 0).sum()} above the limit in the market, "
+          f"{(s['at_limit_after_h'] > 0).sum()} at the limit after redispatch, "
+          f"{(s['above_limit_after_h'] > 0).sum()} still above it (cannot be relieved), max loading after "
+          f"{s['max_after_loading'].max():.3f}")
+    print(s.sort_values("at_limit_after_h", ascending=False).head(15).round(3).to_string())
+    print("lines that redispatch cannot relieve:")
+    print(s[s["above_limit_after_h"] > 0].sort_values("excess_after_TWh", ascending=False).round(3).to_string())
 
 
 def summarise(n, dispatch: pd.DataFrame, market_flows: pd.DataFrame, curtail_cost: float, suffix: str) -> None:
@@ -334,32 +395,10 @@ def main() -> None:
         crit.add_violations(crit.f_market)
         print(f"critical lines: {len(crit.limit)}, line-hours above the limit in the market: "
               f"{sum(len(h) for h in crit.active.values()):,}")
-    for _, month in n.snapshots.to_series().groupby(n.snapshots.month):
-        for it in range(8):
-            status, condition = n.optimize(snapshots=month.index, solver_name="highs", log_to_console=False,
-                                           assign_all_duals=True,
-                                           extra_functionality=crit.constraints if crit else None)
-            assert status == "ok", f"month {month.index[0]:%Y-%m}: {status} {condition}"
-            if crit is None:
-                break
-            flows = crit.flows(n, month.index)
-            new = crit.add_violations(flows)
-            if not new:
-                crit.flows_after.append(flows)
-                break
-            print(f"  {month.index[0]:%Y-%m} round {it + 1}: {new} new line-hours above the limit, solving again")
-        else:
-            raise RuntimeError(f"month {month.index[0]:%Y-%m}: critical lines still violated after 8 rounds")
+    solve_months(n, crit)
     summarise(n, dispatch, market_flows, args.curtail_cost, suffix)
     if crit:
-        s = crit.summary(suffix)
-        print(f"\ncritical lines: {(s['market_overload_h'] > 0).sum()} above the limit in the market, "
-              f"{(s['at_limit_after_h'] > 0).sum()} at the limit after redispatch, "
-              f"{(s['above_limit_after_h'] > 0).sum()} still above it (cannot be relieved), max loading after "
-              f"{s['max_after_loading'].max():.3f}")
-        print(s.sort_values("at_limit_after_h", ascending=False).head(15).round(3).to_string())
-        print("lines that redispatch cannot relieve:")
-        print(s[s["above_limit_after_h"] > 0].sort_values("excess_after_TWh", ascending=False).round(3).to_string())
+        report_critical(crit, suffix)
 
 
 if __name__ == "__main__":

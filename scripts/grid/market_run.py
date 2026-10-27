@@ -54,16 +54,18 @@ def solve(n) -> None:
         assert status == "ok", f"month {month.index[0]:%Y-%m}: {status} {condition}"
 
 
-def share_equal_cost(n, conv: pd.Index) -> pd.DataFrame:
+def share_equal_cost(n, conv: pd.Index, region: pd.Series | None = None) -> pd.DataFrame:
     """Spread the dispatch of blocks with identical marginal cost in proportion to their free capacity.
 
     Each block keeps its must-run minimum; what the group produces above the minima is shared out in proportion
     to each block's room between minimum and available capacity (p_max_pu, e.g. the monthly lignite cap) in that
-    hour.
+    hour. With region (bus -> zone), blocks are only shared within a zone, so each zone keeps its net position.
     """
     p = n.generators_t.p[conv]
     # same type + same EWI cost = same efficiency, so the same cost in every month
     cost = n.generators.loc[conv, "carrier"] + " " + n.generators.loc[conv, "marginal_cost"].round(6).astype(str)
+    if region is not None:
+        cost = cost + " " + n.generators.loc[conv, "bus"].map(region).astype(str)
     p_nom = n.generators.loc[conv, "p_nom"]
     p_min = n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * p_nom
     p_max = n.get_switchable_as_dense("Generator", "p_max_pu")[conv] * p_nom
