@@ -25,6 +25,11 @@ Model (per day, the hours are independent: no storage or start-up decisions)
   injections) may stay above its limit at SHED_COST per MW (slack); such line-hours are reported.
 - The 80 % calibration of the critical-lines model goes away: BNetzA is only used for validation.
 
+Options for the n-1 limit (2026-10-27; the first version with 100 % on every line gave ~3× the BNetzA volume, driven
+by n-1 on weak 220 kV lines): --n1-limit L lets a line carry L × its rating after an outage (temporary overload until
+curative measures act; n-0 stays at 100 %), suffix _n1lim<L×100>; --n1-voltages 380 checks n-1 only on lines of those
+voltages (the others only n-0), suffix _n1v380.
+
 Outputs (suffix _every<k> for a sample of every k-th day, _days<list> for test days; times UTC)
 - data/processed/grid/n1_redispatch_hourly_2025{sfx}.csv    per cluster and hour: up, down, grid reserve,
                                                              curtailment, shedding [MW]
@@ -33,6 +38,9 @@ Outputs (suffix _every<k> for a sample of every k-th day, _days<list> for test d
 - data/processed/grid/n1_redispatch_lines_2025{sfx}.csv     per monitored line: market n-0 / n-1 overload hours,
                                                              hours at the limit after redispatch, slack hours, mean
                                                              shadow price, most frequent outage
+- data/processed/grid/n1_redispatch_vs_bnetza_2023{sfx}.csv per BNetzA 2023 element: hours per year in which a line
+                                                             on its path is overloaded in the market under the same
+                                                             n-0 / n-1 rule (as n1_screening.py), found when ≥ 100 h
 - data/processed/grid/n1_redispatch_constraints_2025{sfx}.npz  (git-ignored) every active constraint: hour, line,
                                                              outage, shadow price, slack (for nodal prices later)
 
@@ -57,7 +65,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from border_capacities import CRS  # noqa: E402
 from check_bottlenecks import buses  # noqa: E402
 from full_grid_flows import Placer, bus_weights, grid, injections, ptdf, to_matrix  # noqa: E402
-from n1_screening import contingencies, loop_lines, screen  # noqa: E402
+from n1_screening import FOUND_H, compare, contingencies, loop_lines, screen  # noqa: E402
 from network import GRID, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices, read_inputs  # noqa: E402
 from redispatch import (CURTAIL_COST, CURTAILABLE, EPS, MIN_STABLE, RESERVE_MARKUP, SHED_COST, block_bounds,  # noqa: E402
                         market)
@@ -95,7 +103,7 @@ def block_shares(blocks: pd.DataFrame, plants: pd.DataFrame, role: str, rows: pd
     return w.drop(columns="w")
 
 
-def build_context(min_stable: dict) -> dict:
+def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None) -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     n = build_network(level="clusters")
@@ -140,6 +148,8 @@ def build_context(min_stable: dict) -> dict:
     h = ptdf(branches, bus_list)
     f0 = p0 @ h.T - np.outer(gap, h[:, 0])
     mon, outages, m = contingencies(branches, bus_list, h, loop_lines())
+    if n1_voltages:  # n-1 only on these voltages: the other lines keep their n-0 flow after any outage
+        m[~np.isin(branches["voltage"].values[mon], n1_voltages)] = 0.0
 
     curt = np.stack([series[t].reindex(columns=clusters, fill_value=0).values.clip(min=0)
                      @ to_matrix(weights[t], load_w, clusters, bus_list) for t in CURTAILABLE], axis=2)
@@ -148,7 +158,8 @@ def build_context(min_stable: dict) -> dict:
           f"{len(bus_list)} substations, {len(branches)} branches, {len(mon)} monitored lines, {len(outages)} "
           f"outages; context ready after {time.time() - t0:.0f} s")
     return dict(
-        times=times, bus_list=bus_list, branches=branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom"]],
+        times=times, bus_list=bus_list, b=b, merged=merged, n1_limit=n1_limit,
+        branches=branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]],
         x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
         f0=f0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
         blocks=market_blocks[["node", "type", "p_nom_MW"]], pb=pb, pj=pj, ps=ps,
@@ -254,7 +265,7 @@ class DayLP:
                 lodf = float(c["m"][mi[l], ki[k]])
                 const += lodf * c["f0"][t, k]
                 cols.append(base + k), vals.append(lodf)
-            r = c["rating"][l]
+            r = c["rating"][l] * (c["n1_limit"] if k >= 0 else 1.0)
             for sign in (1.0, -1.0):  # sign × flow − slack ≤ rating − sign × const
                 starts.append(len(idx))
                 idx += cols + [first_slack + q]
@@ -287,7 +298,7 @@ def violations(f: np.ndarray, known: set) -> list[tuple]:
             out.append((ti, int(mon[j]), -1))
     load, worst = screen(f[:, mon].astype(np.float32), f[:, c["outages"]].astype(np.float32),
                          rating.astype(np.float32), c["m"])
-    for ti, j in zip(*np.nonzero(load * rating > rating + TOL)):
+    for ti, j in zip(*np.nonzero(load * rating > c["n1_limit"] * rating + TOL)):
         key = (ti, int(mon[j]), int(c["outages"][worst[ti, j]]))
         if key not in known and not n0[ti, j]:
             out.append(key)
@@ -416,8 +427,10 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
     lines["cluster0"] = lines["bus0"].map(dict(zip(c["bus_list"], c["cluster_of"])))
     lines["cluster1"] = lines["bus1"].map(dict(zip(c["bus_list"], c["cluster_of"])))
     lines["market_n0_h"] = (np.abs(f_market[:, mon]) > rating + TOL).sum(axis=0)
-    lines["market_n1_h"] = (m_load * rating > rating + TOL).sum(axis=0)
-    lines["after_at_limit_h"] = (np.maximum(a_load, a_n0) * rating >= rating - TOL).sum(axis=0)
+    lim = c["n1_limit"]
+    market_over = (np.abs(f_market[:, mon]) > rating + TOL) | (m_load * rating > lim * rating + TOL)
+    lines["market_n1_h"] = (m_load * rating > lim * rating + TOL).sum(axis=0)
+    lines["after_at_limit_h"] = ((a_load * rating >= lim * rating - TOL) | (a_n0 * rating >= rating - TOL)).sum(axis=0)
     branch = pd.Series(mon)
     lines["slack_h"] = branch.map(d[d["slack"] > TOL].groupby("line")["hour"].nunique()).fillna(0).astype(int)
     lines["mean_shadow_price"] = branch.map(d.groupby("line")["dual"].sum() / len(hours)).fillna(0.0)
@@ -425,6 +438,18 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
     lines["main_outage"] = branch.map(top).map(lambda k: "" if pd.isna(k) else "n-0" if k < 0
                                                else br["line_id"].iat[int(k)])
     lines.to_csv(GRID / f"n1_redispatch_lines_2025{sfx}.csv", index=False)
+
+    # BNetzA 2023 elements: overloaded in the market under the same rule (sample hours scaled to a year)
+    over = np.zeros((len(hours), len(br)), dtype=bool)
+    over[:, mon] = market_over
+    cmp, _, _ = compare(br, over, c["merged"], c["b"])
+    cmp["n1_overload_h"] = cmp["n1_overload_h"] * scale
+    cmp["verdict"] = np.where(cmp["verdict"].str.startswith("cross"), cmp["verdict"],
+                              np.where(cmp["n1_overload_h"] >= FOUND_H, f"found (≥ {FOUND_H} h)",
+                                       np.where(cmp["n1_overload_h"] > 0, "rarely", "not overloaded")))
+    cmp.drop(columns="full_grid_70pct_h").to_csv(GRID / f"n1_redispatch_vs_bnetza_2023{sfx}.csv", index=False)
+    dom = cmp[~cmp["verdict"].str.startswith("cross")]
+    found = dom.loc[dom["verdict"].str.startswith("found"), "bnetza_h_2023"].sum() / dom["bnetza_h_2023"].sum()
 
     g = summary.loc["Germany"]
     print(f"\n{len(hours) // HOURS} days ({len(hours)} h), scaled × {scale:.2f} to a year:")
@@ -438,6 +463,7 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
     print(f"  lines overloaded in the market: n-0 {(lines['market_n0_h'] > 0).sum()}, n-1 "
           f"{(lines['market_n1_h'] > 0).sum()}; at the limit after redispatch {(lines['after_at_limit_h'] > 0).sum()};"
           f" with slack {(lines['slack_h'] > 0).sum()} (slack {slack.sum() / 1e3 * scale:,.0f} GWh per year)")
+    print(f"  BNetzA 2023 hours on domestic elements found in the market under this rule: {found:.0%}")
     print(lines.sort_values("mean_shadow_price", ascending=False).head(15)[
         ["line_id", "voltage", "cluster0", "cluster1", "market_n1_h", "after_at_limit_h", "slack_h",
          "mean_shadow_price"]].round(1).to_string(index=False))
@@ -451,9 +477,12 @@ def main() -> None:
     parser.add_argument("--days", default=None, help="comma-separated day numbers (0 = 1 Jan), for tests")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--curtail-cost", type=float, default=CURTAIL_COST)
+    parser.add_argument("--n1-limit", type=float, default=1.0, help="share of the rating allowed after an outage")
+    parser.add_argument("--n1-voltages", default=None, help="comma-separated voltages checked n-1, e.g. 380")
     args = parser.parse_args()
     t0 = time.time()
-    ctx = build_context(MIN_STABLE)
+    voltages = tuple(int(v) for v in args.n1_voltages.split(",")) if args.n1_voltages else None
+    ctx = build_context(MIN_STABLE, args.n1_limit, voltages)
     n_days = len(ctx["times"]) // HOURS
     if args.days:
         days = [int(d) for d in args.days.split(",")]
@@ -462,6 +491,8 @@ def main() -> None:
         days = list(range(0, n_days, args.every))
         sfx = "" if args.every == 1 else f"_every{args.every}"
     sfx += "" if args.curtail_cost == CURTAIL_COST else f"_curtail{args.curtail_cost:.0f}"
+    sfx += "" if args.n1_limit == 1.0 else f"_n1lim{args.n1_limit * 100:.0f}"
+    sfx += "" if not voltages else "_n1v" + "-".join(str(v) for v in voltages)
     jobs = [(d, args.curtail_cost) for d in days]
     if args.workers > 1:
         with mp.get_context("spawn").Pool(args.workers, initializer=init_worker, initargs=(ctx,)) as pool:
