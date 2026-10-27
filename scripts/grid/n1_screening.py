@@ -85,6 +85,33 @@ def lodf(h: np.ndarray, branches: pd.DataFrame, bus_list: list[str], outages: np
     return out
 
 
+def loop_lines() -> set:
+    """220 kV loops: lines whose market flow without an outage exceeds LOOP_LOADING × rating (default run)."""
+    base = pd.read_csv(GRID / LOOPS_FROM)
+    return set(base.loc[(base["voltage"] == 220) & (base["max_n0_loading"] > LOOP_LOADING), "line_id"])
+
+
+def contingencies(branches: pd.DataFrame, bus_list: list[str], h: np.ndarray, loops: set,
+                  curative_lodf: float = CURATIVE_LODF) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Monitored lines, screened outages and the monitored × outage LODF matrix with the curative rule applied
+    (a pair left out by the rule has LODF 0, so the outage leaves the line at its n-0 flow)."""
+    is_line = (branches["kind"] == "line").values
+    idx = {bus: i for i, bus in enumerate(bus_list)}
+    own = h[np.arange(len(branches)), branches["bus0"].map(idx).values] - \
+        h[np.arange(len(branches)), branches["bus1"].map(idx).values]
+    outages = np.where(is_line & (own < RADIAL))[0]
+    print(f"{len(outages)} line outages screened, {is_line.sum() - len(outages)} radial lines skipped")
+    mon = np.where(is_line & ~branches["line_id"].isin(loops).values)[0]
+    m = lodf(h, branches, bus_list, outages)[mon]
+    if curative_lodf:
+        v = branches["voltage"].values
+        curative = (v[mon][:, None] == 220) & (v[outages][None, :] == 380) & (np.abs(m) >= curative_lodf)
+        m[curative] = 0.0
+        print(f"curative rule: {curative.sum():,} of {curative.size:,} line-outage pairs not checked "
+              f"(220 kV line, 380 kV outage, |LODF| ≥ {curative_lodf})")
+    return mon, outages, m
+
+
 def screen(flow: np.ndarray, flow_out: np.ndarray, rating: np.ndarray, m: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Per hour and monitored line: n-1 loading and the outage that causes it (flow_out: flows of the outage lines)."""
     n_t, n_l = flow.shape
@@ -179,8 +206,7 @@ def main() -> None:
     branches, connected, merged = grid(b)
     loops = set()
     if args.loops != "monitored":
-        base = pd.read_csv(GRID / LOOPS_FROM)
-        loops = set(base.loc[(base["voltage"] == 220) & (base["max_n0_loading"] > LOOP_LOADING), "line_id"])
+        loops = loop_lines()
         print(f"220 kV loops ({args.loops}): {sorted(loops)}")
     if args.loops == "open":  # open one loop after the other, but only if the grid stays connected
         for lid in sorted(loops):
@@ -202,20 +228,7 @@ def main() -> None:
     flow -= np.outer(p.sum(axis=1), h[:, 0])  # as in full_grid_flows.py
     print(f"flows ready after {time.time() - t0:.0f} s")
 
-    is_line = (branches["kind"] == "line").values
-    idx = {bus: i for i, bus in enumerate(bus_list)}
-    own = h[np.arange(len(branches)), branches["bus0"].map(idx).values] - \
-        h[np.arange(len(branches)), branches["bus1"].map(idx).values]
-    outages = np.where(is_line & (own < RADIAL))[0]
-    print(f"{len(outages)} line outages screened, {is_line.sum() - len(outages)} radial lines skipped")
-    mon = np.where(is_line & ~branches["line_id"].isin(loops).values)[0]
-    m = lodf(h, branches, bus_list, outages)[mon]
-    if args.curative_lodf:
-        v = branches["voltage"].values
-        curative = (v[mon][:, None] == 220) & (v[outages][None, :] == 380) & (np.abs(m) >= args.curative_lodf)
-        m[curative] = 0.0  # the outage then leaves the line at its n-0 flow: the pair is not checked
-        print(f"curative rule: {curative.sum():,} of {curative.size:,} line-outage pairs not checked "
-              f"(220 kV line, 380 kV outage, |LODF| ≥ {args.curative_lodf})")
+    mon, outages, m = contingencies(branches, bus_list, h, loops, args.curative_lodf)
     if args.jao_ratings:
         jao = pd.read_csv(GRID / "jao_vs_osm_lines.csv").set_index("line_id")["jao_rating_MVA"].dropna()
         hit = branches["line_id"].isin(jao.index)

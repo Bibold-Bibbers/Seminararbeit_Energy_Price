@@ -130,9 +130,10 @@ class Placer:
 
     def spread(self, cluster: pd.Series, x: np.ndarray, y: np.ndarray, w: np.ndarray,
                k: int = K_SPREAD) -> pd.DataFrame:
-        """Rows cluster, bus, w: each point's weight over its k nearest substations of its cluster, ∝ 1 / distance.
-        The 110 kV distribution grid connects an area to several extra-high-voltage substations; with only the
-        nearest one, whole regions ended up on dead-end substations (e.g. Maximiliansau, one 220 kV line)."""
+        """Rows cluster, bus, w, point: each point's weight over its k nearest substations of its cluster, ∝ 1 /
+        distance (point = position of the point in the input). The 110 kV distribution grid connects an area to
+        several extra-high-voltage substations; with only the nearest one, whole regions ended up on dead-end
+        substations (e.g. Maximiliansau, one 220 kV line)."""
         parts = []
         for c in pd.unique(cluster):
             m = (cluster == c).values
@@ -143,7 +144,8 @@ class Placer:
             inv = 1 / np.maximum(d, 1000.0)  # metres; within 1 km counts as on site
             share = inv / inv.sum(axis=1, keepdims=True)
             parts.append(pd.DataFrame({"cluster": c, "bus": names[i.ravel()],
-                                       "w": (share * w[m][:, None]).ravel()}))
+                                       "w": (share * w[m][:, None]).ravel(),
+                                       "point": np.repeat(np.flatnonzero(m), kk)}))
         return pd.concat(parts, ignore_index=True)
 
 
@@ -221,12 +223,16 @@ def bus_weights(placer: Placer, areas: gpd.GeoDataFrame, plants: pd.DataFrame) -
     print(f"plants: {p.loc[ok, 'p_nom_MW'].sum() / 1e3:.1f} GW by postcode location "
           f"({p.loc[ok & site, 'p_nom_MW'].sum() / 1e3:.1f} GW at sites >= {EHV_SITE_MW} MW on 380 kV), "
           f"{p.loc[~ok, 'p_nom_MW'].sum() / 1e3:.1f} GW by load (incl. aggregated < 10 MW units)")
-    for typ, g in p.groupby("type"):
-        big = g[ok & site].assign(w=lambda d: d["p_nom_MW"])[["cluster", "bus", "w"]]
-        small = g[ok & ~site]
-        small = (placer.spread(small["cluster"], small["X"].values, small["Y"].values, small["p_nom_MW"].values)
-                 if len(small) else big.iloc[:0])
-        located = pd.concat([big, small])
+    # one row per unit and substation (unit = row label in plants); unlocated units have no row
+    big = p[ok & site].assign(w=lambda d: d["p_nom_MW"], unit=lambda d: d.index)[["unit", "cluster", "bus", "w"]]
+    small = p[ok & ~site]
+    small = placer.spread(small["cluster"], small["X"].values, small["Y"].values, small["p_nom_MW"].values)\
+        .assign(unit=lambda d: p[ok & ~site].index[d["point"]])
+    rows = pd.concat([big, small[["unit", "cluster", "bus", "w"]]], ignore_index=True)
+    rows["type"] = rows["unit"].map(p["type"])
+    out["unit_rows"] = rows  # used by n1_redispatch.py (each block on its own units' substations)
+    for typ in sorted(p["type"].unique()):
+        located = rows[rows["type"] == typ]
         out[f"plant_{typ}"] = shares(located, ["cluster"]) if len(located) else load.iloc[:0]
 
     # pumped storage by MaStR coordinates

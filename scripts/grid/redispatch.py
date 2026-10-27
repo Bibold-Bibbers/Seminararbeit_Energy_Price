@@ -192,18 +192,29 @@ def market(n) -> tuple[pd.DataFrame, pd.DataFrame]:
     return share_equal_cost(n, conv), n.lines_t.p0.copy()
 
 
-def add_redispatch(n, dispatch: pd.DataFrame, curtail_cost: float, level: str = "nodes",
-                   min_stable: dict[str, float] | None = None) -> None:
+def block_bounds(n, dispatch: pd.DataFrame, min_stable: dict[str, float] | None = None) -> tuple:
+    """Per conventional block and hour [MW]: market output, lowest output redispatch may go down to (must-run floor,
+    minimum stable output), available capacity (e.g. monthly lignite availability), and the marginal cost."""
     gen = n.generators
     conv = dispatch.columns
     p_nom = gen.loc[conv, "p_nom"]
     cost = n.get_switchable_as_dense("Generator", "marginal_cost")[conv]
     p_min = n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * p_nom
-    max_pu = n.get_switchable_as_dense("Generator", "p_max_pu")[conv]  # e.g. monthly lignite availability
+    p_max = n.get_switchable_as_dense("Generator", "p_max_pu")[conv] * p_nom
     p_set = dispatch.clip(lower=p_min)  # guard against solver tolerances below the must-run floor
     for kind, share in (min_stable or {}).items():  # running units only down to their minimum stable output
         cols = conv[gen.loc[conv, "carrier"] == kind]
         p_min[cols] = p_min[cols].clip(lower=share * p_set[cols])
+    return p_set, p_min, p_max, cost
+
+
+def add_redispatch(n, dispatch: pd.DataFrame, curtail_cost: float, level: str = "nodes",
+                   min_stable: dict[str, float] | None = None) -> None:
+    gen = n.generators
+    conv = dispatch.columns
+    p_nom = gen.loc[conv, "p_nom"]
+    p_set, p_min, p_max, cost = block_bounds(n, dispatch, min_stable)
+    max_pu = p_max / p_nom
 
     fixed_pu = p_set / p_nom
     n.generators_t.p_min_pu[conv] = fixed_pu

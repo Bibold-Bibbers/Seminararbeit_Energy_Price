@@ -1,0 +1,477 @@
+"""Grid model, full-grid upgrade phase B: cost-based redispatch 2025 on the real substations with n-1 security.
+
+Why: the redispatch of redispatch.py --critical-lines keeps 106 real lines below a flat 80 % of their rating, a stand-in
+for n-1 calibrated on BNetzA 2025, and moves plants only as cluster blocks. The TSOs keep every line below 100 % of its
+rating after the worst single outage (n-1) and redispatch single plants. The n-1 screening (n1_screening.py) finds 78 %
+of the domestic BNetzA overload hours on the market dispatch (critical lines: 49 %). Here the redispatch itself works
+on that basis (decided 2026-10-27, option B).
+
+Model (per day, the hours are independent: no storage or start-up decisions)
+- Grid: the full grid of full_grid_flows.py (781 substations, 1,019 lines, 153 transformers, DC power flow,
+  JAO line corrections). Flow change per branch from voltage angles: Δf = (Δθ_0 − Δθ_1) / x, Kirchhoff's current law
+  at every substation.
+- Start: the one-zone market dispatch of the 34-cluster model (redispatch.market), fixed, and its flows on the full
+  grid (= n1_screening.py, but each block on its own units' substations instead of all units of its type).
+- Moves, as in redispatch.py: every market block up to its available capacity at its monthly cost, down to its
+  must-run floor or minimum stable output (block_bounds); grid reserve only up (priority markup in the objective);
+  wind on/offshore and solar curtailed at CURTAIL_COST; load shedding at SHED_COST. A block is split over the
+  substations of its units by capacity (MaStR grid connection where known, plant_connections.py), and each piece moves
+  on its own. Curtailment and shedding per substation by the shares of full_grid_flows.py.
+- Limits: every monitored line (lines, not transformers; 220 kV loops unmonitored) ≤ 100 % of its rating without an
+  outage (n-0) and after each screened line outage (n-1: f_l + LODF[l, k] f_k), with the curative rule of
+  n1_screening.py (220 kV line, 380 kV outage, |LODF| ≥ 0.5 not checked). Constraints are generated iteratively:
+  first the line-outage-hours above the limit in the market (worst outage per line and hour), then after each solve
+  the new ones, until none is left (warm-started HiGHS). A line the redispatch cannot relieve (flow driven by fixed
+  injections) may stay above its limit at SHED_COST per MW (slack); such line-hours are reported.
+- The 80 % calibration of the critical-lines model goes away: BNetzA is only used for validation.
+
+Outputs (suffix _every<k> for a sample of every k-th day, _days<list> for test days; times UTC)
+- data/processed/grid/n1_redispatch_hourly_2025{sfx}.csv    per cluster and hour: up, down, grid reserve,
+                                                             curtailment, shedding [MW]
+- data/processed/grid/n1_redispatch_summary_2025{sfx}.csv   totals [TWh, m€] by kind and node, sample and per year
+- data/processed/grid/n1_redispatch_by_type_2025{sfx}.csv   volumes [TWh] by kind and plant type / technology
+- data/processed/grid/n1_redispatch_lines_2025{sfx}.csv     per monitored line: market n-0 / n-1 overload hours,
+                                                             hours at the limit after redispatch, slack hours, mean
+                                                             shadow price, most frequent outage
+- data/processed/grid/n1_redispatch_constraints_2025{sfx}.npz  (git-ignored) every active constraint: hour, line,
+                                                             outage, shadow price, slack (for nodal prices later)
+
+Run:  .venv/bin/python scripts/grid/n1_redispatch.py [--every 4] [--days 0,1] [--workers 4]
+      (after market_run.py --level clusters, plant_connections.py, n1_screening.py; needs MaStR)
+"""
+
+import argparse
+import logging
+import multiprocessing as mp
+import sys
+import time
+from pathlib import Path
+
+import geopandas as gpd
+import highspy
+import numpy as np
+import pandas as pd
+import scipy.sparse as sp
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from border_capacities import CRS  # noqa: E402
+from check_bottlenecks import buses  # noqa: E402
+from full_grid_flows import Placer, bus_weights, grid, injections, ptdf, to_matrix  # noqa: E402
+from n1_screening import contingencies, loop_lines, screen  # noqa: E402
+from network import GRID, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices, read_inputs  # noqa: E402
+from redispatch import (CURTAIL_COST, CURTAILABLE, EPS, MIN_STABLE, RESERVE_MARKUP, SHED_COST, block_bounds,  # noqa: E402
+                        market)
+
+TOL = 1.0  # MW above the limit before a line-hour counts as violated
+MAX_ROUNDS = 20
+HOURS = 24  # one LP per day
+
+CTX: dict = {}  # model data, set once per worker process
+
+
+def block_shares(blocks: pd.DataFrame, plants: pd.DataFrame, role: str, rows: pd.DataFrame, load_w: pd.DataFrame,
+                 load_share: pd.Series) -> pd.DataFrame:
+    """Rows block, bus, share: each block of conventional_blocks() over the substations of its own units."""
+    units = plants[plants["role"] == role]
+    name = units["type"] + " " + units["marginal_cost_EUR_MWh"].round(2).astype(str)
+    parts = []
+    located = units[units["node"] != "unlocated"]
+    r = rows[rows["unit"].isin(located.index)]
+    parts.append(pd.DataFrame({"block": located.loc[r["unit"], "node"].values + " " + name[r["unit"]].values,
+                               "bus": r["bus"].values, "w": r["w"].values}))
+    nobus = located[~located.index.isin(rows["unit"])]  # located in a cluster, but no postcode position: like load
+    for i, u in nobus.iterrows():
+        lw = load_w[load_w["cluster"] == u["node"]]
+        parts.append(pd.DataFrame({"block": u["node"] + " " + name[i], "bus": lw["bus"].values,
+                                   "w": lw["share"].values * u["p_nom_MW"]}))
+    for i, u in units[units["node"] == "unlocated"].iterrows():  # aggregated < 10 MW units: by load everywhere
+        lw = load_w.assign(w=load_w["share"] * load_w["cluster"].map(load_share) * u["p_nom_MW"])
+        parts.append(pd.DataFrame({"block": lw["cluster"] + " " + name[i], "bus": lw["bus"], "w": lw["w"]}))
+    w = pd.concat(parts).groupby(["block", "bus"], as_index=False)["w"].sum()
+    cap = w.groupby("block")["w"].sum()
+    assert set(cap.index) == set(blocks.index), "blocks and units do not match"
+    assert np.allclose(cap[blocks.index], blocks["p_nom_MW"], rtol=1e-6), "block capacity not kept"
+    w["share"] = w["w"] / w["block"].map(cap)
+    return w.drop(columns="w")
+
+
+def build_context(min_stable: dict) -> dict:
+    """All inputs of the daily LPs as numpy arrays (hours × ...)."""
+    t0 = time.time()
+    n = build_network(level="clusters")
+    dispatch, _ = market(n)
+    p_set, p_min, p_max, cost = block_bounds(n, dispatch, min_stable)
+    print(f"market run done after {time.time() - t0:.0f} s")
+
+    series, plants, _ = read_inputs("clusters")
+    clusters = sorted(series["load"].columns)
+    load = series["load"][clusters]
+    load_share = load.sum() / load.sum().sum()
+    b = buses()
+    branches, bus_list, merged = grid(b)
+    placer = Placer(b, bus_list, merged)
+    areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
+    weights = bus_weights(placer, areas, pd.read_csv(GRID / "plants_clusters_2025.csv", dtype={"plz": str}))
+    p_fixed, _, times = injections(weights, bus_list, b, merged)
+    assert (times == p_set.index).all()
+    load_w = weights["load"]
+    bi = {bus: j for j, bus in enumerate(bus_list)}
+
+    def piece_matrix(blocks, role):
+        w = block_shares(blocks, plants, role, weights["unit_rows"], load_w, load_share)
+        w = w[w["share"] > 1e-9]
+        bk = {blk: i for i, blk in enumerate(blocks.index)}
+        return w["block"].map(bk).values, w["bus"].map(bi).values, w["share"].values
+
+    market_blocks = conventional_blocks(plants, "market", load_share)
+    conv = list(dispatch.columns)
+    assert set(conv) == set(market_blocks.index)
+    market_blocks = market_blocks.loc[conv]
+    pb, pj, ps = piece_matrix(market_blocks, "market")
+    reserve = conventional_blocks(plants, "grid_reserve", load_share)
+    rb, rj, rs = piece_matrix(reserve, "grid_reserve")
+    r_cost = monthly_costs(reserve, monthly_fuel_prices()).loc[times.month].values  # hours × reserve blocks
+
+    # market dispatch on the substations and its flows (as n1_screening.py)
+    W = sp.csr_matrix((ps, (pb, pj)), shape=(len(conv), len(bus_list)))
+    p0 = p_fixed + (W.T @ p_set.values.T).T
+    gap = p0.sum(axis=1)
+    print(f"balance of the market injections: mean |sum| {np.abs(gap).mean():.1f} MW, max {np.abs(gap).max():.1f} MW")
+    h = ptdf(branches, bus_list)
+    f0 = p0 @ h.T - np.outer(gap, h[:, 0])
+    mon, outages, m = contingencies(branches, bus_list, h, loop_lines())
+
+    curt = np.stack([series[t].reindex(columns=clusters, fill_value=0).values.clip(min=0)
+                     @ to_matrix(weights[t], load_w, clusters, bus_list) for t in CURTAILABLE], axis=2)
+    shed = load.values @ to_matrix(load_w, load_w, clusters, bus_list)
+    print(f"{len(conv)} market blocks in {len(pb)} pieces, {len(reserve)} reserve blocks in {len(rb)} pieces, "
+          f"{len(bus_list)} substations, {len(branches)} branches, {len(mon)} monitored lines, {len(outages)} "
+          f"outages; context ready after {time.time() - t0:.0f} s")
+    return dict(
+        times=times, bus_list=bus_list, branches=branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom"]],
+        x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
+        f0=f0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
+        blocks=market_blocks[["node", "type", "p_nom_MW"]], pb=pb, pj=pj, ps=ps,
+        up_room=(p_max - p_set).clip(lower=0).values, down_room=(p_set - p_min).clip(lower=0).values,
+        cost=cost.values, reserve=reserve[["node", "type", "p_nom_MW"]], rb=rb, rj=rj, rs=rs, r_cost=r_cost,
+        curt=curt, shed=shed, cluster_of=b.assign(bus=b["bus_id"].map(lambda x: merged.get(x, x)))
+        .groupby("bus")["cluster"].first().reindex(bus_list).values)
+
+
+def init_worker(ctx: dict) -> None:
+    CTX.update(ctx)
+    logging.getLogger("highspy").setLevel(logging.WARNING)
+
+
+class DayLP:
+    """Redispatch LP of one day: column blocks per hour, rows = KCL per substation + flow definition per branch."""
+
+    def __init__(self, hours: np.ndarray, curtail_cost: float):
+        c = CTX
+        self.hours = hours
+        nT, nJ, nL = len(hours), len(c["bus_list"]), len(c["x"])
+        nP, nR, nK = len(c["pb"]), len(c["rb"]), len(CURTAILABLE)
+        # columns per hour: up (P), down (P), reserve (R), curtailment (J × K), shedding (J), angle (J), flow (L)
+        self.off = dict(up=0, down=nP, res=2 * nP, curt=2 * nP + nR, shed=2 * nP + nR + nJ * nK)
+        self.off["theta"] = self.off["shed"] + nJ
+        self.off["flow"] = self.off["theta"] + nJ
+        self.nc = self.off["flow"] + nL
+        self.nT, self.nJ, self.nL, self.nP, self.nR, self.nK = nT, nJ, nL, nP, nR, nK
+
+        # one hour: KCL rows (J): Σ_l A[l, j] Δf_l − Δp_j = 0; flow rows (L): Δf_l − (θ_0 − θ_1) / x = 0
+        o = self.off
+        r, cl, v = [], [], []
+
+        def add(rows, cols, vals):
+            r.append(np.asarray(rows)), cl.append(np.asarray(cols)), v.append(np.broadcast_to(vals, len(rows)))
+        L = np.arange(nL)
+        add(c["b0"], o["flow"] + L, 1.0)
+        add(c["b1"], o["flow"] + L, -1.0)
+        P = np.arange(nP)
+        add(c["pj"], o["up"] + P, -1.0)
+        add(c["pj"], o["down"] + P, 1.0)
+        add(c["rj"], o["res"] + np.arange(nR), -1.0)
+        J = np.arange(nJ)
+        for k in range(nK):
+            add(J, o["curt"] + J * nK + k, 1.0)
+        add(J, o["shed"] + J, -1.0)
+        bl = 1 / c["x"]
+        add(nJ + L, o["flow"] + L, 1.0)
+        add(nJ + L, o["theta"] + c["b0"], -bl)
+        add(nJ + L, o["theta"] + c["b1"], bl)
+        one = sp.csc_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(cl))), shape=(nJ + nL, self.nc))
+        a = sp.block_diag([one] * nT, format="csc")
+
+        lo, hi, cost = [], [], []
+        for i, t in enumerate(hours):
+            col_lo = np.zeros(self.nc)
+            col_hi = np.zeros(self.nc)
+            cc = np.zeros(self.nc)
+            col_hi[o["up"]:o["up"] + nP] = c["up_room"][t, c["pb"]] * c["ps"]
+            col_hi[o["down"]:o["down"] + nP] = c["down_room"][t, c["pb"]] * c["ps"]
+            col_hi[o["res"]:o["res"] + nR] = c["reserve"]["p_nom_MW"].values[c["rb"]] * c["rs"]
+            col_hi[o["curt"]:o["shed"]] = c["curt"][t].ravel()
+            col_hi[o["shed"]:o["theta"]] = c["shed"][t].clip(min=0)
+            col_lo[o["theta"]:] = -np.inf
+            col_hi[o["theta"]:] = np.inf
+            col_lo[o["theta"]] = col_hi[o["theta"]] = 0.0  # reference angle (PTDF slack bus)
+            cc[o["up"]:o["up"] + nP] = c["cost"][t, c["pb"]] + EPS
+            cc[o["down"]:o["down"] + nP] = -(c["cost"][t, c["pb"]] - EPS)
+            cc[o["res"]:o["res"] + nR] = c["r_cost"][t, c["rb"]] + RESERVE_MARKUP
+            cc[o["curt"]:o["shed"]] = curtail_cost + EPS
+            cc[o["shed"]:o["theta"]] = SHED_COST
+            lo.append(col_lo), hi.append(col_hi), cost.append(cc)
+
+        lp = highspy.HighsLp()
+        lp.num_col_, lp.num_row_ = a.shape[1], a.shape[0]
+        lp.col_cost_ = np.concatenate(cost)
+        lp.col_lower_, lp.col_upper_ = np.concatenate(lo), np.concatenate(hi)
+        lp.row_lower_ = lp.row_upper_ = np.zeros(a.shape[0])
+        lp.a_matrix_.format_ = highspy.MatrixFormat.kColwise
+        lp.a_matrix_.start_, lp.a_matrix_.index_, lp.a_matrix_.value_ = a.indptr, a.indices, a.data
+        self.h = highspy.Highs()
+        self.h.setOptionValue("output_flag", False)
+        self.h.passModel(lp)
+        self.n_base_cols, self.n_base_rows = a.shape[1], a.shape[0]
+        self.cons: list[tuple] = []  # (hour index, line, outage or -1), in the order of their rows and slacks
+
+    def add(self, cons: list[tuple]) -> None:
+        """Add constraints (hour index, monitored line, outage or -1): |f0 + Δf_l + LODF Δf_k| ≤ rating + slack."""
+        c, o = CTX, self.off
+        n = len(cons)
+        first_slack = self.h.getNumCol()
+        self.h.addCols(n, np.full(n, SHED_COST), np.zeros(n), np.full(n, np.inf), 0, np.array([], dtype=np.int32),
+                       np.array([], dtype=np.int32), np.array([], dtype=np.float64))
+        lo, hi, starts, idx, val = [], [], [], [], []
+        mi = {l: i for i, l in enumerate(c["mon"])}
+        ki = {k: i for i, k in enumerate(c["outages"])}
+        for q, (ti, l, k) in enumerate(cons):
+            t = self.hours[ti]
+            base = ti * self.nc + o["flow"]
+            const = c["f0"][t, l]
+            cols, vals = [base + l], [1.0]
+            if k >= 0:
+                lodf = float(c["m"][mi[l], ki[k]])
+                const += lodf * c["f0"][t, k]
+                cols.append(base + k), vals.append(lodf)
+            r = c["rating"][l]
+            for sign in (1.0, -1.0):  # sign × flow − slack ≤ rating − sign × const
+                starts.append(len(idx))
+                idx += cols + [first_slack + q]
+                val += [sign * x for x in vals] + [-1.0]
+                lo.append(-np.inf), hi.append(r - sign * const)
+        self.h.addRows(2 * n, np.array(lo), np.array(hi), len(idx), np.array(starts, dtype=np.int32),
+                       np.array(idx, dtype=np.int32), np.array(val))
+        self.cons += cons
+
+    def flows(self, x: np.ndarray) -> np.ndarray:
+        o = self.off
+        df = x[:self.nT * self.nc].reshape(self.nT, self.nc)[:, o["flow"]:o["flow"] + self.nL]
+        return CTX["f0"][self.hours] + df
+
+    def solve(self) -> np.ndarray:
+        self.h.run()
+        status = self.h.getModelStatus()
+        assert status == highspy.HighsModelStatus.kOptimal, f"day starting {CTX['times'][self.hours[0]]}: {status}"
+        return np.array(self.h.getSolution().col_value)
+
+
+def violations(f: np.ndarray, known: set) -> list[tuple]:
+    """New (hour index, line, outage) above the limit: n-0, then per line and hour the worst n-1 outage."""
+    c = CTX
+    mon, rating = c["mon"], c["rating"][c["mon"]]
+    out = []
+    n0 = np.abs(f[:, mon]) > rating + TOL
+    for ti, j in zip(*np.nonzero(n0)):
+        if (ti, mon[j], -1) not in known:
+            out.append((ti, int(mon[j]), -1))
+    load, worst = screen(f[:, mon].astype(np.float32), f[:, c["outages"]].astype(np.float32),
+                         rating.astype(np.float32), c["m"])
+    for ti, j in zip(*np.nonzero(load * rating > rating + TOL)):
+        key = (ti, int(mon[j]), int(c["outages"][worst[ti, j]]))
+        if key not in known and not n0[ti, j]:
+            out.append(key)
+    return out
+
+
+def solve_day(args: tuple) -> dict:
+    day, curtail_cost = args
+    c = CTX
+    t0 = time.time()
+    hours = np.arange(day * HOURS, min((day + 1) * HOURS, len(c["times"])))
+    lp = DayLP(hours, curtail_cost)
+    f_market = c["f0"][hours]
+    first = violations(f_market, set())
+    market_n0 = int(sum(1 for _, _, k in first if k < 0))
+    if first:
+        lp.add(first)
+    rounds = 0
+    while True:
+        x = lp.solve()
+        rounds += 1
+        new = violations(lp.flows(x), set(lp.cons))
+        if not new:
+            break
+        assert rounds < MAX_ROUNDS, f"day {day}: still {len(new)} new violations after {MAX_ROUNDS} rounds"
+        lp.add(new)
+    o, nT, nc = lp.off, lp.nT, lp.nc
+    xs = x[:nT * nc].reshape(nT, nc)
+    sol = lp.h.getSolution()
+    row_dual = np.array(sol.row_dual)[lp.n_base_rows:]
+    slack = x[nT * nc:]
+    cons = np.array(lp.cons, dtype=np.int64).reshape(-1, 3) if lp.cons else np.zeros((0, 3), dtype=np.int64)
+    dual = row_dual[0::2] - row_dual[1::2] if len(row_dual) else row_dual  # upper minus lower direction
+    f_after = lp.flows(x)
+    up = np.zeros((nT, len(c["blocks"])))
+    down = np.zeros_like(up)
+    np.add.at(up.T, c["pb"], xs[:, o["up"]:o["up"] + lp.nP].T)
+    np.add.at(down.T, c["pb"], xs[:, o["down"]:o["down"] + lp.nP].T)
+    res = np.zeros((nT, len(c["reserve"])))
+    np.add.at(res.T, c["rb"], xs[:, o["res"]:o["res"] + lp.nR].T)
+    bus = {k: np.zeros((nT, lp.nJ)) for k in ("up", "down", "grid_reserve")}
+    np.add.at(bus["up"].T, c["pj"], xs[:, o["up"]:o["up"] + lp.nP].T)
+    np.add.at(bus["down"].T, c["pj"], xs[:, o["down"]:o["down"] + lp.nP].T)
+    np.add.at(bus["grid_reserve"].T, c["rj"], xs[:, o["res"]:o["res"] + lp.nR].T)
+    bus["curtail"] = xs[:, o["curt"]:o["shed"]].reshape(nT, lp.nJ, lp.nK)
+    bus["shed"] = xs[:, o["shed"]:o["theta"]]
+    print(f"day {day:3d} ({c['times'][hours[0]]:%Y-%m-%d}): {len(first):5d} market violations ({market_n0} n-0), "
+          f"{rounds} rounds, {len(lp.cons):5d} constraints, slack {slack.sum():8.1f} MW, {time.time() - t0:5.1f} s",
+          flush=True)
+    return dict(hours=hours, up=up, down=down, res=res, bus=bus, cons=np.column_stack([cons[:, 0] + hours[0],
+                cons[:, 1:]]) if len(cons) else cons, dual=dual, slack=slack, f_after=f_after, rounds=rounds,
+                market_cons=len(first))
+
+
+def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
+    c = ctx
+    hours = np.concatenate([p["hours"] for p in parts])
+    scale = len(c["times"]) / len(hours)
+    times = c["times"][hours]
+    cost = c["cost"][hours]
+    up = np.concatenate([p["up"] for p in parts])
+    down = np.concatenate([p["down"] for p in parts])
+    res = np.concatenate([p["res"] for p in parts])
+    bus = {k: np.concatenate([p["bus"][k] for p in parts]) for k in parts[0]["bus"]}
+    blocks, reserve = c["blocks"], c["reserve"]
+
+    # per cluster and hour
+    cl = pd.Series(c["cluster_of"])
+    hourly = {k: pd.DataFrame(v.sum(axis=2) if v.ndim == 3 else v, index=times).T.groupby(cl.values).sum().T
+              for k, v in bus.items()}
+    h = pd.concat(hourly, axis=1).stack(future_stack=True).rename_axis(["time_utc", "cluster"]).reset_index()
+    h.set_index(["time_utc", "cluster"]).round(1).to_csv(GRID / f"n1_redispatch_hourly_2025{sfx}.csv")
+
+    # totals by node (TSO area) and kind
+    node = blocks["node"].str.rsplit("_", n=1).str[0]
+    rnode = reserve["node"].str.rsplit("_", n=1).str[0]
+    bnode = cl.str.rsplit("_", n=1).str[0].values
+    curt_total = bus["curtail"].sum(axis=(0, 2))
+    twh = pd.DataFrame({
+        "up": pd.Series(up.sum(axis=0)).groupby(node.values).sum(),
+        "down": pd.Series(down.sum(axis=0)).groupby(node.values).sum(),
+        "grid_reserve": pd.Series(res.sum(axis=0)).groupby(rnode.values).sum(),
+        "curtail": pd.Series(curt_total).groupby(bnode).sum(),
+        "shed": pd.Series(bus["shed"].sum(axis=0)).groupby(bnode).sum()}).fillna(0) / 1e6
+    eur = pd.DataFrame({
+        "up": pd.Series((up * cost).sum(axis=0)).groupby(node.values).sum(),
+        "down": -pd.Series((down * cost).sum(axis=0)).groupby(node.values).sum(),
+        "grid_reserve": pd.Series((res * c["r_cost"][hours]).sum(axis=0)).groupby(rnode.values).sum(),
+        "curtail": pd.Series(curt_total * curtail_cost).groupby(bnode).sum(),
+        "shed": pd.Series(bus["shed"].sum(axis=0) * SHED_COST).groupby(bnode).sum()}).fillna(0) / 1e6
+    summary = pd.concat({"TWh_sample": twh, "TWh_per_year": twh * scale, "mEUR_sample": eur,
+                         "mEUR_per_year": eur * scale}, axis=1)
+    summary.loc["Germany"] = summary.sum()
+    summary.round(3).to_csv(GRID / f"n1_redispatch_summary_2025{sfx}.csv")
+
+    by_type = []
+    for kind, v, typ in (("up", up, blocks["type"]), ("down", down, blocks["type"]),
+                         ("grid_reserve", res, reserve["type"])):
+        for t, x in pd.Series(v.sum(axis=0)).groupby(typ.values).sum().items():
+            by_type.append({"kind": kind, "type": t, "TWh_per_year": x / 1e6 * scale})
+    for k, t in enumerate(CURTAILABLE):
+        by_type.append({"kind": "curtail", "type": t, "TWh_per_year": bus["curtail"][:, :, k].sum() / 1e6 * scale})
+    by_type = pd.DataFrame(by_type)
+    by_type.round(3).to_csv(GRID / f"n1_redispatch_by_type_2025{sfx}.csv", index=False)
+
+    # lines
+    br = c["branches"]
+    mon = c["mon"]
+    cons = np.concatenate([p["cons"] for p in parts])
+    dual = np.concatenate([p["dual"] for p in parts])
+    slack = np.concatenate([p["slack"] for p in parts])
+    f_after = np.concatenate([p["f_after"] for p in parts])
+    np.savez_compressed(GRID / f"n1_redispatch_constraints_2025{sfx}.npz", hour=cons[:, 0], line=cons[:, 1],
+                        outage=cons[:, 2], dual=dual, slack=slack, times=c["times"].values.astype("datetime64[s]")
+                        .astype(str), line_id=np.asarray(br["line_id"], dtype=str))
+    f_market = c["f0"][hours]
+    rating = c["rating"][mon]
+    m_load, _ = screen(f_market[:, mon].astype(np.float32), f_market[:, c["outages"]].astype(np.float32),
+                       rating.astype(np.float32), c["m"])
+    a_load, _ = screen(f_after[:, mon].astype(np.float32), f_after[:, c["outages"]].astype(np.float32),
+                       rating.astype(np.float32), c["m"])
+    a_n0 = np.abs(f_after[:, mon]) / rating
+    d = pd.DataFrame({"hour": cons[:, 0], "line": cons[:, 1], "outage": cons[:, 2], "dual": np.abs(dual),
+                      "slack": slack})
+    lines = br.iloc[mon][["line_id", "bus0", "bus1", "voltage", "s_nom"]].reset_index(drop=True)
+    lines["cluster0"] = lines["bus0"].map(dict(zip(c["bus_list"], c["cluster_of"])))
+    lines["cluster1"] = lines["bus1"].map(dict(zip(c["bus_list"], c["cluster_of"])))
+    lines["market_n0_h"] = (np.abs(f_market[:, mon]) > rating + TOL).sum(axis=0)
+    lines["market_n1_h"] = (m_load * rating > rating + TOL).sum(axis=0)
+    lines["after_at_limit_h"] = (np.maximum(a_load, a_n0) * rating >= rating - TOL).sum(axis=0)
+    branch = pd.Series(mon)
+    lines["slack_h"] = branch.map(d[d["slack"] > TOL].groupby("line")["hour"].nunique()).fillna(0).astype(int)
+    lines["mean_shadow_price"] = branch.map(d.groupby("line")["dual"].sum() / len(hours)).fillna(0.0)
+    top = d[d["dual"] > 1e-6].groupby("line")["outage"].agg(lambda s: s.value_counts().index[0])
+    lines["main_outage"] = branch.map(top).map(lambda k: "" if pd.isna(k) else "n-0" if k < 0
+                                               else br["line_id"].iat[int(k)])
+    lines.to_csv(GRID / f"n1_redispatch_lines_2025{sfx}.csv", index=False)
+
+    g = summary.loc["Germany"]
+    print(f"\n{len(hours) // HOURS} days ({len(hours)} h), scaled × {scale:.2f} to a year:")
+    print(f"  up {g['TWh_per_year', 'up']:.1f} TWh + grid reserve {g['TWh_per_year', 'grid_reserve']:.2f}, down "
+          f"{g['TWh_per_year', 'down']:.1f}, wind/solar curtailment {g['TWh_per_year', 'curtail']:.1f}, shedding "
+          f"{g['TWh_per_year', 'shed']:.3f} TWh")
+    print(f"  cost at fuel + CO2 prices: net {g['mEUR_per_year'].drop('shed').sum():,.0f} m€ "
+          f"(up {g['mEUR_per_year', 'up']:,.0f}, down {g['mEUR_per_year', 'down']:,.0f}, reserve "
+          f"{g['mEUR_per_year', 'grid_reserve']:,.0f}, curtailment {g['mEUR_per_year', 'curtail']:,.0f})")
+    print(by_type.pivot_table(index="type", columns="kind", values="TWh_per_year").round(2).fillna(0).to_string())
+    print(f"  lines overloaded in the market: n-0 {(lines['market_n0_h'] > 0).sum()}, n-1 "
+          f"{(lines['market_n1_h'] > 0).sum()}; at the limit after redispatch {(lines['after_at_limit_h'] > 0).sum()};"
+          f" with slack {(lines['slack_h'] > 0).sum()} (slack {slack.sum() / 1e3 * scale:,.0f} GWh per year)")
+    print(lines.sort_values("mean_shadow_price", ascending=False).head(15)[
+        ["line_id", "voltage", "cluster0", "cluster1", "market_n1_h", "after_at_limit_h", "slack_h",
+         "mean_shadow_price"]].round(1).to_string(index=False))
+
+
+def main() -> None:
+    logging.getLogger("pypsa").setLevel(logging.WARNING)
+    logging.getLogger("linopy").setLevel(logging.WARNING)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--every", type=int, default=4, help="every k-th day (1 = full year)")
+    parser.add_argument("--days", default=None, help="comma-separated day numbers (0 = 1 Jan), for tests")
+    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--curtail-cost", type=float, default=CURTAIL_COST)
+    args = parser.parse_args()
+    t0 = time.time()
+    ctx = build_context(MIN_STABLE)
+    n_days = len(ctx["times"]) // HOURS
+    if args.days:
+        days = [int(d) for d in args.days.split(",")]
+        sfx = "_days" + "-".join(str(d) for d in days)
+    else:
+        days = list(range(0, n_days, args.every))
+        sfx = "" if args.every == 1 else f"_every{args.every}"
+    sfx += "" if args.curtail_cost == CURTAIL_COST else f"_curtail{args.curtail_cost:.0f}"
+    jobs = [(d, args.curtail_cost) for d in days]
+    if args.workers > 1:
+        with mp.get_context("spawn").Pool(args.workers, initializer=init_worker, initargs=(ctx,)) as pool:
+            parts = pool.map(solve_day, jobs, chunksize=1)
+    else:
+        init_worker(ctx)
+        parts = [solve_day(j) for j in jobs]
+    report(ctx, parts, args.curtail_cost, sfx)
+    print(f"done after {time.time() - t0:.0f} s")
+
+
+if __name__ == "__main__":
+    main()
