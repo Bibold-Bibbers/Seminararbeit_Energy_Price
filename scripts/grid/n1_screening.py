@@ -36,7 +36,8 @@ lines 37 -> 27, BNetzA hours found unchanged at 79 %); θ = 0.3 also drops the r
 LOOP_LOADING × rating (the criterion of critical_lines.py, twice the 70 % limit) are loops parallel to the 380 kV grid that
 the TSOs operate open. 'unmonitored' keeps them in the grid but does not check them (as critical_lines.py does); 'open'
 removes them from the grid, so their flow moves to the neighbouring lines. The loops come from the default run
-(LOOPS_FROM). Outputs get the suffix _loops_<mode>.
+(LOOPS_FROM = the run with all lines monitored). Default since 2026-10-27 (Lukas): unmonitored. Other modes get the
+suffix _loops_<mode>.
 
 Sensitivity --jao-ratings (2026-10-27): the ratings of the OSM lines matched to the TSOs' Core static grid model
 (jao_lines.py) are replaced by the TSO ratings; reactances and flows stay as in OSM. Outputs get the suffix _jao.
@@ -68,7 +69,7 @@ RADIAL = 0.999  # an outage with PTDF_k(k) above this splits the grid and is not
 FOUND_H = 100  # BNetzA element found when a line on its path is overloaded in at least this many hours
 CURATIVE_LODF = 0.5  # default of the curative rule (see docstring)
 LOOP_LOADING = 1.4  # 220 kV loops: market flow above this × rating without an outage
-LOOPS_FROM = "n1_lines_2025.csv"
+LOOPS_FROM = "n1_lines_2025_loops_monitored.csv"
 CHUNK = 24  # hours per block of the outage calculation (memory: CHUNK × lines × outages floats)
 
 
@@ -167,9 +168,9 @@ def main() -> None:
     parser.add_argument("--jao-ratings", action="store_true", help="TSO ratings from jao_lines.py where matched")
     parser.add_argument("--curative-lodf", type=float, default=CURATIVE_LODF,
                         help="ignore 380 kV outages for 220 kV lines with |LODF| at least this value")
-    parser.add_argument("--loops", choices=["monitored", "unmonitored", "open"], default="monitored")
+    parser.add_argument("--loops", choices=["monitored", "unmonitored", "open"], default="unmonitored")
     args = parser.parse_args()
-    sfx = ("_jao" if args.jao_ratings else "") + ("" if args.loops == "monitored" else f"_loops_{args.loops}")
+    sfx = ("_jao" if args.jao_ratings else "") + ("" if args.loops == "unmonitored" else f"_loops_{args.loops}")
     sfx = sfx + ("" if args.curative_lodf == CURATIVE_LODF
                                                     else f"_cur{args.curative_lodf * 100:.0f}")
     pd.set_option("display.width", 250)
