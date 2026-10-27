@@ -16,6 +16,8 @@ data/raw/grid/entsoe_token.txt
 data/processed/grid/market_run_dispatch_2025*clusters*.csv
 data/processed/grid/redispatch_lines_2025*clusters*.csv
 data/processed/grid/redispatch_hourly_2025*clusters*.csv
+# n-1 redispatch, hourly per cluster (regenerate with n1_redispatch.py)
+data/processed/grid/n1_redispatch_hourly_2025*.csv
 
 # Netztransparenz API credentials (archive/netztransparenz/fetch_netztransparenz.py)
 archive/netztransparenz/client_PW.txt
