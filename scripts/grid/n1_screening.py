@@ -32,6 +32,12 @@ all pairs of a 220 kV line and a 380 kV outage have |LODF| > 0.3. Default θ = C
 lines 37 -> 27, BNetzA hours found unchanged at 79 %); θ = 0.3 also drops the real bottleneck Würgassen-Bergshausen.
 --curative-lodf 0 switches the rule off. Other values get the suffix _cur<θ×100>.
 
+220 kV loops --loops monitored|unmonitored|open (2026-10-27): 220 kV lines whose market flow without an outage exceeds
+LOOP_LOADING × rating (the criterion of critical_lines.py, twice the 70 % limit) are loops parallel to the 380 kV grid that
+the TSOs operate open. 'unmonitored' keeps them in the grid but does not check them (as critical_lines.py does); 'open'
+removes them from the grid, so their flow moves to the neighbouring lines. The loops come from the default run
+(LOOPS_FROM). Outputs get the suffix _loops_<mode>.
+
 Sensitivity --jao-ratings (2026-10-27): the ratings of the OSM lines matched to the TSOs' Core static grid model
 (jao_lines.py) are replaced by the TSO ratings; reactances and flows stay as in OSM. Outputs get the suffix _jao.
 
@@ -61,6 +67,8 @@ from network import GRID  # noqa: E402
 RADIAL = 0.999  # an outage with PTDF_k(k) above this splits the grid and is not screened
 FOUND_H = 100  # BNetzA element found when a line on its path is overloaded in at least this many hours
 CURATIVE_LODF = 0.5  # default of the curative rule (see docstring)
+LOOP_LOADING = 1.4  # 220 kV loops: market flow above this × rating without an outage
+LOOPS_FROM = "n1_lines_2025.csv"
 CHUNK = 24  # hours per block of the outage calculation (memory: CHUNK × lines × outages floats)
 
 
@@ -76,14 +84,14 @@ def lodf(h: np.ndarray, branches: pd.DataFrame, bus_list: list[str], outages: np
     return out
 
 
-def screen(flow: np.ndarray, rating: np.ndarray, m: np.ndarray, outages: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Per hour and monitored line: n-1 loading and the outage that causes it."""
+def screen(flow: np.ndarray, flow_out: np.ndarray, rating: np.ndarray, m: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Per hour and monitored line: n-1 loading and the outage that causes it (flow_out: flows of the outage lines)."""
     n_t, n_l = flow.shape
     load = np.empty((n_t, n_l), dtype=np.float32)
     worst = np.empty((n_t, n_l), dtype=np.int32)
     for s in range(0, n_t, CHUNK):
         f = flow[s:s + CHUNK]
-        post = np.abs(f[:, :, None] + m[None, :, :] * f[:, outages][:, None, :])  # hours × lines × outages
+        post = np.abs(f[:, :, None] + m[None, :, :] * flow_out[s:s + CHUNK][:, None, :])  # hours × lines × outages
         worst[s:s + CHUNK] = post.argmax(axis=2)
         load[s:s + CHUNK] = np.take_along_axis(post, worst[s:s + CHUNK][:, :, None], axis=2)[:, :, 0] / rating
     return load, worst
@@ -159,13 +167,29 @@ def main() -> None:
     parser.add_argument("--jao-ratings", action="store_true", help="TSO ratings from jao_lines.py where matched")
     parser.add_argument("--curative-lodf", type=float, default=CURATIVE_LODF,
                         help="ignore 380 kV outages for 220 kV lines with |LODF| at least this value")
+    parser.add_argument("--loops", choices=["monitored", "unmonitored", "open"], default="monitored")
     args = parser.parse_args()
-    sfx = ("_jao" if args.jao_ratings else "") + ("" if args.curative_lodf == CURATIVE_LODF
+    sfx = ("_jao" if args.jao_ratings else "") + ("" if args.loops == "monitored" else f"_loops_{args.loops}")
+    sfx = sfx + ("" if args.curative_lodf == CURATIVE_LODF
                                                     else f"_cur{args.curative_lodf * 100:.0f}")
     pd.set_option("display.width", 250)
     t0 = time.time()
     b = buses()
     branches, connected, merged = grid(b)
+    loops = set()
+    if args.loops != "monitored":
+        base = pd.read_csv(GRID / LOOPS_FROM)
+        loops = set(base.loc[(base["voltage"] == 220) & (base["max_n0_loading"] > LOOP_LOADING), "line_id"])
+        print(f"220 kV loops ({args.loops}): {sorted(loops)}")
+    if args.loops == "open":  # open one loop after the other, but only if the grid stays connected
+        for lid in sorted(loops):
+            rest = branches[branches["line_id"] != lid]
+            g = nx.Graph(list(zip(rest["bus0"], rest["bus1"])))
+            if set(connected) <= max(nx.connected_components(g), key=len):
+                branches = rest.reset_index(drop=True)
+                print(f"  opened {lid}")
+            else:
+                print(f"  kept closed {lid}: opening it cuts off part of the grid (a radial feeder, not a loop)")
     bus_list = connected
     placer = Placer(b, connected, merged)
     areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
@@ -183,7 +207,7 @@ def main() -> None:
         h[np.arange(len(branches)), branches["bus1"].map(idx).values]
     outages = np.where(is_line & (own < RADIAL))[0]
     print(f"{len(outages)} line outages screened, {is_line.sum() - len(outages)} radial lines skipped")
-    mon = np.where(is_line)[0]
+    mon = np.where(is_line & ~branches["line_id"].isin(loops).values)[0]
     m = lodf(h, branches, bus_list, outages)[mon]
     if args.curative_lodf:
         v = branches["voltage"].values
@@ -197,7 +221,8 @@ def main() -> None:
         branches.loc[hit, "s_nom"] = branches.loc[hit, "line_id"].map(jao).values
         print(f"TSO ratings (JAO) on {hit.sum()} lines")
     rating = branches["s_nom"].values[mon]
-    n1, worst = screen(flow[:, mon].astype(np.float32), rating.astype(np.float32), m.astype(np.float32), outages)
+    n1, worst = screen(flow[:, mon].astype(np.float32), flow[:, outages].astype(np.float32), rating.astype(np.float32),
+                       m.astype(np.float32))
     n0 = np.abs(flow[:, mon]) / rating
     print(f"n-1 screening done after {time.time() - t0:.0f} s")
 
