@@ -158,16 +158,16 @@ def model(suffix: str, n1: bool = False) -> pd.Series | None:
 
 
 def main() -> None:
-    table = pd.DataFrame({"BNetzA 2025": reference()})
+    cols = {"BNetzA 2025": reference()}
     for name, suffix in RUNS.items():
         m = model(suffix)
         if m is not None:
-            table[name] = m
+            cols[name] = m
     for name, suffix in RUNS_N1.items():
         m = model(suffix, n1=True)
         if m is not None:
-            table[name] = m
-    table = table.reindex(list(METRICS))
+            cols[name] = m
+    table = pd.DataFrame(cols).reindex(list(METRICS))  # all rows, also those only the n-1 models have
     table.insert(0, "unit", [METRICS[k][1] for k in table.index])
     table.insert(0, "label", [METRICS[k][0] for k in table.index])
     table.round(2).to_csv(GRID / "validation_bnetza_2025.csv")
