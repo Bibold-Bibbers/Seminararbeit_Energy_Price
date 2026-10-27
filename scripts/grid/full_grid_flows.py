@@ -58,6 +58,7 @@ from split_tennet import load_population  # noqa: E402
 
 MARGIN = 0.7
 EHV_SITE_MW = 300  # plant sites (postcode) of at least this size connect to the nearest 380 kV substation
+PLANT_CONNECTIONS = GRID / "plant_connections_2025.csv"  # real grid connection per unit, if built (phase B)
 K_SPREAD = 3  # load, renewables and small plants: spread over the k nearest substations (110 kV grid in between)
 RE_TECH = {"wind_onshore": "wind_onshore", "solar": "solar", "biomass": "biomass", "hydro": "hydro",
            "other_renewable": "biomass"}  # model series -> MaStR technology whose units place it
@@ -202,6 +203,14 @@ def bus_weights(placer: Placer, areas: gpd.GeoDataFrame, plants: pd.DataFrame) -
     site = p.groupby(["plz", "cluster"])["p_nom_MW"].transform("sum") >= EHV_SITE_MW
     m = ok & site
     p.loc[m, "bus"] = placer.nearest(p.loc[m, "cluster"], p.loc[m, "X"].values, p.loc[m, "Y"].values, ehv=True)
+    # since 2026-10-27: units with a known grid connection (MaStR connection point, plant_connections.py) sit on it
+    if PLANT_CONNECTIONS.exists():
+        conn = pd.read_csv(PLANT_CONNECTIONS).dropna(subset=["bus"]).set_index("mastr_id")["bus"]
+        merged_bus = placer.b.set_index("bus_id")["bus"]
+        hit = p["mastr_id"].isin(conn.index)
+        p.loc[hit, "bus"] = p.loc[hit, "mastr_id"].map(conn).map(merged_bus).values
+        ok, site = ok | hit, site | hit
+        print(f"plants at their MaStR grid connection: {p.loc[hit, 'p_nom_MW'].sum() / 1e3:.1f} GW")
     print(f"plants: {p.loc[ok, 'p_nom_MW'].sum() / 1e3:.1f} GW by postcode location "
           f"({p.loc[ok & site, 'p_nom_MW'].sum() / 1e3:.1f} GW at sites >= {EHV_SITE_MW} MW on 380 kV), "
           f"{p.loc[~ok, 'p_nom_MW'].sum() / 1e3:.1f} GW by load (incl. aggregated < 10 MW units)")
