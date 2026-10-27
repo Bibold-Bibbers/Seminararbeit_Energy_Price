@@ -1,0 +1,569 @@
+line_id,voltage,circuits,s_nom,x,length,jao_circuits,jao_rating_MVA,jao_x_ohm,jao_names,n1_overload_h,max_n1_loading,rating_ratio
+merged_relation/1208415:c-380+1,380,1,1698.103,2.301,9351.89,2,3396.205,1.829,Niederrhein - Utfort ZENSEN S; Utfort - Walsum LOHHEI W,237,1.415,2.0
+merged_relation/14592471:b-380+1,380,1,1698.103,10.112,41105.68,1,1133.385,12.67,Gruenkraut - Herbertingen rt,0,0.86,0.67
+merged_relation/14592735:c-380+1,380,1,1698.103,2.371,9639.13,4,3889.84,1.333,Brauweiler - Rommerskirchen BRAUWL W; Rommerskirchen - Sechtem VILLE O; Rommersk,221,1.427,2.29
+merged_relation/3693986:e-380+2,380,1,1698.103,1.01,4104.93,1,789.815,0.05,Y-Neckarwestheim (-Muehlhausen -Endersbach - Grossgartach) gn,0,0.016,0.47
+merged_relation/3883863:a-380+1,380,1,1698.103,4.531,18420.72,1,1184.723,4.67,Gruenkraut - Obermooweiler bl,0,0.781,0.7
+merged_relation/3926258:b-380+1,380,2,3396.205,1.554,12634.46,4,7038.57,0.628,Hoheneck - Pulverdingen HO PU WS; Hoheneck - Pulverdingen ws; Muehlhausen - Pulv,0,0.544,2.07
+merged_relation/3943784-220+1,220,1,491.556,2.869,9530.74,1,361.999,1.1,Siems - Luebeck blau,3566,1.753,0.74
+merged_way/104448814-380+2,380,2,3396.205,0.663,5387.08,4,6808.207,0.567,Frankfurt/SW - Karben 3; Kriftel - Frankfurt TAUNUS 2; Y-Karben (-Frankfurt/SW -,0,0.073,2.0
+merged_way/105572022-380+5,380,1,1698.103,1.639,6661.13,1,,1.791,Emscherbruch - Huellen WESTFL W,116,1.194,
+merged_way/106607617-220+8,220,2,983.112,2.622,17422.65,2,980.064,3.156,Kusenhorst - Poeppinghausen HOCHLR O; Y-Kusenhorst (-Bochum - Poeppinghausen) HO,0,0.461,1.0
+merged_way/106607620-220+1,220,2,983.112,1.042,6926.2,1,488.508,3.755,Y-Bochum (-Kusenhorst - Poeppinghausen) HOCHLR W,0,0.75,0.5
+merged_way/106620935-380+1,380,1,1698.103,2.336,9497.79,2,3633.15,0.698,Kriftel - Frankfurt TAUNUS 2; Y-Kriftel (-Frankfurt/SW - Karben) 2,325,1.502,2.14
+merged_way/107175372-220+1,220,2,983.112,0.391,2600.12,2,1036.459,2.017,Spellen - Walsum LOENEN O; Spellen - Walsum LOENEN W,0,0.795,1.05
+merged_way/107175372-380+1,380,2,3396.205,0.317,2579.81,2,3488.35,2.871,Niederrhein - Utfort ZENSEN S; Niederrhein - Walsum NRHEIN W,0,0.418,1.03
+merged_way/1072230175-380+2,380,1,1698.103,1.936,7868.67,2,,5.985,Niederstedem - Osburg GILZEM O; Osburg - Uchtelfangen UCHTLF O,167,1.325,
+merged_way/1075677143-380+8,380,2,3396.205,4.771,38785.17,2,4408.485,4.664,Husum/N - Klixbuell/S schwarz; Husum/N - Klixbuell/S weiss,0,0.298,1.3
+merged_way/109330042-380+7,380,2,3396.205,2.658,21609.64,2,3175.057,3.035,Frankfurt/SW - Karben 3; Y-Karben (-Frankfurt/SW - Kriftel) 2,0,0.794,0.93
+merged_way/109563298-220+1,220,1,491.556,0.919,3051.79,1,,3.039,Y-Elmenhorst (-Poeppinghausen - Ruhrzink) ELMENH S,3481,2.832,
+merged_way/1098393180-380+1,380,2,3396.205,4.965,40367.53,2,,5.062,Mittelbexbach - Otterbach RAMSTE S; Y-Mittelbexbach (-Lambsheim - Otterbach) KAI,91,1.168,
+merged_way/110379578-220+6,220,2,983.112,3.416,22696.4,2,980.064,3.523,Duelken - Osterath FICHTH O; Y-Duelken (-Edelstahl - Utfort) UTFORT W,0,0.229,1.0
+merged_way/1104699060-380+2,380,2,3396.205,2.569,20888.92,2,3580.495,3.737,Gundelfingen - Koetz GUENZ N; Gundelfingen - Voehringen GUENZ S,0,0.512,1.05
+merged_way/1118767015-220+2,220,2,983.112,2.081,13824.73,1,525.851,4.45,Y-Brauweiler (-Bollenacker - Sechtem) GODORF O,0,0.684,0.53
+merged_way/111963058-380+2,380,2,3396.205,3.244,26375.12,2,2369.446,8.596,Y-Hanekenfaehr (-Gersteinwerk - Uentrop) UENTRO N; Y-Roxel (-Hanekenfaehr - Oech,240,1.191,0.7
+merged_way/112454229-220+1,220,2,983.112,0.637,4229.76,2,518.23,1.772,Muendelheim - Uerdingen MUENDL S; Muendelheim - Utfort MUENDL N,7,1.149,0.53
+merged_way/112454229-380+2,380,2,3396.205,0.68,5528.71,1,1790.248,8.621,Y-Utfort (-Osterath - Selbeck) TOESEE W,0,0.574,0.53
+merged_way/114377984-220+4,220,1,491.556,5.084,16891.77,2,864.986,3.709,Luestringen - Westerkappeln WESTER S; Wehrendorf - Westerkappeln WIEHEN O,0,0.687,1.76
+merged_way/114377984-380+6,380,1,1698.103,4.56,18537.2,1,404.78,4.724,Luestringen - Westerkappeln WESTER N,0,0.22,0.24
+merged_way/1161734828-220+2,220,2,983.112,8.357,55526.87,1,289.218,21.53,Conneforde - Cloppenburg/O gruen,0,0.205,0.29
+merged_way/118266335-380+2,380,2,3396.205,2.571,20899.18,2,4738.891,4.101,St. Huelfe - Wehrendorf OCHSMO O; St. Huelfe - Wehrendorf OCHSMO W,358,1.233,1.4
+merged_way/118351425-220+2,220,2,983.112,6.709,44577.77,2,675.223,6.435,Y-Landesbergen (-Wechold - Sottrum) gelb/2; Y-Landesbergen (-Wechold - Sottrum) ,3209,1.881,0.69
+merged_way/118436919-380+1,380,2,3396.205,2.786,22653.47,1,2369.446,26.26,Y-Hanekenfaehr (-Gersteinwerk - Uentrop) UENTRO N,69,1.14,0.7
+merged_way/118904273-380+1,380,2,3396.205,1.459,11862.19,1,2369.446,26.26,Y-Hanekenfaehr (-Gersteinwerk - Uentrop) UENTRO N,187,1.182,0.7
+merged_way/120494099-220+10,220,2,983.112,8.622,57291.59,2,,8.525,Y-Opladen (-Altenkleusheim - Bixterheide) BIGGE O; Y-Opladen (-Altenkleusheim - ,0,0.753,
+merged_way/1244951667-380+2,380,2,3396.205,0.633,5143.2,1,1673.75,26.488,Y-Schwandorf (-Plattling - Pleinting) 465,0,0.52,0.49
+merged_way/129175345-380+2,380,2,3396.205,3.521,28625.04,5,8473.4,0.763,Hamburg/N 50H - Dollern blau; Hamburg/S - Dollern 981; Hamburg/S - Dollern 982; ,470,1.256,2.49
+merged_way/1311473763-380+2,380,2,3396.205,7.923,64417.55,2,3296.162,12.895,Röhrsdorf - Remptendorf - Weida 573-575; Röhrsdorf - Remptendorf - Weida 574-576,6,1.136,0.97
+merged_way/1359558142-380+1,380,2,3396.205,0.383,3116.15,2,3795.062,2.573,Landesbergen - Ohlensehlen 1; Y-Landesbergen (-Ovenstaedt - Eickum) 4/4,1021,1.318,1.12
+merged_way/1361102967-220+20,220,2,983.112,7.879,52353.73,2,,10.6,Y-Altenkleusheim (-Bixterheide - Opladen) BIGGE O; Y-Altenkleusheim (-Garenfeld ,0,0.686,
+merged_way/139305260-220+2,220,2,983.112,3.068,20382.91,1,,9.038,Homburg - Uchtelfangen OTTERB S,5272,2.696,
+merged_way/139305260-380+2,380,2,3396.205,2.413,19614.43,2,,2.55,Mittelbexbach - Uchtelfangen BLIES N; Mittelbexbach - Uchtelfangen BLIES S,165,1.214,
+merged_way/143980167-220+3,220,2,983.112,10.934,72654.37,2,635.593,14.182,Grosskrotzenburg - Trennfeld 217; Grosskrotzenburg - Trennfeld 218,0,0.505,0.65
+merged_way/144232574-220+2,220,2,983.112,7.355,48868.37,2,1433.133,6.284,Eichstetten - Weier ge; Eichstetten - Weier rt,173,1.317,1.46
+merged_way/1453341868-380+3,380,2,3396.205,1.313,10671.51,2,3580.495,1.754,Klein Ilsede - Mehrum/N 1; Mehrum/N - Wahle 2,0,0.733,1.05
+merged_way/146633582-220+2,220,1,491.556,2.053,6819.69,1,309.795,2.94,Neurott - Wiesloch bl,7,1.045,0.63
+merged_way/147964967-220+1,220,3,1474.668,0.93,9264.97,3,1428.942,1.043,Grosskrotzenburg - Frankfurt/N 3; Y-Grosskrotzenburg (-Doernigheim - Frankfurt/N,0,0.249,0.97
+merged_way/149064310-380+3,380,2,3396.205,0.64,5202.35,4,7854.712,1.683,Y-Philippsburg (-Bruchsal - Pulverdingen) ws; Y-Philippsburg (-Bruchsal/Kaendelw,0,0.02,2.31
+merged_way/149567315-380+1,380,2,3396.205,5.355,43537.44,2,3296.162,12.895,Röhrsdorf - Remptendorf - Weida 573-575; Röhrsdorf - Remptendorf - Weida 574-576,3,1.08,0.97
+merged_way/151689335-380+1,380,2,3396.205,0.393,3196.91,2,3396.205,2.219,Nehden - Twistetal TWIST O3; Nehden - Twistetal TWIST W4,0,0.49,1.0
+merged_way/151967297-220+3,220,1,491.556,5.896,19589.66,1,,20.86,Quint - Uchtelfangen OSBURG,120,1.608,
+merged_way/152107836-380+3,380,2,3396.205,6.087,49489.56,2,,6.262,Lambsheim - Otterbach KAILAU S; Y-Lambsheim (-Mittelbexbach - Otterbach) KAILAU ,75,1.144,
+merged_way/152403734-380+3,380,1,1698.103,9.779,39752.33,1,1790.248,10.47,Koblenz - Y-Buerstadt NASSAU,0,0.852,1.05
+merged_way/152924510-220+2,220,2,983.112,1.376,9144.85,2,491.556,2.972,BASF - Mutterstadt ROXHM S; Y-BASF (-Mutterstadt - St.Barbara) OTTERB N,576,1.717,0.5
+merged_way/152924510-380+1,380,2,3396.205,2.071,16835.45,2,,2.113,Buerstadt - Lambsheim BUERST O; Buerstadt - Lambsheim BUERST W,19,1.096,
+merged_way/153089326-220+1,220,1,491.556,0.846,2811.41,1,309.795,2.94,Neurott - Wiesloch bl,2350,2.217,0.63
+merged_way/155269862-220+4,220,2,983.112,1.507,10015.55,3,1468.571,1.715,Kusenhorst - Poeppinghausen HOCHLR O; Y-Bochum (-Kusenhorst - Poeppinghausen) HO,0,0.909,1.49
+merged_way/156676048-380+1,380,2,3396.205,0.974,7918.77,1,1316.359,6.06,Metzingen - Wendlingen ge,0,0.595,0.39
+merged_way/156684001-380+3,380,2,3396.205,7.612,61888.87,2,3296.162,10.453,Thyrow - Ragow 522; Wustermark - Ragow 521-525,0,0.517,0.97
+merged_way/157160048-220+3,220,1,491.556,9.538,31688.71,1,844.409,9.348,Unterweser - Conneforde rot,1100,1.34,1.72
+merged_way/157160048-380+2,380,1,1698.103,7.799,31701.76,1,1782.35,16.085,Conneforde/O - Elsfleth/W gelb/rot,3016,1.865,1.05
+merged_way/157903633-380+5,380,1,1698.103,1.937,7872.7,1,,4.37,Hattingen - Witten KEMNAD S,0,0.58,
+merged_way/159685340-220+3,220,2,983.112,0.87,5779.22,2,281.978,2.317,Altenkleusheim - Setzer Wiese EISERF; Altenkleusheim - Setzer Wiese SETZE N,0,0.535,0.29
+merged_way/160485212-220+6,220,1,491.556,10.034,33335.9,1,,15.66,Sechtem - Weissenthurm NETTE O,2,1.015,
+merged_way/160485212-380+6,380,1,1698.103,8.201,33336.5,1,,10.23,Meckenheim - Weissenthurm NETTE W,9,1.091,
+merged_way/167299613-380+7,380,2,3396.205,4.434,36046.73,2,3272.468,6.05,Oberjettingen - Pulverdingen ws; Y-Pulverdingen (-Engstlatt - Oberjettingen) rt,0,0.4,0.96
+merged_way/169116881-380+9,380,2,3396.205,8.931,72606.62,2,3438.329,9.21,Borken - Giessen/N 1; Borken - Giessen/N 2,122,1.173,1.01
+merged_way/169236154-380+1,380,1,1698.103,9.242,37567.58,2,3580.495,9.622,Buerstadt - Y-Buerstadt NASSAU; Kriftel - Limburg HESSEN O,1002,1.688,2.11
+merged_way/169536831-380+1,380,3,5094.308,6.796,82883.24,1,1650.714,21.01,Eichstetten - Kuehmoos ws,0,0.671,0.32
+merged_way/177838535-380+1,380,2,3396.205,8.239,66983.2,2,2917.051,9.772,Audorf/S - Handewitt blau; Audorf/S - Handewitt gruen,10,1.029,0.86
+merged_way/178708511-220+1,220,1,491.556,1.736,5767.41,4,1497.912,3.463,Y-Blockland (-Huntorf - Conneforde) weiss; Y-Conneforde (-Huntorf - Blockland) w,0,0.453,3.05
+merged_way/184007156-380+1,380,1,1698.103,6.57,26706.01,2,,5.97,Hanekenfaehr - Meppen BACCUM W; Meppen - Hanekenfaehr BACCUM O,4048,2.316,
+merged_way/185849924-220+2,220,2,983.112,1.085,7207.47,2,420.681,4.354,Eiberg - St.Peter ITTERB W; Eller - St. Peter ELLER W,0,0.543,0.43
+merged_way/190815004-220+1,220,2,983.112,1.785,11861.53,1,266.736,5.208,Ibbenbueren - Westerkappeln NIKE S,0,0.408,0.27
+merged_way/201153707-380+2,380,1,1698.103,1.088,4422.19,4,1816.575,1.566,Knapsack - Sechtem WABERG W; Rommerskirchen - Sechtem VILLE O; Rommerskirchen - ,0,0.87,1.07
+merged_way/201775659-220+2,220,1,491.556,1.549,5147.05,1,240.062,5.198,Y-Ossenberg (-Niederrhein - Utfort) WESEL O,0,0.068,0.49
+merged_way/203675974-380+1,380,2,3396.205,0.414,3363.58,4,10201.779,1.316,Y-Borken (-Waldeck - Twistetal) 2; Y-Borken (-Waldeck - Twistetal) 3; Y-Twisteta,0,0.056,3.0
+merged_way/207578308-220+6,220,2,983.112,2.879,19126.45,2,1017.407,6.879,Dauersberg - Setzer Wiese HELLER O; Dauersberg - Setzer Wiese HELLER W,0,0.451,1.03
+merged_way/207579638-220+1,220,1,491.556,4.061,13492.03,2,1017.407,6.879,Dauersberg - Setzer Wiese HELLER O; Dauersberg - Setzer Wiese HELLER W,0,0.923,2.07
+merged_way/208256287-220+2,220,1,491.556,20.435,67889.4,1,491.556,17.31,Wustermark - Thyrow 526,0,0.393,1.0
+merged_way/208256287-380+2,380,1,1698.103,16.715,67946.77,1,1648.081,32.63,Wustermark - Ragow 521-525,0,0.483,0.97
+merged_way/216987765-220+3,220,1,491.556,1.55,5147.9,1,491.556,1.435,Y-Hattingen (-Bochum - Welper) WELPER O,0,0.282,1.0
+merged_way/216987765-380+7,380,1,1698.103,2.94,11952.59,1,,6.539,Eiberg - Hattingen WEITMR W,0,0.426,
+merged_way/219514833-380+1,380,2,3396.205,0.222,1801.92,1,1652.688,12.41,Buenzwangen - Laichingen gn,0,0.503,0.49
+merged_way/219919304-220+2,220,2,983.112,1.323,8790.57,1,,2.931,Y-Kusenhorst (-Bellendorf - Bergmannsglück) POLSUM S,1860,1.782,
+merged_way/224460993-220+4,220,1,491.556,1.048,3480.11,1,485.459,4.89,Marbach - Pulverdingen gn,0,0.911,0.99
+merged_way/224460993-380+2,380,1,1698.103,0.856,3480.53,2,3422.532,2.25,Muehlhausen - Pulverdingen bl; Y-Grossgartach (-Endersbach - Muelhausen  - Necka,1134,1.466,2.02
+merged_way/22766290-380+3,380,1,1698.103,3.059,12436.67,4,1816.575,1.513,Brauweiler - Knapsack BURBAC O; Rommerskirchen - Sechtem VILLE O; Rommerskirchen,0,0.744,1.07
+merged_way/231741801-380+2,380,1,1698.103,4.556,18518.72,1,1717.848,4.8,Grossgartach - Hueffenhardt bl,214,1.343,1.01
+merged_way/233500126-380+2,380,1,1698.103,1.171,4758.94,2,3225.079,6.061,Wolmirstedt - Wustermark 494; Wustermark - Teufelsbruch 498,0,0.915,1.9
+merged_way/23382106-380+1,380,2,3396.205,1.55,12598.1,2,3464.656,2.251,Altbach - Muehlhausen ws; Y-Grossgartach (-Endersbach - Muelhausen  - Neckarwest,0,0.797,1.02
+merged_way/23598077-220+3,220,2,983.112,5.791,38475.21,2,731.618,5.595,Wuhlheide (Abzweig) - Thyrow 302/2; Wuhlheide - Thyrow 291,0,0.654,0.74
+merged_way/23707819-220+3,220,2,983.112,4.505,29935.44,2,566.623,5.76,Mehrum - Hallendorf 1; Y-Mehrum (-Gleidingen - Hallendorf) 2,0,0.881,0.58
+merged_way/240543053:a-380+5,380,1,1698.103,27.687,112550.29,1,1179.457,35.53,Herbertingen - Tiengen TIENGN N,0,0.811,0.69
+merged_way/24428845-380+1,380,2,3396.205,0.907,7376.95,2,4475.619,2.258,Opladen - St. Peter RHFELD; Y-Opladen (-Mettmann - Ohligs) OERKHS O,0,0.628,1.32
+merged_way/24462486-380+2,380,2,3396.205,0.6,4881.17,2,3488.35,2.871,Niederrhein - Utfort ZENSEN S; Niederrhein - Walsum NRHEIN W,0,0.397,1.03
+merged_way/24479533-380+3,380,2,3396.205,1.037,8432.51,1,1790.248,3.653,Buescherhof - Nordlicht ESSEN W,0,0.363,0.53
+merged_way/24493930-380+2,380,2,3396.205,1.127,9162.45,1,1458.525,2.673,Elsfleth/W - Farge gruen,0,0.737,0.43
+merged_way/24523546-380+1,380,2,3396.205,1.284,10439.32,1,1605.958,25.57,Y-Hoheneck (-Dellmensingen - Voehringen) DONAU O,0,0.737,0.47
+merged_way/24532884-380+6,380,1,1698.103,3.525,14327.6,1,1790.248,8.621,Y-Utfort (-Osterath - Selbeck) TOESEE W,21,1.156,1.05
+merged_way/24833555-380+5,380,2,3396.205,2.712,22051.6,2,,2.792,Opladen - Rommerskirchen OPLADN N; Opladen - Rommerskirchen OPLADN S,0,0.399,
+merged_way/249097291-220+5,220,1,491.556,8.389,27868.97,1,,8.318,Amelsbueren - Gersteinwerk WERSE W,4980,3.119,
+merged_way/25028229-220+3,220,2,983.112,1.238,8223.37,1,,3.877,Bochum - Eiberg BOCHUM W,0,0.993,
+merged_way/25028229-380+3,380,2,3396.205,1.014,8244.07,2,,1.999,Eiberg - Hattingen WEITMR W; Eiberg - Huellen HUELLN W,0,0.758,
+merged_way/25039686-380+6,380,2,3396.205,2.524,20523.3,2,1698.103,2.634,Emscherbruch - Kusenhorst WEHOLT O; Emscherbruch- Kusenhorst WEHOLT W,0,0.394,0.5
+merged_way/25393442-220+4,220,2,983.112,3.493,23207.46,2,624.924,5.849,Niederrhein - Pfalzdorf PFALZD N; Niederrhein - Pfalzdorf PFALZD S,0,0.114,0.64
+merged_way/25788425-220+2,220,1,491.556,4.304,14298.75,1,518.23,10.02,Bergmannsglueck - Niederrhein SHERMB N,1110,1.8,1.05
+merged_way/25788425-380+1,380,1,1698.103,3.522,14318.18,2,1790.248,4.936,Kusenhorst - Niederrhein LIPPE N; Nordlicht - Niederrhein LIPPE S,21,1.168,1.05
+merged_way/26043880-220+6,220,1,491.556,2.042,6783.56,1,491.556,1.852,Y-Bochum (-Hattingen - Welper) WELPER O,0,0.282,1.0
+merged_way/26281485-380+3,380,2,3396.205,0.928,7542.87,2,2967.73,1.466,Altbach - Wendlingen bl; Endersbach - Wendlingen bl,0,0.814,0.87
+merged_way/26403582-380+2,380,2,3396.205,1.585,12888.99,2,3725.953,2.644,Buenzwangen - Laichingen gn; Buenzwangen - Wendlingen ge,0,0.048,1.1
+merged_way/26982408-220+1,220,2,983.112,1.34,8904.41,2,478.219,1.864,Gellep - Osterath GELLEP W; Y-Osterath (-Muendelheim - Rheinhausen) STRATM O,0,0.784,0.49
+merged_way/27044875-220+1,220,2,983.112,1.652,10974.7,1,,6.745,Eller - Opladen ELLER O,0,0.805,
+merged_way/27092940-220+1,220,2,983.112,1.142,7586.67,1,,20.95,Eiberg - St.Peter ITTERB W,0,0.554,
+merged_way/27196813-380+4,380,1,1698.103,11.599,47152.21,1,1816.575,11.93,Voehringen - Woringen VOEHRG O,0,0.667,1.07
+merged_way/27275258:a-220+3,220,2,983.112,4.289,28497.59,1,863.843,8.82,Altlussheim - Daxlanden bl,11,1.072,0.88
+merged_way/27335805-220+1,220,2,983.112,0.373,2477.05,2,1097.427,0.539,Maade - Inhausen schwarz; Voslapp - Inhausen rot,0,0.123,1.12
+merged_way/277828184-380+1,380,2,3396.205,1.164,9462.67,2,,5.138,Bischofsheim - Urberach ERZHAU N; Pfungstadt - Urberach GRIESH O,12,1.057,
+merged_way/28112089-220+8,220,2,983.112,5.768,38322.52,2,698.086,10.662,Y-Blockland (-Huntorf - Conneforde) weiss; Y-Sottrum (-Huntorf - Conneforde) gel,757,1.347,0.71
+merged_way/28203625-220+5,220,2,983.112,2.996,19905.54,2,518.23,4.086,Norf - Osterath ZONS W; Osterath - St. Peter ZONS O,0,0.431,0.53
+merged_way/28203625-380+3,380,2,3396.205,2.45,19922.32,1,1790.248,7.666,Osterath - Rommerskirchen KNESTE W,0,0.4,0.53
+merged_way/283908304-380+1,380,2,3396.205,2.046,16631.97,2,3937.229,2.21,Y-Philippsburg (-Bruchsal - Pulverdingen) ws; Y-Philippsburg (-Bruchsal/Kaendelw,0,0.546,1.16
+merged_way/283935356-220+1,220,4,1966.224,0.254,3373.13,2,518.23,0.36,Bergmannsglueck - Niederrhein SHERMB N; Y-Bergmannsglueck (-Bellendorf - Kusenho,0,0.46,0.26
+merged_way/284701563-220+4,220,2,983.112,1.745,11595.4,1,,3.722,Y-Bixterheide (-Altenkleusheim - Opladen) BIGGE O,0,0.138,
+merged_way/284965427-380+5,380,2,3396.205,1.819,14785.04,2,,1.925,Emscherbruch - Mengede RECKLI N; Emscherbruch - Mengede RECKLI S,0,0.743,
+merged_way/284969513-220+9,220,2,983.112,2.458,16332.92,2,983.112,4.55,Laer - Poeppinghausen POEPPI W; Y-Hattingen (-Laer - Poeppinghausen) POEPPI O,0,0.387,1.0
+merged_way/28658059-220+3,220,2,983.112,4.408,29285.77,2,1688.819,4.116,Conneforde - Fedderwarden blau; Conneforde - Fedderwarden rot,0,0.955,1.72
+merged_way/288192154-220+1,220,2,983.112,3.028,20120.8,1,961.773,10.75,Y-Weier (-Daxlanden - Kuppenheim) ge,82,1.258,0.98
+merged_way/28861606-380+1,380,2,3396.205,0.721,5861.14,1,1605.958,25.57,Y-Hoheneck (-Dellmensingen - Voehringen) DONAU O,0,0.833,0.47
+merged_way/29252732-380+1,380,2,3396.205,1.709,13893.2,2,3580.495,2.912,Algermissen - Mehrum/N 2; Grohnde - Mehrum/N 1,0,0.769,1.05
+merged_way/29252734-220+1,220,2,983.112,1.992,13236.13,1,317.797,7.7,Lehrte - Wahle 1,0,0.582,0.32
+merged_way/29472854-380+4,380,1,1698.103,0.55,2233.89,1,404.78,3.153,Ibbenbueren - Westerkappeln IBBENB S,0,0.205,0.24
+merged_way/296529805-380+3,380,2,3396.205,2.883,23437.55,2,,2.945,Ensdorf - Uchtelfangen TAUBNT N; Ensdorf - Uchtelfangen TAUBNT S,0,0.827,
+merged_way/296751942-220+1,220,2,983.112,2.728,18126.13,1,254.161,27.689,Y-Lehrte (-Erzhausen - Hardegsen - Goettingen) 1/3,0,0.088,0.26
+merged_way/30246219-380+3,380,2,3396.205,1.463,11896.67,1,1316.359,6.06,Metzingen - Wendlingen ge,0,0.564,0.39
+merged_way/30286003-220+2,220,2,983.112,0.439,2913.92,3,1543.257,0.826,Bollenacker - Sechtem OLEFIN W; Y-Brauweiler (-Bollenacker - Sechtem) GODORF O; ,0,0.023,1.57
+merged_way/30416989-380+1,380,2,3396.205,6.26,50891.17,2,3290.897,13.237,Siedenbrünzow - Güstrow 512; Siedenbrünzow - Putlitz/Süd 513,0,0.494,0.97
+merged_way/309079148-380+1,380,2,3396.205,1.579,12836.3,1,1790.248,10.13,Nordlicht - Niederrhein LIPPE S,0,0.391,0.53
+merged_way/31311091-220+8,220,2,983.112,1.246,8278.11,2,983.112,1.769,Gremberghoven - Siegburg GREMBG W; Y-Siegburg (-Gremberghoven - Stockem) GREMBG ,0,0.515,1.0
+merged_way/31333769-380+8,380,2,3396.205,1.32,10727.72,2,3580.495,3.476,Dauersberg - Sechtem SIEGTA S; Sechtem - Siegburg NKASSEL N,0,0.543,1.05
+merged_way/31363228-380+1,380,1,1698.103,18.656,75837.7,1,1637.55,19.22,Dellmensingen - Obermooweiler gn,5,1.023,0.96
+merged_way/31911224-220+5,220,2,983.112,1.828,12148.13,2,983.112,2.345,Gremberghoven - Siegburg GREMBG W; Y-Gremberghoven (-Siegburg - Stockem) GREMBG ,0,0.597,1.0
+merged_way/33174242-380+1,380,2,3396.205,2.462,20017.06,2,2917.051,1.46,Meppen - Niederlangen EMSLD OW; Y-Meppen (-Niederlangen - Doerpen/W) EOWS,2106,1.523,0.86
+merged_way/33623575-220+1,220,2,983.112,8.612,57221.62,2,708.755,12.116,Eula - Weida 208; Röhrsdorf - Weida 207,794,1.752,0.72
+merged_way/338361032-380+2,380,2,3396.205,2.071,16839.78,1,2369.446,20.42,Audorf/S - Kummerfeld schwarz,536,1.297,0.7
+merged_way/338361038-380+2,380,2,3396.205,1.507,12255.4,1,2075.898,7.13,Kummerfeld - Dollern gruen,428,1.277,0.61
+merged_way/34174571-380+5,380,4,6792.41,0.66,10734.94,3,5612.953,3.485,Krempermarsch - Stade/W gelb; Krempermarsch - Stade/W rot; Kummerfeld - Dollern ,306,1.175,0.83
+merged_way/351661145-220+3,220,1,491.556,2.768,9195.16,1,240.062,5.198,Y-Ossenberg (-Niederrhein - Utfort) WESEL O,1332,2.01,0.49
+merged_way/352376142-380+6,380,2,3396.205,2.307,18754.13,2,3580.495,4.457,Dauersberg - Limburg LIMBG W; Y-Limburg (-Asslar - Dauersberg) WESTW W1,0,0.736,1.05
+merged_way/358953278-220+2,220,2,983.112,0.432,2868.11,2,1026.552,0.409,Hamburg/N - Hamburg/N 50H blau; Hamburg/N - Hamburg/N 50H rot,2297,1.709,1.04
+merged_way/36784592-380+2,380,2,3396.205,2.079,16904.73,2,,2.655,Halfeshof - Opladen LEICHL W; Linde - Opladen LEICHL O,0,0.463,
+merged_way/37090208-380+4,380,1,1698.103,2.58,10488.81,2,,1.7,Koblenz - Weissenthurm KOBLNZ N; Koblenz - Weissenthurm METTER,5,1.095,
+merged_way/37113221-380+2,380,2,3396.205,1.025,8332.72,2,,7.147,Bacharach - Weissenthurm SOONWD O; Waldlaubersheim - Weissenthurm SOONWD W,0,0.838,
+merged_way/37416561-380+1,380,1,1698.103,3.068,12471.93,2,,5.97,Hanekenfaehr - Meppen BACCUM W; Meppen - Hanekenfaehr BACCUM O,4017,2.272,
+merged_way/37982818-220+2,220,2,983.112,3.147,20912.63,3,1063.133,3.122,Luestringen - Wehrendorf BOHMTE O; Luestringen - Wehrendorf BOHMTE W; Wehrendorf,0,0.869,1.08
+merged_way/38139845-380+2,380,2,3396.205,2.247,18271.12,2,2369.446,8.596,Y-Hanekenfaehr (-Gersteinwerk - Uentrop) UENTRO N; Y-Roxel (-Hanekenfaehr - Oech,215,1.162,0.7
+merged_way/38243743-220+6,220,2,983.112,6.288,41780.02,1,,20.95,Eiberg - St.Peter ITTERB W,180,1.346,
+merged_way/39076066-220+2,220,2,983.112,2.072,13766.89,2,491.556,2.972,BASF - Mutterstadt ROXHM S; Y-BASF (-Mutterstadt - St.Barbara) OTTERB N,2114,2.092,0.5
+merged_way/39076066-380+1,380,2,3396.205,1.745,14184.72,1,,7.993,Lambsheim - Weingarten LAMBSH W,0,0.817,
+merged_way/40692628-220+2,220,2,983.112,2.981,19806.66,1,961.773,10.75,Y-Weier (-Daxlanden - Kuppenheim) ge,70,1.23,0.98
+merged_way/40801071-220+1,220,2,983.112,1.362,9048.34,2,773.534,1.242,Marzahn - Wuhlheide 301; Marzahn - Wuhlheide(Abzweig) 302/1,0,0.637,0.79
+merged_way/42134967-380+1,380,2,3396.205,2.462,20017.67,1,316.584,5.244,Guetersloh - Hesseln OSNING O,0,0.036,0.09
+merged_way/42436308-220+7,220,1,491.556,8.698,28897.49,1,,15.66,Sechtem - Weissenthurm NETTE O,196,1.262,
+merged_way/42436308-380+5,380,1,1698.103,5.424,22049.4,1,,5.513,Meckenheim - Sechtem BGEIST W,71,1.207,
+merged_way/42488871-380+1,380,2,3396.205,3.336,27122.37,1,1790.248,7.41,Geithe - Unna HAARST W,0,0.909,0.53
+merged_way/42507067-380+1,380,2,3396.205,1.601,13015.61,4,4738.891,1.508,Y-Guetersloh (-Gersteinwerk - Uentrop) GERSTE O; Y-Hanekenfaehr (-Gersteinwerk -,60,1.146,1.4
+merged_way/42508055-380+1,380,2,3396.205,0.987,8021.49,2,1790.248,3.587,Gersteinwerk - Lippe WALTRO S; Gersteinwerk - Mengede MENGED N,0,0.952,0.53
+merged_way/42557078-380+2,380,2,3396.205,2.771,22529.87,2,2917.051,4.442,Elsfleth/W - Ganderkesee rot; Elsfleth/W - Niedervieland gruen,442,1.224,0.86
+merged_way/42809975-380+1,380,2,3396.205,0.283,2302.99,2,4028.057,3.625,Geithe - Unna HAARST W; Kruckel - Unna SHWERT N,0,0.02,1.19
+merged_way/42920875-220+2,220,2,983.112,0.537,3571.13,2,,0.331,Y-Bergmannsglueck (-Bellendorf - Kusenhorst) POLSUM S; Y-Kusenhorst (-Bellendorf,0,0.254,
+merged_way/42921001-380+3,380,1,1698.103,0.731,2969.69,1,,2.88,Eiberg - Huellen HUELLN W,116,1.194,
+merged_way/43171099-220+2,220,2,983.112,13.46,89433.54,2,685.892,22.155,Pasewalk - Güstrow 315; Pasewalk - Güstrow 316,0,0.915,0.7
+merged_way/43575375-380+2,380,2,3396.205,4.448,36165.31,1,1790.248,9.9,Engstlatt - Trossingen rt,0,0.266,0.53
+merged_way/449010724-380+2,380,2,3396.205,8.461,68784.66,2,4738.891,5.874,Audorf/S - Hamburg/N 50H weiss; Audorf/S - Kummerfeld schwarz,2,1.012,1.4
+merged_way/45394868-380+1,380,2,3396.205,0.362,2943.33,1,1790.248,2.037,Y-Selbeck (-Osterath - Rath) MEERBU W,0,0.038,0.53
+merged_way/46107365-220+4,220,2,983.112,1.451,9640.11,2,627.591,5.702,Brokdorf - Itzehoe/W gruen; Hamburg/N - Brokdorf blau,0,0.931,0.64
+merged_way/46107365-380+4,380,2,3396.205,1.299,10557.1,2,3537.056,2.251,Krempermarsch - Wilster/W rot; Wilster/W - Krempermarsch gelb,1454,1.339,1.04
+merged_way/46967672-220+1,220,2,983.112,0.911,6052.97,1,,1.379,Y-Hamborn (-Schwelgern - Walsum) WALSUM N,0,0.994,
+merged_way/47248249-380+12,380,2,3396.205,6.344,51573.83,2,3580.495,7.465,Dauersberg - Sechtem SIEGTA S; Dauersberg - Siegburg SIEGTA N,0,0.599,1.05
+merged_way/47297508-220+2,220,2,983.112,1.857,12336.56,2,627.591,5.81,Brokdorf - Itzehoe/W gruen; Hamburg/N - Itzehoe/W rot,2,1.025,0.64
+merged_way/48428860-380+1,380,1,1698.103,1.106,4497.65,2,3464.656,2.251,Altbach - Muehlhausen ws; Y-Grossgartach (-Endersbach - Muelhausen  - Neckarwest,1377,1.561,2.04
+merged_way/51370887-220+6,220,2,983.112,3.328,22113.66,2,750.671,7.117,Neuenhagen - Hennigsdorf 293; Neuenhagen - Wustermark 294,0,0.909,0.76
+merged_way/54902235-380+1,380,2,3396.205,3.265,26541.2,1,1184.723,18.54,Dellmensingen - Rotensohl bl,0,0.55,0.35
+merged_way/56234205-380+2,380,2,3396.205,7.113,57825.96,2,,7.43,Buerstadt - Waldlaubersheim WONNEG W; Y-Buerstadt (-Bacharach - Waldlaubersheim),66,1.336,
+merged_way/574577676-380+8,380,2,3396.205,3.063,24900.43,2,4738.891,6.034,Lamspringe - Wahle 3; Lamspringe - Wahle 4,0,0.744,1.4
+merged_way/574577691-380+2,380,2,3396.205,2.343,19046.1,2,4738.891,6.034,Lamspringe - Wahle 3; Lamspringe - Wahle 4,0,0.729,1.4
+merged_way/57727003-380+2,380,1,1698.103,6.514,26478.39,1,1816.575,6.702,Leupolz - Woringen KEMPTE O,0,0.623,1.07
+merged_way/60261709-380+1,380,2,3396.205,5.634,45801.6,1,,12.51,Gronau - Hanekenfaehr GRONAU W,235,1.225,
+merged_way/60725327-220+4,220,2,983.112,2.143,14240.88,2,624.924,5.849,Niederrhein - Pfalzdorf PFALZD N; Niederrhein - Pfalzdorf PFALZD S,96,1.455,0.64
+merged_way/60725329-220+1,220,2,983.112,2.002,13304.79,1,518.23,10.02,Bergmannsglueck - Niederrhein SHERMB N,18,1.157,0.53
+merged_way/60725329-380+4,380,2,3396.205,1.635,13293.57,2,1790.248,4.936,Kusenhorst - Niederrhein LIPPE N; Nordlicht - Niederrhein LIPPE S,0,0.573,0.53
+merged_way/60869542-220+1,220,2,983.112,0.632,4198.2,1,,20.95,Eiberg - St.Peter ITTERB W,507,1.569,
+merged_way/60924231-380+6,380,2,3396.205,1.303,10596.81,2,4475.619,2.444,Y-Opladen (-Mettmann - Ohligs) OERKHS O; Y-St Peter (-Ohligs - Mettmann) OERKHS ,0,0.848,1.32
+merged_way/610525281-220+1,220,2,983.112,1.002,6656.79,2,1017.407,1.015,Bollenacker - Sechtem OLEFIN W; Y-Sechtem (-Brauweiler - Bollenacker) GODORF O,0,0.663,1.03
+merged_way/61733762-380+10,380,1,1698.103,3.512,14276.69,1,1698.103,3.635,Eiberg - Karnap EIBERG N,0,0.544,1.0
+merged_way/61910820-380+6,380,2,3396.205,1.289,10480.86,1,1790.248,2.847,Y-Rosenblumendelle (-Buescherhof - Karnap) BUESHR W,0,0.055,0.53
+merged_way/61918209-380+1,380,2,3396.205,0.953,7747.22,2,,5.97,Hanekenfaehr - Meppen BACCUM W; Meppen - Hanekenfaehr BACCUM O,2342,1.595,
+merged_way/66676627-220+1,220,2,983.112,1.112,7387.07,3,488.508,1.321,Y-Gersteinwerk (-Poeppingshausen - Ruhrzink) CAPPEN N; Y-Poeppinghausen (-Bochum,70,1.188,0.5
+merged_way/68561219-220+2,220,2,983.112,0.671,4459.14,2,488.508,1.908,Bochum - Eiberg BOCHUM W; Y-Bochum (-Kusenhorst - Poeppinghausen) HOCHLR W,0,0.295,0.5
+merged_way/68561219-380+2,380,2,3396.205,0.545,4434.86,1,,6.539,Eiberg - Hattingen WEITMR W,0,0.216,
+merged_way/69719498-220+1,220,2,983.112,0.44,2925.39,3,1300.528,2.242,Duelken - Osterath FICHTH O; Y-Duelken (-Edelstahl - Utfort) UTFORT W; Y-Utfort ,0,0.488,1.32
+merged_way/71503492-220+9,220,1,491.556,4.311,14322.95,1,,5.15,Y-Eiberg (-Bergmannsglueck - Gelsenberg) GLADBK W,0,0.467,
+merged_way/72658449-220+5,220,2,983.112,0.902,5991.06,1,491.556,4.941,Bergmannsglueck - Buescherhof BUER S,0,0.711,0.5
+merged_way/72658499-220+1,220,1,491.556,1.444,4797.49,2,491.556,1.686,Bergmannsglueck - Buescherhof BUER S; Y-Bergmannsglueck (-Eiberg - Gelsenberg) G,0,0.834,1.0
+merged_way/73965404-380+2,380,1,1698.103,1.669,6786.46,2,3580.495,1.515,Y-Osterath (-Rath - Selbeck) MEERBU W; Y-Selbeck (-Osterath - Rath) MEERBU W,0,0.279,2.11
+merged_way/73965410-380+1,380,2,3396.205,0.629,5110.71,1,1790.248,2.037,Y-Selbeck (-Osterath - Rath) MEERBU W,0,0.027,0.53
+merged_way/741626874-380+1,380,2,3396.205,0.593,4818.34,1,1790.248,7.41,Geithe - Unna HAARST W,0,0.229,0.53
+merged_way/741639709-380+5,380,2,3396.205,3.606,29314.58,2,1698.103,4.207,Y-Guetersloh (-Gersteinwerk - Uentrop) GERSTE O; Y-Uentrop (-Enniger - Gueterslo,0,0.68,0.5
+merged_way/760958089-380+1,380,2,3396.205,1.543,12546.42,2,4738.891,4.101,St. Huelfe - Wehrendorf OCHSMO O; St. Huelfe - Wehrendorf OCHSMO W,1034,1.356,1.4
+merged_way/765260456-220+7,220,2,983.112,3.764,25008.51,2,750.671,5.028,Hennigsdorf - Wustermark 295; Neuenhagen - Wustermark 294,0,0.847,0.76
+merged_way/78043300-220+3,220,2,983.112,1.658,11017.37,2,1017.407,6.879,Dauersberg - Setzer Wiese HELLER O; Dauersberg - Setzer Wiese HELLER W,0,0.493,1.03
+merged_way/781632468-380+1,380,2,3396.205,2.31,18781.97,2,2369.446,4.121,Y-Hanekenfaehr (-Gersteinwerk - Uentrop) UENTRO N; Y-Hanekenfaehr (-Oechtel - Ue,220,1.16,0.7
+merged_way/781651113-220+1,220,2,983.112,3.914,26004.48,2,799.826,5.128,Y-Conneforde (-Huntorf - Blockland) weiss; Y-Conneforde (-Huntorf - Sottrum) gel,4645,2.663,0.81
+merged_way/79174485-220+1,220,4,1966.224,0.571,7586.56,2,,3.158,Fuehlingen - Rommerskirchen STOMM S; Opladen - Rommerskirchen STOMM N,0,0.496,
+merged_way/79174500-380+2,380,2,3396.205,1.706,13866.96,2,3580.495,3.507,Y-Osterath (-Rath - Selbeck) MEERBU W; Y-Utfort (-Osterath - Selbeck) TOESEE W,0,0.546,1.05
+merged_way/80130019-380+3,380,2,3396.205,2.529,20560.87,1,,6.087,Oberzier - Siersdorf KIRCHB S,0,0.415,
+merged_way/806238478-380+3,380,2,3396.205,2.503,20352.37,2,,3.642,Y-Sechtem (-Oberzier - Paffendorf) SECHTM N; Y-Sechtem (-Oberzier - Paffendorf) ,0,0.835,
+merged_way/81354098-220+2,220,2,983.112,0.853,5665.29,1,491.556,4.941,Bergmannsglueck - Buescherhof BUER S,0,0.764,0.5
+merged_way/82131058-220+1,220,2,983.112,0.811,5390.15,2,983.112,4.55,Laer - Poeppinghausen POEPPI W; Y-Hattingen (-Laer - Poeppinghausen) POEPPI O,0,0.639,1.0
+merged_way/82763143:a-380+1,380,1,1698.103,5.756,23397.47,1,1579.63,6.922,Y-Pleinting (-Plattling - Schwandorf) 465,0,0.819,0.93
+merged_way/82763143:b-380+1,380,1,1698.103,21.975,89327.5,1,1673.75,26.488,Y-Schwandorf (-Plattling - Pleinting) 465,0,0.789,0.99
+merged_way/842119255-220+3,220,2,983.112,1.629,10820.91,1,491.556,5.61,Rommerskirchen - St Peter FRIXHM S,0,0.614,0.5
+merged_way/842418530-380+2,380,2,3396.205,2.233,18157.21,2,3396.205,2.219,Nehden - Twistetal TWIST O3; Nehden - Twistetal TWIST W4,0,0.47,1.0
+merged_way/842418532-380+6,380,2,3396.205,5.358,43562.66,2,3580.495,6.852,Elsen - Twistetal 1; Elsen - Twistetal 2,0,0.701,1.05
+merged_way/850698155-380+1,380,2,3396.205,1.319,10721.56,4,,1.293,Y-Oberzier (-Paffendorf - Sechtem) SECHTM N; Y-Oberzier (-Paffendorf - Sechtem) ,0,0.804,
+merged_way/860159351-380+1,380,2,3396.205,1.958,15917.82,2,,2.005,Y-Oberzier (-Paffendorf - Sechtem) SECHTM N; Y-Oberzier (-Paffendorf - Sechtem) ,11,1.117,
+merged_way/87623154-380+2,380,2,3396.205,4.179,33974.43,2,3271.809,4.495,Engstlatt - Oberjettingen ws; Y-Engstlatt (-Oberjettingen - Pulverdingen) rt,0,0.304,0.96
+merged_way/8762976-380+1,380,2,3396.205,2.336,18995.31,2,,5.138,Bischofsheim - Urberach ERZHAU N; Pfungstadt - Urberach GRIESH O,3,1.024,
+merged_way/906381479-220+1,220,1,491.556,1.016,3375.67,2,624.924,5.849,Niederrhein - Pfalzdorf PFALZD N; Niederrhein - Pfalzdorf PFALZD S,32,1.272,1.27
+merged_way/907539359-380+4,380,2,3396.205,5.121,41633.27,2,4408.485,4.94,Audorf/S - Schuby/W schwarz; Audorf/S - Schuby/W weiss,10,1.029,1.3
+merged_way/907820346-380+8,380,2,3396.205,5.621,45701.26,2,4408.485,5.51,Heide/W - Husum/N schwarz; Heide/W - Husum/N weiss,0,0.536,1.3
+merged_way/920094545-380+2,380,2,3396.205,1.274,10355.66,1,2237.81,7.098,Kruckel - Unna SHWERT N,0,0.852,0.66
+merged_way/92165135-380+2,380,2,3396.205,1.386,11271.15,2,1790.248,5.333,Dauersberg - Halfeshof DAURSB W; Linde - Opladen LEICHL O,0,0.401,0.53
+merged_way/998005837-220+1,220,1,491.556,0.383,1274.08,2,750.671,7.117,Neuenhagen - Hennigsdorf 293; Neuenhagen - Wustermark 294,3089,2.451,1.53
+relation/1021991-380,380,1,1698.103,8.634,35096.52,2,3580.495,4.5,Bentwisch - Güstrow 543; Bentwisch - Güstrow 544,0,0.214,2.11
+relation/1022003-380,380,1,1698.103,11.482,46673.46,1,1790.248,12.01,Wessin - Güstrow 424,0,0.847,1.05
+relation/1022004-380,380,1,1698.103,17.52,71221.36,1,1790.248,18.24,Görries - Güstrow 423,0,0.882,1.05
+relation/1082809-380,380,1,1698.103,28.119,114303.39,1,1688.23,29.28,Nehden - Uentrop SAUERL N,0,0.496,0.99
+relation/1082816-380,380,1,1698.103,16.551,67279.02,1,1688.23,17.08,Arpe - Uentrop ARPE W,0,0.47,0.99
+relation/1082817-380,380,1,1698.103,6.007,24416.77,1,,6.174,Mengede - Witten WITTEN W,0,0.529,
+relation/1083988:a-220,220,2,983.112,7.644,50789.33,2,983.112,8.015,Dauersberg - Siegburg LEUSHD N; Dauersberg - Siegburg LEUSHD S,0,0.803,1.0
+relation/1083990:c-380,380,1,1698.103,18.033,73304.36,2,3580.495,9.914,Dauersberg - Halfeshof DAURSB W; Dauersberg - Linde DAURSB O,0,0.684,2.11
+relation/1084001:b-220,220,2,983.112,1.513,10053.65,2,,1.74,Duennwald - Opladen DUENNW O; Duennwald - Opladen DUENNW W,0,0.948,
+relation/1084032:b-220,220,2,983.112,1.704,11320.97,2,,1.842,Duennwald - Gremberghoven MERHM O; Duennwald - Gremberghoven MERHM W,0,0.645,
+relation/1084046-220,220,1,491.556,5.032,16718.67,2,,2.642,Sechtem - Siegburg TROISD O; Sechtem - Siegburg TROISD W,27,1.135,
+relation/1101996-220,220,2,983.112,0.703,4671.35,2,547.189,0.71,Bocklemuend - Brauweiler BOCKLE N; Bocklemuend - Brauweiler BOCKLE S,0,0.287,0.56
+relation/1102892:b-380,380,1,1698.103,3.243,13182.61,2,,1.639,Paffendorf - Rommerskirchen PAFFEN N; Paffendorf - Rommerskirchen PAFFEN S,699,1.603,
+relation/1109599:b-380,380,1,1698.103,1.202,4886.21,2,,2.002,Gersteinwerk - Mengede MENGED N; Lippe - Mengede MENGED S,0,0.749,
+relation/1109599:c-380,380,1,1698.103,0.583,2371.68,4,3159.261,0.782,Datteln - Mengede DATTLN O; Datteln - Mengede DATTLN W; Gersteinwerk - Mengede M,439,1.496,1.86
+relation/11223311-380,380,1,1698.103,26.443,107490.42,1,1342.686,26.89,Jessen/Nord - Marke 500,0,0.392,0.79
+relation/11223312-380,380,1,1698.103,1.944,7903.81,1,1342.686,2.06,Schönewalde - Jessen/Nord 503,0,0.447,0.79
+relation/112804-380,380,1,1698.103,10.833,44037.13,2,2901.254,6.564,Oberbachern - Ottenhofen 461; Oberbachern - Ottenhofen 462,0,0.904,1.71
+relation/112810:b-220,220,2,983.112,0.849,5640.85,2,1377.119,0.782,Neufinsing - Ottenhofen 286; Neufinsing - Ottenhofen 287,0,0.649,1.4
+relation/1141617:b-380,380,1,1698.103,0.706,2868.26,2,3580.495,11.225,Vierraden - Neuenhagen 483; Vierraden - Neuenhagen 484,14,1.165,2.11
+relation/1167326-220,220,1,491.556,5.701,18940.41,1,320.464,5.168,Hamborn - Niederrhein DINSLK W,0,0.587,0.65
+relation/1177426-220,220,1,491.556,16.988,56438.33,2,914.523,8.165,Lubmin - Lüdershagen 313; Lubmin - Lüdershagen 314,0,0.517,1.86
+relation/1188844-380,380,1,1698.103,7.303,29685.5,4,6792.41,1.913,Hamburg/Ost - Hamburg/Nord 961; Hamburg/Ost - Hamburg/Nord 962; Hamburg/Süd - Ha,1213,1.532,4.0
+relation/1190715:a-220,220,1,491.556,1.482,4924.59,2,491.556,1.218,Gellep - Muendelheim STRATM W; Y-Osterath (-Muendelheim - Rheinhausen) STRATM O,308,1.568,1.0
+relation/1224881:a-220,220,1,491.556,3.015,10017.73,2,,1.535,Buescherhof - Hamborn EMSHER N; Buescherhof - Hamborn EMSHER S,53,1.237,
+relation/1225767:a-220,220,1,491.556,1.675,5566.14,3,,0.116,Muendelheim - Rheinhausen RHAUSN W; Y-Muendelheim (-Osterath - Rheinhausen) STRA,0,0.124,
+relation/12479136-380,380,1,1698.103,2.067,8403.1,1,,2.135,Kruckel - Witten PERSEBEK,0,0.608,
+relation/12479137-380,380,1,1698.103,4.01,16298.79,1,,4.181,Kruckel - Mengede KIRCHL O,0,0.744,
+relation/12479462:a-380,380,1,1698.103,0.864,3513.14,2,4475.619,1.347,Garenfeld - Kruckel OSTENDE; Garenfeld - Kruckel WESTENDE,0,0.845,2.64
+relation/12842817-380,380,1,1698.103,3.959,16092.23,2,2917.051,2.362,Handewitt - Jardelund blau; Handewitt - Jardelund gruen,0,0.958,1.72
+relation/12842820-380,380,1,1698.103,6.631,26954.3,2,4408.485,3.229,Schuby/W - Handewitt gelb; Schuby/W - Handewitt rot,1,1.008,2.6
+relation/129420-380,380,1,1698.103,31.913,129726.97,1,1658.612,16.325,Mecklar - Vieselbach 449-1,26,1.12,0.98
+relation/129422-380,380,1,1698.103,17.859,72598.26,1,1658.612,18.95,Eisenach - Vieselbach 454,19,1.116,0.98
+relation/14236924-380,380,1,1698.103,17.406,70757.33,2,2988.134,11.916,Altdöbern - Streumen 563; Preilack - Streumen 560,0,0.521,1.76
+relation/142684-220,220,1,491.556,22.548,74909.76,1,397.817,21.84,Lehrte - Landesbergen 1,0,0.882,0.81
+relation/14510606-380,380,1,1698.103,3.486,14168.93,2,4408.485,1.758,Brunsbuettel - Suederdonn blau; Brunsbuettel - Suederdonn gelb,863,1.739,2.6
+relation/14510648-380,380,1,1698.103,5.587,22710.42,2,4408.485,2.734,Suederdonn - Heide/W blau; Suederdonn - Heide/W gruen,468,1.499,2.6
+relation/14514288-380,380,1,1698.103,11.521,46831.76,1,2079.847,11.39,Kupferzell - Stalldorf rot,6,1.042,1.22
+relation/145510:d-380,380,1,1698.103,10.507,42711.03,1,1658.612,26.43,Güstrow - Putlitz/Süd 514,0,0.653,0.98
+relation/14596024-380,380,1,1698.103,6.606,26854.69,2,,3.396,Buerstadt - Rheinau KURPFA O; Buerstadt - Rheinau KURPFA W,1849,1.917,
+relation/1636729:a-380,380,2,3396.205,10.419,84703.82,2,,10.667,Hoheneck - Rheinau KUGELB O; Hoheneck - Rheinau KUGELB W,0,0.956,
+relation/1636782-220,220,1,491.556,12.468,41422.12,1,457.261,12.06,Bentwisch - Güstrow 275,1338,1.529,0.93
+relation/1636783-220,220,1,491.556,32.101,106648.25,1,457.261,31.38,Lüdershagen - Güstrow 317-276,0,0.735,0.93
+relation/1636865-380,380,1,1698.103,3.683,14971.84,2,3580.495,1.875,Bechterdissen - Eickum 1; Bechterdissen - Eickum 3,2281,1.747,2.11
+relation/1636866-380,380,1,1698.103,11.22,45608.33,2,4146.53,5.726,Y-Eickum (-Landesbergen - Ovenstaedt) 4/4; Y-Eickum (-Sottrum - Ovenstaedt) 2/3,1608,1.58,2.44
+relation/1641702:c-380,380,1,1698.103,1.178,4787.88,3,5225.944,1.68,Kelsterbach - Kriftel TREBUR N; Kriftel - Limburg HESSEN O; Y-Bischofsheim (-Kri,0,0.757,3.08
+relation/1641702:d-380,380,1,1698.103,0.524,2131.06,3,5225.944,1.68,Kelsterbach - Kriftel TREBUR N; Kriftel - Limburg HESSEN O; Y-Bischofsheim (-Kri,0,0.847,3.08
+relation/1641706:a-380,380,1,1698.103,2.951,11995.22,3,5225.944,2.113,Bischofsheim - Kelsterbach KELSTB N; Buerstadt - Y-Buerstadt NASSAU; Y-Bischofsh,37,1.211,3.08
+relation/1641706:b-380,380,1,1698.103,1.768,7187.91,2,3290.897,2.022,Bischofsheim - Kelsterbach KELSTB N; Kelsterbach - Kriftel TREBUR N,0,0.173,1.94
+relation/1641756-380,380,1,1698.103,4.994,20300.58,1,,5.252,Dettingen - Urberach KARLST S,106,1.308,
+relation/1641757-380,380,1,1698.103,1.031,4192.18,2,3580.495,0.281,Dettingen - Grosskrotzenburg UMAIN S1; Dettingen - Grosskrotzenburg US1,167,1.374,2.11
+relation/1641761:b-380,380,1,1698.103,5.661,23011.76,1,1790.248,2.97,Grosskrotzenburg - Urberach UMAIN N2,174,1.385,1.05
+relation/1685857-220,220,1,491.556,7.519,24978.98,2,983.112,3.948,Gersteinwerk - Wambel WAMBEL O; Gersteinwerk - Wambel WAMBEL W,0,0.823,2.0
+relation/17189379-220,220,1,491.556,3.318,11022.17,1,,9.348,Norf - Osterath ZONS W,0,0.419,
+relation/17189385-220,220,1,491.556,2.341,7779.06,2,1009.786,3.164,Osterath - St. Peter ZONS O; Rommerskirchen - St Peter FRIXHM S,0,0.666,2.05
+relation/1820695:b-220,220,2,983.112,7.732,51374.56,1,419.918,16.678,Marienberg - Neufinsing 251,0,0.158,0.43
+relation/18499980-380,380,1,1698.103,8.192,33302.59,2,3580.495,4.035,Bertikow - Vierraden 481; Bertikow - Vierraden 482,0,0.807,2.11
+relation/18508926-380,380,1,1698.103,7.705,31322.94,2,4738.891,3.92,Pasewalk - Bertikow 407; Pasewalk - Bertikow 408,0,0.57,2.79
+relation/1897791-220,220,1,491.556,0.998,3314.33,3,491.556,0.341,Norf - St. Peter NORF W; Norf - St. Peter STUERZ O; Norf - St. Peter STUERZ W,0,0.168,1.0
+relation/1906209-380,380,1,1698.103,12.464,50666.28,1,1698.103,12.93,Arpe - Nehden SAUERL S,0,0.496,1.0
+relation/19793428-220,220,1,491.556,9.298,30891.0,2,1524.205,4.734,Oberbachern - Oberbrunn 269; Oberbachern - Oberbrunn 270,501,2.325,3.1
+relation/2188188-380,380,1,1698.103,9.15,37196.59,3,5686.669,3.171,Stendal/West - Wolmirstedt 488; Stendal/West - Wolmirstedt 489; Stendal/West - W,0,0.687,3.35
+relation/2237880-220,220,1,491.556,15.655,52008.56,1,342.946,57.56,Parchim/Süd - Güstrow 328,0,0.828,0.7
+relation/2238161-220,220,1,491.556,19.656,65301.32,1,457.261,19.4,Lüdershagen - Bentwisch 318,1177,1.508,0.93
+relation/2247029-380,380,1,1698.103,20.442,83098.93,2,3296.162,9.92,Streumen - Röhrsdorf 571; Streumen - Röhrsdorf 572,0,0.973,1.94
+relation/2247305:b-220,220,1,491.556,3.144,10446.35,1,301.03,18.35,Eula - Röhrsdorf 203,3148,1.893,0.61
+relation/2252482:b-380,380,1,1698.103,3.247,13200.95,1,1719.164,9.518,Giessen/N - Dillenburg 3,121,1.301,1.01
+relation/252584-380,380,1,1698.103,4.002,16267.08,2,3080.279,2.155,Neuenhagen - Marzahn 495; Neuenhagen - Marzahn 496,0,0.942,1.81
+relation/270536-380,380,1,1698.103,14.317,58197.5,1,1808.677,6.84,Mecklar - Eisenach 450-2,23,1.108,1.07
+relation/270963-380,380,1,1698.103,10.045,40834.14,2,3443.594,5.108,Borken - Mecklar 1; Borken - Mecklar 2,0,0.741,2.03
+relation/272728:a-220,220,1,491.556,4.15,13788.07,1,584.914,3.34,Daxlanden - Oberwald rt,848,1.326,1.19
+relation/272732:a-220,220,1,491.556,8.864,29449.3,1,427.92,6.83,Birkenfeld - Daxlanden ge,250,1.239,0.87
+relation/289000-380,380,1,1698.103,6.67,27114.95,2,3240.875,5.334,Conneforde/O - Elsfleth/W gelb/rot; Unterweser - Elsfleth/W weiss,229,1.157,1.91
+relation/2910798-380,380,1,1698.103,21.459,87232.29,1,1777.084,22.41,Krümmel - Görries 419,0,0.944,1.05
+relation/2910799-380,380,1,1698.103,27.331,111100.4,1,1777.084,28.52,Krümmel - Wessin 420,0,0.947,1.05
+relation/2927580-380,380,1,1698.103,11.319,46014.22,2,4738.891,5.755,Bärwalde - Schmölln 551; Bärwalde - Schmölln 552,658,1.376,2.79
+relation/2928165-380,380,1,1698.103,28.758,116900.81,1,1658.612,30.49,Förderstedt - Jessen/Nord 533,0,0.524,0.98
+relation/2928166-380,380,1,1698.103,43.97,178740.79,1,1658.612,46.7,Ragow - Förderstedt 532,0,0.439,0.98
+relation/2928167-380,380,1,1698.103,11.627,47264.67,2,3317.224,6.395,Wolmirstedt - Förderstedt 437; Wolmirstedt - Förderstedt 438,0,0.544,1.95
+relation/2952535-380,380,1,1698.103,12.407,50433.69,2,3119.77,6.77,Altenfeld - Remptendorf 463; Altenfeld - Remptendorf 464,0,0.501,1.84
+relation/3098195-220,220,1,491.556,3.235,10748.5,2,508.322,2.118,Wahle - Braunschweig/N 1; Wahle - Braunschweig/N 2,0,0.299,1.03
+relation/3302864-380,380,1,1698.103,15.234,61928.03,2,3001.298,8.119,Ragow - Jessen/Nord 502; Ragow - Jessen/Nord 531,0,0.379,1.77
+relation/3306343-380,380,1,1698.103,21.884,88958.95,2,3296.162,11.305,Ragow - Streumen 561; Ragow - Streumen 562,0,0.606,1.94
+relation/3533527:b-380,380,1,1698.103,2.283,9279.72,2,3580.495,1.593,Mehrum/N - Wahle 2; Wahle - Klein Ilsede 3,213,1.472,2.11
+relation/3534541-380,380,1,1698.103,21.133,85904.48,2,3443.594,10.882,Wahle - Stadorf 1; Wahle - Stadorf 2,91,1.092,2.03
+relation/3534542-380,380,1,1698.103,6.272,25495.9,2,3617.353,4.398,Kruemmel - Stadorf blau/2; Stadorf - Lueneburg 1,504,1.215,2.13
+relation/3687803:b-380,380,2,3396.205,3.617,29404.98,1,1721.797,7.353,Bergshausen - Borken 2,1,1.001,0.51
+relation/3688562-380,380,1,1698.103,21.951,89229.94,2,3548.245,13.761,Dipperz - Grosskrotzenburg 2; Grosskrotzenburg - Mecklar 1,190,1.234,2.09
+relation/3688563-380,380,1,1698.103,12.465,50671.2,2,3548.245,9.44,Grosskrotzenburg - Mecklar 1; Mecklar - Dipperz 2,376,1.347,2.09
+relation/3694017-380,380,1,1698.103,13.601,55287.93,1,1748.124,13.87,Goldshoefe - Kupferzell gn,4,1.049,1.03
+relation/3694018-380,380,1,1698.103,13.318,54138.01,1,2369.446,6.26,Y-Grafenrheinfeld (-Hoepfingen - Stalldorf) 411/416,5,1.048,1.4
+relation/3697399:a-380,380,2,3396.205,0.645,5246.25,1,1790.248,3.13,Y-Grossgartach (-Endersbach - Muelhausen  - Neckarwestheim) gn,0,0.6,0.53
+relation/3707291-380,380,1,1698.103,4.971,20205.8,2,3580.495,2.495,Eula - Pulgar 587; Eula - Pulgar 588,0,0.532,2.11
+relation/3707292-380,380,1,1698.103,20.627,83847.84,2,3317.224,11.07,Streumen - Eula 585; Streumen - Eula 586,0,0.813,1.95
+relation/3710278:b-380,380,2,3396.205,6.201,50417.15,2,4146.53,3.114,Meitingen - Oberbachern 419; Meitingen - Oberbachern 420,0,0.614,1.22
+relation/3710279-380,380,1,1698.103,8.624,35056.34,1,1579.63,9.01,Lechhausen - Oberottmarshausen AUGSBU W,0,0.293,0.93
+relation/3710281:a-380,380,1,1698.103,12.818,52104.69,1,1790.248,13.26,Meitingen - Oberottmarshausen AUGSBU O,0,0.407,1.05
+relation/3710286:b-380,380,1,1698.103,7.756,31530.11,1,,7.886,Lechhausen - Meitingen LECHHA W,0,0.405,
+relation/3730420-380,380,1,1698.103,21.024,85463.25,1,1658.612,22.06,Dresden/Süd - Röhrsdorf 591,0,0.67,0.98
+relation/3730421-380,380,1,1698.103,11.757,47792.35,1,1658.612,12.37,Dresden/Süd - Freiberg/Nord 592,0,0.675,0.98
+relation/3730422-380,380,1,1698.103,9.274,37698.88,1,1658.612,9.69,Freiberg/Nord - Röhrsdorf 594,0,0.661,0.98
+relation/3732385-380,380,1,1698.103,12.233,49726.62,1,2116.705,12.354,Grafenrheinfeld - Oberhaid 423,73,1.34,1.25
+relation/3732387-380,380,1,1698.103,10.689,43451.97,1,2119.337,10.631,Oberhaid - Redwitz 435,106,1.387,1.25
+relation/3732388:c-380,380,1,1698.103,3.248,13204.02,2,5265.434,6.151,Mechlenreuth - Redwitz 476; Mechlenreuth - Redwitz 477,18,1.058,3.1
+relation/3732389-380,380,1,1698.103,21.688,88161.03,1,1781.691,24.84,Etzenricht - Mechlenreuth 437/479,313,1.264,1.05
+relation/3732390:b-380,380,2,3396.205,7.771,63176.96,1,2116.705,15.799,Isar - Pleinting 451,0,0.621,0.62
+relation/3738981-380,380,1,1698.103,13.937,56653.39,2,3290.897,7.25,Hagenwerder - Schmölln 553; Hagenwerder - Schmölln 554,0,0.81,1.94
+relation/3739954-220,220,1,491.556,47.721,158541.45,2,815.45,23.425,Eula - Wolkramshausen 357; Eula - Wolkramshausen 358,0,0.433,1.66
+relation/3742240-220,220,1,491.556,19.91,66147.72,2,1219.364,9.795,Vieselbach - Wolkramshausen 367; Vieselbach - Wolkramshausen 368,0,0.451,2.48
+relation/3742242-380,380,1,1698.103,19.139,77800.76,2,4738.891,9.83,Lauchstädt - Vieselbach 471; Lauchstädt - Vieselbach 472,707,1.643,2.79
+relation/3749525-380,380,3,5094.308,0.45,5485.13,2,2185.155,0.61,Friedrichshain - Marzahn 921; Friedrichshain - Marzahn 922,0,0.4,0.43
+relation/3749527:a-380,380,2,3396.205,0.925,7523.04,2,2132.501,0.845,Teufelsbruch - Reuter 907; Teufelsbruch - Reuter 908,0,0.547,0.63
+relation/3749846-220,220,2,983.112,11.033,73308.55,1,396.293,16.867,Ludersheim - Sittling 221,0,0.741,0.4
+relation/3749855-380,380,3,5094.308,5.025,61278.46,1,2116.705,15.314,Isar - Ottenhofen 443,0,0.447,0.42
+relation/3763835-220,220,1,491.556,0.527,1749.59,2,586.057,0.292,Ratsbusch - Wambel RATSBU N; Ratsbusch - Wambel RATSBU S,0,0.455,1.19
+relation/3803496:b-220,220,2,983.112,3.093,20548.45,2,,2.877,Bauler - Niederstedem ENZ N; Bauler - Niederstedem ENZ S,0,0.425,
+relation/3805411-380,380,1,1698.103,13.788,56048.64,2,4738.891,3.607,Redwitz - Remptendorf 413; Redwitz - Remptendorf 414,851,1.673,2.79
+relation/3861964-220,220,1,491.556,1.067,3545.92,1,382.575,1.081,Amelsbueren - Muenster MUNSTR O,0,0.336,0.78
+relation/3861966-220,220,1,491.556,0.776,2579.6,1,274.357,0.89,Karlsruhe Ost - Oberwald rt,0,0.31,0.56
+relation/3862871:a-380,380,1,1698.103,3.241,13174.53,2,3325.78,3.158,Altbach - Muehlhausen ws; Endersbach - Wendlingen bl,1145,1.527,1.96
+relation/3873611-380,380,1,1698.103,7.871,31994.44,2,3598.924,3.989,Bechterdissen - Elsen 1; Bechterdissen - Elsen 2,0,0.726,2.12
+relation/3874450-380,380,1,1698.103,21.691,88172.77,2,3159.261,10.828,Grafenrheinfeld - Raitersaich 433; Grafenrheinfeld - Raitersaich 434,0,0.556,1.86
+relation/3874452-380,380,1,1698.103,6.709,27270.71,2,3617.353,3.027,Y-Raitersaich (-Kriegenbrunn - Wuergau) 431/438; Y-Raitersaich (-Kriegenbrunn - ,2,1.008,2.13
+relation/3883858-380,380,1,1698.103,11.917,48441.59,2,4738.891,3.263,Helmstedt - Wolmirstedt 491-1; Helmstedt - Wolmirstedt 492-2,287,1.445,2.79
+relation/3885010-380,380,1,1698.103,12.454,50625.31,2,3440.961,6.438,Giessen/N - Karben 1; Giessen/N - Karben 2,75,1.299,2.03
+relation/3885011:a-380,380,1,1698.103,4.853,19727.5,1,1721.797,4.94,Grosskrotzenburg - Karben 3,0,0.861,1.01
+relation/3885012:a-380,380,2,3396.205,6.243,50753.35,2,2917.051,7.505,Wilster/W - Audorf/S blau; Wilster/W - Audorf/S rot,2,1.012,0.86
+relation/3885042-380,380,1,1698.103,10.677,43400.5,2,3001.298,5.415,Ragow - Preilack 539; Ragow - Preilack 540,0,0.778,1.77
+relation/3885044-380,380,1,1698.103,23.107,93930.27,2,3317.224,12.09,Bärwalde - Streumen 557; Bärwalde - Streumen 558,0,0.591,1.95
+relation/3885045-380,380,1,1698.103,12.449,50604.91,2,2685.372,9.494,Preilack - Altdöbern 559; Preilack - Streumen 560,0,0.367,1.58
+relation/3889743:b-220,220,1,491.556,7.463,24794.47,2,723.235,5.357,Audorf - Kiel/S gelb; Audorf - Kiel/W rot,0,0.545,1.47
+relation/3889744:b-220,220,1,491.556,5.833,19380.0,1,361.618,7.492,Kiel/W - Kiel/S blau,0,0.353,0.74
+relation/3889745-220,220,1,491.556,5.552,18444.3,1,747.241,5.551,Brunsbuettel - Itzehoe/W rot,3709,1.724,1.52
+relation/3918228-220,220,1,491.556,3.709,12322.28,1,754.481,2.93,Beuren - Stockach bl,0,0.294,1.53
+relation/3943780:c-220,220,2,983.112,5.772,38352.12,1,551.381,7.63,Ludersheim - Raitersaich 237,1440,1.458,0.56
+relation/3952096-220,220,1,491.556,4.517,15008.29,2,635.593,2.894,Lehrte - Mehrum 1; Lehrte - Mehrum 2,0,0.682,1.29
+relation/3989163:c-380,380,1,1698.103,11.173,45420.21,1,1731.012,12.11,Hoepfingen - Hueffenhardt ge,124,1.279,1.02
+relation/4430965:b-380,380,1,1698.103,6.527,26532.0,4,7160.991,0.814,Bechterdissen - Guetersloh SENNE N2; Bechterdissen - Guetersloh SENNE S1; Gueter,626,1.498,4.22
+relation/445559:a-380,380,1,1698.103,2.0,8130.01,2,2917.051,2.833,Elsfleth/W - Niedervieland gruen; Ganderkesee - Niedervieland schwarz,0,0.192,1.72
+relation/445559:b-380,380,1,1698.103,1.706,6933.97,2,2917.051,2.817,Elsfleth/W - Ganderkesee rot; Ganderkesee - Niedervieland schwarz,4712,2.581,1.72
+relation/4819879:b-380,380,1,1698.103,29.821,121222.57,1,1548.038,31.02,Daxlanden - Eichstetten gn,148,1.303,0.91
+relation/5207092-380,380,1,1698.103,6.433,26152.0,1,1808.677,6.566,Hattorf - Helmstedt 2,446,1.566,1.07
+relation/5247533-380,380,1,1698.103,7.001,28457.48,2,4738.891,3.39,Hamburg/Ost - Krümmel 991; Hamburg/Ost - Krümmel 992,2270,2.003,2.79
+relation/5247596-380,380,1,1698.103,8.1,32926.46,2,4146.53,4.355,Daxlanden - Philippsburg ge; Daxlanden - Philippsburg rt,0,0.874,2.44
+relation/5334826-220,220,1,491.556,14.54,48305.16,2,723.235,9.382,Hamburg/N - Luebeck gelb; Hamburg/N - Luebeck rot,3242,1.895,1.47
+relation/5497490:a-380,380,1,1698.103,6.05,24592.87,2,5265.434,8.458,Sottrum - Stade/W schwarz; Sottrum - Stade/W weiss,13,1.024,3.1
+relation/5497490:c-380,380,1,1698.103,6.212,25253.15,2,5265.434,8.458,Sottrum - Stade/W schwarz; Sottrum - Stade/W weiss,0,0.97,3.1
+relation/5507286-380,380,1,1698.103,25.674,104366.41,2,3317.224,13.655,Pulgar - Vieselbach 589; Pulgar - Vieselbach 590,0,0.953,1.95
+relation/5805467-380,380,1,1698.103,5.287,21491.15,2,4233.409,2.698,Redwitz - Wuergau 436; Redwitz - Wuergau 457,65,1.126,2.49
+relation/67129-220,220,1,491.556,12.818,42584.81,2,783.441,6.359,Landesbergen - Hannover/W 3; Landesbergen - Hannover/W 4,0,0.323,1.59
+relation/67131-380,380,1,1698.103,17.879,72680.1,2,3448.86,9.2,Landesbergen - Grohnde 1; Landesbergen - Grohnde 2,0,0.947,2.03
+relation/67585-380,380,1,1698.103,6.914,28105.61,2,3617.353,4.647,Kruemmel - Lueneburg gruen; Kruemmel - Stadorf blau/2,341,1.167,2.13
+relation/69488:a-220,220,1,491.556,11.865,39419.37,2,1524.205,5.752,Neufinsing - Oberbachern 263; Neufinsing - Oberbachern 264,0,0.815,3.1
+relation/71281-380,380,1,1698.103,8.92,36261.54,1,1808.677,9.202,Wahle - Hattorf 2,378,1.526,1.07
+relation/7191351:a-380,380,1,1698.103,13.827,56208.44,2,4738.891,7.25,Vieselbach - Altenfeld 467; Vieselbach - Altenfeld 468,94,1.168,2.79
+relation/7854464-380,380,1,1698.103,8.997,36574.52,2,3290.897,4.695,Schmölln - Dresden/Süd 555; Schmölln - Dresden/Süd 556,0,0.875,1.94
+relation/8470162-220,220,1,491.556,3.301,10966.64,1,337.611,3.314,Meissen - Veltheim A09,0,0.222,0.69
+relation/8539040:b-380,380,1,1698.103,12.817,52103.12,2,3317.224,7.763,Lubmin - Altentreptow/Nord 475; Lubmin - Altentreptow/Süd 476,1,1.006,1.95
+relation/86589-380,380,1,1698.103,1.467,5961.87,2,2533.99,3.267,Fedderwarden - Conneforde gelb; Fedderwarden - Conneforde gruen,0,0.458,1.49
+relation/902595-380,380,1,1698.103,12.576,51123.82,1,1342.686,12.73,Marke - Lauchstädt 504,0,0.507,0.79
+relation/902597-380,380,1,1698.103,13.3,54063.22,1,1342.686,13.44,Ragow - Schönewalde 501,0,0.376,0.79
+relation/904158-380,380,1,1698.103,28.825,117172.94,2,3317.224,15.137,Klostermansfeld - Wolmirstedt 535; Wolmirstedt - Klostermansfeld 536,0,0.652,1.95
+relation/904160-380,380,1,1698.103,9.601,39028.87,2,3317.224,5.02,Klostermansfeld - Lauchstädt 538; Lauchstädt - Klostermansfeld 537,0,0.905,1.95
+relation/907513-380,380,1,1698.103,25.171,102322.09,1,1342.686,25.42,Jessen/Nord - Lauchstädt 499,0,0.657,0.79
+relation/912407-380,380,1,1698.103,13.692,55658.63,2,3317.224,7.22,Lubmin - Siedenbrünzow 509; Lubmin - Siedenbrünzow 510,0,0.448,1.95
+relation/919060-380,380,1,1698.103,5.387,21896.69,2,3317.224,2.795,Graustein - Bärwalde 565; Graustein - Bärwalde 566,0,0.926,1.95
+relation/919121-380,380,1,1698.103,15.278,62107.52,2,2632.717,7.935,Graustein - Preilack 541; Graustein - Preilack 542,0,0.649,1.55
+relation/962121-380,380,1,1698.103,18.258,74219.47,1,,18.82,Hanekenfaehr - Wehrendorf NSACHS S,247,1.208,
+relation/962122-380,380,1,1698.103,14.824,60259.33,1,,15.26,Hanekenfaehr - Westerkappeln BRAGAU W,0,0.838,
+way/1031520139-220,220,2,983.112,0.627,4169.36,2,1688.819,0.747,Fedderwarden - Maade schwarz; Fedderwarden - Maade weiss,0,0.265,1.72
+way/103737868-380,380,2,3396.205,0.426,3466.1,3,4549.335,0.371,Kuehmoos - Laufenburg br; Kuehmoos - Laufenburg ge (Seelbach); Kuehmoos - Laufen,0,0.307,1.34
+way/107175828-220,220,1,491.556,0.375,1246.11,2,1036.459,2.017,Spellen - Walsum LOENEN O; Spellen - Walsum LOENEN W,882,1.699,2.11
+way/107175828-380,380,1,1698.103,0.307,1246.07,2,3488.35,2.871,Niederrhein - Utfort ZENSEN S; Niederrhein - Walsum NRHEIN W,0,0.777,2.05
+way/107175832-220,220,2,983.112,0.345,2294.17,2,1036.459,2.017,Spellen - Walsum LOENEN O; Spellen - Walsum LOENEN W,0,0.854,1.05
+way/107175832-380,380,2,3396.205,0.287,2334.02,2,3488.35,2.871,Niederrhein - Utfort ZENSEN S; Niederrhein - Walsum NRHEIN W,0,0.389,1.03
+way/107271555-220,220,2,983.112,0.477,3168.53,2,1036.459,2.017,Spellen - Walsum LOENEN O; Spellen - Walsum LOENEN W,0,0.821,1.05
+way/107271555-380,380,2,3396.205,0.391,3177.04,2,3488.35,2.871,Niederrhein - Utfort ZENSEN S; Niederrhein - Walsum NRHEIN W,0,0.395,1.03
+way/107271567-220,220,1,491.556,1.106,3675.9,2,1036.459,2.017,Spellen - Walsum LOENEN O; Spellen - Walsum LOENEN W,52,1.285,2.11
+way/107271567-380,380,1,1698.103,0.901,3663.01,2,3488.35,2.871,Niederrhein - Utfort ZENSEN S; Niederrhein - Walsum NRHEIN W,0,0.923,2.05
+way/108388740-380,380,2,3396.205,2.999,24380.15,2,3236.926,5.277,Dellmensingen - Laichingen ws; Y-Hoheneck (-Dellmensingen - Voehringen) DONAU O,0,0.693,0.95
+way/108388744-380,380,2,3396.205,1.861,15128.75,2,3304.06,1.947,Dellmensingen - Voehringen DONAU W; Y-Hoheneck (-Dellmensingen - Voehringen) DON,0,0.802,0.97
+way/108526459-380,380,1,1698.103,1.105,4491.75,1,1790.248,4.311,Y-Voehringen (-Dellmensingen - Hoheneck) DONAU O,9,1.089,1.05
+way/108526478-380,380,1,1698.103,0.376,1527.22,3,5094.308,1.341,Dellmensingen - Voehringen DONAU W; Y-Hoheneck (-Dellmensingen - Voehringen) DON,0,0.475,3.0
+way/109505609-380,380,1,1698.103,0.752,3055.66,2,,2.002,Gersteinwerk - Mengede MENGED N; Lippe - Mengede MENGED S,1307,1.684,
+way/1104914089-380,380,2,3396.205,0.269,2185.02,2,3306.693,4.005,Altbach - Muehlhausen ws; Muehlhausen - Pulverdingen bl,0,0.489,0.97
+way/1104914090-380,380,1,1698.103,1.785,7256.03,2,3306.693,4.005,Altbach - Muehlhausen ws; Muehlhausen - Pulverdingen bl,26,1.056,1.95
+way/111499706-380,380,2,3396.205,0.566,4601.18,1,,12.78,Y-Roxel (-Hanekenfaehr - Oechtel) ROXEL O,0,0.032,
+way/1118659219-220,220,1,491.556,1.092,3628.14,1,525.851,4.45,Y-Brauweiler (-Bollenacker - Sechtem) GODORF O,3420,2.066,1.07
+way/1119376851-380,380,2,3396.205,1.324,10762.18,2,3580.495,2.924,Osterath - Rommerskirchen KNESTE W; St. Peter - Rommerskirchen PETER S,0,0.412,1.05
+way/113135861-220,220,2,983.112,4.425,29405.11,2,698.086,9.474,Sottrum - Blockland blau; Y-Sottrum (-Huntorf - Conneforde) gelb,14,1.056,0.71
+way/113563131-220,220,4,1966.224,0.188,2496.26,2,983.112,4.55,Laer - Poeppinghausen POEPPI W; Y-Hattingen (-Laer - Poeppinghausen) POEPPI O,0,0.541,0.5
+way/114377991-220,220,3,1474.668,0.148,1477.4,3,1131.722,2.166,Ibbenbueren - Westerkappeln NIKE S; Luestringen - Westerkappeln WESTER S; Wehren,0,0.185,0.77
+way/116260546-220,220,4,1966.224,0.207,2757.44,2,518.23,1.168,Fuehlingen - Opladen KASSEL S; Opladen - Rommerskirchen STOMM N,0,0.496,0.26
+way/118436808-380,380,2,3396.205,1.692,13752.1,2,1698.103,4.207,Y-Guetersloh (-Gersteinwerk - Uentrop) GERSTE O; Y-Uentrop (-Enniger - Gueterslo,0,0.669,0.5
+way/1186186271-380,380,2,3396.205,0.328,2663.12,2,5265.434,8.458,Sottrum - Stade/W schwarz; Sottrum - Stade/W weiss,0,0.59,1.55
+way/121199247-380,380,1,1698.103,1.056,4292.9,2,1790.248,3.587,Gersteinwerk - Lippe WALTRO S; Gersteinwerk - Mengede MENGED N,1138,1.704,1.05
+way/1222462381-220,220,1,491.556,0.796,2643.76,2,750.671,7.117,Neuenhagen - Hennigsdorf 293; Neuenhagen - Wustermark 294,0,0.808,1.53
+way/128461828:b-380,380,2,3396.205,1.885,15327.94,2,,3.132,Waldlaubersheim - Weissenthurm SOONWD W; Y-Bacharach (-Buerstadt - Waldlaubershe,69,1.331,
+way/128478125-380,380,2,3396.205,1.304,10604.35,1,,11.62,Niederstedem - Osburg GILZEM O,0,0.679,
+way/128975976-220,220,2,983.112,7.275,48336.4,1,254.161,27.689,Y-Lehrte (-Erzhausen - Hardegsen - Goettingen) 1/3,0,0.13,0.26
+way/1293441403-220,220,1,491.556,0.858,2849.43,5,2502.744,1.084,Pirach - St. Peter 256; Pleinting - St. Peter 258; Y-Pleinting (-Pirach1 - Pirac,0,0.928,5.09
+way/132682735-220,220,2,983.112,1.45,9632.85,3,,4.245,Bixterheide - Garenfeld BIXTRH N; Y-Altenkleusheim (-Garenfeld - Opladen) BIGGE ,601,1.448,
+way/1340163909-380,380,1,1698.103,0.697,2834.53,2,5265.434,5.203,Etzenricht - Schwandorf 455; Etzenricht - Schwandorf 456,3,1.026,3.1
+way/142169891-220,220,2,983.112,1.791,11901.32,1,,9.038,Homburg - Uchtelfangen OTTERB S,2031,1.913,
+way/143100816-220,220,1,491.556,33.491,111267.23,2,957.582,22.38,Raitersaich - Trennfeld 211; Raitersaich - Trennfeld 212,0,0.832,1.95
+way/143575225-380,380,1,1698.103,1.674,6803.8,1,1316.359,1.9,Grossgartach - Heilbronn rt,0,0.359,0.78
+way/143855350-380,380,1,1698.103,2.383,9688.72,2,3272.468,6.05,Oberjettingen - Pulverdingen ws; Y-Pulverdingen (-Engstlatt - Oberjettingen) rt,0,0.686,1.93
+way/147534818-380,380,2,3396.205,1.535,12475.65,3,5370.743,5.014,Buerstadt - Y-Buerstadt NASSAU; Koblenz - Y-Buerstadt NASSAU; Kriftel - Limburg ,0,0.649,1.58
+way/148211531:b-380,380,1,1698.103,0.887,3604.1,1,1790.248,19.63,Vieselbach - Remptendorf - Großschwabhausen 415,0,0.036,1.05
+way/148474410-380,380,2,3396.205,3.556,28907.25,1,2073.265,7.318,Y-Grohnde (-Voerden - Wuergassen) 1,0,0.988,0.61
+way/150801571-380,380,1,1698.103,1.293,5254.6,1,,23.99,Niederstedem - Uchtelfangen UCHTLF W,1668,1.832,
+way/151469596-380,380,2,3396.205,6.505,52882.39,2,3580.495,7.585,Algermissen - Grohnde 2; Grohnde - Mehrum/N 1,0,0.757,1.05
+way/151469597-380,380,2,3396.205,0.235,1913.84,2,3580.495,7.585,Algermissen - Grohnde 2; Grohnde - Mehrum/N 1,0,0.491,1.05
+way/152297163-220,220,2,983.112,0.437,2905.34,1,420.681,5.496,Eller - St. Peter ELLER W,0,0.008,0.43
+way/152403718-220,220,2,983.112,0.447,2972.08,2,1017.407,6.879,Dauersberg - Setzer Wiese HELLER O; Dauersberg - Setzer Wiese HELLER W,0,0.458,1.03
+way/152924506-220,220,4,1966.224,0.414,5499.27,2,491.556,2.972,BASF - Mutterstadt ROXHM S; Y-BASF (-Mutterstadt - St.Barbara) OTTERB N,0,0.298,0.25
+way/156350633-220,220,2,983.112,4.122,27390.27,3,1944.885,2.592,Buehl - Weier gn; Y-Daxlanden (-Buehl - Kuppenheim) rt; Y-Weier (-Daxlanden - Ku,71,1.207,1.98
+way/156673647-380,380,1,1698.103,1.125,4572.43,1,1719.164,9.518,Giessen/N - Dillenburg 3,0,0.025,1.01
+way/156960657-380,380,2,3396.205,0.93,7563.84,6,7582.226,0.694,Eisenhüttenstadt (Abzweig) - Eisenhüttenstadt 547-3; Eisenhüttenstadt (Abzweig) ,0,0.059,2.23
+way/161242257-220,220,2,983.112,0.852,5663.92,2,420.681,4.354,Eiberg - St.Peter ITTERB W; Eller - St. Peter ELLER W,0,0.524,0.43
+way/167854736-220,220,2,983.112,9.202,61145.26,2,685.892,22.155,Pasewalk - Güstrow 315; Pasewalk - Güstrow 316,0,0.985,0.7
+way/169240672-380,380,2,3396.205,0.754,6130.41,3,1790.248,3.288,Buerstadt - Y-Buerstadt NASSAU; Pfungstadt - Urberach GRIESH O; Y-Bischofsheim (,452,1.671,0.53
+way/17673603-380,380,2,3396.205,2.646,21511.89,1,1605.958,25.57,Y-Hoheneck (-Dellmensingen - Voehringen) DONAU O,0,0.865,0.47
+way/189568397-220,220,1,491.556,3.833,12735.81,1,485.459,4.89,Marbach - Pulverdingen gn,0,0.799,0.99
+way/194214685-380,380,2,3396.205,3.395,27602.25,2,3580.495,4.457,Dauersberg - Limburg LIMBG W; Y-Limburg (-Asslar - Dauersberg) WESTW W1,0,0.673,1.05
+way/196655217-220,220,3,1474.668,1.292,12875.48,3,1482.289,1.449,Grosskrotzenburg - Frankfurt/N 3; Y-Frankfurt/N (-Doernigheim - Grosskrotzenburg,0,0.15,1.01
+way/207811359-380,380,1,1698.103,1.719,6987.82,1,,10.23,Meckenheim - Weissenthurm NETTE W,20,1.133,
+way/231006629-220,220,2,983.112,1.247,8288.17,2,1036.459,1.75,Wahle - Hallendorf 3; Y-Gleidingen (-Hallendorf - Mehrum) 2,0,0.922,1.05
+way/231006638-220,220,2,983.112,1.016,6751.77,2,1036.459,1.312,Wahle - Gleidingen 2; Wahle - Hallendorf 3,0,0.952,1.05
+way/231735886-220,220,2,983.112,5.109,33946.1,2,675.223,5.025,Y-Sottrum (-Wechold - Landesbergen) gelb/2; Y-Sottrum (-Wechold - Landesbergen) ,2834,1.697,0.69
+way/232071584-220,220,1,491.556,6.122,20337.59,1,317.797,7.7,Lehrte - Wahle 1,44,1.189,0.65
+way/23951301-220,220,2,983.112,1.424,9462.61,2,723.235,8.213,Sottrum - Blockland blau; Y-Blockland (-Huntorf - Conneforde) weiss,0,0.357,0.74
+way/24462323-220,220,2,983.112,0.26,1728.24,3,1554.689,1.045,Niederrhein - Spellen SPELLN S; Spellen - Walsum LOENEN O; Spellen - Walsum LOEN,0,0.029,1.58
+way/24462486-220,220,2,983.112,0.734,4880.36,1,518.23,2.17,Niederrhein - Spellen SPELLN S,0,0.819,0.53
+way/24479976-220,220,3,1474.668,0.178,1775.64,2,518.23,1.772,Muendelheim - Uerdingen MUENDL S; Muendelheim - Utfort MUENDL N,0,0.843,0.35
+way/24479976-380,380,3,5094.308,0.142,1734.58,1,1790.248,8.621,Y-Utfort (-Osterath - Selbeck) TOESEE W,0,0.387,0.35
+way/24532884-220,220,1,491.556,2.846,9455.69,2,518.23,1.772,Muendelheim - Uerdingen MUENDL S; Muendelheim - Utfort MUENDL N,354,1.652,1.05
+way/24604796:a-380,380,2,3396.205,2.063,16771.4,1,2073.265,6.482,Y-Landesbergen (-Ovenstaedt - Eickum) 4/4,325,1.206,0.61
+way/24605510-220,220,2,983.112,4.504,29926.14,3,1025.028,3.481,Bechterdissen - Veltheim A01; Veltheim - Bechterdissen A07; Veltheim - Lage A06,0,0.273,1.04
+way/24686637-380,380,2,3396.205,2.38,19352.71,3,1790.248,3.682,Bischofsheim - Urberach ERZHAU N; Buerstadt - Y-Buerstadt NASSAU; Y-Bischofsheim,14,1.081,0.53
+way/25052073-220,220,2,983.112,0.368,2442.62,1,,2.56,Y-Bergmannsglueck (-Eiberg - Gelsenberg) GLADBK W,0,0.314,
+way/25091638-380,380,4,6792.41,0.536,8716.17,1,,9.627,Kusenhorst - Niederrhein LIPPE N,0,0.46,
+way/25209869-380,380,1,1698.103,1.605,6523.08,2,3580.495,3.476,Dauersberg - Sechtem SIEGTA S; Sechtem - Siegburg NKASSEL N,9,1.128,2.11
+way/259468200-380,380,1,1698.103,0.519,2109.16,1,1658.612,19.38,Perleberg - Stendal/West 516,0,0.428,0.98
+way/26186272-220,220,1,491.556,1.164,3865.83,1,863.843,8.82,Altlussheim - Daxlanden bl,1546,2.129,1.76
+way/26436072-220,220,2,983.112,0.874,5805.69,2,1097.427,0.94,Maade - Inhausen schwarz; Maade - Voslapp weiss,0,0.256,1.12
+way/27275258:b-220,220,2,983.112,0.857,5696.36,1,863.843,8.82,Altlussheim - Daxlanden bl,930,1.885,0.88
+way/27691050-220,220,2,983.112,1.565,10396.39,2,836.788,2.871,Bechterdissen - Lage A03; Veltheim - Lage A06,0,0.078,0.85
+way/28051449-380,380,1,1698.103,1.939,7882.43,1,1721.797,4.267,Landesbergen - Ohlensehlen 1,270,1.231,1.01
+way/286709461:b-380,380,2,3396.205,4.22,34311.97,1,,8.7,Niederstedem - Rommersheim NIMSTA O,1,1.001,
+way/28861605-380,380,1,1698.103,0.27,1098.13,1,1605.958,25.57,Y-Hoheneck (-Dellmensingen - Voehringen) DONAU O,2278,1.702,0.95
+way/292316785-220,220,2,983.112,0.363,2411.96,3,,0.53,Elmenhorst - Gersteinwerk CAPPEN S; Y-Poeppinghausen (-Elmenhorst - Ruhrzink) EL,136,1.247,
+way/292627381-220,220,2,983.112,0.719,4779.51,2,442.019,2.592,Muendelheim - Utfort MUENDL N; Uerdingen - Utfort UERDIN W,0,0.927,0.45
+way/29287463-220,220,2,983.112,1.1,7306.21,2,281.978,2.317,Altenkleusheim - Setzer Wiese EISERF; Altenkleusheim - Setzer Wiese SETZE N,0,0.626,0.29
+way/30018713-220,220,1,491.556,0.401,1333.53,4,1603.082,1.342,Mehrum - Hallendorf 1; Wahle - Hallendorf 3; Y-Gleidingen (-Hallendorf - Mehrum),0,0.359,3.26
+way/30151837-380,380,2,3396.205,0.475,3861.87,2,2685.372,5.25,Altentreptow/Süd - Malchow 518; Neuenhagen - Malchow 520,0,0.059,0.79
+way/30419417-380,380,2,3396.205,1.112,9040.66,1,1658.612,22.3,Putlitz/Süd - Stendal/West 515,0,0.292,0.49
+way/30588239-380,380,2,3396.205,4.236,34435.21,1,1605.958,25.57,Y-Hoheneck (-Dellmensingen - Voehringen) DONAU O,0,0.709,0.47
+way/31105066-380,380,2,3396.205,5.024,40846.72,1,1184.723,18.54,Dellmensingen - Rotensohl bl,0,0.545,0.35
+way/31122745-380,380,1,1698.103,0.653,2654.29,1,1316.359,6.06,Metzingen - Wendlingen ge,0,0.095,0.78
+way/31669067-380,380,2,3396.205,1.332,10827.46,2,2533.99,3.267,Fedderwarden - Conneforde gelb; Fedderwarden - Conneforde gruen,0,0.247,0.75
+way/32398460-380,380,2,3396.205,2.287,18591.43,2,5100.89,2.367,Y-Borken (-Waldeck - Twistetal) 2; Y-Borken (-Waldeck - Twistetal) 3,0,0.931,1.5
+way/32950166-220,220,1,491.556,0.861,2860.31,2,750.671,7.117,Neuenhagen - Hennigsdorf 293; Neuenhagen - Wustermark 294,2914,2.354,1.53
+way/32950166-380,380,1,1698.103,0.706,2868.38,2,2685.372,11.861,Altentreptow/Süd - Malchow 518; Gransee - Neuenhagen 517,0,0.925,1.58
+way/33168244-220,220,2,983.112,0.233,1549.09,3,1186.593,2.114,Bechterdissen - Lage A03; Bechterdissen - Veltheim A01; Veltheim - Bechterdissen,0,0.401,1.21
+way/33382745-220,220,4,1966.224,0.578,7679.79,2,495.367,1.491,Brauweiler - Rommerskirchen ROKI O; Brauweiler - Rommerskirchen VORGBG W,74,1.223,0.25
+way/34174518-380,380,4,6792.41,0.165,2680.39,3,7341.332,3.869,Kummerfeld - Dollern gruen; Sottrum - Stade/W schwarz; Sottrum - Stade/W weiss,369,1.176,1.08
+way/345674979-380,380,1,1698.103,0.377,1531.67,1,1719.164,9.518,Giessen/N - Dillenburg 3,0,0.949,1.01
+way/345675089-380,380,2,3396.205,2.273,18480.11,1,1719.164,9.518,Giessen/N - Dillenburg 3,0,0.022,0.51
+way/34942575-220,220,2,983.112,2.264,15045.2,2,750.671,7.117,Neuenhagen - Hennigsdorf 293; Neuenhagen - Wustermark 294,45,1.104,0.76
+way/36258837-380,380,2,3396.205,4.335,35241.16,2,1698.103,6.42,Liessem - Weissenthurm WTHURM O; Sechtem - Weissenthurm MITREI,0,0.735,0.5
+way/381739502-380,380,2,3396.205,3.057,24851.68,1,1579.63,33.2,Wolmirstedt - Teufelsbruch 493,0,0.553,0.47
+way/38243743-380,380,2,3396.205,3.153,25637.87,2,4475.619,3.752,Eiberg - Mettmann RUHRTL O; Eiberg - Mettmann RUHRTL W,0,0.897,1.32
+way/38584672-220,220,1,491.556,0.691,2294.05,2,,0.331,Y-Bergmannsglueck (-Bellendorf - Kusenhorst) POLSUM S; Y-Kusenhorst (-Bellendorf,0,0.009,
+way/386594906-380,380,1,1698.103,0.285,1158.47,2,3396.205,2.219,Nehden - Twistetal TWIST O3; Nehden - Twistetal TWIST W4,0,0.965,2.0
+way/39230385-380,380,2,3396.205,0.921,7487.85,2,,4.85,Liessem - Sechtem LIESSM O; Liessem - Weissenthurm WTHURM O,0,0.052,
+way/39676389-380,380,2,3396.205,3.181,25859.4,1,1790.248,19.71,Vieselbach - Remptendorf 416,0,0.724,0.53
+way/41232147-380,380,4,6792.41,0.654,10636.84,4,6976.701,1.676,Elsen - Twistetal 1; Elsen - Twistetal 2; Nehden - Twistetal TWIST O3; Nehden - ,0,0.457,1.03
+way/414015967-380,380,2,3396.205,3.328,27058.33,2,1698.103,5.663,Liessem - Sechtem LIESSM O; Sechtem - Weissenthurm MITREI,0,0.793,0.5
+way/41642831-220,220,1,491.556,1.141,3789.79,4,3203.878,3.966,Y-Oberbrunn (-Kruen - Silz) 250; Y-Oberbrunn (-Kruen - Silz) 251; Y-Silz (-Kruen,813,2.393,6.52
+way/41931917-220,220,2,983.112,2.752,18288.85,4,3203.878,3.966,Y-Oberbrunn (-Kruen - Silz) 250; Y-Oberbrunn (-Kruen - Silz) 251; Y-Silz (-Kruen,5,1.061,3.26
+way/41981221-380,380,3,5094.308,1.767,21543.13,2,1790.248,6.095,Buerstadt - Y-Buerstadt NASSAU; Y-Buerstadt (-Bischofsheim - Pfungstadt) RIED W,15,1.09,0.35
+way/42389033-380,380,1,1698.103,0.327,1330.97,1,1790.248,9.9,Engstlatt - Trossingen rt,0,0.079,1.05
+way/42509126-380,380,2,3396.205,1.425,11587.06,2,1790.248,3.587,Gersteinwerk - Lippe WALTRO S; Gersteinwerk - Mengede MENGED N,0,0.941,0.53
+way/42861709-380,380,1,1698.103,0.645,2621.07,1,2369.446,26.26,Y-Hanekenfaehr (-Gersteinwerk - Uentrop) UENTRO N,3733,2.264,1.4
+way/43163137-380,380,2,3396.205,0.301,2446.39,1,526.543,1.27,Reuter - Charlottenburg 904,0,0.556,0.16
+way/43201818:a-380,380,2,3396.205,0.308,2500.22,2,3917.483,7.052,Y-Pulverdingen (-Bruchsal - Philippsburg) ws; Y-Pulverdingen (-Bruchsal/Kaendelw,0,0.643,1.15
+way/43201818:c-380,380,2,3396.205,3.629,29507.13,2,3917.483,7.052,Y-Pulverdingen (-Bruchsal - Philippsburg) ws; Y-Pulverdingen (-Bruchsal/Kaendelw,0,0.516,1.15
+way/43305107-220,220,2,983.112,0.23,1527.48,2,983.112,3.416,Buehl - Weier gn; Y-Daxlanden (-Buehl - Kuppenheim) rt,0,0.099,1.0
+way/43688806-380,380,1,1698.103,0.258,1048.21,3,6586.4,0.444,Grossgartach - Großgartach C2 gn; Grossgartach - Pulverdingen rt; Grossgartach -,0,0.784,3.88
+way/45737386-380,380,2,3396.205,3.282,26682.83,2,3537.056,6.816,Krempermarsch - Stade/W gelb; Krempermarsch - Stade/W rot,1593,1.366,1.04
+way/49616633-380,380,2,3396.205,1.011,8219.45,2,2533.99,3.267,Fedderwarden - Conneforde gelb; Fedderwarden - Conneforde gruen,0,0.277,0.75
+way/505137255-380,380,2,3396.205,0.44,3578.05,1,,6.087,Oberzier - Siersdorf KIRCHB S,0,0.037,
+way/51497698-380,380,2,3396.205,0.96,7806.71,1,1790.248,4.728,St. Peter - Rommerskirchen PETER S,0,0.605,0.53
+way/515358079-380,380,2,3396.205,2.073,16853.09,1,1658.612,4.34,Altentreptow/Nord - Altentreptow/Süd 477,0,0.538,0.49
+way/54071725-220,220,4,1966.224,0.162,2159.32,2,518.23,1.168,Fuehlingen - Opladen KASSEL S; Opladen - Rommerskirchen STOMM N,0,0.371,0.26
+way/550112563-380,380,2,3396.205,5.126,41672.55,1,1500.649,10.45,Heinersdorf - Neuenhagen 444,0,0.563,0.44
+way/56234522-380,380,3,5094.308,0.779,9504.74,2,1790.248,6.095,Buerstadt - Y-Buerstadt NASSAU; Y-Buerstadt (-Bischofsheim - Pfungstadt) RIED W,5,1.041,0.35
+way/59524692-380,380,2,3396.205,0.311,2531.97,1,526.543,1.27,Reuter - Charlottenburg 904,0,0.552,0.16
+way/59584548-220,220,2,983.112,1.666,11066.5,2,,3.158,Fuehlingen - Rommerskirchen STOMM S; Opladen - Rommerskirchen STOMM N,0,0.601,
+way/60869542-380,380,2,3396.205,0.517,4204.01,2,4475.619,3.752,Eiberg - Mettmann RUHRTL O; Eiberg - Mettmann RUHRTL W,0,0.804,1.32
+way/617568394-380,380,2,3396.205,5.821,47324.01,2,2685.372,11.861,Altentreptow/Süd - Malchow 518; Gransee - Neuenhagen 517,0,0.566,0.79
+way/62251376-220,220,2,983.112,5.964,39631.14,2,557.859,9.611,Hamburg/N - Brokdorf blau; Hamburg/N - Itzehoe/W rot,1,1.009,0.57
+way/68018969-220,220,1,491.556,0.501,1663.91,1,491.556,0.532,Y-Welper (-Bochum - Hattingen) WELPER O,0,0.003,1.0
+way/68677653-220,220,1,491.556,2.252,7481.56,2,983.112,4.55,Laer - Poeppinghausen POEPPI W; Y-Hattingen (-Laer - Poeppinghausen) POEPPI O,0,0.938,2.0
+way/68677653-380,380,1,1698.103,1.84,7479.74,1,,4.37,Hattingen - Witten KEMNAD S,0,0.723,
+way/70814149-380,380,2,3396.205,0.199,1619.26,2,3580.495,2.685,Buescherhof - Nordlicht ESSEN W; Nordlicht - Niederrhein LIPPE S,0,0.02,1.05
+way/727139056-220,220,2,983.112,0.471,3129.57,2,413.059,0.45,Neurott - Heidelberg Sued ge; Neurott - Heidelberg Sued rt,0,0.329,0.42
+way/729102365-380,380,2,3396.205,1.513,12301.22,2,2685.372,4.632,Gransee - Neuenhagen 517; Neuenhagen - Malchow 520,0,0.404,0.79
+way/74075920-380,380,2,3396.205,2.499,20317.35,1,1316.359,5.44,Goldshoefe - Rotensohl gn,0,0.533,0.39
+way/741770435-380,380,3,5094.308,0.133,1617.43,2,2369.446,8.596,Y-Hanekenfaehr (-Gersteinwerk - Uentrop) UENTRO N; Y-Roxel (-Hanekenfaehr - Oech,0,0.785,0.47
+way/77179292-220,220,2,983.112,1.28,8503.87,2,488.508,1.956,Duelken - Osterath FICHTH O; Edelstahl - Osterath FICHTH W,0,0.623,0.5
+way/77179295-380,380,4,6792.41,0.244,3973.08,2,3580.495,3.507,Y-Osterath (-Rath - Selbeck) MEERBU W; Y-Utfort (-Osterath - Selbeck) TOESEE W,0,0.259,0.53
+way/786985537-380,380,2,3396.205,9.466,76961.07,2,3001.298,12.562,Altentreptow/Süd - Gransee 479; Altentreptow/Süd - Malchow 518,0,0.558,0.88
+way/8017477-220,220,2,983.112,0.387,2570.32,2,815.45,4.438,Hennigsdorf - Wustermark 295; Neuenhagen - Hennigsdorf 293,0,0.063,0.83
+way/81234908-380,380,2,3396.205,0.926,7531.13,1,1790.248,5.913,Y-Osterath (-Rath - Selbeck) MEERBU W,0,0.158,0.53
+way/81354098-380,380,2,3396.205,0.694,5645.82,2,3580.495,0.98,Buescherhof - Nordlicht ESSEN W; Y-Buescherhof (-Karnap - Rosenblumendelle) BUES,0,0.177,1.05
+way/818506067-380,380,2,3396.205,5.098,41447.03,2,,7.147,Bacharach - Weissenthurm SOONWD O; Waldlaubersheim - Weissenthurm SOONWD W,62,1.277,
+way/82077681-380,380,1,1698.103,3.219,13085.39,1,2237.81,7.098,Kruckel - Unna SHWERT N,1312,1.724,1.32
+way/83688484-380,380,2,3396.205,0.406,3299.48,1,2237.81,7.098,Kruckel - Unna SHWERT N,0,0.875,0.66
+way/844516315-380,380,2,3396.205,7.052,57334.5,2,4738.891,6.975,Hamburg/Nord - Brunsbüttel 951; Hamburg/Nord - Brunsbüttel 952,216,1.142,1.4
+way/87280793-380,380,2,3396.205,1.158,9410.97,2,4475.619,1.185,Y-Mettmann (-Ohligs - Opladen) OERKHS O; Y-Mettmann (-Ohligs - St Peter) OERKHS ,0,0.876,1.32
+way/881636328-380,380,2,3396.205,0.193,1571.82,3,7341.332,3.869,Kummerfeld - Dollern gruen; Sottrum - Stade/W schwarz; Sottrum - Stade/W weiss,0,0.969,2.16
+way/883768282-380,380,1,1698.103,0.417,1696.07,2,2533.99,3.267,Fedderwarden - Conneforde gelb; Fedderwarden - Conneforde gruen,0,0.393,1.49
+way/88387093-380,380,2,3396.205,4.865,39549.6,2,3580.495,5.012,Gundelfingen - Meitingen MEITGN N; Gundelfingen - Meitingen MEITGN S,0,0.511,1.05
+way/883928221-380,380,1,1698.103,0.824,3348.76,2,2533.99,3.267,Fedderwarden - Conneforde gelb; Fedderwarden - Conneforde gruen,0,0.451,1.49
+way/89478841-220,220,2,983.112,0.252,1676.72,2,,0.348,Y-Ruhrzink (-Elmenhorst - Poeppinghausen) ELMENH S; Y-Ruhrzink (-Gersteinwerk - ,0,0.038,
+way/907494428-380,380,2,3396.205,0.176,1434.58,1,1658.612,8.75,Putlitz/Süd - Perleberg - Putlitz 596,0,0.441,0.49
+way/91084404-220,220,4,1966.224,0.803,10666.9,5,2502.744,1.084,Pirach - St. Peter 256; Pleinting - St. Peter 258; Y-Pleinting (-Pirach1 - Pirac,0,0.413,1.27
+way/91086218-220,220,4,1966.224,0.383,5092.38,5,2502.744,1.084,Pirach - St. Peter 256; Pleinting - St. Peter 258; Y-Pleinting (-Pirach1 - Pirac,0,0.469,1.27
+way/92877636-220,220,2,983.112,0.199,1321.03,2,518.23,1.772,Muendelheim - Uerdingen MUENDL S; Muendelheim - Utfort MUENDL N,7,1.149,0.53
+way/953757609-380,380,1,1698.103,3.141,12769.81,2,4738.891,6.034,Lamspringe - Wahle 3; Lamspringe - Wahle 4,5,1.034,2.79
+way/95860782-380,380,2,3396.205,2.417,19647.9,2,3580.495,4.196,Gundelfingen - Voehringen GUENZ S; Koetz - Voehringen ILLER N,0,0.546,1.05
+way/971780154:a-220,220,1,491.556,2.3,7642.12,1,342.946,37.59,Parchim/Süd - Wolmirstedt 332-322,2242,1.855,0.7
+way/98382716-380,380,2,3396.205,2.867,23311.49,2,5100.89,2.964,Y-Twistetal (-Waldeck - Borken) 2; Y-Twistetal (-Waldeck - Borken) 3,0,0.924,1.5
+way/998005837-380,380,1,1698.103,0.313,1271.88,2,2685.372,4.632,Gransee - Neuenhagen 517; Neuenhagen - Malchow 520,0,0.819,1.58

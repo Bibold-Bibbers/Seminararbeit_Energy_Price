@@ -25,9 +25,14 @@ Outputs
 - data/processed/grid/n1_vs_bnetza_2023.csv       per BNetzA element: n-1 overload hours on its path, verdict
 - figures/grid_n1_vs_bnetza.{png,pdf}              map: n-1 overload hours per real line (left), BNetzA 2023 (right)
 
-Run:  .venv/bin/python scripts/grid/n1_screening.py   (after market_run.py --level clusters; needs MaStR, ~5 min)
+Sensitivity --jao-ratings (2026-10-27): the ratings of the OSM lines matched to the TSOs' Core static grid model
+(jao_lines.py) are replaced by the TSO ratings; reactances and flows stay as in OSM. Outputs get the suffix _jao.
+
+Run:  .venv/bin/python scripts/grid/n1_screening.py [--jao-ratings]   (after market_run.py --level clusters; needs
+      MaStR, ~2 min)
 """
 
+import argparse
 import sys
 import time
 from pathlib import Path
@@ -105,7 +110,7 @@ def compare(branches: pd.DataFrame, over: np.ndarray, merged: dict, b: pd.DataFr
     return cmp, elements, subs
 
 
-def plot(res: pd.DataFrame, branches: pd.DataFrame, cmp: pd.DataFrame, elements, subs) -> None:
+def plot(res: pd.DataFrame, branches: pd.DataFrame, cmp: pd.DataFrame, elements, subs, sfx: str = "") -> None:
     areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
     geom = gpd.GeoSeries(branches["geometry"].map(wkt.loads).values, crs="EPSG:4326").to_crs(CRS)
     lines = gpd.GeoDataFrame(res.reset_index(drop=True), geometry=geom.values, crs=CRS)
@@ -137,11 +142,15 @@ def plot(res: pd.DataFrame, branches: pd.DataFrame, cmp: pd.DataFrame, elements,
              "Sources: Bundesnetzagentur, Quartalsberichte Netzengpassmanagement Q1–Q4 2023; PyPSA-Eur OSM network "
              "v0.7 (ODbL); MaStR; BKG VG250 (dl-de/by-2-0); own model.", fontsize=7, color=MUTED, va="top")
     for ext in ("png", "pdf"):
-        fig.savefig(FIG / f"grid_n1_vs_bnetza.{ext}", dpi=200, bbox_inches="tight")
+        fig.savefig(FIG / f"grid_n1_vs_bnetza{sfx}.{ext}", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--jao-ratings", action="store_true", help="TSO ratings from jao_lines.py where matched")
+    args = parser.parse_args()
+    sfx = "_jao" if args.jao_ratings else ""
     pd.set_option("display.width", 250)
     t0 = time.time()
     b = buses()
@@ -165,6 +174,11 @@ def main() -> None:
     print(f"{len(outages)} line outages screened, {is_line.sum() - len(outages)} radial lines skipped")
     mon = np.where(is_line)[0]
     m = lodf(h, branches, bus_list, outages)[mon]
+    if args.jao_ratings:
+        jao = pd.read_csv(GRID / "jao_vs_osm_lines.csv").set_index("line_id")["jao_rating_MVA"].dropna()
+        hit = branches["line_id"].isin(jao.index)
+        branches.loc[hit, "s_nom"] = branches.loc[hit, "line_id"].map(jao).values
+        print(f"TSO ratings (JAO) on {hit.sum()} lines")
     rating = branches["s_nom"].values[mon]
     n1, worst = screen(flow[:, mon].astype(np.float32), rating.astype(np.float32), m.astype(np.float32), outages)
     n0 = np.abs(flow[:, mon]) / rating
@@ -190,7 +204,7 @@ def main() -> None:
         hit = worst[n1[:, j] > 1, j]
         if len(hit):
             res.at[l, "worst_outage"] = branches.at[outages[np.bincount(hit).argmax()], "line_id"]
-    res[res["kind"] == "line"].drop(columns="kind").to_csv(GRID / "n1_lines_2025.csv", index=False)
+    res[res["kind"] == "line"].drop(columns="kind").to_csv(GRID / f"n1_lines_2025{sfx}.csv", index=False)
 
     lines = res[res["kind"] == "line"]
     print(f"real lines with ≥ {FOUND_H} h overloaded: n-0 at 70 % {(lines['n0_70pct_h'] >= FOUND_H).sum()}, "
@@ -201,12 +215,12 @@ def main() -> None:
         .to_string(index=False))
 
     cmp, elements, subs = compare(branches, over_n1, merged, b)
-    cmp.to_csv(GRID / "n1_vs_bnetza_2023.csv", index=False)
+    cmp.to_csv(GRID / f"n1_vs_bnetza_2023{sfx}.csv", index=False)
     print("\n" + cmp.to_string(index=False))
     print("\nBNetzA hours by verdict (n-1):")
     print(cmp.groupby("verdict")["bnetza_h_2023"].agg(["size", "sum"]).assign(
         share=lambda d: (d["sum"] / d["sum"].sum() * 100).round(0)).to_string())
-    plot(res, branches, cmp, elements, subs)
+    plot(res, branches, cmp, elements, subs, sfx)
     print(f"done after {time.time() - t0:.0f} s")
 
 
