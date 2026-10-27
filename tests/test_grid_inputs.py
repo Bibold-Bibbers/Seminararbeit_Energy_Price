@@ -2,8 +2,8 @@
 
 Two kinds of test:
 - invariants: must always hold, whatever the data (sums add up, every row has a node, shares lie in 0..1)
-- reference values: the numbers recorded in TASK.md (REFERENCE below). They only change when the data is
-  deliberately rebuilt (e.g. a newer MaStR export); then check the new values and update REFERENCE and TASK.md.
+- reference values: the numbers recorded in RESULTS.md (REFERENCE below). They only change when the data is
+  deliberately rebuilt (e.g. a newer MaStR export); then check the new values and update REFERENCE and RESULTS.md.
 
 Run:  .venv/bin/python -m pytest            (all tests, ~1 min; the MaStR checks need data/raw/grid/mastr/)
       .venv/bin/python -m pytest -m "not slow"   (skip the MaStR checks, a few seconds)
@@ -19,7 +19,7 @@ NODES = ["50Hertz", "TenneT_North", "TenneT_South", "Amprion", "TransnetBW"]
 TSO_AREAS = ["50Hertz", "TenneT", "Amprion", "TransnetBW"]
 HOURS_2025 = 8760
 
-# Reference values from TASK.md (as of 2026-10-25), with the tolerance each is checked to
+# Reference values from RESULTS.md (as of 2026-10-25), with the tolerance each is checked to
 REFERENCE = {
     "load_DE_TWh": (465.8, 0.5),
     "market_GW": (57.76, 0.01),
@@ -37,7 +37,7 @@ REFERENCE = {
     "tennet_north_load_share": (0.446, 0.005),
     "tennet_north_south_70pct_MW": (6632, 1),
 }
-# North share of TenneT generation per series, from capacity (TASK.md)
+# North share of TenneT generation per series, from capacity (RESULTS.md)
 REFERENCE_NORTH_SHARE = {"wind_onshore": 0.827, "wind_offshore": 1.0, "solar": 0.327, "biomass": 0.579,
                          "hydro": 0.029}
 

@@ -34,7 +34,7 @@ CASES = {"two zones (DE2)": ("Two zones (DE2)", "#2a78d6"), "nodal (benchmark)":
 DIVERGING = LinearSegmentedColormap.from_list(
     "price", ["#104281", "#3987e5", "#b7d3f6", "#f0efec", "#f4b8ae", "#e34948", "#8e1d1d"])
 LABELLED = 6  # cheapest and dearest clusters named on the map
-FLAGGED = ("TenneT_South_5",)  # Munich area: cheap in the nodal run, probably an artefact (see TASK.md)
+FLAGGED = ("TenneT_South_5",)  # Munich area: cheap in the nodal run, probably an artefact (see RESULTS.md)
 
 
 def nodal_price_per_cluster(sfx: str = "") -> pd.Series:

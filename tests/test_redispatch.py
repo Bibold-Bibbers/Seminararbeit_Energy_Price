@@ -2,7 +2,7 @@
 
 Reference values as of 2026-10-26 (5-node prototype, 70 % line limits, curtailment cost 46 €/MWh, CHP floor gas
 + hard coal 24 h, monthly lignite availability); update together
-with TASK.md when the run is deliberately changed.
+with RESULTS.md when the run is deliberately changed.
 """
 
 import pytest

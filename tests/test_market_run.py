@@ -1,7 +1,7 @@
 """Tests for the one-zone market run (step 2, market_run.py): balance, capacity limits and the backtest.
 
 Reference values as of 2026-10-26 (CHP must-run floor for gas and hard coal, 24 h window; monthly lignite
-availability; monthly fuel and CO2 prices); update together with TASK.md when the
+availability; monthly fuel and CO2 prices); update together with RESULTS.md when the
 market run is deliberately changed.
 """
 
@@ -105,7 +105,7 @@ def test_chp_must_run_respected(dispatch, fuel, twh):
     from network import MUSTRUN_TYPES, chp_floor, read_inputs
     series, plants, _ = read_inputs()
     floor = chp_floor(series, fuel=fuel)
-    assert abs(floor.sum().sum() / 1e6 - twh) < 0.1  # TWh, TASK.md (before clipping to market capacity)
+    assert abs(floor.sum().sum() / 1e6 - twh) < 0.1  # TWh, RESULTS.md (before clipping to market capacity)
     cap = plants[(plants["role"] == "market") & plants["type"].isin(MUSTRUN_TYPES[fuel])].groupby("node")["p_nom_MW"].sum()
     floor = floor.clip(upper=cap.reindex(floor.columns).fillna(0), axis=1)  # hard coal: SMARD includes reserve plants
     out = dispatch[dispatch["type"].isin(MUSTRUN_TYPES[fuel])].pivot_table(index="time_utc", columns="node",

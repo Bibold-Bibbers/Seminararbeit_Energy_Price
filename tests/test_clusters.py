@@ -2,7 +2,7 @@
 
 Reference values as of 2026-10-26 (34 clusters: 30 proportional + 4 extra in TenneT North, 70 % line limits, curtailment cost 46 €/MWh, offshore at landing points, CHP floor gas + hard coal 24 h, monthly lignite availability, minimum stable output
 lignite 40 % / hard coal 30 %); update together with
-TASK.md when the clusters are deliberately rebuilt.
+RESULTS.md when the clusters are deliberately rebuilt.
 """
 
 import numpy as np

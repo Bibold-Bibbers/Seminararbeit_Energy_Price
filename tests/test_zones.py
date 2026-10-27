@@ -2,7 +2,7 @@
 benchmark and the comparison table.
 
 Reference values as of 2026-10-27 (34 clusters, 106 critical real lines at 80 % of rating, zones = DE2 along the TSO
-areas, flow-based capacity with minRAM 70 %, curtailment 46 €/MWh); update together with TASK.md when the step-5
+areas, flow-based capacity with minRAM 70 %, curtailment 46 €/MWh); update together with RESULTS.md when the step-5
 runs are deliberately changed.
 """
 
