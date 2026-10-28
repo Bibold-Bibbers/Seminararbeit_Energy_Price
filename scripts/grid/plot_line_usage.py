@@ -8,13 +8,20 @@ flow in % of the rating without an outage, signed bus0 -> bus1; stored as whole 
   the worst outage = the bottleneck hours of plot_year_overview.py)
 Flows after redispatch = the physical flows; the rating is the thermal rating (s_nom, MVA ≈ MW at cos φ = 1).
 
-Outputs: data/processed/grid/line_usage_2025_<setup>.csv, figures/grid_line_usage_2025_<setup>.pdf (map: width =
+Routes (2026-10-28, Lukas: "the same line appears several times"): OpenStreetMap cuts a route into pieces wherever
+towers meet or branch, and parallel circuits are separate lines. For the table, lines meeting at a junction (no
+substation: unnamed, a number or a line name; any number of lines) form one route, named after the real substations
+it ends at (else its regions); its energy and rating are those of its busiest section (parallel circuits summed). The CSV keeps one row per real line
+with its route.
+
+Outputs: data/processed/grid/line_usage_2025_<setup>.csv, data/processed/grid/line_routes_2025_<setup>.csv, figures/grid_line_usage_2025_<setup>.pdf (map: width =
 energy, colour = mean loading; histogram of the mean loading per voltage level; the 12 lines carrying the most energy)
 
 Run:  .venv/bin/python scripts/grid/plot_line_usage.py [--setup z3_entsoe]   (~5 s, after the n-1 run of that setup)
 """
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -29,13 +36,64 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from border_capacities import CRS  # noqa: E402
 from check_bottlenecks import FIG, INK, MUTED  # noqa: E402
 from city_zones import REGIONS, STATES  # noqa: E402
+from check_bottlenecks import buses  # noqa: E402
+from full_grid_flows import grid  # noqa: E402
 from network import GRID  # noqa: E402
+from plant_connections import model_substations  # noqa: E402
 from plot_year_overview import GRIDLINE, LAND, SETUP_TITLE, style, tail  # noqa: E402
 
 BLUES = ["#86b6ef", "#5598e7", "#2a78d6", "#1c5cab", "#104281"]  # sequential blue, validated ordinal steps 250-650
 LOAD_BINS = [0.1, 0.2, 0.3, 0.4, 0.5]  # mean loading
 LOAD_LABELS = ["< 20 %", "20–30 %", "30–40 %", "40–50 %", "≥ 50 %"]
 V380, V220 = "#1c5cab", "#eb6834"
+
+
+def junction(name) -> bool:
+    """A point where line pieces meet, not a substation: no name, a number, or the name of a line."""
+    return not isinstance(name, str) or bool(re.match(r"^\d+\b", name)) or bool(re.search(r" - |–|Leitung", name))
+
+
+def routes(u: pd.DataFrame, lines: pd.DataFrame) -> pd.DataFrame:
+    """Route per monitored line: lines meeting at a junction (not a substation, any number of lines) form one route;
+    a route is named after the real substations it ends at (or its regions)."""
+    _, _, merged = grid(buses())
+    names = model_substations().assign(bus=lambda d: d["bus_id"].map(lambda x: merged.get(x, x)))\
+        .groupby("bus")["osm_name"].first()
+    parent = {i: i for i in lines.index}
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    at = {}
+    for i, (a, b) in lines[["bus0", "bus1"]].iterrows():
+        for x in (a, b):
+            at.setdefault(x, []).append(i)
+    for bus, idx in at.items():
+        if junction(names.get(bus)):
+            for j in idx[1:]:
+                parent[find(j)] = find(idx[0])
+    comp = pd.Series({i: find(i) for i in lines.index})
+
+    def label(bus, region):
+        n = names.get(bus)
+        if not isinstance(n, str) or junction(n):
+            return region
+        n = re.sub(r"\b(Umspannwerk|UW|Schaltanlage|Umspannanlage|Phasenschieberanlage|Station)\s+", "", n)
+        return re.sub(r"\s*\b\d{3}\s?kV\b\s*", " ", n).strip()
+    route = {}
+    for c, idx in comp.groupby(comp).groups.items():
+        real = sorted({x for i in idx for x in lines.loc[i, ["bus0", "bus1"]] if not junction(names.get(x))})
+        if real:
+            labels = sorted({label(x, "") for x in real})
+        else:
+            labels = sorted(set(u.loc[idx, "region0"]) | set(u.loc[idx, "region1"]))
+        route[c] = " – ".join(labels)
+    r = u.assign(component=comp.values)
+    r["route"] = r["component"].map(route)
+    r["section"] = [tuple(sorted((a, b))) for a, b in zip(lines["bus0"], lines["bus1"])]
+    return r
 
 
 def main() -> None:
@@ -61,8 +119,20 @@ def main() -> None:
     u["h_above_70"] = (np.abs(after) > 0.70).sum(axis=0)
     u["h_above_100"] = (np.abs(after) > 1.01).sum(axis=0)
     u["h_bottleneck_before_redispatch"] = (before > 1.00).sum(axis=0)
-    u = u.drop(columns=["bus0", "bus1"]).round(4)
-    u.to_csv(GRID / f"line_usage_2025_{setup}.csv", index=False)
+    u = routes(u.drop(columns=["bus0", "bus1"]), lines.set_index(u.index)[["bus0", "bus1"]])
+    # a route's energy and rating at its busiest section (parallel circuits of one section summed)
+    sec = u.groupby(["component", "section"]).agg(route=("route", "first"), voltage=("voltage", "max"),
+                                                    energy_TWh=("energy_TWh", "sum"), rating_MVA=("s_nom", "sum"),
+                                                    parallel=("line_id", "size"),
+                                                    h_bottleneck=("h_bottleneck_before_redispatch", "max"))
+    best = sec.reset_index().sort_values("energy_TWh").groupby("component").tail(1).set_index("component")
+    best["pieces"] = u.groupby("component").size()
+    best["h_bottleneck"] = u.groupby("component")["h_bottleneck_before_redispatch"].max()
+    rt = best.drop(columns="section").copy()
+    rt["mean_loading"] = rt["energy_TWh"] * 1e6 / (rt["rating_MVA"] * len(after))
+    rt = rt.sort_values("energy_TWh", ascending=False).reset_index(drop=True)
+    rt.round(4).to_csv(GRID / f"line_routes_2025_{setup}.csv", index=False)
+    u.drop(columns=["component", "section"]).round(4).to_csv(GRID / f"line_usage_2025_{setup}.csv", index=False)
 
     buses = pd.read_csv(GRID / "buses_nodes.csv").set_index("bus_id")
     geom = [LineString([(buses.at[a, "x"], buses.at[a, "y"]), (buses.at[b, "x"], buses.at[b, "y"])])
@@ -109,12 +179,13 @@ def main() -> None:
 
     ax = fig.add_subplot(gs[1, 1])  # table of the top lines
     ax.set_axis_off()
-    top = u.sort_values("energy_TWh", ascending=False).head(12)
-    rows = [[(a if a == b else f"{a} – {b}")[:44], f"{v}", f"{s:,.0f}", f"{e:.1f}", f"{m:.0%}", f"{h:,}"]
-            for a, b, v, s, e, m, h in zip(top["region0"], top["region1"], top["voltage"], top["s_nom"],
-                                            top["energy_TWh"], top["mean_loading"], top["h_bottleneck_before_redispatch"])]
-    t = ax.table(cellText=rows, colLabels=["line (regions)", "kV", "MVA", "TWh", "mean", "h > 100 %*"],
-                 loc="upper left", cellLoc="left", colLoc="left", colWidths=[0.5, 0.07, 0.1, 0.08, 0.09, 0.16])
+    top = rt.head(12)
+    rows = [[n if len(n) <= 34 else n[:33] + "…", f"{v}", f"{k}", f"{s:,.0f}", f"{e:.1f}", f"{m:.0%}", f"{h:,}"]
+            for n, v, k, s, e, m, h in zip(top["route"], top["voltage"], top["parallel"], top["rating_MVA"],
+                                           top["energy_TWh"], top["mean_loading"], top["h_bottleneck"])]
+    t = ax.table(cellText=rows, colLabels=["route (end substations)", "kV", "lines", "MVA", "TWh", "mean",
+                                           "h > 100 %*"], loc="upper left", cellLoc="left", colLoc="left",
+                 colWidths=[0.5, 0.06, 0.07, 0.1, 0.07, 0.08, 0.14])
     t.auto_set_font_size(False)
     t.set_fontsize(8.3)
     t.scale(1, 1.35)
@@ -122,7 +193,8 @@ def main() -> None:
         cell.set_edgecolor(GRIDLINE)
         if r == 0:
             cell.set_text_props(color=MUTED)
-    style(ax, "c) The 12 lines carrying the most electricity", "* hours above 100 % before redispatch (n-0 or n-1)")
+    style(ax, "c) The 12 routes carrying the most electricity", "pieces of one route and parallel lines combined; "
+          "* hours above 100 % before redispatch")
 
     v = u.groupby("voltage").agg(lines=("line_id", "size"), rating_GW=("s_nom", lambda s: s.sum() / 1e3),
                                  mean_loading=("mean_loading", "mean"))
@@ -135,8 +207,8 @@ def main() -> None:
     fig.savefig(FIG / f"grid_line_usage_2025_{setup}.pdf", bbox_inches="tight")
     print(v.round(3).to_string())
     print(f"lines below 20 %: {(u['mean_loading'] < 0.2).sum()}, ≥ 50 %: {(u['mean_loading'] >= 0.5).sum()}")
-    print(top[["region0", "region1", "voltage", "s_nom", "energy_TWh", "mean_loading", "h_bottleneck_before_redispatch"]]
-          .round(2).to_string(index=False))
+    print(f"{len(u)} lines in {len(rt)} routes")
+    print(top.round(2).to_string(index=False))
 
 
 if __name__ == "__main__":
