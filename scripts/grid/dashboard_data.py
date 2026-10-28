@@ -16,6 +16,8 @@ Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
                                model input: SMARD load per TSO area, shared over the clusters by municipality
                                weights), plant moves ≥ MIN_MW ([item, MW], + = up, − = down / curtailed)
 - borders_<MM>.json            measured cross-border flows per country (+ = import), the same in every setup
+- actual_<MM>.json             real day-ahead price DE-LU per hour [€/MWh] (data/raw/wholesale_DE-LU.csv, SMARD /
+                               Energy-Charts; 15-min products since Oct 2025 averaged to hours), the same in every setup
 
 Run:  .venv/bin/python scripts/grid/dashboard_data.py   (~1 min, after the n-1 runs of all setups)
 """
@@ -156,10 +158,12 @@ def main() -> None:
 
     load = read_inputs("clusters")[0]["load"][clusters["cluster"]].values  # hours × nodes [MW]
     assert load.shape == (8760, len(clusters))
+    actual = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv")["price_actual"].values  # = day_ahead_2025()
     borders = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv")
     for m in range(1, 13):
         hs = np.where(month == m)[0]
         b = borders.iloc[hs]
+        (OUT / f"actual_{m:02d}.json").write_text(json.dumps(np.round(actual[hs], 2).tolist()))
         (OUT / f"borders_{m:02d}.json").write_text(json.dumps(
             {c: b[c].round(0).astype(int).tolist() for c in COUNTRIES}, separators=(",", ":")))
 

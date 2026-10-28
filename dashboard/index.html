@@ -209,12 +209,13 @@ function setView(v) { S.view = v; d3.select("#vBefore").attr("aria-pressed", v =
 
 async function load(setup, h) {
   const m = d3.bisectRight(monthStart, h) - 1, hm = h - monthStart[m], n = M.lines.length;
-  const [bin, hours, borders] = await Promise.all([get(`data/lines_${setup}_${mm(m)}.bin`, true),
-    get(`data/hour_${setup}_${mm(m)}.json`), get(`data/borders_${mm(m)}.json`)]);
+  const [bin, hours, borders, actual] = await Promise.all([get(`data/lines_${setup}_${mm(m)}.bin`, true),
+    get(`data/hour_${setup}_${mm(m)}.json`), get(`data/borders_${mm(m)}.json`), get(`data/actual_${mm(m)}.json`)]);
   const u = new Uint8Array(bin, hm * 2 * n, 2 * n);
   return { b: u.subarray(0, n), a: u.subarray(n, 2 * n), rec: hours[hm],
     border: Object.fromEntries(Object.entries(borders).map(([k, v]) => [k, v[hm]])),
-    day: hours.slice(hm - S.hour, hm - S.hour + 24), m, hm };
+    day: hours.slice(hm - S.hour, hm - S.hour + 24), actual: actual[hm],
+    actualDay: actual.slice(hm - S.hour, hm - S.hour + 24), m, hm };
 }
 
 let seq = 0;
@@ -332,6 +333,10 @@ function side(L, moves, setup, nodal) {
     </div>
     <table style="margin-top:8px"><tr><td>Load in Germany (model input)</td><td class="n">${fmt1(d3.sum(L.rec.l) / 1e3)} GW</td></tr></table>
     <h2>Prices${L.rec.n ? " and net exports" : ""}</h2><table>${priceRows}</table>
+    <table style="margin-top:6px"><tr><td><b>Real day-ahead price DE-LU</b><div style="color:var(--text-muted);font-size:11px">EPEX, via SMARD; one zone in reality</div></td>
+      <td class="n"><b>${fmt1(L.actual)} €/MWh</b></td></tr>
+      ${S.setup === "z1" ? `<tr><td>Model minus real</td><td class="n">${L.rec.p[0] - L.actual >= 0 ? "+" : "−"}${fmt1(Math.abs(L.rec.p[0] - L.actual))} €/MWh</td></tr>
+      <tr><td>Day mean: model / real</td><td class="n">${fmt1(d3.mean(L.day, r => r.p[0]))} / ${fmt1(d3.mean(L.actualDay))} €/MWh</td></tr>` : ""}</table>
     <h2>Largest plants up</h2><table>${top(moves.filter(d => d.mw > 0), 6) || "<tr><td>none</td></tr>"}</table>
     <h2>Largest plants down / curtailed</h2><table>${top(moves.filter(d => d.mw < 0), 6) || "<tr><td>none</td></tr>"}</table>
     <h2>This day</h2>
