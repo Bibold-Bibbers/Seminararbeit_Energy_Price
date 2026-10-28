@@ -66,6 +66,10 @@ Outputs (suffix _every<k> for a sample of every k-th day, _days<list> for test d
                                                              balance, load-weighted over the cluster) and the same
                                                              without the shadow prices of slack line-hours; for the
                                                              one-zone run this is the nodal market (dashboard)
+- data/processed/grid/n1_line_loading_2025{sfx}.npz       (git-ignored) per hour and monitored line, for the dashboard:
+                                                             loading in % of the rating before (market) and after the
+                                                             redispatch, n-0 (signed = flow direction bus0 -> bus1) and
+                                                             after the worst outage (n-1)
 - data/processed/grid/n1_redispatch_plants_2025{sfx}.npz    (git-ignored) per hour and plant, for the dashboard
                                                              (2026-10-28): up / down per market piece, call-off per
                                                              reserve piece, curtailment per substation × technology
@@ -613,6 +617,11 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
                        c["m"])
     a_load, _ = screen(f_after[:, mon].astype(np.float32), f_after[:, c["outages"]].astype(np.float32), ones, c["m"])
     m_load, a_load = m_load / rating, a_load / rating  # loading after the worst outage
+    pct = lambda a, t: np.clip(np.round(a * 100), -32000, 32000).astype(t)  # noqa: E731
+    np.savez_compressed(GRID / f"n1_line_loading_2025{sfx}.npz", line=mon.astype(np.int32),
+                        line_id=np.asarray(br["line_id"].values[mon], dtype=str), hour=hours.astype(np.int32),
+                        market_n0=pct(f_market[:, mon] / rating, np.int16), after_n0=pct(f_after[:, mon] / rating, np.int16),
+                        market_n1=pct(m_load, np.int16), after_n1=pct(a_load, np.int16))
     a_n0 = np.abs(f_after[:, mon]) / rating
     d = pd.DataFrame({"hour": cons[:, 0], "line": cons[:, 1], "outage": cons[:, 2], "dual": np.abs(dual),
                       "slack": slack})

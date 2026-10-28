@@ -33,3 +33,4 @@ slurm/logs/
 # JAO static grid model: the download zip (the extracted Excel and handbook are tracked)
 data/raw/grid/jao_sgm_8th/*.zip
 data/processed/grid/n1_redispatch_plants_*.npz
+data/processed/grid/n1_line_loading_*.npz
