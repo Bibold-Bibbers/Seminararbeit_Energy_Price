@@ -21,6 +21,8 @@ zones power can take several paths, so the market here works with the EU flow-ba
   Constraint: −RAM⁻ ≤ zonal PTDF × net positions ≤ RAM⁺.
 - Zone price = dual of the zone balance. Blocks with the same type and cost in a zone share their output pro rata to
   free capacity (as market_run.share_equal_cost), since the LP splits ties arbitrarily.
+Diagnosis options (2026-10-28): gsk="all" adds the mean wind/solar feed-in to the GSK; cnec="border" keeps only
+CNECs on lines that cross a zone border.
 With one zone all net positions are 0, so the dispatch equals the one-zone market (checked in the test).
 """
 
@@ -57,7 +59,7 @@ def cnecs(branches: pd.DataFrame) -> np.ndarray:
 class ZonalMarket:
     """Inputs per hour from the PyPSA network of the one-zone market (cluster level) and the full-grid context."""
 
-    def __init__(self, n, config: str, g: dict):
+    def __init__(self, n, config: str, g: dict, gsk: str = "conv", cnec: str = "all"):
         gen = n.generators
         self.conv = list(g["dispatch"].columns)
         p_nom = gen.loc[self.conv, "p_nom"]
@@ -98,6 +100,8 @@ class ZonalMarket:
         bus_zone = np.array([zi[zone_of[c]] for c in g["cluster_of"]])
         cap = np.zeros(len(bus_zone))
         np.add.at(cap, g["pj"], g["ps"] * g["block_p_nom"][g["pb"]])
+        if gsk == "all":  # diagnosis: exports also come from wind and solar (mean feed-in per substation)
+            cap = cap + g["re_bus"]
         gsk = np.zeros((len(bus_zone), self.nZ))
         gsk[np.arange(len(bus_zone)), bus_zone] = cap
         gsk /= gsk.sum(axis=0, keepdims=True)
@@ -111,6 +115,8 @@ class ZonalMarket:
         zptdf = np.array(rows) @ gsk  # CNEC × zone
         spread = zptdf.max(axis=1) - zptdf.min(axis=1)
         keep = spread >= CNE_THRESHOLD
+        if cnec == "border":  # diagnosis: only lines whose ends lie in different zones
+            keep &= bus_zone[g["b0"][pairs[:, 0]]] != bus_zone[g["b1"][pairs[:, 0]]]
         self.pairs, self.zptdf, lodf = pairs[keep], zptdf[keep], np.array(lodf)[keep]
         l, o = self.pairs[:, 0], self.pairs[:, 1]
         f0 = g["f0"]  # one-zone market flows on the full grid, hours × branches
@@ -164,6 +170,10 @@ class ZonalMarket:
         hs.setOptionValue("output_flag", False)
         hs.passModel(lp)
         hs.run()
+        if hs.getModelStatus() != highspy.HighsModelStatus.kOptimal:
+            hs.clearSolver()
+            hs.setOptionValue("solver", "ipm")
+            hs.run()
         assert hs.getModelStatus() == highspy.HighsModelStatus.kOptimal, f"zonal market day {day}"
         sol = hs.getSolution()
         x = np.array(sol.col_value).reshape(len(hours), nc)

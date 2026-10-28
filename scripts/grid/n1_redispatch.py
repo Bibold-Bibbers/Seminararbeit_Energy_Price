@@ -189,7 +189,8 @@ def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.
 
 
 def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
-                  dlr: str | None = None, zones: str | None = None, days: list | None = None) -> dict:
+                  dlr: str | None = None, zones: str | None = None, days: list | None = None, gsk: str = "conv",
+                  cnec: str = "all", countertrade: bool = False) -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     n = build_network(level="clusters")
@@ -253,7 +254,9 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         t1 = time.time()
         zm = ZonalMarket(n, zones, dict(dispatch=dispatch, h=h, mon=mon, outages=outages, m=m, branches=branches,
                                         cluster_of=cluster_of, pb=pb, pj=pj, ps=ps, f0=f0, p0=p0, rating_t=rating_t,
-                                        block_p_nom=market_blocks["p_nom_MW"].values))
+                                        block_p_nom=market_blocks["p_nom_MW"].values, b0=branches["bus0"].map(bi).values,
+                                        b1=branches["bus1"].map(bi).values, re_bus=curt.mean(axis=0).sum(axis=1)),
+                         gsk=gsk, cnec=cnec)
         zparts = [zm.solve_day(d) for d in days]
         disp_z = dispatch.copy()
         curt_mkt = np.zeros((len(times), len(clusters), len(CURTAILABLE)))
@@ -274,7 +277,11 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         gap = p0.sum(axis=1)
         f0 = p0 @ h.T - np.outer(gap, h[:, 0])
         zi = {z: i for i, z in enumerate(zm.zones)}
-        zonal = dict(zones=zm.zones, parts=zparts, curt_mkt=curt_mkt, n_cnec=len(zm.pairs),
+        price_z = np.zeros((len(times), len(zm.zones)))
+        for zp in zparts:
+            price_z[zp["hours"]] = zp["price"]
+        zonal = dict(zones=zm.zones, parts=zparts, curt_mkt=curt_mkt, n_cnec=len(zm.pairs), price=price_z,
+                     countertrade=countertrade,
                      bus_zone=np.array([zi[cluster_zones(zones)[c]] for c in cluster_of]))
     print(f"{len(conv)} market blocks in {len(pb)} pieces, {len(reserve)} reserve blocks in {len(rb)} pieces, "
           f"{len(bus_list)} substations, {len(branches)} branches, {len(mon)} monitored lines, {len(outages)} "
@@ -334,7 +341,7 @@ class DayLP:
         add(nJ + L, o["theta"] + c["b0"], -bl)
         add(nJ + L, o["theta"] + c["b1"], bl)
         nZ = 0
-        if c.get("zonal"):  # zonal net positions stay firm: each zone's redispatch balances within the zone
+        if c.get("zonal") and not c["zonal"]["countertrade"]:  # firm net positions: each zone balances on its own
             bz = c["zonal"]["bus_zone"]
             nZ = len(c["zonal"]["zones"])
             add(nJ + nL + bz[c["pj"]], o["up"] + P, 1.0)
@@ -365,6 +372,15 @@ class DayLP:
             cc[o["res"]:o["res"] + nR] = c["r_cost"][t, c["rb"]] + RESERVE_MARKUP
             cc[o["curt"]:o["shed"]] = curtail_cost + EPS
             cc[o["shed"]:o["theta"]] = SHED_COST
+            if c.get("zonal") and c["zonal"]["countertrade"]:
+                # shifts between zones allowed, valued at the zonal prices (countertrading): a MW more in zone z
+                # earns −price_z, so buying back the zonal price difference no longer pays
+                pz = c["zonal"]["price"][t][c["zonal"]["bus_zone"]]  # per substation
+                cc[o["up"]:o["up"] + nP] -= pz[c["pj"]]
+                cc[o["down"]:o["down"] + nP] += pz[c["pj"]]
+                cc[o["res"]:o["res"] + nR] -= pz[c["rj"]]
+                cc[o["curt"]:o["shed"]] += np.repeat(pz, nK)
+                cc[o["shed"]:o["theta"]] -= pz
             lo.append(col_lo), hi.append(col_hi), cost.append(cc)
 
         lp = highspy.HighsLp()
@@ -417,6 +433,14 @@ class DayLP:
     def solve(self) -> np.ndarray:
         self.h.run()
         status = self.h.getModelStatus()
+        if status != highspy.HighsModelStatus.kOptimal:  # numerical trouble of the warm start: solve again from scratch
+            print(f"  day starting {CTX['times'][self.hours[0]]}: {status}, solving again with the interior point "
+                  "method", flush=True)
+            self.h.clearSolver()
+            self.h.setOptionValue("solver", "ipm")
+            self.h.run()
+            self.h.setOptionValue("solver", "choose")
+            status = self.h.getModelStatus()
         assert status == highspy.HighsModelStatus.kOptimal, f"day starting {CTX['times'][self.hours[0]]}: {status}"
         return np.array(self.h.getSolution().col_value)
 
@@ -685,6 +709,12 @@ def main() -> None:
     parser.add_argument("--dlr-jao-only", action="store_true", help="dynamic line rating from JAO values only")
     parser.add_argument("--zones", default=None, help="zone configuration of zone_configs.csv, e.g. z2, z4_entsoe "
                         "(zonal flow-based market before the redispatch, zonal_fb.py)")
+    parser.add_argument("--gsk", default="conv", choices=["conv", "all"], help="GSK: conventional capacity, or "
+                        "conventional capacity + mean wind/solar feed-in (diagnosis 2026-10-28)")
+    parser.add_argument("--cnec", default="all", choices=["all", "border"], help="CNECs: all enforced pairs with ≥ 5 %% "
+                        "sensitivity, or only lines crossing a zone border")
+    parser.add_argument("--countertrade", action="store_true", help="redispatch may shift power between zones, "
+                        "valued at the zonal prices, instead of firm net positions")
     args = parser.parse_args()
     t0 = time.time()
     voltages = tuple(int(v) for v in args.n1_voltages.split(",")) if args.n1_voltages else None
@@ -701,7 +731,11 @@ def main() -> None:
     sfx += "" if not voltages else "_n1v" + "-".join(str(v) for v in voltages)
     sfx += {"jao": "_dlrjao", "tso": "_dlr", None: ""}[dlr]
     sfx += f"_{args.zones}" if args.zones else ""
-    ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days)
+    sfx += "_gskall" if args.gsk == "all" else ""
+    sfx += "_cnecborder" if args.cnec == "border" else ""
+    sfx += "_countertrade" if args.countertrade else ""
+    ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
+                        args.countertrade)
     assert len(ctx["times"]) // HOURS == n_days
     jobs = [(d, args.curtail_cost) for d in days]
     if args.workers > 1:
