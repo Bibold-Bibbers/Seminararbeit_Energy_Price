@@ -116,8 +116,15 @@ def bus_nodes(level: str = "nodes") -> pd.Series:
     return pd.read_csv(GRID / "clusters.csv").set_index("cluster")["node"]
 
 
-def read_inputs(level: str = "nodes") -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Hourly series per bus (columns series, bus), plants with their bus in column node, and the lines."""
+CURTAILMENT_NTP = GRID / "re_curtailment_ntp_hourly_2025.csv"  # re_curtailment_ntp.py
+
+
+def read_inputs(level: str = "nodes", add_back: bool = True) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Hourly series per bus (columns series, bus), plants with their bus in column node, and the lines.
+
+    With level "clusters" and add_back (default since 2026-10-28, decided by Lukas), the real renewable curtailment of
+    the TSOs (Netztransparenz, re_curtailment_ntp.py) is added back onto the SMARD wind and solar feed-in, which is
+    after curtailment: the market then sees the feed-in before redispatch."""
     series = node_series()
     if level == "nodes":
         plants = pd.read_csv(GRID / "plants_nodes_2025.csv", dtype={"plz": str})
@@ -131,6 +138,12 @@ def read_inputs(level: str = "nodes") -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
     clusters = pd.DataFrame(values, index=series.index,
                             columns=pd.MultiIndex.from_arrays([shares["series"], shares["cluster"]],
                                                               names=["series", "node"]))
+    if add_back and CURTAILMENT_NTP.exists():
+        c = pd.read_csv(CURTAILMENT_NTP, parse_dates=["time_utc"]).pivot_table(
+            index="time_utc", columns=["tech", "cluster"], values="MW", aggfunc="sum")
+        c = c.reindex(clusters.index, fill_value=0.0).fillna(0.0)
+        c.columns = c.columns.set_names(["series", "node"])
+        clusters = clusters.add(c, fill_value=0.0)
     plants = pd.read_csv(GRID / "plants_clusters_2025.csv", dtype={"plz": str})
     plants = plants.assign(tso_node=plants["node"], node=plants["cluster"])
     borders = pd.read_csv(GRID / "border_capacities_clusters.csv")
@@ -182,8 +195,9 @@ def node_imports(series: pd.DataFrame, level: str = "nodes") -> pd.DataFrame:
         load = series["load"].sum()
         within = load / load.groupby(node_of[load.index].values).transform("sum")
         imports = measured + residual[node_of[buses].values].values * within[buses].values
-    generation = series.drop(columns="load", level="series").T.groupby(level="node").sum().T
-    total = series["load"].sum(axis=1) - generation.sum(axis=1)
+    raw = node_series()  # SMARD as published: the measured flows balance it (the added-back curtailment is not imported)
+    generation = raw.drop(columns="load", level="series").T.groupby(level="node").sum().T
+    total = raw["load"].sum(axis=1) - generation.sum(axis=1)
     assert np.allclose(imports.sum(axis=1).loc[total.index], total, atol=1), "border flows do not add up"
     return imports.loc[series.index]
 

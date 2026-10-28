@@ -1,0 +1,170 @@
+BETROFFENE_ANLAGE,ANWEISENDER_UENB,method,bus,bus_name,clusters,offshore,GWh
+UW Büttel,TenneT DE,offshore landing,way/1280364402-380,,TenneT_North_3,True,865.2
+OWP UW Büttel,TenneT DE,offshore landing,way/1280364402-380,,TenneT_North_3,True,745.79
+OWP UW Dörpen-West,TenneT DE,offshore landing,way/1280843651-380,,TenneT_North_4,True,575.74
+UW Dörpen-West,TenneT DE,offshore landing,way/1280843651-380,,TenneT_North_4,True,384.82
+AVA Cluster Voslapp,TenneT DE,substation name,way/26455019-220,Voslapp,TenneT_North_4,False,231.18
+OWP UW Diele,TenneT DE,offshore landing,way/1280840212-380,,TenneT_North_4,True,173.06
+SHN Cluster Heide West T411 T412,TenneT DE,substation name,way/603661085-380,Umspannwerk Heide-West,TenneT_North_1,False,128.0
+OWP UW Emden-Ost,TenneT DE,offshore landing,way/1280178911-380,,TenneT_North_4,True,124.68
+BAG NWAK-Cluster 17 Altheim,TenneT DE,substation name,virtual_way/91084404:0-220,Pirach - St. Peter;Pirach - Pleinting;Altheim - St. Peter;Altheim - Simbach,TenneT_South_4,False,111.68
+50H PV Witznitz,50Hertz,manual,way/442199284-380,Umspannwerk Pulgar,50Hertz_6,False,107.38
+BAG NWAK-Cluster 15 Pleinting,TenneT DE,substation name,virtual_way/73306291:1-220,Pirach - Pleinting;St. Peter - Pleinting,TenneT_South_4,False,102.51
+UW Emden-Ost,TenneT DE,offshore landing,way/1280178911-380,,TenneT_North_4,True,98.25
+50H_EDIS_CR_PAS,50Hertz,manual,way/943444232-220,Umspannwerk Pasewalk,50Hertz_3,False,93.14
+50H OWP Baltic Eagle,50Hertz,manual,way/460134233-220,Umspannwerk Lubmin,50Hertz_1,True,81.35
+50H UW Bertikow,50Hertz,substation name,way/30039908-380,Umspannwerk Bertikow,50Hertz_3,False,81.02
+50H OWP Wikinger,50Hertz,manual,way/460134233-220,Umspannwerk Lubmin,50Hertz_1,True,80.11
+SHN Cluster Süderdonn T411,TenneT DE,substation name,way/289836713-380,Umspannwerk Süderdonn,TenneT_North_3,False,79.74
+UW Diele,TenneT DE,offshore landing,way/1280840212-380,,TenneT_North_4,True,79.17
+50H OWP Arkona,50Hertz,manual,way/460134233-220,Umspannwerk Lubmin,50Hertz_1,True,76.62
+SHN Cluster Handewitt T414 T415,TenneT DE,substation name,way/449010725-380,Umspannwerk Handewitt,TenneT_North_2,False,71.7
+AVA Cluster Sottrum T411 T413,TenneT DE,substation name,virtual_way/1359558141:1-380,Sottrum–Landesbergen,TenneT_North_8,False,63.98
+SHN Cluster Husum Nord,TenneT DE,substation name,way/1071504343-380,UW Husum Nord,TenneT_North_1,False,63.43
+SHN Cluster Süderdonn T412 T413,TenneT DE,substation name,way/289836713-380,Umspannwerk Süderdonn,TenneT_North_3,False,57.96
+AVA Cluster Ohlensehlen,TenneT DE,substation name,way/953015049-380,Ohlensehlen,TenneT_North_8,False,57.19
+50H OWP Arcadis Ost 1,50Hertz,manual,way/460134233-220,Umspannwerk Lubmin,50Hertz_1,True,54.5
+AVA Cluster Lehrte,TenneT DE,substation name,way/33042984-220,Umspannwerk und Betriebszentrum Lehrte,TenneT_North_7,False,52.65
+BAG NWAK-Cluster 03 Bergrheinfeld-Schweinfurt,TenneT DE,place name,virtual_relation/3866868:1-220,,TenneT_South_3,False,52.06
+SHN Cluster Kiel Süd,TenneT DE,substation name,way/27124619-220,Kiel-Süd,TenneT_North_2,False,48.31
+SHN Cluster Heide West T413,TenneT DE,substation name,way/603661085-380,Umspannwerk Heide-West,TenneT_North_1,False,47.53
+EE Niedersachsen,TenneT DE,manual (state),,,7 clusters,False,45.9
+SHN Cluster Klixbüll,TenneT DE,substation name,virtual_way/1151967274:0-380,"380-kV-Leitung Klixbüll - Bundesgrenze DK, LH-13-322",TenneT_North_1,False,45.66
+BAG NWAK-Cluster 16 Regensburg-Sittling,TenneT DE,substation name,way/24759324-220,Umspannwerk Sittling,TenneT_South_4,False,45.39
+50H UW Schönewalde,50Hertz,substation name,way/28729619-380,UW Schönewalde,50Hertz_4,False,44.93
+AVA Cluster Alfstedt,TenneT DE,place name,way/1072574879-380,,TenneT_North_3,False,41.08
+EE Bayern,TenneT DE,manual (state),,,7 clusters,False,34.54
+AVA Cluster Helmstedt,TenneT DE,substation name,virtual_relation/3883857:0-380,Hochspannungsleitung 3845 Buschhaus - Helmstedt,TenneT_North_7,False,34.09
+AVA Cluster Stadorf,TenneT DE,substation name,way/28343121-380,Stadorf,TenneT_North_5,False,30.27
+AVA Cluster Elsen,TenneT DE,substation name,virtual_relation/3937928:0-220,Elsen - Paderbord/Süd,TenneT_North_8,False,28.98
+50H UW Putlitz,50Hertz,substation name,virtual_relation/145510:b:1-380,Hochspannungsleitung 514 Güstrow - Putlitz Süd,50Hertz_2,False,28.78
+AVA Cluster Twistetal,TenneT DE,substation name,way/1463052734-380,Umspannwerk Twistetal,TenneT_South_1,False,28.35
+BAG NWAK-Cluster 12 Pirach-Simbach,TenneT DE,substation name,virtual_way/73306291:1-220,Pirach - Pleinting;St. Peter - Pleinting,TenneT_South_4,False,27.94
+BAG NWAK-Cluster 02 Oberhaid-Redwitz,TenneT DE,substation name,virtual_relation/3732388:b:1-380,Hochspannungsleitung 469 Mechlenreuth - Redwitz,TenneT_South_3,False,25.52
+BAG NWAK-Cluster 14 Schwandorf,TenneT DE,substation name,virtual_way/1244951664:1-380,Etzenricht - Schwandorf,TenneT_South_3,False,23.1
+50H_MNS_CR_LAU_Nord,50Hertz,manual,virtual_relation/11518117:1-380,Hochspannungsleitung 432 Schkopau - Lauchstädt,50Hertz_4,False,20.15
+OWP Nordergründe,TenneT DE,manual,way/29420322-220,Inhausen,TenneT_North_4,True,18.43
+BAG NWAK-Cluster 05 Kriegenbrunn-Ludersheim,TenneT DE,substation name,way/133349218-220,Umspannwerk Ludersheim,TenneT_South_3,False,15.35
+AVA Cluster SC Dipperz Großkrotzenburg,TenneT DE,substation name,way/148446247-380,Dipperz,TenneT_South_1,False,15.1
+AVA Cluster Wechold,TenneT DE,substation name,way/28812249-220,Wechold,TenneT_North_6,False,15.08
+SHN Cluster Krümmel,TenneT DE,substation name,way/1089911133-380,Schaltwerk Krümmel (50 Hertz),TenneT_North_5,False,14.86
+SHN Cluster Kummerfeld,TenneT DE,substation name,way/25306938-380,Kummerfeld,TenneT_North_3,False,11.97
+BAG NWAK-Cluster 13 Etzenricht,TenneT DE,substation name,virtual_way/1244951664:1-380,Etzenricht - Schwandorf,TenneT_South_3,False,11.92
+50H_AVA_CR_WOL,50Hertz,manual,virtual_way/259468196:0-220,Ltg 332 Wolmirstedt - Parchim Süd,50Hertz_4,False,11.56
+SHN Cluster Handewitt T412 T413,TenneT DE,substation name,way/449010725-380,Umspannwerk Handewitt,TenneT_North_2,False,10.17
+WP Jardelund,TenneT DE,substation name,way/301158539-380,Jardelund,TenneT_North_2,False,9.69
+BAG NWAK-Cluster 04 Aschaffenburg,TenneT DE,substation name,virtual_way/93258454:0-220,Raitersaich - Trennfeld;Trennfeld - Aschaffenburg,TenneT_South_2,False,9.35
+50H_AVA_CR_STW,50Hertz,manual,virtual_way/30419117:1-380,Ltg 516 Perleberg - Stendal West,50Hertz_2,False,9.21
+AVA Cluster Emden Borssum,TenneT DE,place name,way/672738029-220,,TenneT_North_4,False,8.86
+SHN Cluster Hamburg Nord,TenneT DE,substation name,way/28008024-220,Hamburg/Nord,TenneT_North_3,False,8.47
+50H UW Wustermark,50Hertz,substation name,way/27149550-220,Umspannwerk Wustermark,50Hertz_3,False,8.42
+50H UW Wessin,50Hertz,substation name,way/234171369-380,Umspannwerk Wessin,50Hertz_2,False,8.42
+WP Schafflund,TenneT DE,place name,way/301158539-380,Jardelund,TenneT_North_2,False,8.13
+SHN Cluster Lübeck,TenneT DE,substation name,way/1191459479-220,Umspannwerk Lübeck West,TenneT_North_3,False,8.0
+SHN Cluster Handewitt T411,TenneT DE,substation name,way/449010725-380,Umspannwerk Handewitt,TenneT_North_2,False,7.73
+50H_MNS_CR_KLM,50Hertz,TSO area,,,7 clusters,False,7.23
+SHN Cluster Schuby West,TenneT DE,substation name,way/907539360-380,Schuby/West,TenneT_North_2,False,6.35
+50H OWP Baltic 1+2,50Hertz,manual,way/1464801125-220,Bentwisch,50Hertz_2,True,6.23
+AVA Cluster Dollern,TenneT DE,substation name,way/24502420-380,Umspannwerk Dollern,TenneT_North_3,False,6.16
+WP Wilstermarsch,TenneT DE,TSO area,,,13 clusters,False,5.56
+SHN Cluster Audorf Süd,TenneT DE,substation name,way/35176751-220,Audorf Süd,TenneT_North_2,False,4.88
+50H_MNS_CR_MA_Nord,50Hertz,TSO area,,,7 clusters,False,4.84
+50H UW Altentreptow,50Hertz,substation name,way/515358077-380,Umspannwerk Altentreptow Nord,50Hertz_1,False,4.82
+AVA Cluster Lüneburg T413,TenneT DE,substation name,way/28327356-380,Umspannwerk Lüneburg,TenneT_North_5,False,4.76
+BAG NWAK-Cluster 01 Mechlenreuth,TenneT DE,substation name,virtual_relation/3732388:b:1-380,Hochspannungsleitung 469 Mechlenreuth - Redwitz,TenneT_South_3,False,4.61
+AMP_WESTNETZ_NIKE_CR_WIND,Amprion,TSO area,,,11 clusters,False,4.43
+50H_EDIS_CR_NHG_Nord,50Hertz,manual,virtual_relation/1141616:a:1-380,Hochspannungsleitung 484 Vierraden - Neuenhagen,50Hertz_3,False,4.3
+AVA Cluster Lüneburg T412,TenneT DE,substation name,way/28327356-380,Umspannwerk Lüneburg,TenneT_North_5,False,3.99
+Notfall-RD mit SHN,TenneT DE,manual (state),,,5 clusters,False,3.94
+SHN Cluster Wilster West,TenneT DE,substation name,virtual_way/32267173:1-380,308 AKW Brokdorf - UW Wilster,TenneT_North_3,False,3.9
+50H_AVA_CR_FOE,50Hertz,manual,way/943939310-380,Umspannwerk Förderstedt,50Hertz_4,False,3.4
+50H_EDIS_CR_GUE_Nord,50Hertz,manual,virtual_relation/145510:b:1-380,Hochspannungsleitung 514 Güstrow - Putlitz Süd,50Hertz_2,False,2.9
+AVA Cluster Sottrum T412,TenneT DE,substation name,virtual_way/1359558141:1-380,Sottrum–Landesbergen,TenneT_North_8,False,2.8
+BAG NWAK-Cluster 06 Raitersaich,TenneT DE,substation name,virtual_way/93258454:0-220,Raitersaich - Trennfeld;Trennfeld - Aschaffenburg,TenneT_South_2,False,2.65
+50H UW Iven,50Hertz,substation name,way/39688875-220,Umspannstation Windpark Iven,50Hertz_3,False,2.62
+50H_EDIS_CR_EH,50Hertz,TSO area,,,7 clusters,False,2.55
+Notfall-RD mit AVA,TenneT DE,TSO area,,,13 clusters,False,2.51
+50H_MNS_CR_JSN,50Hertz,TSO area,,,7 clusters,False,2.48
+50H_EDIS_CR_SOW_Sued,50Hertz,TSO area,,,7 clusters,False,2.42
+WP Emsland,TenneT DE,TSO area,,,13 clusters,False,2.4
+BAG NWAK-Cluster 09 Marienberg,TenneT DE,substation name,way/75865676-220,UW Marienberg,TenneT_South_5,False,2.25
+50H_MNS_CR_MA_Sued,50Hertz,TSO area,,,7 clusters,False,2.18
+50H_WEMA_CR_PMS,50Hertz,TSO area,,,7 clusters,False,1.98
+50H_TEN_CR_M2_VIB,50Hertz,TSO area,,,7 clusters,False,1.93
+50H_MNS_CR_RAG,50Hertz,TSO area,,,7 clusters,False,1.44
+SHN Cluster Itzehoe West,TenneT DE,substation name,way/60032354-220,Itzehoe/West,TenneT_North_3,False,1.36
+BAG NWAK-Cluster 08 Neufinsing,TenneT DE,substation name,way/24158385-220,Umspannwerk Neufinsing,TenneT_South_5,False,1.3
+50H_MNS_CR_LAU_Sued,50Hertz,TSO area,,,7 clusters,False,1.28
+50H_WEMA_CR_GOE,50Hertz,TSO area,,,7 clusters,False,1.24
+SHN Cluster Jardelund,TenneT DE,substation name,way/301158539-380,Jardelund,TenneT_North_2,False,1.02
+AMP_WESTNETZ_EMSLAND_CR_WIND,Amprion,TSO area,,,11 clusters,False,1.02
+AMP_WESTNETZ_NAHE_CR_WIND,Amprion,place name,way/358679964-380,,Amprion_1,False,0.95
+50H_MNS_CR_PUL,50Hertz,TSO area,,,7 clusters,False,0.75
+AMP_WESTNETZ_MUENSTERLAND_CR_WIND,Amprion,TSO area,,,11 clusters,False,0.62
+AMP_LEW_VERTEILNETZ_SUED_CR_PHOTOVOLTAIK,Amprion,TSO area,,,11 clusters,False,0.56
+50H_MNS_CR_ADB,50Hertz,TSO area,,,7 clusters,False,0.52
+AMP_LEW_VERTEILNETZ_NORD_CR_PHOTOVOLTAIK,Amprion,TSO area,,,11 clusters,False,0.51
+AMP_WESTNETZ_PLAIDT_CR_WIND,Amprion,place name,way/395847307-220,Station Weißenthurm,Amprion_6,False,0.51
+BAG NWAK-Cluster 10 Oberbachern,TenneT DE,substation name,way/18629425-220,Umspannwerk Oberbachern,TenneT_South_5,False,0.5
+AMP_VSE_CR_WIND,Amprion,TSO area,,,11 clusters,False,0.41
+AVA Cluster Vörden,TenneT DE,substation name,way/42681484-380,Vörden,TenneT_North_8,False,0.41
+50H_EDIS_CR_SOW_Nord,50Hertz,TSO area,,,7 clusters,False,0.41
+EE Hessen,TenneT DE,substation name,virtual_way/147534818:0-380,380kV Hessen Ost+Nassau Ltg,Amprion_6,False,0.4
+50H_TEN_CR_S1_ATF,50Hertz,TSO area,,,7 clusters,False,0.36
+50H_TEN_CR_S2_WD,50Hertz,TSO area,,,7 clusters,False,0.33
+50H_TEN_CR_M1_EI,50Hertz,TSO area,,,7 clusters,False,0.33
+AMP_WESTNETZ_TRIER_CR_PHOTOVOLTAIK,Amprion,place name,way/145680894-220,,Amprion_8,False,0.32
+50H_EDIS_CR_HND,50Hertz,TSO area,,,7 clusters,False,0.31
+AMP_WESTNETZ_SAUERLAND_CR_WIND,Amprion,place name,way/1457144355-220,Umspannwerk Bixterheide,Amprion_2,False,0.29
+50H_EDIS_CR_LHG,50Hertz,TSO area,,,7 clusters,False,0.29
+AMP_WESTNETZ_EIFEL_CR_WIND,Amprion,place name,way/1024536785-380,Umspannwerk Rommersheim,Amprion_8,False,0.28
+50H OWP Baltic 1+2 Nord,50Hertz,TSO area,,,7 clusters,True,0.25
+50H_WEMA_CR_PE,50Hertz,TSO area,,,7 clusters,False,0.25
+50H_MNS_CR_ROE,50Hertz,TSO area,,,7 clusters,False,0.2
+AMP_WESTNETZ_NIEDERRHEIN_CR_WIND,Amprion,substation name,way/24462426-220,Station Niederrhein,Amprion_3,False,0.2
+50H_EDIS_CR_PZS,50Hertz,TSO area,,,7 clusters,False,0.2
+50H_EDIS_CR_BW,50Hertz,TSO area,,,7 clusters,False,0.2
+AMP_WESTNETZ_TRIER_CR_WIND,Amprion,place name,way/145680894-220,,Amprion_8,False,0.18
+AMP_VSE_CR_PHOTOVOLTAIK,Amprion,TSO area,,,11 clusters,False,0.18
+AMP_WESTNETZ_SIERSDORF_CR_WIND,Amprion,substation name,way/25992879-380,Siersdorf,Amprion_4,False,0.17
+50H_EDIS_CR_GUE_Sued,50Hertz,TSO area,,,7 clusters,False,0.16
+AVA Cluster Gießen Nord T413 T414,TenneT DE,substation name,way/1464561951-380,Umspannwerk Gießen Nord,TenneT_South_2,False,0.15
+Silz 2 (Uniper),TenneT DE,substation name,virtual_way/30859575:1-220,Oberbrunn - Krün - Silz,TenneT_South_5,False,0.15
+AMP_WESTNETZ_NIKE_CR_PHOTOVOLTAIK,Amprion,TSO area,,,11 clusters,False,0.13
+50H_EDIS_CR_VIE_Sued,50Hertz,TSO area,,,7 clusters,False,0.11
+SHN Cluster Brunsbüttel,TenneT DE,substation name,way/30622610-220,Umspannwerk Kernkraftwerk Brunsbüttel,TenneT_North_3,False,0.11
+AMP_WESTNETZ_HUERTH_CR_WIND,Amprion,place name,way/22765517-380,Station Knapsack,Amprion_4,False,0.08
+AVA Cluster Landesbergen,TenneT DE,substation name,virtual_way/1359558141:1-380,Sottrum–Landesbergen,TenneT_North_8,False,0.07
+50H_EDIS_CR_GSE,50Hertz,TSO area,,,7 clusters,False,0.06
+AMP_WESTNETZ_SIEGEN_CR_WIND,Amprion,place name,way/90148336-220,Setzer Wiese,Amprion_5,False,0.05
+50H_EDIS_CR_PE,50Hertz,TSO area,,,7 clusters,False,0.03
+AMP_SYNA_PFUNG_CR_WIND,Amprion,TSO area,,,11 clusters,False,0.02
+WP Neudersum,TenneT DE,TSO area,,,13 clusters,False,0.02
+OWP Borkum Riffgrund 3 Test,TenneT DE,place name,way/672738029-220,,TenneT_North_4,True,0.02
+AMP_WESTNETZ_KREFELDNEUSS_CR_WIND,Amprion,TSO area,,,11 clusters,False,0.02
+AMP_WESTNETZ_NAHE_CR_PHOTOVOLTAIK,Amprion,place name,way/358679964-380,,Amprion_1,False,0.01
+AMP_WESTNETZ_BORNHEIM_CR_WIND,Amprion,place name,way/22766160-220,Station Sechtem,Amprion_4,False,0.01
+TTG Cluster EE Bechterdissen T411,TenneT DE,substation name,way/957746797-220,Bechterdissen,TenneT_North_8,False,0.01
+OWP Veja Mate AC105 (kurativ),TenneT DE,TSO area,,,13 clusters,True,0.01
+OWP Veja Mate AC104 (kurativ),TenneT DE,TSO area,,,13 clusters,True,0.01
+50H OWP Baltic 1+2 Süd MIO,50Hertz,TSO area,,,7 clusters,True,0.01
+WP_GREVENBROICH,Amprion,place name,virtual_way/35164077:0-380,380 kV Neurath 2b;220 kV Neurath 1a,Amprion_4,False,0.0
+Stuttgart Umland Ost EE,TransnetBW,substation name,virtual_way/1104914089:0-380,"Anlage 373;NWH-SEE 220 kV, NWH-MUL 220 kV, Bahnstrom Neckarwestheim - Stuttgart-Zazenhausen",TransnetBW_2,False,0.0
+Stuttgart Umland Nord EE,TransnetBW,substation name,virtual_way/1104914089:0-380,"Anlage 373;NWH-SEE 220 kV, NWH-MUL 220 kV, Bahnstrom Neckarwestheim - Stuttgart-Zazenhausen",TransnetBW_2,False,0.0
+Stuttgart Umland Süd EE,TransnetBW,substation name,virtual_way/1104914089:0-380,"Anlage 373;NWH-SEE 220 kV, NWH-MUL 220 kV, Bahnstrom Neckarwestheim - Stuttgart-Zazenhausen",TransnetBW_2,False,0.0
+OWP BARD Offshore 1 AC103 (kurativ),TenneT DE,TSO area,,,13 clusters,True,0.0
+AMP_LEW_VERTEILNETZ_NORD_CR_WIND,Amprion,TSO area,,,11 clusters,False,0.0
+OWP Deutsche Bucht AC153 (kurativ),TenneT DE,TSO area,,,13 clusters,True,0.0
+OWP Deutsche Bucht AC152 (kurativ),TenneT DE,TSO area,,,13 clusters,True,0.0
+OWP BARD Offshore 1 AC102 (kurativ),TenneT DE,TSO area,,,13 clusters,True,0.0
+OWP Albatros AC151 (kurativ),TenneT DE,TSO area,,,13 clusters,True,0.0
+Baden-Württemberg West EE,TransnetBW,place name,way/32151621-220,220-kV-Umspannwerk Kuppenheim,TransnetBW_1,False,0.0
+Baden-Württemberg Süd-Ost EE,TransnetBW,place name,way/32151621-220,220-kV-Umspannwerk Kuppenheim,TransnetBW_1,False,0.0
+Baden-Württemberg Süd EE,TransnetBW,place name,way/32151621-220,220-kV-Umspannwerk Kuppenheim,TransnetBW_1,False,0.0
+Baden-Württemberg Nord-West EE,TransnetBW,place name,way/32151621-220,220-kV-Umspannwerk Kuppenheim,TransnetBW_1,False,0.0
+Baden-Württemberg Nord-Ost EE,TransnetBW,place name,way/32151621-220,220-kV-Umspannwerk Kuppenheim,TransnetBW_1,False,0.0
+Baden-Württemberg Nord EE,TransnetBW,place name,way/32151621-220,220-kV-Umspannwerk Kuppenheim,TransnetBW_1,False,0.0
+Baden-Württemberg Mitte EE,TransnetBW,place name,way/32151621-220,220-kV-Umspannwerk Kuppenheim,TransnetBW_1,False,0.0
+AMP_WESTNETZ_DORTMUND_CR_WIND,Amprion,place name,way/24858617-220,Station Ratsbusch,Amprion_2,False,0.0
+AMP_WESTNETZ_MUELHEIM_CR_WIND,Amprion,place name,virtual_relation/1123975:a:0-220,Osterfeld West,Amprion_3,False,0.0
+WP_JUECHEN A44N,Amprion,place name,way/1463642809-220,Umspannanlage Frimmersdorf I,Amprion_4,False,0.0

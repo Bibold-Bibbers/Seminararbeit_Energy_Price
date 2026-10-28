@@ -99,13 +99,13 @@ def test_interconnectors_keep_their_node(clusters):
 
 
 def test_market_price_same_as_nodes():
-    """One bidding zone: the cluster network must give exactly the 5-node price."""
+    """One bidding zone: the cluster network gave exactly the 5-node price until 2026-10-28 (except 3 hours with a
+    tie at the margin, ≤ 0.6 €/MWh). Since then the cluster input adds the real renewable curtailment back
+    (re_curtailment_ntp.py, 5.6 TWh), the 5-node prototype does not: more fixed supply may only lower the price."""
     a = read("market_run_hourly_2025.csv", index_col=0)["price_model"]
     b = read("market_run_hourly_2025_clusters.csv", index_col=0)["price_model"]
-    d = (a - b).abs()
-    # identical except a few hours where two blocks tie at the margin (the dual is then not unique):
-    # 3 of 8,760 hours, at most 0.6 €/MWh (checked 2026-10-26)
-    assert (d > 0.01).sum() <= 10 and d.max() < 1
+    assert (b - a).max() < 1  # never higher (ties at the margin aside)
+    assert 0 < a.mean() - b.mean() < 3  # 2026-10-28: 89.2 -> 87.8 €/MWh
 
 
 def test_redispatch_clusters():
