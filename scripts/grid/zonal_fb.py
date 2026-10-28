@@ -8,8 +8,9 @@ zones power can take several paths, so the market here works with the EU flow-ba
   grid limits (copper plate).
 - Market per hour: the 559 market blocks with the bounds and monthly costs of the one-zone market (must-run floor,
   monthly lignite availability), load, renewables and cross-border flows fixed as in the one-zone market; wind and
-  solar may be curtailed at CURTAIL_COST (a bid of -46 €/MWh, as in step 5; sensitivity --market-curtail-bid 0 =
-  new plants without market premium in negative hours, EEG § 51); a zone short of power pays PRICE_CAP
+  solar may be curtailed in the market at curtail_bid: default 0 €/MWh since 2026-10-28 (decided by Lukas: new plants
+  get no market premium in negative hours, EEG § 51; the zone means then match the nodal benchmark), sensitivity
+  46 (a bid of −46 €/MWh = the redispatch compensation, as in step 5): same hours at the floor, lower level; a zone short of power pays PRICE_CAP
   (SDAC maximum clearing price) instead of being infeasible.
 - Generation shift keys (GSK): one MW of net export of a zone is spread over the zone's conventional market capacity
   plus mean wind/solar feed-in by substation (default since 2026-10-28; gsk="conv" = conventional capacity only, as
@@ -62,7 +63,7 @@ def cnecs(branches: pd.DataFrame) -> np.ndarray:
 class ZonalMarket:
     """Inputs per hour from the PyPSA network of the one-zone market (cluster level) and the full-grid context."""
 
-    def __init__(self, n, config: str, g: dict, gsk: str = "all", cnec: str = "all", curtail_bid: float = CURTAIL_COST):
+    def __init__(self, n, config: str, g: dict, gsk: str = "all", cnec: str = "all", curtail_bid: float = 0.0):
         self.curtail_bid = curtail_bid
         gen = n.generators
         self.conv = list(g["dispatch"].columns)
