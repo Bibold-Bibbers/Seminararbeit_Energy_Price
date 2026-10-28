@@ -10,5 +10,5 @@
 cd ~/Seminararbeit_Energy_Price
 source .venv/bin/activate
 echo "host $(hostname), start $(date)"
-srun "$@"
+srun "$@" || exit $?  # a failed run must fail the job (Slurm dependencies use the exit code)
 echo "end $(date)"

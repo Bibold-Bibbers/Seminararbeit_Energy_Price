@@ -10,11 +10,11 @@ import pytest
 from conftest import GRID, ROOT, read
 
 MAIN = "_n1v380"
-REFERENCE = {
-    "up_TWh": (17.8, 0.2),
-    "down_TWh": (10.5, 0.2),
-    "curtail_TWh": (7.4, 0.2),
-    "bnetza_found": (0.69, 0.02),
+REFERENCE = {  # since 2026-10-28 with the real RE curtailment added back (before: 17.8 / 10.5 / 7.4 / 0.69)
+    "up_TWh": (20.3, 0.2),
+    "down_TWh": (9.3, 0.2),
+    "curtail_TWh": (11.1, 0.2),
+    "bnetza_found": (0.80, 0.02),
 }
 SENSITIVITIES = ["_n1lim120_n1v380", "_n1v380_dlr", "_n1v380_dlrjao"]  # all must need less redispatch than MAIN
 
