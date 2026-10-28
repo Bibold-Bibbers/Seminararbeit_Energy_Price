@@ -1,0 +1,206 @@
+"""Grid model, dashboard: compact data files for dashboard/index.html (Robin 2026-10-28, see TASK.md).
+
+The dashboard shows, for a chosen setup, day and hour, the line loadings before and after the redispatch, the plants
+going up and down (by type), zone or node prices, zonal net positions and the cross-border flows.
+
+Setups: z1 (one zone, today), nodal (one price per node: the one-zone n-1 run, whose redispatched dispatch is the
+nodal market dispatch), z2, z3_entsoe, z3_tso, z4_entsoe, z4_tso (zonal flow-based market + redispatch).
+
+Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
+- meta.json                    setups, nodes (34 clusters with region names), lines (ends, voltage, rating), plant
+                               items (pieces and curtailment sites: name, type, position, node), map geometry (states,
+                               zone areas per setup, node areas), neighbouring countries, times
+- lines_<setup>_<MM>.bin       Uint8 [hour of month][before/after][line]: loading in % of the rating, the larger of
+                               n-0 and after the worst outage (capped at 255)
+- hour_<setup>_<MM>.json       per hour: prices (per zone or node), zonal net positions, plant moves ≥ MIN_MW
+                               ([item, MW], + = up, − = down / curtailed)
+- borders_<MM>.json            measured cross-border flows per country (+ = import), the same in every setup
+
+Run:  .venv/bin/python scripts/grid/dashboard_data.py   (~1 min, after the n-1 runs of all setups)
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+from shapely.geometry import MultiPolygon, Polygon
+from shapely.geometry.polygon import orient
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from border_capacities import CRS  # noqa: E402
+from city_zones import CONFIGS, REGIONS, STATES  # noqa: E402
+from network import GRID, ROOT  # noqa: E402
+
+OUT = ROOT / "dashboard" / "data"
+SFX = "_n1v380"  # main case: n-1 on 380 kV
+SETUPS = {"z1": "1 zone (today)", "nodal": "Nodal (one price per node)", "z2": "2 zones (ENTSO-E DE2)",
+          "z3_entsoe": "3 zones (ENTSO-E DE3)", "z3_tso": "3 zones (TSO areas)", "z4_entsoe": "4 zones (ENTSO-E DE4)",
+          "z4_tso": "4 zones (TSO areas)"}
+MIN_MW = 5.0  # smaller plant moves are not shown
+SIMPLIFY_M = 1500  # map geometry tolerance
+COUNTRIES = {"DK": (9.4, 55.25), "NL": (5.6, 52.4), "BE": (5.3, 50.55), "LU": (5.7, 49.55), "FR": (6.9, 48.5),
+             "CH": (8.2, 47.35), "AT": (12.6, 47.4), "CZ": (13.6, 49.9), "PL": (15.5, 52.3), "SE": (13.6, 55.15),
+             "NO": (7.2, 55.4)}  # label positions just outside the border
+
+
+def orient_cw(geom):
+    if isinstance(geom, Polygon):
+        return orient(geom, sign=-1.0)
+    if isinstance(geom, MultiPolygon):
+        return MultiPolygon([orient(p, sign=-1.0) for p in geom.geoms])
+    return geom
+
+
+def drop_slivers(geom, min_m2: float = 1e6):
+    """Remove polygon parts and holes below 1 km² (islets, simplification remnants): d3-geo reads a near-zero ring
+    as covering the globe."""
+    parts = geom.geoms if isinstance(geom, MultiPolygon) else [geom]
+    keep = [Polygon(p.exterior, [h for h in p.interiors if Polygon(h).area >= min_m2]) for p in parts
+            if p.area >= min_m2]
+    return MultiPolygon(keep) if len(keep) > 1 else keep[0]
+
+
+def geo(gdf: gpd.GeoDataFrame, key: str) -> dict:
+    g = gdf[[key, "geometry"]].copy()
+    simple = g.to_crs(CRS).geometry.simplify(SIMPLIFY_M)
+    simple = gpd.GeoSeries([drop_slivers(x) for x in simple], index=g.index, crs=CRS)
+    g["geometry"] = simple.to_crs(4326)
+    g["geometry"] = [orient_cw(x) for x in g.geometry]  # d3-geo wants clockwise outer rings (GeoJSON spec: anticlockwise)
+    return json.loads(g.to_json(drop_id=True, to_wgs84=True))
+
+
+def round_geo(obj, nd: int = 3):
+    if isinstance(obj, float):
+        return round(obj, nd)
+    if isinstance(obj, list):
+        return [round_geo(x, nd) for x in obj]
+    if isinstance(obj, dict):
+        return {k: round_geo(v, nd) for k, v in obj.items()}
+    return obj
+
+
+def run_file(setup: str, kind: str) -> Path:
+    base = "z1" if setup in ("z1", "nodal") else setup
+    return GRID / f"{kind}{SFX}{'' if base == 'z1' else '_' + base}"
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    clusters = pd.read_csv(GRID / "clusters.csv")
+    zc = pd.read_csv(GRID / "zone_configs.csv").groupby("cluster")[list(CONFIGS)].first()
+    buses = pd.read_csv(GRID / "buses_nodes.csv").set_index("bus_id")
+    cluster_of = pd.read_csv(GRID / "buses_clusters.csv").set_index("bus_id")["cluster"]
+
+    # lines (monitored, same order in every run)
+    lines = pd.read_csv(GRID / f"n1_redispatch_lines_2025{SFX}.csv")
+    ld = np.load(GRID / f"n1_line_loading_2025{SFX}.npz")
+    assert (ld["line_id"] == lines["line_id"].values).all()
+    line_meta = [[round(buses.at[a, "x"], 4), round(buses.at[a, "y"], 4), round(buses.at[b, "x"], 4),
+                  round(buses.at[b, "y"], 4), int(v), round(float(s))]
+                 for a, b, v, s in zip(lines["bus0"], lines["bus1"], lines["voltage"], lines["s_nom"])]
+
+    # plant items: market and reserve pieces, then curtailment sites (substation × technology)
+    pieces = pd.read_csv(GRID / "n1_plant_pieces_2025.csv")
+    items, key = [], {}
+    for i, r in pieces.iterrows():
+        units = r["units"] if isinstance(r["units"], str) and r["units"] else f"small units, {REGIONS[r['cluster']]}"
+        name = ("Grid reserve: " if r["role"] == "grid_reserve" else "") + units
+        key[(r["role"], int(r["piece"]))] = len(items)
+        items.append([name, r["type"], round(r["lon"], 4), round(r["lat"], 4), r["cluster"]])
+    plants = {s: np.load(GRID / f"n1_redispatch_plants_2025{SFX}{'' if s == 'z1' else '_' + s}.npz")
+              for s in SETUPS if s != "nodal"}
+    tech_name = {"wind_onshore": "Wind onshore", "wind_offshore": "Wind offshore", "solar": "Solar"}
+    for d in plants.values():
+        for bi, ti in set(zip(d["c_bus"].tolist(), d["c_tech"].tolist())):
+            bus, tech = str(d["bus"][bi]), str(d["tech"][ti])
+            if ("curtail", bus, tech) not in key:
+                cl = cluster_of.get(bus, "")
+                key[("curtail", bus, tech)] = len(items)
+                items.append([f"{tech_name[tech]} curtailed, {REGIONS.get(cl, '')}", tech,
+                              round(buses.at[bus, "x"], 4), round(buses.at[bus, "y"], 4), cl])
+
+    times = pd.DatetimeIndex(pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv", usecols=["time_utc"])["time_utc"])
+    assert len(times) == 8760
+    month = times.month.values
+
+    # map geometry
+    states = gpd.read_file(STATES / "vg250_lan.gpkg")
+    areas = gpd.read_file(GRID / "cluster_areas.gpkg")
+    zone_geo = {}
+    for s in SETUPS:
+        col = "z1" if s in ("z1", "nodal") else s
+        a = areas.assign(zone=areas["cluster"].map(zc[col])).dissolve("zone").reset_index()
+        zone_geo[s] = geo(a, "zone")
+    meta = dict(
+        setups=[{"id": s, "title": t, "zones": sorted(zc["z1" if s in ("z1", "nodal") else s].unique())
+                 if s != "nodal" else list(clusters["cluster"])} for s, t in SETUPS.items()],
+        zone_of={s: zc[s].to_dict() for s in CONFIGS},
+        nodes=[[c, REGIONS[c], round(x, 4), round(y, 4)] for c, x, y in
+               zip(clusters["cluster"], clusters["lon"], clusters["lat"])],
+        lines=line_meta, line_id=lines["line_id"].tolist(), items=items,
+        countries={k: list(v) for k, v in COUNTRIES.items()},
+        start=str(times[0]), hours=len(times), months=[int((month == m).sum()) for m in range(1, 13)],
+        geo=round_geo(dict(states=geo(states, "state"), zones=zone_geo, nodes=geo(areas, "cluster"))),
+        min_mw=MIN_MW)
+    (OUT / "meta.json").write_text(json.dumps(meta, separators=(",", ":")))
+
+    # prices
+    one_zone = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv")["price_model"].values
+    nodal = pd.read_csv(GRID / f"n1_nodal_prices_2025{SFX}.csv").pivot(
+        index="time_utc", columns="cluster", values="price_no_slack_EUR_MWh")[clusters["cluster"]].values
+    zonal = {s: pd.read_csv(GRID / f"zonal_fb_market_2025{SFX}_{s}.csv") for s in CONFIGS if s != "z1"}
+
+    borders = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv")
+    for m in range(1, 13):
+        hs = np.where(month == m)[0]
+        b = borders.iloc[hs]
+        (OUT / f"borders_{m:02d}.json").write_text(json.dumps(
+            {c: b[c].round(0).astype(int).tolist() for c in COUNTRIES}, separators=(",", ":")))
+
+    for s in SETUPS:
+        lf = np.load(run_file(s, "n1_line_loading_2025").with_suffix(".npz"))
+        before = np.maximum(np.abs(lf["market_n0"]), lf["market_n1"])
+        after = np.maximum(np.abs(lf["after_n0"]), lf["after_n1"])
+        if s == "nodal":  # the nodal market already respects the grid: no redispatch afterwards
+            before = after
+        d = plants["z1" if s == "nodal" else s]
+        moves = [pd.DataFrame({"h": d["hour"], "i": [key[("market", int(p))] for p in d["piece"]],
+                               "mw": d["up"] - d["down"]}),
+                 pd.DataFrame({"h": d["r_hour"], "i": [key[("grid_reserve", int(p))] for p in d["r_piece"]],
+                               "mw": d["r_mw"]}),
+                 pd.DataFrame({"h": d["c_hour"], "i": [key[("curtail", str(d["bus"][b]), str(d["tech"][t]))]
+                                                       for b, t in zip(d["c_bus"], d["c_tech"])], "mw": -d["c_mw"]})]
+        mv = pd.concat(moves).groupby(["h", "i"], as_index=False)["mw"].sum()
+        mv = mv[mv["mw"].abs() >= MIN_MW]
+        by_hour = {h: g for h, g in mv.groupby("h")}
+        if s == "z1":
+            price = one_zone[:, None]
+        elif s == "nodal":
+            price = nodal
+        else:
+            z = zonal[s]
+            price = z.pivot(index="time_utc", columns="zone", values="price_EUR_MWh").values
+            netpos = z.pivot(index="time_utc", columns="zone", values="net_position_MW").values
+        for m in range(1, 13):
+            hs = np.where(month == m)[0]
+            arr = np.stack([before[hs], after[hs]], axis=1).clip(0, 255).astype(np.uint8)
+            (OUT / f"lines_{s}_{m:02d}.bin").write_bytes(arr.tobytes())
+            hours = []
+            for h in hs:
+                g = by_hour.get(h)
+                rec = {"p": np.round(price[h], 1).tolist(),
+                       "m": [] if g is None else [[int(i), int(round(w))] for i, w in zip(g["i"], g["mw"])]}
+                if s not in ("z1", "nodal"):
+                    rec["n"] = np.round(netpos[h]).astype(int).tolist()
+                hours.append(rec)
+            (OUT / f"hour_{s}_{m:02d}.json").write_text(json.dumps(hours, separators=(",", ":")))
+        print(f"{s}: {len(mv):,} plant moves ≥ {MIN_MW:.0f} MW")
+    size = sum(f.stat().st_size for f in OUT.iterdir()) / 1e6
+    print(f"{len(items):,} plant items, {len(line_meta)} lines; {len(list(OUT.iterdir()))} files, {size:.0f} MB in {OUT}")
+
+
+if __name__ == "__main__":
+    main()
