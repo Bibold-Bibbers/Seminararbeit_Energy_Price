@@ -12,8 +12,9 @@ Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
                                zone areas per setup, node areas), neighbouring countries, times
 - lines_<setup>_<MM>.bin       Uint8 [hour of month][before/after][line]: loading in % of the rating, the larger of
                                n-0 and after the worst outage (capped at 255)
-- hour_<setup>_<MM>.json       per hour: prices (per zone or node), zonal net positions, plant moves ≥ MIN_MW
-                               ([item, MW], + = up, − = down / curtailed)
+- hour_<setup>_<MM>.json       per hour: prices (per zone or node), zonal net positions, load per node [MW] (the
+                               model input: SMARD load per TSO area, shared over the clusters by municipality
+                               weights), plant moves ≥ MIN_MW ([item, MW], + = up, − = down / curtailed)
 - borders_<MM>.json            measured cross-border flows per country (+ = import), the same in every setup
 
 Run:  .venv/bin/python scripts/grid/dashboard_data.py   (~1 min, after the n-1 runs of all setups)
@@ -32,7 +33,7 @@ from shapely.geometry.polygon import orient
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from border_capacities import CRS  # noqa: E402
 from city_zones import CONFIGS, REGIONS, STATES  # noqa: E402
-from network import GRID, ROOT  # noqa: E402
+from network import GRID, ROOT, read_inputs  # noqa: E402
 
 OUT = ROOT / "dashboard" / "data"
 SFX = "_n1v380"  # main case: n-1 on 380 kV
@@ -153,6 +154,8 @@ def main() -> None:
         index="time_utc", columns="cluster", values="price_no_slack_EUR_MWh")[clusters["cluster"]].values
     zonal = {s: pd.read_csv(GRID / f"zonal_fb_market_2025{SFX}_{s}.csv") for s in CONFIGS if s != "z1"}
 
+    load = read_inputs("clusters")[0]["load"][clusters["cluster"]].values  # hours × nodes [MW]
+    assert load.shape == (8760, len(clusters))
     borders = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv")
     for m in range(1, 13):
         hs = np.where(month == m)[0]
@@ -191,7 +194,7 @@ def main() -> None:
             hours = []
             for h in hs:
                 g = by_hour.get(h)
-                rec = {"p": np.round(price[h], 1).tolist(),
+                rec = {"p": np.round(price[h], 1).tolist(), "l": np.round(load[h]).astype(int).tolist(),
                        "m": [] if g is None else [[int(i), int(round(w))] for i, w in zip(g["i"], g["mw"])]}
                 if s not in ("z1", "nodal"):
                     rec["n"] = np.round(netpos[h]).astype(int).tolist()

@@ -99,6 +99,7 @@ td.n { text-align: right; white-space: nowrap; }
     <button id="vBefore" aria-pressed="true">Before redispatch</button><button id="vAfter" aria-pressed="false">After</button>
   </span>
   <label><input type="checkbox" id="group"> Plants per node</label>
+  <label><input type="checkbox" id="showLoad" checked> Load</label>
   <span id="status"></span>
 </div>
 <main>
@@ -124,7 +125,7 @@ const LOAD = [[70, "--load-1", "70–90 %"], [90, "--load-2", "90–100 %"], [10
   [120, "--load-4", "> 120 %"]];
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmt = d3.format(",.0f"), fmt1 = d3.format(",.1f");
-const S = { setup: "z1", day: 14, hour: 0, view: "before", group: false, playing: null };
+const S = { setup: "z1", day: 14, hour: 0, view: "before", group: false, load: true, playing: null };
 const cache = new Map();
 let M, path, proj, monthStart;
 
@@ -132,7 +133,8 @@ const svg = d3.select("#map");
 const W = 720, H = 860;
 svg.attr("viewBox", `0 0 ${W} ${H}`);
 const gRoot = svg.append("g");
-const gZones = gRoot.append("g"), gStates = gRoot.append("g"), gLines = gRoot.append("g"), gPlants = gRoot.append("g"),
+const gZones = gRoot.append("g"), gStates = gRoot.append("g"), gLines = gRoot.append("g"), gLoad = gRoot.append("g"),
+  gPlants = gRoot.append("g"),
   gLabels = gRoot.append("g"), gCountries = gRoot.append("g");
 let K = 1;  // zoom factor; symbols and labels keep their size on screen (zoom and map size), strokes do not scale
 const fitScale = () => { const r = svg.node().getBoundingClientRect(); return Math.min(r.width / W, r.height / H) || 1; };
@@ -144,6 +146,7 @@ const zoom = d3.zoom().scaleExtent([1, 10]).translateExtent([[-100, -100], [W + 
 svg.call(zoom).on("dblclick.zoom", null);
 function rescale() {
   gPlants.selectAll("path").attr("transform", d => `translate(${proj([d.it[2], d.it[3]])}) ${unscale()}`);
+  gLoad.selectAll("circle").attr("transform", d => `translate(${proj([d.n[2], d.n[3]])}) ${unscale()}`);
   gLabels.selectAll("g").attr("transform", d => `translate(${d.c}) ${unscale()}`);
   gCountries.selectAll("text").attr("transform", ([c, p]) => `translate(${proj(p)}) ${unscale()}`);
 }
@@ -192,6 +195,7 @@ function bind() {
   d3.select("#vBefore").on("click", () => setView("before"));
   d3.select("#vAfter").on("click", () => setView("after"));
   d3.select("#group").on("change", e => { S.group = e.target.checked; render(); });
+  d3.select("#showLoad").on("change", e => { S.load = e.target.checked; render(); });
   d3.select("#zIn").on("click", () => svg.transition().duration(250).call(zoom.scaleBy, 1.6));
   d3.select("#zOut").on("click", () => svg.transition().duration(250).call(zoom.scaleBy, 1 / 1.6));
   d3.select("#zReset").on("click", () => svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity));
@@ -213,6 +217,11 @@ async function load(setup, h) {
   return { b: u.subarray(0, n), a: u.subarray(n, 2 * n), rec: hours[hm],
     border: Object.fromEntries(Object.entries(borders).map(([k, v]) => [k, v[hm]])),
     day: hours.slice(hm - S.hour, hm - S.hour + 24), m, hm };
+}
+
+function zoneLoad(L, zone) {  // sum of the load of the zone's nodes
+  if (S.setup === "z1" || S.setup === "nodal") return d3.sum(L.rec.l);
+  return d3.sum(M.nodes, (n, i) => M.zone_of[S.setup][n[0]] === zone ? L.rec.l[i] : 0);
 }
 
 let seq = 0;
@@ -240,7 +249,8 @@ async function render() {
     .on("mousemove", (ev, f) => { const k = f.properties[key];
       const name = nodal ? (M.nodes.find(n => n[0] === k) || [k, k])[1] : k;
       const zi = setup.zones.indexOf(k);
-      showTip(ev, `<b>${name}</b><br>Price <b>${fmt1(priceOf(f))} €/MWh</b>` +
+      const lz = nodal ? L.rec.l[M.nodes.findIndex(n => n[0] === k)] : zoneLoad(L, k);
+      showTip(ev, `<b>${name}</b><br>Price <b>${fmt1(priceOf(f))} €/MWh</b><br>Load ${fmt1(lz / 1e3)} GW` +
         (L.rec.n ? `<br>${L.rec.n[zi] >= 0 ? "Exports" : "Imports"} ${fmt1(Math.abs(L.rec.n[zi]) / 1e3)} GW` : "")); })
     .on("mouseleave", hideTip);
   const lab = nodal ? [] : feats.map(f => ({ f, c: path.centroid(f), zi: setup.zones.indexOf(f.properties.zone) }));
@@ -262,6 +272,16 @@ async function render() {
     .attr("stroke-width", (d, i) => { const c = cls(v[i]); return c < 0 ? (d[4] >= 380 ? .9 : .5) : 1.6 + c * .9; })
     .sort((a, b) => 0);
   gLines.selectAll("line").filter((d, i) => cls(v[i]) >= 0).raise();
+
+  // load per node: hollow circles, area ∝ MW
+  const nodeLoad = M.nodes.map((n, i) => ({ n, mw: L.rec.l[i] }));
+  const rl = d3.scaleSqrt().domain([0, 6000]).range([0, 26]);
+  gLoad.selectAll("circle").data(S.load ? nodeLoad : [], d => d.n[0]).join("circle")
+    .attr("transform", d => `translate(${proj([d.n[2], d.n[3]])}) ${unscale()}`).attr("r", d => rl(d.mw))
+    .attr("fill", "var(--text-primary)").attr("fill-opacity", .06).attr("stroke", "var(--text-secondary)")
+    .attr("stroke-width", 1.2).attr("stroke-dasharray", "2 2")
+    .on("mousemove", (ev, d) => showTip(ev, `<b>${d.n[1]}</b><br>Load <b>${fmt(d.mw)} MW</b>`))
+    .on("mouseleave", hideTip);
 
   // plants
   let moves = L.rec.m.map(([i, mw]) => ({ it: M.items[i], mw }));
@@ -309,6 +329,7 @@ function side(L, moves, setup, nodal) {
        <tr><td>Mean of the 34 nodes</td><td class="n">${fmt1(d3.mean(prices, d => d[1]))} €/MWh</td></tr>
        <tr><td>Dearest: ${d3.greatest(prices, d => d[1])[0]}</td><td class="n">${fmt1(d3.max(prices, d => d[1]))} €/MWh</td></tr>`
     : prices.map(([z, p], i) => `<tr><td>${setup.zones.length > 1 ? z : "Germany"}</td><td class="n">${fmt1(p)} €/MWh</td>` +
+        `<td class="n">${fmt1(zoneLoad(L, z) / 1e3)} GW load</td>` +
         (L.rec.n ? `<td class="n">${L.rec.n[i] >= 0 ? "+" : "−"}${fmt1(Math.abs(L.rec.n[i]) / 1e3)} GW</td>` : "") + `</tr>`).join("");
   d3.select("#side").html(`
     <h2>This hour</h2>
@@ -317,6 +338,7 @@ function side(L, moves, setup, nodal) {
       <div class="kpi"><div class="v">${fmt1(down / 1e3)}</div><div class="l">GW down / curtailed</div></div>
       <div class="kpi"><div class="v">${over}</div><div class="l">lines > 100 % before redispatch</div></div>
     </div>
+    <table style="margin-top:8px"><tr><td>Load in Germany (model input)</td><td class="n">${fmt1(d3.sum(L.rec.l) / 1e3)} GW</td></tr></table>
     <h2>Prices${L.rec.n ? " and net exports" : ""}</h2><table>${priceRows}</table>
     <h2>Largest plants up</h2><table>${top(moves.filter(d => d.mw > 0), 6) || "<tr><td>none</td></tr>"}</table>
     <h2>Largest plants down / curtailed</h2><table>${top(moves.filter(d => d.mw < 0), 6) || "<tr><td>none</td></tr>"}</table>
@@ -333,6 +355,7 @@ function drawLegend() {
   const seen = new Set();
   d3.select("#legend").html(
     LOAD.map(([, v, l]) => `<span><svg width="22" height="8"><line x1="1" y1="4" x2="21" y2="4" stroke="var(${v})" stroke-width="3" stroke-linecap="round"/></svg>${l}</span>`).join("") +
+    `<span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--text-secondary)" stroke-width="1.2" stroke-dasharray="2 2"/></svg>load per node</span>` +
     `<span>${sym(d3.symbolCircle, "var(--up)")}up</span><span>${sym(d3.symbolCircle, "var(--down)")}down / curtailed</span>` +
     Object.values(TYPES).filter(([, l]) => !seen.has(l) && seen.add(l)).map(([s, l]) => `<span>${sym(s, "var(--text-secondary)")}${l}</span>`).join("") +
     `<span><svg width="60" height="10"><defs><linearGradient id="pg"><stop offset="0" stop-color="${css("--price-lo")}"/><stop offset="1" stop-color="${css("--price-hi")}"/></linearGradient></defs><rect width="60" height="10" rx="2" fill="url(#pg)"/></svg>price 40 → 160 €/MWh</span>`);
