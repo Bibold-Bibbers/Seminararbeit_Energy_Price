@@ -34,3 +34,4 @@ slurm/logs/
 data/raw/grid/jao_sgm_8th/*.zip
 data/processed/grid/n1_redispatch_plants_*.npz
 data/processed/grid/n1_line_loading_*.npz
+data/processed/grid/n1_nodal_prices_2025*.csv
