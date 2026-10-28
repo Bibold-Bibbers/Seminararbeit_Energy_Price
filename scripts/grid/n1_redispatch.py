@@ -62,6 +62,10 @@ Outputs (suffix _every<k> for a sample of every k-th day, _days<list> for test d
                                                              and grid-reserve piece: cluster, type, substation and its
                                                              position, capacity, unit names ("" = units spread like
                                                              load, no exact location); index = piece number
+- data/processed/grid/n1_nodal_prices_2025{sfx}.csv         per hour and cluster: nodal price (dual of the substation
+                                                             balance, load-weighted over the cluster) and the same
+                                                             without the shadow prices of slack line-hours; for the
+                                                             one-zone run this is the nodal market (dashboard)
 - data/processed/grid/n1_redispatch_plants_2025{sfx}.npz    (git-ignored) per hour and plant, for the dashboard
                                                              (2026-10-28): up / down per market piece, call-off per
                                                              reserve piece, curtailment per substation × technology
@@ -276,7 +280,8 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         branches=branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]],
         x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
         f0=f0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
-        rating_t=rating_t, zonal=zonal,
+        rating_t=rating_t, zonal=zonal, h=h.astype(np.float32),
+        load_m=to_matrix(load_w, load_w, clusters, bus_list), clusters=clusters,
         blocks=market_blocks[["node", "type", "p_nom_MW"]], pb=pb, pj=pj, ps=ps,
         up_room=(p_max - p_set).clip(lower=0).values, down_room=(p_set - p_min).clip(lower=0).values,
         cost=cost.values, reserve=reserve[["node", "type", "p_nom_MW"]], rb=rb, rj=rj, rs=rs, r_cost=r_cost,
@@ -459,6 +464,23 @@ def solve_day(args: tuple) -> dict:
     cons = np.array(lp.cons, dtype=np.int64).reshape(-1, 3) if lp.cons else np.zeros((0, 3), dtype=np.int64)
     dual = row_dual[0::2] - row_dual[1::2] if len(row_dual) else row_dual  # upper minus lower direction
     f_after = lp.flows(x)
+    # nodal prices: dual of the KCL row of every substation (= marginal cost of 1 MW more load there); then the same
+    # without the shadow prices of line-hours held over their limit by the slack (lines no dispatch can relieve;
+    # their penalty would enter the prices as spikes of ±1,000 €/MWh, e.g. Munich)
+    base = np.array(sol.row_dual)[:lp.n_base_rows].reshape(nT, -1)
+    lmp = -base[:, :lp.nJ]
+    mi, ki = {l: i for i, l in enumerate(c["mon"])}, {k: i for i, k in enumerate(c["outages"])}
+    sens = np.zeros((len(cons), lp.nJ))  # constraint × substation: change of the constrained flow per MW injected
+    for q, (ti, l, k) in enumerate(cons):
+        sens[q] = c["h"][l] + (c["m"][mi[l], ki[k]] * c["h"][k] if k >= 0 else 0.0)
+    contrib = np.zeros((nT, lp.nJ))
+    np.add.at(contrib, cons[:, 0], dual[:, None] * sens) if len(cons) else None
+    slack_q = slack > TOL
+    contrib_slack = np.zeros((nT, lp.nJ))
+    np.add.at(contrib_slack, cons[slack_q, 0], dual[slack_q, None] * sens[slack_q]) if slack_q.any() else None
+    lam = lmp[:, 0]  # reference substation (PTDF column 0)
+    resid = np.abs(lmp - (lam[:, None] + contrib)).max() if len(cons) else 0.0
+    lmp_clean = lmp - contrib_slack
     up = np.zeros((nT, len(c["blocks"])))
     down = np.zeros_like(up)
     np.add.at(up.T, c["pb"], xs[:, o["up"]:o["up"] + lp.nP].T)
@@ -478,12 +500,14 @@ def solve_day(args: tuple) -> dict:
     plant = dict(hour=th + hours[0], piece=tp, up=pu[th, tp], down=pd_[th, tp],
                  r_hour=rh + hours[0], r_piece=rp, r_mw=xs[:, o["res"]:o["res"] + lp.nR][rh, rp],
                  c_hour=ch + hours[0], c_bus=cj, c_tech=ck, c_mw=bus["curtail"][ch, cj, ck])
-    print(f"day {day:3d} ({c['times'][hours[0]]:%Y-%m-%d}): {len(first):5d} market violations ({market_n0} n-0), "
+    print(f"day {day:3d} ({c['times'][hours[0]]:%Y-%m-%d}): price check {resid:.3f} €/MWh, {len(first):5d} market "
+          f"violations ({market_n0} n-0), "
           f"{rounds} rounds, {len(lp.cons):5d} constraints, slack {slack.sum():8.1f} MW, {time.time() - t0:5.1f} s",
           flush=True)
     return dict(hours=hours, up=up, down=down, res=res, bus=bus, cons=np.column_stack([cons[:, 0] + hours[0],
                 cons[:, 1:]]) if len(cons) else cons, dual=dual, slack=slack, f_after=f_after, rounds=rounds,
-                market_cons=len(first), plant=plant)
+                market_cons=len(first), plant=plant,
+                price=lmp @ c["load_m"].T, price_clean=lmp_clean @ c["load_m"].T, lmp_resid=resid)
 
 
 def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
@@ -548,6 +572,16 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
         zm.round({"price_EUR_MWh": 2, "net_position_MW": 1, "scarcity_MW": 1}).to_csv(GRID / f"zonal_fb_market_2025{sfx}.csv", index=False)
         print(f"zonal market: {z['n_cnec']} CNECs; mean price per zone: "
               + ", ".join(f"{k} {v:.1f}" for k, v in zm.groupby("zone")["price_EUR_MWh"].mean().items()) + " €/MWh")
+
+    # nodal prices per cluster (load-weighted over its substations); meaningful for the one-zone run = nodal market
+    price = np.concatenate([p["price"] for p in parts])
+    clean = np.concatenate([p["price_clean"] for p in parts])
+    npr = pd.concat({"price_EUR_MWh": pd.DataFrame(price, index=times, columns=c["clusters"]),
+                     "price_no_slack_EUR_MWh": pd.DataFrame(clean, index=times, columns=c["clusters"])}, axis=1)\
+        .stack(future_stack=True).rename_axis(["time_utc", "cluster"]).reset_index()
+    npr.round(2).to_csv(GRID / f"n1_nodal_prices_2025{sfx}.csv", index=False)
+    print(f"  nodal price check (KCL duals vs. system price + line shadow prices): max error "
+          f"{max(p['lmp_resid'] for p in parts):.3f} €/MWh")
 
     # per plant and hour, for the dashboard
     pieces = c["pieces"]
