@@ -17,10 +17,12 @@ Model (per day, the hours are independent: no storage or start-up decisions)
   wind on/offshore and solar curtailed at CURTAIL_COST; load shedding at SHED_COST. A block is split over the
   substations of its units by capacity (MaStR grid connection where known, plant_connections.py), and each piece moves
   on its own. Curtailment and shedding per substation by the shares of full_grid_flows.py.
-- With --zones (dashboard, 2026-10-28): the market is the zonal flow-based market of zonal_fb.py, and the zonal
-  net positions stay firm in the redispatch (each zone's up, down, curtailment and shedding balance within the zone;
-  decided by Lukas). Without this the cost-minimising redispatch bought back the zonal price difference (north up,
-  south down in the hours with a price split), which TSOs do not do: they redispatch only against overloads.
+- With --zones (dashboard, 2026-10-28): the market is the zonal flow-based market of zonal_fb.py. A plain
+  cost-minimising redispatch would buy back the zonal price difference (north up, south down in the hours with a
+  price split), which TSOs do not do. Default (decided by Lukas after the diagnosis of 2026-10-28): shifts between
+  zones are allowed as countertrading, valued at the zonal prices (a MW more in zone z earns −price_z), so the price
+  difference no longer pays; --firm instead keeps the zonal net positions firm (each zone balances its own
+  redispatch). On every 4th day, 3 zones (DE3): firm 16.1 TWh up, countertrading 11.4 (one zone 17.6).
 - Limits: every monitored line (lines, not transformers; 220 kV loops unmonitored) ≤ 100 % of its rating without an
   outage (n-0) and after each screened line outage (n-1: f_l + LODF[l, k] f_k), with the curative rule of
   n1_screening.py (220 kV line, 380 kV outage, |LODF| ≥ 0.5 not checked). Constraints are generated iteratively:
@@ -189,8 +191,8 @@ def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.
 
 
 def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
-                  dlr: str | None = None, zones: str | None = None, days: list | None = None, gsk: str = "conv",
-                  cnec: str = "all", countertrade: bool = False) -> dict:
+                  dlr: str | None = None, zones: str | None = None, days: list | None = None, gsk: str = "all",
+                  cnec: str = "all", countertrade: bool = True) -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     n = build_network(level="clusters")
@@ -709,12 +711,12 @@ def main() -> None:
     parser.add_argument("--dlr-jao-only", action="store_true", help="dynamic line rating from JAO values only")
     parser.add_argument("--zones", default=None, help="zone configuration of zone_configs.csv, e.g. z2, z4_entsoe "
                         "(zonal flow-based market before the redispatch, zonal_fb.py)")
-    parser.add_argument("--gsk", default="conv", choices=["conv", "all"], help="GSK: conventional capacity, or "
-                        "conventional capacity + mean wind/solar feed-in (diagnosis 2026-10-28)")
+    parser.add_argument("--gsk", default="all", choices=["conv", "all"], help="GSK: conventional capacity + mean "
+                        "wind/solar feed-in (default since 2026-10-28), or conventional capacity only")
     parser.add_argument("--cnec", default="all", choices=["all", "border"], help="CNECs: all enforced pairs with ≥ 5 %% "
                         "sensitivity, or only lines crossing a zone border")
-    parser.add_argument("--countertrade", action="store_true", help="redispatch may shift power between zones, "
-                        "valued at the zonal prices, instead of firm net positions")
+    parser.add_argument("--firm", action="store_true", help="zonal net positions firm in the redispatch instead of "
+                        "countertrading between zones at the zonal prices (default since 2026-10-28)")
     args = parser.parse_args()
     t0 = time.time()
     voltages = tuple(int(v) for v in args.n1_voltages.split(",")) if args.n1_voltages else None
@@ -731,11 +733,11 @@ def main() -> None:
     sfx += "" if not voltages else "_n1v" + "-".join(str(v) for v in voltages)
     sfx += {"jao": "_dlrjao", "tso": "_dlr", None: ""}[dlr]
     sfx += f"_{args.zones}" if args.zones else ""
-    sfx += "_gskall" if args.gsk == "all" else ""
-    sfx += "_cnecborder" if args.cnec == "border" else ""
-    sfx += "_countertrade" if args.countertrade else ""
+    sfx += "_gskconv" if args.zones and args.gsk == "conv" else ""
+    sfx += "_cnecborder" if args.zones and args.cnec == "border" else ""
+    sfx += "_firm" if args.zones and args.firm else ""
     ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
-                        args.countertrade)
+                        not args.firm)
     assert len(ctx["times"]) // HOURS == n_days
     jobs = [(d, args.curtail_cost) for d in days]
     if args.workers > 1:

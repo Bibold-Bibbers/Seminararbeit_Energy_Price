@@ -11,7 +11,9 @@ zones power can take several paths, so the market here works with the EU flow-ba
   solar may be curtailed at CURTAIL_COST (a bid of -46 €/MWh, as in step 5); a zone short of power pays PRICE_CAP
   (SDAC maximum clearing price) instead of being infeasible.
 - Generation shift keys (GSK): one MW of net export of a zone is spread over the zone's conventional market capacity
-  by substation (as in step 5).
+  plus mean wind/solar feed-in by substation (default since 2026-10-28; gsk="conv" = conventional capacity only, as
+  in step 5: then the north-west's exports were put on its gas plants although they are mostly wind, and the
+  redispatch was 16.1 instead of 11.8 TWh for DE3 on every 4th day).
 - Critical network elements with contingencies (CNECs): the line-outage pairs the one-zone n-1 redispatch had to
   enforce at least once in 2025 (CNEC_SOURCE; 404 pairs, the real bottlenecks; TSOs also select CNECs from
   operational experience), kept when a zone-to-zone exchange moves them by at least CNE_THRESHOLD (5 %, Core).
@@ -21,8 +23,8 @@ zones power can take several paths, so the market here works with the EU flow-ba
   Constraint: −RAM⁻ ≤ zonal PTDF × net positions ≤ RAM⁺.
 - Zone price = dual of the zone balance. Blocks with the same type and cost in a zone share their output pro rata to
   free capacity (as market_run.share_equal_cost), since the LP splits ties arbitrarily.
-Diagnosis options (2026-10-28): gsk="all" adds the mean wind/solar feed-in to the GSK; cnec="border" keeps only
-CNECs on lines that cross a zone border.
+Diagnosis option (2026-10-28): cnec="border" keeps only CNECs on lines that cross a zone border. Rejected: the
+market then ignores the bottlenecks inside the zones and the redispatch doubles (DE3: 26.1 vs. 16.1 TWh).
 With one zone all net positions are 0, so the dispatch equals the one-zone market (checked in the test).
 """
 
@@ -59,7 +61,7 @@ def cnecs(branches: pd.DataFrame) -> np.ndarray:
 class ZonalMarket:
     """Inputs per hour from the PyPSA network of the one-zone market (cluster level) and the full-grid context."""
 
-    def __init__(self, n, config: str, g: dict, gsk: str = "conv", cnec: str = "all"):
+    def __init__(self, n, config: str, g: dict, gsk: str = "all", cnec: str = "all"):
         gen = n.generators
         self.conv = list(g["dispatch"].columns)
         p_nom = gen.loc[self.conv, "p_nom"]
