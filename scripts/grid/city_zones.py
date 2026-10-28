@@ -95,8 +95,11 @@ def substations() -> gpd.GeoDataFrame:
     b = pd.read_csv(GRID / "buses_nodes.csv")
     b["kv"] = b["bus_id"].str.rsplit("-", n=1).str[-1].astype(int)
     b["sub_node"] = [sub_node(n, s) for n, s in zip(b["node"], b["state"])]
-    for c in CONFIGS:
-        b[c] = b["sub_node"].map(lambda n, c=c: zone(c, n))
+    b["cluster"] = b["bus_id"].map(pd.read_csv(GRID / "buses_clusters.csv").set_index("bus_id")["cluster"])
+    for c in CONFIGS:  # zone of the substation's node, then the majority zone of its cluster (a cluster is one copper
+        # plate in the model, so it cannot be split; 2026-10-28: Amprion_7/9 -> West, TenneT_North_3 -> East (DE4))
+        z = b["sub_node"].map(lambda n, c=c: zone(c, n))
+        b[c] = b["cluster"].map(z.groupby(b["cluster"]).agg(lambda s: s.value_counts().index[0]))
     return gpd.GeoDataFrame(b, geometry=gpd.points_from_xy(b["x"], b["y"]), crs="EPSG:4326").to_crs(CRS)
 
 
@@ -120,25 +123,18 @@ def cities(subs: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     return gpd.GeoDataFrame(rows, geometry="geometry", crs=CRS)
 
 
-def zone_areas(config: str) -> gpd.GeoDataFrame:
-    areas = gpd.read_file(GRID / "node_areas.gpkg").to_crs(CRS)
-    states = gpd.read_file(STATES / "vg250_lan.gpkg").to_crs(CRS)
-    sh = states[states["state"].isin(SH_HH)].union_all()
-    south = states[states["state"].isin(AMPRION_SOUTH)].union_all()
-    tn, am = areas[areas["node"] == "TenneT_North"], areas[areas["node"] == "Amprion"]
-    parts = [areas[~areas["node"].isin(["TenneT_North", "Amprion"])],
-             tn.assign(geometry=tn.difference(sh)), tn.assign(node="TenneT_North_SH", geometry=tn.intersection(sh)),
-             am.assign(geometry=am.difference(south)), am.assign(node="Amprion_South", geometry=am.intersection(south))]
-    a = pd.concat(parts, ignore_index=True)
-    a["zone"] = a["node"].map(lambda n: zone(config, n))
-    return a.dissolve("zone").reset_index()
+def zone_areas(config: str, subs: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Zones as the union of their cluster areas."""
+    areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
+    areas["zone"] = areas["cluster"].map(subs.groupby("cluster")[config].first())
+    return areas.dissolve("zone").reset_index()
 
 
 def plot(subs: gpd.GeoDataFrame, city: gpd.GeoDataFrame) -> None:
     states = gpd.read_file(STATES / "vg250_lan.gpkg").to_crs(CRS)
     fig, axes = plt.subplots(2, 3, figsize=(13.5, 12.5))
     for ax, c in zip(axes.flat, CONFIGS):
-        z = zone_areas(c)
+        z = zone_areas(c, subs)
         z.plot(ax=ax, color=z["zone"].map(ZONE_COLOURS), edgecolor="white", linewidth=1.5)
         states.boundary.plot(ax=ax, color=MUTED, linewidth=0.5, linestyle=(0, (3, 2)))
         subs.plot(ax=ax, color=MUTED, markersize=1.5, alpha=0.5)
@@ -172,7 +168,7 @@ def plot(subs: gpd.GeoDataFrame, city: gpd.GeoDataFrame) -> None:
 def main() -> None:
     subs = substations()
     city = cities(subs)
-    subs[["bus_id", "kv", "node", "state", *CONFIGS]].to_csv(GRID / "zone_configs.csv", index=False)
+    subs[["bus_id", "kv", "node", "state", "cluster", *CONFIGS]].to_csv(GRID / "zone_configs.csv", index=False)
     city.drop(columns="geometry").to_csv(GRID / "city_nodes.csv", index=False)
     print(city[["cluster", "region", "municipality", "dist_km", "node", "z3_entsoe", "z4_entsoe"]]
           .to_string(index=False))

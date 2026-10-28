@@ -17,6 +17,10 @@ Model (per day, the hours are independent: no storage or start-up decisions)
   wind on/offshore and solar curtailed at CURTAIL_COST; load shedding at SHED_COST. A block is split over the
   substations of its units by capacity (MaStR grid connection where known, plant_connections.py), and each piece moves
   on its own. Curtailment and shedding per substation by the shares of full_grid_flows.py.
+- With --zones (dashboard, 2026-10-28): the market is the zonal flow-based market of zonal_fb.py, and the zonal
+  net positions stay firm in the redispatch (each zone's up, down, curtailment and shedding balance within the zone;
+  decided by Lukas). Without this the cost-minimising redispatch bought back the zonal price difference (north up,
+  south down in the hours with a price split), which TSOs do not do: they redispatch only against overloads.
 - Limits: every monitored line (lines, not transformers; 220 kV loops unmonitored) ≤ 100 % of its rating without an
   outage (n-0) and after each screened line outage (n-1: f_l + LODF[l, k] f_k), with the curative rule of
   n1_screening.py (220 kV line, 380 kV outage, |LODF| ≥ 0.5 not checked). Constraints are generated iteratively:
@@ -87,6 +91,7 @@ from full_grid_flows import Placer, bus_weights, grid, injections, ptdf, to_matr
 from n1_screening import FOUND_H, compare, contingencies, loop_lines, screen  # noqa: E402
 from jao_lines import jao_circuits  # noqa: E402
 from network import GRID, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices, read_inputs  # noqa: E402
+from zonal_fb import ZonalMarket, cluster_zones  # noqa: E402
 from redispatch import (CURTAIL_COST, CURTAILABLE, EPS, MIN_STABLE, RESERVE_MARKUP, SHED_COST, block_bounds,  # noqa: E402
                         market)
 
@@ -176,7 +181,7 @@ def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.
 
 
 def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
-                  dlr: str | None = None) -> dict:
+                  dlr: str | None = None, zones: str | None = None, days: list | None = None) -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     n = build_network(level="clusters")
@@ -230,6 +235,39 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     curt = np.stack([series[t].reindex(columns=clusters, fill_value=0).values.clip(min=0)
                      @ to_matrix(weights[t], load_w, clusters, bus_list) for t in CURTAILABLE], axis=2)
     shed = load.values @ to_matrix(load_w, load_w, clusters, bus_list)
+    rating_t = (branches["s_nom"].values[None, :] * (dlr_factor(branches, b, merged, times, dlr == "jao") if dlr
+                                                      else 1.0)).astype(np.float32) * np.ones((len(times), 1), dtype=np.float32)
+    cluster_of = b.assign(bus=b["bus_id"].map(lambda x: merged.get(x, x))).groupby("bus")["cluster"].first()\
+        .reindex(bus_list).values
+
+    zonal = None
+    if zones:  # zonal day-ahead market (zonal_fb.py); the redispatch then starts from its dispatch
+        t1 = time.time()
+        zm = ZonalMarket(n, zones, dict(dispatch=dispatch, h=h, mon=mon, outages=outages, m=m, branches=branches,
+                                        cluster_of=cluster_of, pb=pb, pj=pj, ps=ps, f0=f0, p0=p0, rating_t=rating_t,
+                                        block_p_nom=market_blocks["p_nom_MW"].values))
+        zparts = [zm.solve_day(d) for d in days]
+        disp_z = dispatch.copy()
+        curt_mkt = np.zeros((len(times), len(clusters), len(CURTAILABLE)))
+        order = [zm.clusters.index(c) for c in clusters]
+        for zp in zparts:
+            disp_z.iloc[zp["hours"]] = zp["g"]
+            curt_mkt[zp["hours"]] = zp["curt"][:, order]
+        hz = np.concatenate([zp["hours"] for zp in zparts])
+        print(f"zonal market solved in {time.time() - t1:.0f} s; dispatch change vs one zone: "
+              f"{np.abs(disp_z.values[hz] - dispatch.values[hz]).sum() / 2 / 1e3:,.1f} GWh moved, market curtailment "
+              f"{curt_mkt.sum() / 1e3:,.1f} GWh, scarcity {sum(zp['scarcity'].sum() for zp in zparts):,.1f} MWh")
+        p_set, p_min, p_max, cost = block_bounds(n, disp_z, min_stable)
+        for k, t in enumerate(CURTAILABLE):  # market curtailment: less feed-in, less left to curtail in redispatch
+            cb = curt_mkt[:, :, k] @ to_matrix(weights[t], load_w, clusters, bus_list)
+            p_fixed = p_fixed - cb
+            curt[:, :, k] = (curt[:, :, k] - cb).clip(min=0)
+        p0 = p_fixed + (W.T @ p_set.values.T).T
+        gap = p0.sum(axis=1)
+        f0 = p0 @ h.T - np.outer(gap, h[:, 0])
+        zi = {z: i for i, z in enumerate(zm.zones)}
+        zonal = dict(zones=zm.zones, parts=zparts, curt_mkt=curt_mkt, n_cnec=len(zm.pairs),
+                     bus_zone=np.array([zi[cluster_zones(zones)[c]] for c in cluster_of]))
     print(f"{len(conv)} market blocks in {len(pb)} pieces, {len(reserve)} reserve blocks in {len(rb)} pieces, "
           f"{len(bus_list)} substations, {len(branches)} branches, {len(mon)} monitored lines, {len(outages)} "
           f"outages; context ready after {time.time() - t0:.0f} s")
@@ -238,13 +276,11 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         branches=branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]],
         x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
         f0=f0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
-        rating_t=(branches["s_nom"].values[None, :] * (dlr_factor(branches, b, merged, times, dlr == "jao") if dlr else 1.0))
-        .astype(np.float32) * np.ones((len(times), 1), dtype=np.float32),
+        rating_t=rating_t, zonal=zonal,
         blocks=market_blocks[["node", "type", "p_nom_MW"]], pb=pb, pj=pj, ps=ps,
         up_room=(p_max - p_set).clip(lower=0).values, down_room=(p_set - p_min).clip(lower=0).values,
         cost=cost.values, reserve=reserve[["node", "type", "p_nom_MW"]], rb=rb, rj=rj, rs=rs, r_cost=r_cost,
-        curt=curt, shed=shed, pieces=pd.concat(pieces, ignore_index=True), cluster_of=b.assign(bus=b["bus_id"].map(lambda x: merged.get(x, x)))
-        .groupby("bus")["cluster"].first().reindex(bus_list).values)
+        curt=curt, shed=shed, pieces=pd.concat(pieces, ignore_index=True), cluster_of=cluster_of)
 
 
 def init_worker(ctx: dict) -> None:
@@ -288,7 +324,18 @@ class DayLP:
         add(nJ + L, o["flow"] + L, 1.0)
         add(nJ + L, o["theta"] + c["b0"], -bl)
         add(nJ + L, o["theta"] + c["b1"], bl)
-        one = sp.csc_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(cl))), shape=(nJ + nL, self.nc))
+        nZ = 0
+        if c.get("zonal"):  # zonal net positions stay firm: each zone's redispatch balances within the zone
+            bz = c["zonal"]["bus_zone"]
+            nZ = len(c["zonal"]["zones"])
+            add(nJ + nL + bz[c["pj"]], o["up"] + P, 1.0)
+            add(nJ + nL + bz[c["pj"]], o["down"] + P, -1.0)
+            add(nJ + nL + bz[c["rj"]], o["res"] + np.arange(nR), 1.0)
+            for k in range(nK):
+                add(nJ + nL + bz, o["curt"] + J * nK + k, -1.0)
+            add(nJ + nL + bz, o["shed"] + J, 1.0)
+        one = sp.csc_matrix((np.concatenate(v), (np.concatenate(r), np.concatenate(cl))),
+                            shape=(nJ + nL + nZ, self.nc))
         a = sp.block_diag([one] * nT, format="csc")
 
         lo, hi, cost = [], [], []
@@ -490,6 +537,18 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
     by_type = pd.DataFrame(by_type)
     by_type.round(3).to_csv(GRID / f"n1_redispatch_by_type_2025{sfx}.csv", index=False)
 
+    if c.get("zonal"):  # zonal market per hour and zone
+        z = c["zonal"]
+        rows = []
+        for zp in z["parts"]:
+            for i, hr in enumerate(zp["hours"]):
+                for j, zone in enumerate(z["zones"]):
+                    rows.append((c["times"][hr], zone, zp["price"][i, j], zp["net_position"][i, j], zp["scarcity"][i, j]))
+        zm = pd.DataFrame(rows, columns=["time_utc", "zone", "price_EUR_MWh", "net_position_MW", "scarcity_MW"])
+        zm.round({"price_EUR_MWh": 2, "net_position_MW": 1, "scarcity_MW": 1}).to_csv(GRID / f"zonal_fb_market_2025{sfx}.csv", index=False)
+        print(f"zonal market: {z['n_cnec']} CNECs; mean price per zone: "
+              + ", ".join(f"{k} {v:.1f}" for k, v in zm.groupby("zone")["price_EUR_MWh"].mean().items()) + " €/MWh")
+
     # per plant and hour, for the dashboard
     pieces = c["pieces"]
     n_market = int((pieces["role"] == "market").sum())
@@ -581,12 +640,13 @@ def main() -> None:
     parser.add_argument("--n1-voltages", default=None, help="comma-separated voltages checked n-1, e.g. 380")
     parser.add_argument("--dlr", action="store_true", help="dynamic line rating (see docstring)")
     parser.add_argument("--dlr-jao-only", action="store_true", help="dynamic line rating from JAO values only")
+    parser.add_argument("--zones", default=None, help="zone configuration of zone_configs.csv, e.g. z2, z4_entsoe "
+                        "(zonal flow-based market before the redispatch, zonal_fb.py)")
     args = parser.parse_args()
     t0 = time.time()
     voltages = tuple(int(v) for v in args.n1_voltages.split(",")) if args.n1_voltages else None
     dlr = "jao" if args.dlr_jao_only else "tso" if args.dlr else None
-    ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr)
-    n_days = len(ctx["times"]) // HOURS
+    n_days = 365
     if args.days:
         days = [int(d) for d in args.days.split(",")]
         sfx = "_days" + "-".join(str(d) for d in days)
@@ -597,6 +657,9 @@ def main() -> None:
     sfx += "" if args.n1_limit == 1.0 else f"_n1lim{args.n1_limit * 100:.0f}"
     sfx += "" if not voltages else "_n1v" + "-".join(str(v) for v in voltages)
     sfx += {"jao": "_dlrjao", "tso": "_dlr", None: ""}[dlr]
+    sfx += f"_{args.zones}" if args.zones else ""
+    ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days)
+    assert len(ctx["times"]) // HOURS == n_days
     jobs = [(d, args.curtail_cost) for d in days]
     if args.workers > 1:
         with mp.get_context("spawn").Pool(args.workers, initializer=init_worker, initargs=(ctx,)) as pool:
