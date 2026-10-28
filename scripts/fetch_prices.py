@@ -8,7 +8,7 @@ Sources
 Output
 - data/processed/wholesale_annual.csv          annual day-ahead averages
 - data/processed/retail_components_annual.csv  Eurostat components, band DC
-- figures/price_components_DC.png
+- figures/price_components_DC.pdf
 
 Also provides the shared download helpers and colours for household_price_breakdown.py and plot_price_table.py.
 The full pipeline (half-yearly retail, band IE, time-series charts) is in archive/full_pipeline/.
@@ -189,7 +189,7 @@ def plot_components(band: str, comp: pd.DataFrame, annual: pd.DataFrame):
     ax.set_title(f"Retail price components vs. wholesale price – {BANDS[band]['label']}", loc="left",
                  color=TEXT, fontsize=12)
     fig.tight_layout()
-    fig.savefig(FIG / f"price_components_{band}.png", dpi=200)
+    fig.savefig(FIG / f"price_components_{band}.pdf")
     plt.close(fig)
 
 

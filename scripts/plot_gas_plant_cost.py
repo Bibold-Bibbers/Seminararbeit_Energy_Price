@@ -18,7 +18,7 @@ Sources
 
 Output
 - data/processed/gas_plant_cost_vs_price_DE.csv
-- figures/gas_plant_cost_vs_price_DE.{png,pdf}
+- figures/gas_plant_cost_vs_price_DE.pdf
 
 Run:  .venv/bin/python scripts/plot_gas_plant_cost.py
 """
@@ -106,8 +106,6 @@ def plot(df: pd.DataFrame):
              "Gas: IMF (TTF) via FRED,\numgerechnet mit EZB-Referenzkursen; CO₂: EEX, "
              "deutsche EUA-Primärauktionen (mengengewichtet).")
     fig.text(0.03, 0.12 / height, notes, fontsize=7.3, color=MUTED, va="bottom", linespacing=1.5)
-
-    fig.savefig(FIG / "gas_plant_cost_vs_price_DE.png", dpi=200)
     fig.savefig(FIG / "gas_plant_cost_vs_price_DE.pdf")
     plt.close(fig)
 

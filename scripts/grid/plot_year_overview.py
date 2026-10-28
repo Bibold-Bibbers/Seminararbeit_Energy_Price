@@ -1,6 +1,6 @@
 """Grid model: one-page overview of the year 2025 for one setup (default z1 = one zone, today).
 
-Figure figures/grid_year_overview_2025_<setup>.{png,pdf}
+Figure figures/grid_year_overview_2025_<setup>.pdf
 - a) bottlenecks: every monitored real line coloured by its hours above 100 % of the rating (the larger of n-0 and
   after the worst outage) in the market, i.e. before redispatch; the five lines with the most hours numbered
 - b) redispatch locations: per node, plants up (incl. grid reserve) and plants down / wind and solar curtailed [TWh]
@@ -224,8 +224,8 @@ def main() -> None:
              f"lost revenue). Lines still above 101 % after redispatch: {(after > 0).sum()} (no dispatch can relieve "
              "them).", fontsize=8.5, color=MUTED)
     out = FIG / f"grid_year_overview_2025_{setup}"
-    for ext in ("png", "pdf"):
-        fig.savefig(f"{out}.{ext}", dpi=170 if ext == "png" else None, bbox_inches="tight")
+    for ext in ("pdf",):
+        fig.savefig(f"{out}.{ext}", dpi=None, bbox_inches="tight")
     print(f"lines above 100 %: {(hours > 0).sum()} (≥ 500 h: {(hours >= 500).sum()}); redispatch up {up.sum():.1f} "
           f"TWh, gross cost {gross:,.0f} m€, net {cost['net_mEUR'].sum():,.0f} m€ (summary {net_check:,.0f}); "
           f"mix market {mix_twh[0].sum():.0f} TWh")

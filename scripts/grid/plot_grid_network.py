@@ -1,12 +1,12 @@
 """Grid model: maps of the transmission grid as modelled and of the current model's bottlenecks.
 
-Figure 1, figures/grid_network_model.{png,pdf}
+Figure 1, figures/grid_network_model.pdf
 - left: the real 220/380 kV grid in the data (PyPSA-Eur OSM network v0.7): AC lines by voltage, HVDC links to
   neighbours, cross-border AC lines, offshore grid-connection landing points, TSO areas
 - right: what the model works with: 34 clusters (copper plate inside), the equivalent lines between them (width =
   summed rating) and the 106 critical real lines whose flows are limited individually (critical_lines.py)
 
-Figure 2, figures/grid_bottlenecks_critical_vs_bnetza.{png,pdf}
+Figure 2, figures/grid_bottlenecks_critical_vs_bnetza.pdf
 - left: the critical real lines, coloured by the hours in 2025 in which the one-zone market flow is above the limit
   (80 % of rating, the default), i.e. hours that need redispatch; this is closest to BNetzA's overload duration in
   operational planning
@@ -125,7 +125,7 @@ def figure_network(areas: gpd.GeoDataFrame, crit: pd.DataFrame) -> None:
              "with summed rating; critical lines = real lines above 70 % of rating in ≥ 100 h of the market on the full "
              "grid (critical_lines.py).\nSources: PyPSA-Eur OSM network v0.7 (ODbL); BKG VG250 (dl-de/by-2-0); "
              "offshore connections from the TSOs / Wikipedia; own model.", fontsize=7, color=MUTED, va="top")
-    for ext in ("png", "pdf"):
+    for ext in ("pdf",):
         fig.savefig(FIG / f"grid_network_model.{ext}", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
@@ -211,7 +211,7 @@ def figure_bottlenecks(areas: gpd.GeoDataFrame, crit: gpd.GeoDataFrame) -> pd.Da
              "reference year is 2023, the model 2025.\nSources: Bundesnetzagentur, Quartalsberichte "
              "Netzengpassmanagement Q1–Q4 2023; PyPSA-Eur OSM network v0.7 (ODbL); BKG VG250 (dl-de/by-2-0); own model.",
              fontsize=7, color=MUTED, va="top")
-    for ext in ("png", "pdf"):
+    for ext in ("pdf",):
         fig.savefig(FIG / f"grid_bottlenecks_critical_vs_bnetza.{ext}", dpi=200, bbox_inches="tight")
     plt.close(fig)
     return cmp

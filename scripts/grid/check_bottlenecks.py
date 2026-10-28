@@ -21,7 +21,7 @@ Method
 
 Outputs
 - data/processed/grid/bottleneck_check_2023_vs_model.csv  element, BNetzA hours 2023, clusters, model hours, verdict
-- figures/grid_bottlenecks_model_vs_bnetza.{png,pdf}       map: model 2025 (left) and BNetzA 2023 (right)
+- figures/grid_bottlenecks_model_vs_bnetza.pdf       map: model 2025 (left) and BNetzA 2023 (right)
 
 Run:  .venv/bin/python scripts/grid/check_bottlenecks.py   (after redispatch.py --level clusters)
 """
@@ -255,7 +255,7 @@ def plot(subs, stats, elements, result, names) -> None:
              "v0.7 (ODbL); BKG VG250 (dl-de/by-2-0); own model.",
              fontsize=7, color=MUTED, va="top")
     FIG.mkdir(exist_ok=True)
-    for ext in ("png", "pdf"):
+    for ext in ("pdf",):
         fig.savefig(FIG / f"grid_bottlenecks_model_vs_bnetza.{ext}", dpi=200, bbox_inches="tight")
     plt.close(fig)
 

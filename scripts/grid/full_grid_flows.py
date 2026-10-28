@@ -29,7 +29,7 @@ Outputs
 - data/processed/grid/full_grid_lines_2025.csv     per real line: clusters, voltage, rating, overload hours at
                                                    70 % / 100 %, max loading, mean |flow|
 - data/processed/grid/full_grid_vs_bnetza_2023.csv per BNetzA element: hours in which a line on its path is overloaded
-- figures/grid_full_network_vs_bnetza.{png,pdf}    map: full-grid overload hours (left), BNetzA 2023 (right)
+- figures/grid_full_network_vs_bnetza.pdf    map: full-grid overload hours (left), BNetzA 2023 (right)
 
 Run:  .venv/bin/python scripts/grid/full_grid_flows.py   (after market_run.py --level clusters; needs MaStR, ~2 min)
 """
@@ -400,7 +400,7 @@ def plot(res, branches, elements, subs, cmp, areas) -> None:
              "at the interconnectors),\nDC power flow on all 1,019 real lines; no redispatch. Right: as in "
              "grid_bottlenecks_model_vs_bnetza. Sources: Bundesnetzagentur Q1–Q4 2023; PyPSA-Eur OSM network v0.7 "
              "(ODbL); MaStR; BKG VG250 (dl-de/by-2-0); own model.", fontsize=7, color=MUTED, va="top")
-    for ext in ("png", "pdf"):
+    for ext in ("pdf",):
         fig.savefig(FIG / f"grid_full_network_vs_bnetza.{ext}", dpi=200, bbox_inches="tight")
     plt.close(fig)
 

@@ -23,7 +23,7 @@ Outputs
 - data/processed/grid/n1_lines_2025.csv           per real line: n-0 / n-1 overload hours at 100 % of rating, max
                                                    loadings, the outage that overloads it most often
 - data/processed/grid/n1_vs_bnetza_2023.csv       per BNetzA element: n-1 overload hours on its path, verdict
-- figures/grid_n1_vs_bnetza.{png,pdf}              map: n-1 overload hours per real line (left), BNetzA 2023 (right)
+- figures/grid_n1_vs_bnetza.pdf              map: n-1 overload hours per real line (left), BNetzA 2023 (right)
 
 Curative rule --curative-lodf θ (2026-10-27, phase B option 3): for a monitored 220 kV line, outages of 380 kV lines
 with |LODF| ≥ θ are not counted. Such a weak line parallel to a strong 380 kV line would take a large share of its
@@ -187,7 +187,7 @@ def plot(res: pd.DataFrame, branches: pd.DataFrame, cmp: pd.DataFrame, elements,
              "redispatch.") + "\n"
              "Sources: Bundesnetzagentur, Quartalsberichte Netzengpassmanagement Q1–Q4 2023; PyPSA-Eur OSM network "
              "v0.7 (ODbL); MaStR; BKG VG250 (dl-de/by-2-0); own model.", fontsize=7, color=MUTED, va="top")
-    for ext in ("png", "pdf"):
+    for ext in ("pdf",):
         fig.savefig(FIG / f"{name}{sfx}.{ext}", dpi=200, bbox_inches="tight")
     plt.close(fig)
 

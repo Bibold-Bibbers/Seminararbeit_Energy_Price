@@ -22,8 +22,8 @@ Sources
 
 Output
 - data/processed/fuel_plant_costs_DE.csv: raw fuel and CO2 prices plus cost per MWh_el for each technology
-- figures/plant_costs_vs_price_DE.{png,pdf}: three panels, fuel + CO2 cost bars vs. the day-ahead price
-- figures/plant_costs_lines_DE.{png,pdf}: marginal cost of the three technologies and the day-ahead price in one chart
+- figures/plant_costs_vs_price_DE.pdf: three panels, fuel + CO2 cost bars vs. the day-ahead price
+- figures/plant_costs_lines_DE.pdf: marginal cost of the three technologies and the day-ahead price in one chart
 
 Run:  .venv/bin/python scripts/plot_plant_costs.py   (after fetch_fuel_co2_prices.py)
 """
@@ -122,7 +122,6 @@ def plot_panels(df: pd.DataFrame):
     fig.text(0.022, 1 - 0.55 / height, "Kosten für 1 MWh Strom in €/MWh, 2015–2025; Zahl über dem Balken = Summe "
              "2022 und 2025", fontsize=10, color=TEXT_2)
     fig.text(0.022, 0.12 / height, assumptions() + SOURCES, fontsize=7.3, color=MUTED, va="bottom", linespacing=1.5)
-    fig.savefig(FIG / "plant_costs_vs_price_DE.png", dpi=200)
     fig.savefig(FIG / "plant_costs_vs_price_DE.pdf")
     plt.close(fig)
 
@@ -164,7 +163,6 @@ def plot_lines(df: pd.DataFrame):
     fig.text(0.03, 1 - 0.52 / height, "Brennstoff- + CO₂-Kosten für 1 MWh Strom und Day-Ahead-Jahresmittel "
              "in €/MWh", fontsize=10, color=TEXT_2)
     fig.text(0.03, 0.12 / height, assumptions() + SOURCES, fontsize=6.3, color=MUTED, va="bottom", linespacing=1.5)
-    fig.savefig(FIG / "plant_costs_lines_DE.png", dpi=200)
     fig.savefig(FIG / "plant_costs_lines_DE.pdf")
     plt.close(fig)
 

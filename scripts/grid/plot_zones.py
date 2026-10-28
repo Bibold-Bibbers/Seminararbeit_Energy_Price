@@ -6,7 +6,7 @@ Left: map of the nodal benchmark, load-weighted mean price 2025 per cluster as t
 at the TSOs' calculatory prices and the total cost at fuel + CO₂ prices (the efficiency effect). Bars = 80 % of
 the critical lines' rating (default), dots = 70 %.
 
-Outputs: figures/grid_zones_2025.{png,pdf}
+Outputs: figures/grid_zones_2025.pdf
 
 Run:  .venv/bin/python scripts/grid/plot_zones.py   (after compare_zones.py at 80 % and 70 %)
 """
@@ -138,7 +138,7 @@ def main() -> None:
              "BKG VG250 (dl-de/by-2-0).",
              fontsize=7, color=MUTED, va="top")
     FIG.mkdir(exist_ok=True)
-    for ext in ("png", "pdf"):
+    for ext in ("pdf",):
         fig.savefig(FIG / f"grid_zones_2025.{ext}", dpi=200, bbox_inches="tight")
     plt.close(fig)
     print(f"status-quo price {sq_price:.1f} €/MWh; nodal per cluster {lw.min():.1f}–{lw.max():.1f}\n"

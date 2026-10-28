@@ -19,7 +19,7 @@ Checks run every time
 - Plausibility: every hour of 2025 is valued on the curve at the actual conventional generation; the mean of these
   model prices is compared with the actual day-ahead average.
 
-Output: figures/merit_order_DE_2025.{png,pdf}
+Output: figures/merit_order_DE_2025.pdf
 
 Run:  .venv/bin/python scripts/plot_merit_order.py   (use --refresh to re-download the Energy-Charts data)
 """
@@ -220,7 +220,6 @@ def main() -> None:
              "mittleren Einspeisung", fontsize=10, color=TEXT_2)
     fig.text(0.03, 0.15 / height, notes, fontsize=7.5, color=MUTED, va="bottom", linespacing=1.5)
     FIG.mkdir(exist_ok=True)
-    fig.savefig(FIG / "merit_order_DE_2025.png", dpi=200)
     fig.savefig(FIG / "merit_order_DE_2025.pdf", dpi=300)  # dpi applies to the rasterized fills only
     plt.close(fig)
 

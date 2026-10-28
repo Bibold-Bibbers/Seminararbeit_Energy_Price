@@ -8,9 +8,9 @@ Source
 
 Output
 - data/processed/wholesale_annual_neighbours.csv
-- figures/wholesale_neighbours_ranking_2025.{png,pdf}   zones ranked by 2025 price, DE highlighted
-- figures/wholesale_neighbours_trend.{png,pdf}          2021-2025 lines, DE and four contrasting markets highlighted
-- figures/wholesale_neighbours_heatmap.{png,pdf}        zone x year table, coloured by price
+- figures/wholesale_neighbours_ranking_2025.pdf   zones ranked by 2025 price, DE highlighted
+- figures/wholesale_neighbours_trend.pdf          2021-2025 lines, DE and four contrasting markets highlighted
+- figures/wholesale_neighbours_heatmap.pdf        zone x year table, coloured by price
 
 Run:  .venv/bin/python scripts/plot_wholesale_comparison.py
 """
@@ -79,7 +79,6 @@ def title(fig, height: float, head: str, sub: str):
 
 
 def save(fig, name: str):
-    fig.savefig(FIG / f"{name}.png", dpi=200)
     fig.savefig(FIG / f"{name}.pdf")
     plt.close(fig)
 

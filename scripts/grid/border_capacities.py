@@ -17,7 +17,7 @@ Sources
 Output
 - data/processed/grid/border_capacities_5node.csv   per border: lines, circuits, summed s_nom, capacity at 60/70/80 %
 - data/processed/grid/border_lines_5node.csv        every line crossing a node border
-- figures/grid_border_lines_5node.{png,pdf}          map of the node areas, all lines and the crossing lines
+- figures/grid_border_lines_5node.pdf          map of the node areas, all lines and the crossing lines
 
 Run:  .venv/bin/python scripts/grid/border_capacities.py [--refresh]
 """
@@ -183,7 +183,7 @@ def plot_map(lines, cross, table):
             transform=ax.transAxes, va="top", fontsize=7, color="#7a7a74")
 
     FIG.mkdir(exist_ok=True)
-    for ext in ("png", "pdf"):
+    for ext in ("pdf",):
         fig.savefig(FIG / f"grid_border_lines_5node.{ext}", dpi=200, bbox_inches="tight")
     plt.close(fig)
 

@@ -23,7 +23,7 @@ The ENTSO-E borders are read from the substation maps in Annex I of the report (
 approximate: https://eepublicdownloads.blob.core.windows.net/public-cdn-container/clean-documents/Network%20codes%20documents/NC%20CACM/BZR/2025/Bidding_Zone_Review_of_the_2025_Target_Year.pdf
 
 Outputs: data/processed/grid/city_nodes.csv, zone_configs.csv (zone per substation and configuration),
-figures/grid_city_zones_draft.{png,pdf}
+figures/grid_city_zones_draft.pdf
 
 Run:  .venv/bin/python scripts/grid/city_zones.py   (~5 s)
 """
@@ -161,8 +161,8 @@ def plot(subs: gpd.GeoDataFrame, city: gpd.GeoDataFrame) -> None:
                  "configurations\nENTSO-E borders read from the Bidding Zone Review 2025 maps (approximate); "
                  "grey dots = 780 substations, dashed = federal states", fontsize=10.5, color=INK, x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0.03, 1, 0.95))
-    for ext in ("png", "pdf"):
-        fig.savefig(FIG / f"grid_city_zones_draft.{ext}", dpi=200 if ext == "png" else None)
+    for ext in ("pdf",):
+        fig.savefig(FIG / f"grid_city_zones_draft.{ext}", dpi=None)
 
 
 def main() -> None:

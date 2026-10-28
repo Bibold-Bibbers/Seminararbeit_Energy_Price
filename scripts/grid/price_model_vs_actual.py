@@ -5,7 +5,7 @@ Model price = price of the one-zone market run (market_run.py --level clusters, 
 15-min products since Oct 2025 averaged to hours). Explanatory series from the model inputs: load, wind and solar
 feed-in (SMARD), measured net imports (Energy-Charts).
 
-Figure figures/price_model_vs_actual_2025.{png,pdf}, six panels: price duration curves, monthly means, mean by hour of
+Figure figures/price_model_vs_actual_2025.pdf, six panels: price duration curves, monthly means, mean by hour of
 day, hourly scatter, error by real-price decile, error by residual load (load − wind − solar).
 Table data/processed/grid/price_model_vs_actual_2025.csv: the same statistics per group.
 
@@ -151,8 +151,8 @@ def main() -> None:
                  f"{y['real_mean']:.1f} €/MWh, mean absolute error {y['mae']:.1f} €/MWh", x=0.01, ha="left",
                  fontsize=12, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.96))
-    for ext in ("png", "pdf"):
-        fig.savefig(FIG / f"price_model_vs_actual_2025.{ext}", dpi=200 if ext == "png" else None)
+    for ext in ("pdf",):
+        fig.savefig(FIG / f"price_model_vs_actual_2025.{ext}", dpi=None)
 
 
 if __name__ == "__main__":

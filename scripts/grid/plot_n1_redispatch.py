@@ -5,7 +5,7 @@ Left: hours in 2025 in which a real line is overloaded in the one-zone market un
 the JAO corrections; each plant on its own substations), i.e. before redispatch, as in BNetzA's lists. Right: the
 BNetzA 2023 elements with the model's verdict (n1_redispatch_vs_bnetza_2023_n1v380.csv).
 
-Output: figures/grid_n1_redispatch_vs_bnetza.{png,pdf}
+Output: figures/grid_n1_redispatch_vs_bnetza.pdf
 
 Run:  .venv/bin/python scripts/grid/plot_n1_redispatch.py   (after n1_redispatch.py --every 1 --n1-voltages 380; ~10 s)
 """
@@ -40,7 +40,7 @@ def main() -> None:
               "connection), DC power flow on the full grid (JAO line corrections), static ratings; 220 kV loops "
               "unmonitored, curative rule for 220 kV lines. Hours per line = the larger of n-0 and n-1 overload "
               "hours.")
-    print("figures/grid_n1_redispatch_vs_bnetza.{png,pdf} written")
+    print("figures/grid_n1_redispatch_vs_bnetza.pdf written")
 
 
 if __name__ == "__main__":

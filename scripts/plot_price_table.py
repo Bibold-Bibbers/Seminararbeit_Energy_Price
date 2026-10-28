@@ -1,7 +1,7 @@
 """Table figure: what the German household electricity price consists of, compared with the exchange price.
 
 Input:  data/processed/household_price_breakdown_DE.csv (from scripts/household_price_breakdown.py)
-Output: figures/household_price_table_DE_annual.{png,pdf}   last 4 years with Eurostat components,
+Output: figures/household_price_table_DE_annual.pdf   last 4 years with Eurostat components,
                                                             energy & supply and network fees separate
 The half-yearly version is in archive/full_pipeline/.
 
@@ -154,7 +154,7 @@ def draw(table: dict) -> None:
 
     fig.subplots_adjust(left=0.03, right=0.97, top=1 - HEADER_IN / height_in, bottom=footer_in / height_in)
     FIG.mkdir(exist_ok=True)
-    for ext in ("png", "pdf"):
+    for ext in ("pdf",):
         fig.savefig(FIG / f"{table['stem']}.{ext}", dpi=200)
     plt.close(fig)
 
