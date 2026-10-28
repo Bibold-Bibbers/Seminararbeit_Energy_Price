@@ -57,7 +57,12 @@ input[type=range] { width: 220px; }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; padding: 16px; }
 @media (max-width: 900px) { main { grid-template-columns: 1fr; } input[type=range] { width: 160px; } }
 .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-#map { width: 100%; height: auto; display: block; }
+#map { width: 100%; height: calc(100vh - 190px); min-height: 360px; display: block; cursor: grab; touch-action: none; }
+#map:active { cursor: grabbing; }
+.mapwrap { position: relative; }
+.zoombar { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 4px; }
+.zoombar button { width: 32px; height: 32px; padding: 0; font-size: 16px; line-height: 1; }
+.hint { position: absolute; left: 8px; bottom: 4px; font-size: 11px; color: var(--text-muted); pointer-events: none; }
 .side h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted);
   margin: 14px 0 6px; font-weight: 600; }
 .side h2:first-child { margin-top: 0; }
@@ -98,7 +103,12 @@ td.n { text-align: right; white-space: nowrap; }
 </div>
 <main>
   <div class="card">
-    <svg id="map" role="img" aria-label="Map of Germany with lines, zones and plants"></svg>
+    <div class="mapwrap">
+      <svg id="map" role="img" aria-label="Map of Germany with lines, zones and plants"></svg>
+      <div class="zoombar"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button>
+        <button id="zReset" aria-label="Reset zoom" title="Reset zoom">⤢</button></div>
+      <span class="hint">Scroll or pinch to zoom, drag to move</span>
+    </div>
     <div class="legend" id="legend"></div>
   </div>
   <aside class="card side" id="side"></aside>
@@ -121,8 +131,22 @@ let M, path, proj, monthStart;
 const svg = d3.select("#map");
 const W = 720, H = 860;
 svg.attr("viewBox", `0 0 ${W} ${H}`);
-const gZones = svg.append("g"), gStates = svg.append("g"), gLines = svg.append("g"), gPlants = svg.append("g"),
-  gLabels = svg.append("g"), gCountries = svg.append("g");
+const gRoot = svg.append("g");
+const gZones = gRoot.append("g"), gStates = gRoot.append("g"), gLines = gRoot.append("g"), gPlants = gRoot.append("g"),
+  gLabels = gRoot.append("g"), gCountries = gRoot.append("g");
+let K = 1;  // zoom factor; symbols and labels keep their size on screen (zoom and map size), strokes do not scale
+const fitScale = () => { const r = svg.node().getBoundingClientRect(); return Math.min(r.width / W, r.height / H) || 1; };
+let DS = 1;
+const unscale = () => `scale(${1 / (K * DS)})`;
+addEventListener("resize", () => { DS = fitScale(); rescale(); });
+const zoom = d3.zoom().scaleExtent([1, 10]).translateExtent([[-100, -100], [W + 100, H + 100]])
+  .on("zoom", e => { gRoot.attr("transform", e.transform); K = e.transform.k; rescale(); });
+svg.call(zoom).on("dblclick.zoom", null);
+function rescale() {
+  gPlants.selectAll("path").attr("transform", d => `translate(${proj([d.it[2], d.it[3]])}) ${unscale()}`);
+  gLabels.selectAll("g").attr("transform", d => `translate(${d.c}) ${unscale()}`);
+  gCountries.selectAll("text").attr("transform", ([c, p]) => `translate(${proj(p)}) ${unscale()}`);
+}
 const tip = d3.select("#tip");
 function showTip(ev, html) { tip.style("display", "block").html(html);
   const r = tip.node().getBoundingClientRect();
@@ -138,16 +162,18 @@ const mm = m => String(m + 1).padStart(2, "0");
 
 async function init() {
   M = await get("data/meta.json");
+  DS = fitScale();
   monthStart = d3.cumsum([0, ...M.months]);
   proj = d3.geoMercator().fitExtent([[95, 70], [W - 95, H - 45]], M.geo.states);
   path = d3.geoPath(proj);
   d3.select("#setup").selectAll("option").data(M.setups).join("option").attr("value", d => d.id).text(d => d.title);
   gStates.selectAll("path").data(M.geo.states.features).join("path").attr("d", path)
-    .attr("fill", "none").attr("stroke", "var(--state)").attr("stroke-width", .6).attr("stroke-dasharray", "3 2");
+    .attr("fill", "none").attr("stroke", "var(--state)").attr("stroke-width", .6).attr("stroke-dasharray", "3 2")
+    .attr("vector-effect", "non-scaling-stroke");
   const lineSel = gLines.selectAll("line").data(M.lines).join("line")
     .attr("x1", d => proj([d[0], d[1]])[0]).attr("y1", d => proj([d[0], d[1]])[1])
     .attr("x2", d => proj([d[2], d[3]])[0]).attr("y2", d => proj([d[2], d[3]])[1])
-    .attr("stroke-linecap", "round");
+    .attr("stroke-linecap", "round").attr("vector-effect", "non-scaling-stroke");
   lineSel.on("mousemove", (ev, d) => { const i = M.lines.indexOf(d), L = S.loads;
       showTip(ev, `<b>${d[4]} kV line</b> <span class="m">${M.line_id[i]}</span><br>Rating ${fmt(d[5])} MVA<br>` +
         `Loading before redispatch <b>${L ? L.b[i] : "–"} %</b><br>after <b>${L ? L.a[i] : "–"} %</b>` +
@@ -166,6 +192,9 @@ function bind() {
   d3.select("#vBefore").on("click", () => setView("before"));
   d3.select("#vAfter").on("click", () => setView("after"));
   d3.select("#group").on("change", e => { S.group = e.target.checked; render(); });
+  d3.select("#zIn").on("click", () => svg.transition().duration(250).call(zoom.scaleBy, 1.6));
+  d3.select("#zOut").on("click", () => svg.transition().duration(250).call(zoom.scaleBy, 1 / 1.6));
+  d3.select("#zReset").on("click", () => svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity));
   d3.select("#play").on("click", () => {
     if (S.playing) { clearInterval(S.playing); S.playing = null; d3.select("#play").text("▶"); return; }
     d3.select("#play").text("❚❚");
@@ -207,6 +236,7 @@ async function render() {
   gZones.selectAll("path").data(feats, f => S.setup + f.properties[key]).join("path").attr("d", path)
     .attr("fill", f => price(priceOf(f))).attr("fill-opacity", .38)
     .attr("stroke", nodal ? "var(--surface-1)" : "var(--text-secondary)").attr("stroke-width", nodal ? .6 : 1.6)
+    .attr("vector-effect", "non-scaling-stroke")
     .on("mousemove", (ev, f) => { const k = f.properties[key];
       const name = nodal ? (M.nodes.find(n => n[0] === k) || [k, k])[1] : k;
       const zi = setup.zones.indexOf(k);
@@ -216,10 +246,10 @@ async function render() {
   const lab = nodal ? [] : feats.map(f => ({ f, c: path.centroid(f), zi: setup.zones.indexOf(f.properties.zone) }));
   gLabels.selectAll("g").data(lab, d => S.setup + d.f.properties.zone).join(enter => {
       const g = enter.append("g").attr("pointer-events", "none");
-      g.append("text").attr("class", "n").attr("text-anchor", "middle").attr("font-size", 13).attr("font-weight", 600);
-      g.append("text").attr("class", "p").attr("text-anchor", "middle").attr("font-size", 12).attr("dy", 15);
+      g.append("text").attr("class", "n").attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 600);
+      g.append("text").attr("class", "p").attr("text-anchor", "middle").attr("font-size", 12.5).attr("dy", 16);
       return g; })
-    .attr("transform", d => `translate(${d.c})`)
+    .attr("transform", d => `translate(${d.c}) ${unscale()}`)
     .call(g => g.select(".n").text(d => setup.zones.length > 1 ? d.f.properties.zone : "Germany")
       .attr("fill", "var(--text-primary)").attr("paint-order", "stroke").attr("stroke", "var(--surface-1)").attr("stroke-width", 3))
     .call(g => g.select(".p").text(d => `${fmt1(L.rec.p[d.zi])} €/MWh` + (L.rec.n ? ` · ${L.rec.n[d.zi] >= 0 ? "exp." : "imp."} ${fmt1(Math.abs(L.rec.n[d.zi]) / 1e3)} GW` : ""))
@@ -249,7 +279,7 @@ async function render() {
   moves.sort((a, b) => Math.abs(b.mw) - Math.abs(a.mw));
   const r = d3.scaleSqrt().domain([0, 1500]).range([0, 22]).clamp(true);
   gPlants.selectAll("path").data(moves).join("path")
-    .attr("transform", d => `translate(${proj([d.it[2], d.it[3]])})`)
+    .attr("transform", d => `translate(${proj([d.it[2], d.it[3]])}) ${unscale()}`)
     .attr("d", d => d3.symbol(TYPES[d.it[1]][0], Math.max(64, Math.PI * r(Math.abs(d.mw)) ** 2))())
     .attr("fill", d => d.mw > 0 ? "var(--up)" : "var(--down)").attr("fill-opacity", .85)
     .attr("stroke", "var(--ring)").attr("stroke-width", 1.2)
@@ -260,7 +290,7 @@ async function render() {
 
   // cross-border flows
   gCountries.selectAll("text").data(Object.entries(M.countries)).join("text")
-    .attr("transform", ([c, p]) => `translate(${proj(p)})`).attr("text-anchor", "middle").attr("font-size", 11.5)
+    .attr("transform", ([c, p]) => `translate(${proj(p)}) ${unscale()}`).attr("text-anchor", "middle").attr("font-size", 12)
     .attr("fill", "var(--text-secondary)").attr("paint-order", "stroke").attr("stroke", "var(--surface-1)").attr("stroke-width", 3)
     .text(([c]) => { const x = L.border[c]; return `${c} ${x >= 0 ? "→ DE" : "← DE"} ${fmt1(Math.abs(x) / 1e3)} GW`; });
 
