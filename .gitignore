@@ -36,3 +36,4 @@ data/processed/grid/n1_redispatch_plants_*.npz
 data/processed/grid/n1_line_loading_*.npz
 data/processed/grid/n1_nodal_prices_2025*.csv
 dashboard/data/
+data/processed/grid/n1_market_dispatch_*.npz

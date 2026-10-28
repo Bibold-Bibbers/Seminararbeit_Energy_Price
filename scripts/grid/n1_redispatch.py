@@ -72,6 +72,9 @@ Outputs (suffix _every<k> for a sample of every k-th day, _days<list> for test d
                                                              loading in % of the rating before (market) and after the
                                                              redispatch, n-0 (signed = flow direction bus0 -> bus1) and
                                                              after the worst outage (n-1)
+- data/processed/grid/n1_market_dispatch_2025{sfx}.npz    (git-ignored) market dispatch per block and hour (before the
+                                                             redispatch) and market curtailment per cluster ×
+                                                             technology, for the generation mix per zone (dashboard)
 - data/processed/grid/n1_redispatch_plants_2025{sfx}.npz    (git-ignored) per hour and plant, for the dashboard
                                                              (2026-10-28): up / down per market piece, call-off per
                                                              reserve piece, curtailment per substation × technology
@@ -293,7 +296,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         branches=branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]],
         x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
         f0=f0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
-        rating_t=rating_t, zonal=zonal, h=h.astype(np.float32),
+        rating_t=rating_t, zonal=zonal, h=h.astype(np.float32), market_p=p_set.values.astype(np.float32),
         load_m=to_matrix(load_w, load_w, clusters, bus_list), clusters=clusters,
         blocks=market_blocks[["node", "type", "p_nom_MW"]], pb=pb, pj=pj, ps=ps,
         up_room=(p_max - p_set).clip(lower=0).values, down_room=(p_set - p_min).clip(lower=0).values,
@@ -612,6 +615,14 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
     npr.round(2).to_csv(GRID / f"n1_nodal_prices_2025{sfx}.csv", index=False)
     print(f"  nodal price check (KCL duals vs. system price + line shadow prices): max error "
           f"{max(p['lmp_resid'] for p in parts):.3f} €/MWh")
+
+    # market dispatch per block and market curtailment, for the generation mix per zone in the dashboard
+    np.savez_compressed(GRID / f"n1_market_dispatch_2025{sfx}.npz", hour=hours.astype(np.int32),
+                        p=c["market_p"][hours], block_node=np.asarray(blocks["node"].values, dtype=str),
+                        block_type=np.asarray(blocks["type"].values, dtype=str),
+                        curt=(c["zonal"]["curt_mkt"][hours] if c.get("zonal") else
+                              np.zeros((len(hours), len(c["clusters"]), len(CURTAILABLE)))).astype(np.float32),
+                        clusters=np.asarray(c["clusters"], dtype=str), tech=np.asarray(CURTAILABLE, dtype=str))
 
     # per plant and hour, for the dashboard
     pieces = c["pieces"]
