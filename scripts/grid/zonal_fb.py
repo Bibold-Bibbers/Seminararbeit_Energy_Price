@@ -8,7 +8,8 @@ zones power can take several paths, so the market here works with the EU flow-ba
   grid limits (copper plate).
 - Market per hour: the 559 market blocks with the bounds and monthly costs of the one-zone market (must-run floor,
   monthly lignite availability), load, renewables and cross-border flows fixed as in the one-zone market; wind and
-  solar may be curtailed at CURTAIL_COST (a bid of -46 €/MWh, as in step 5); a zone short of power pays PRICE_CAP
+  solar may be curtailed at CURTAIL_COST (a bid of -46 €/MWh, as in step 5; sensitivity --market-curtail-bid 0 =
+  new plants without market premium in negative hours, EEG § 51); a zone short of power pays PRICE_CAP
   (SDAC maximum clearing price) instead of being infeasible.
 - Generation shift keys (GSK): one MW of net export of a zone is spread over the zone's conventional market capacity
   plus mean wind/solar feed-in by substation (default since 2026-10-28; gsk="conv" = conventional capacity only, as
@@ -61,7 +62,8 @@ def cnecs(branches: pd.DataFrame) -> np.ndarray:
 class ZonalMarket:
     """Inputs per hour from the PyPSA network of the one-zone market (cluster level) and the full-grid context."""
 
-    def __init__(self, n, config: str, g: dict, gsk: str = "all", cnec: str = "all"):
+    def __init__(self, n, config: str, g: dict, gsk: str = "all", cnec: str = "all", curtail_bid: float = CURTAIL_COST):
+        self.curtail_bid = curtail_bid
         gen = n.generators
         self.conv = list(g["dispatch"].columns)
         p_nom = gen.loc[self.conv, "p_nom"]
@@ -157,7 +159,7 @@ class ZonalMarket:
             lo.append(np.concatenate([self.p_min[t], np.zeros(C * K), np.full(Z, -np.inf), np.zeros(Z)]))
             hi.append(np.concatenate([np.maximum(self.p_max[t], self.p_min[t]), self.curt_avail[t].ravel(),
                                       np.full(Z, np.inf), np.full(Z, np.inf)]))
-            cost.append(np.concatenate([self.cost[t], np.full(C * K, CURTAIL_COST), np.zeros(Z), np.full(Z, PRICE_CAP)]))
+            cost.append(np.concatenate([self.cost[t], np.full(C * K, self.curtail_bid), np.zeros(Z), np.full(Z, PRICE_CAP)]))
             b = -self.net_fixed[t]
             rlo.append(np.concatenate([b, [0.0], -self.ram_neg[t]]))
             rhi.append(np.concatenate([b, [0.0], self.ram_pos[t]]))

@@ -192,7 +192,7 @@ def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.
 
 def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
                   dlr: str | None = None, zones: str | None = None, days: list | None = None, gsk: str = "all",
-                  cnec: str = "all", countertrade: bool = True) -> dict:
+                  cnec: str = "all", countertrade: bool = True, market_curtail_bid: float = CURTAIL_COST) -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     n = build_network(level="clusters")
@@ -258,7 +258,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
                                         cluster_of=cluster_of, pb=pb, pj=pj, ps=ps, f0=f0, p0=p0, rating_t=rating_t,
                                         block_p_nom=market_blocks["p_nom_MW"].values, b0=branches["bus0"].map(bi).values,
                                         b1=branches["bus1"].map(bi).values, re_bus=curt.mean(axis=0).sum(axis=1)),
-                         gsk=gsk, cnec=cnec)
+                         gsk=gsk, cnec=cnec, curtail_bid=market_curtail_bid)
         zparts = [zm.solve_day(d) for d in days]
         disp_z = dispatch.copy()
         curt_mkt = np.zeros((len(times), len(clusters), len(CURTAILABLE)))
@@ -717,6 +717,8 @@ def main() -> None:
                         "sensitivity, or only lines crossing a zone border")
     parser.add_argument("--firm", action="store_true", help="zonal net positions firm in the redispatch instead of "
                         "countertrading between zones at the zonal prices (default since 2026-10-28)")
+    parser.add_argument("--market-curtail-bid", type=float, default=CURTAIL_COST, help="cost of wind/solar "
+                        "curtailment in the zonal market [€/MWh] (= minus their bid); redispatch keeps --curtail-cost")
     args = parser.parse_args()
     t0 = time.time()
     voltages = tuple(int(v) for v in args.n1_voltages.split(",")) if args.n1_voltages else None
@@ -736,8 +738,9 @@ def main() -> None:
     sfx += "_gskconv" if args.zones and args.gsk == "conv" else ""
     sfx += "_cnecborder" if args.zones and args.cnec == "border" else ""
     sfx += "_firm" if args.zones and args.firm else ""
+    sfx += f"_bid{args.market_curtail_bid:.0f}" if args.zones and args.market_curtail_bid != CURTAIL_COST else ""
     ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
-                        not args.firm)
+                        not args.firm, args.market_curtail_bid)
     assert len(ctx["times"]) // HOURS == n_days
     jobs = [(d, args.curtail_cost) for d in days]
     if args.workers > 1:
