@@ -16,6 +16,8 @@
   --load-1: #ef9466; --load-2: #e0602c; --load-3: #b0401a; --load-4: #742a0c;
   --up: #e34948; --down: #2a78d6; --ring: #fcfcfb;
   --price-lo: #cde2fb; --price-hi: #104281;
+  --mix-1: #2a78d6; --mix-2: #eb6834; --mix-3: #1baf7a; --mix-4: #eda100; --mix-5: #e87ba4; --mix-6: #008300;
+  --mix-7: #6250d6; --mix-8: #e34948;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
@@ -26,6 +28,8 @@
     --load-1: #a8441c; --load-2: #d95926; --load-3: #f08a5c; --load-4: #fbc3a5;
     --up: #e66767; --down: #3987e5; --ring: #1a1a19;
     --price-lo: #1c3350; --price-hi: #9ec5f4;
+    --mix-1: #3987e5; --mix-2: #d95926; --mix-3: #199e70; --mix-4: #c98500; --mix-5: #d55181; --mix-6: #008300;
+    --mix-7: #9085e9; --mix-8: #e66767;
   }
 }
 :root[data-theme="dark"] {
@@ -36,6 +40,8 @@
   --load-1: #a8441c; --load-2: #d95926; --load-3: #f08a5c; --load-4: #fbc3a5;
   --up: #e66767; --down: #3987e5; --ring: #1a1a19;
   --price-lo: #1c3350; --price-hi: #9ec5f4;
+  --mix-1: #3987e5; --mix-2: #d95926; --mix-3: #199e70; --mix-4: #c98500; --mix-5: #d55181; --mix-6: #008300;
+  --mix-7: #9085e9; --mix-8: #e66767;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--surface-0); color: var(--text-primary);
@@ -81,6 +87,11 @@ td.n { text-align: right; white-space: nowrap; }
   max-width: 300px; display: none; z-index: 10; }
 #tip b { font-weight: 600; }
 #tip .m { color: var(--text-secondary); }
+.mixbar { display: flex; gap: 2px; height: 16px; margin: 3px 0 10px; }
+.mixbar div { height: 100%; border-radius: 2px; font-size: 10px; color: #fff; text-align: center; line-height: 16px;
+  overflow: hidden; white-space: nowrap; }
+.mixhead { display: flex; justify-content: space-between; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.mixhead span { color: var(--text-secondary); }
 .note { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
 #status { font-size: 12px; color: var(--text-muted); }
 </style>
@@ -311,6 +322,28 @@ async function render() {
   side(L, moves, setup, nodal);
 }
 
+function zoneLoad(L, zone) {  // sum of the load of the zone's nodes
+  if (S.setup === "z1" || S.setup === "nodal") return d3.sum(L.rec.l);
+  return d3.sum(M.nodes, (n, i) => M.zone_of[S.setup][n[0]] === zone ? L.rec.l[i] : 0);
+}
+
+function mixHtml(L, setup, nodal) {  // generation mix and load per zone (Germany for one zone and nodal)
+  const zones = setup.zones.length > 1 && !nodal ? setup.zones : ["Germany"];
+  const g = L.rec.g[S.view === "before" ? 0 : 1];
+  const bars = zones.map((z, j) => {
+    const tot = d3.sum(g[j]);
+    const segs = g[j].map((mw, k) => ({ mw, k, p: tot > 0 ? mw / tot : 0 })).filter(d => d.p > 0.004);
+    return `<div class="mixhead"><b>${z}</b><span>load ${fmt1(zoneLoad(L, z) / 1e3)} GW · generation ${fmt1(tot / 1e3)} GW</span></div>
+      <div class="mixbar">${segs.map(d => `<div style="flex:${d.p};background:var(--mix-${d.k + 1})"
+        data-tip="<b>${z}: ${M.groups[d.k]}</b><br>${fmt(d.mw)} MW · ${d3.format(".1%")(d.p)} of the generation">${d.p >= .09 ? d3.format(".0%")(d.p) : ""}</div>`).join("")}</div>`;
+  }).join("");
+  const legend = M.groups.map((n, k) => `<span><span class="sw" style="border-radius:2px;background:var(--mix-${k + 1})"></span>${n}</span>`).join("");
+  return `<h2>Generation mix and load ${S.view === "before" ? "(market)" : "(after redispatch)"}</h2>${bars}
+    <div class="legend" style="margin-top:0">${legend}</div>
+    <p class="note">Generation inside the zone; the rest of the load comes from other zones or abroad. Follows the
+      before/after switch.</p>`;
+}
+
 function side(L, moves, setup, nodal) {
   const up = d3.sum(moves.filter(d => d.mw > 0), d => d.mw), down = -d3.sum(moves.filter(d => d.mw < 0), d => d.mw);
   const over = Array.from(L.b).filter(x => x > 100).length;
@@ -333,6 +366,7 @@ function side(L, moves, setup, nodal) {
     </div>
     <table style="margin-top:8px"><tr><td>Load in Germany (model input)</td><td class="n">${fmt1(d3.sum(L.rec.l) / 1e3)} GW</td></tr></table>
     <h2>Prices${L.rec.n ? " and net exports" : ""}</h2><table>${priceRows}</table>
+    ${mixHtml(L, setup, nodal)}
     <table style="margin-top:6px"><tr><td><b>Real day-ahead price DE-LU</b><div style="color:var(--text-muted);font-size:11px">EPEX, via SMARD; one zone in reality</div></td>
       <td class="n"><b>${fmt1(L.actual)} €/MWh</b></td></tr>
       ${S.setup === "z1" ? `<tr><td>Model minus real</td><td class="n">${L.rec.p[0] - L.actual >= 0 ? "+" : "−"}${fmt1(Math.abs(L.rec.p[0] - L.actual))} €/MWh</td></tr>
@@ -346,6 +380,9 @@ function side(L, moves, setup, nodal) {
       "Zonal markets: flow-based exchange between zones, redispatch on the real grid afterwards; shifts between zones as countertrading at the zone prices."}
       Cross-border flows are fixed at their measured 2025 values. Times in UTC.</p>`);
 }
+
+d3.select("#side").on("mousemove", ev => { const t = ev.target.closest("[data-tip]");
+  if (t) showTip(ev, t.dataset.tip); else hideTip(); }).on("mouseleave", hideTip);
 
 function drawLegend() {
   const sym = (s, fill) => `<svg width="14" height="14" viewBox="-7 -7 14 14"><path d="${d3.symbol(s, 60)()}" fill="${fill}"/></svg>`;

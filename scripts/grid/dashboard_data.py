@@ -14,7 +14,10 @@ Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
                                n-0 and after the worst outage (capped at 255)
 - hour_<setup>_<MM>.json       per hour: prices (per zone or node), zonal net positions, load per node [MW] (the
                                model input: SMARD load per TSO area, shared over the clusters by municipality
-                               weights), plant moves ≥ MIN_MW ([item, MW], + = up, − = down / curtailed)
+                               weights), plant moves ≥ MIN_MW ([item, MW], + = up, − = down / curtailed), and the
+                               generation per zone and GROUPS before and after the redispatch ("g": [before, after],
+                               each zones × groups [MW]; market dispatch from n1_market_dispatch_*.npz, renewables at
+                               their feed-in minus curtailment, pumped storage only when generating)
 - borders_<MM>.json            measured cross-border flows per country (+ = import), the same in every setup
 - actual_<MM>.json             real day-ahead price DE-LU per hour [€/MWh] (data/raw/wholesale_DE-LU.csv, SMARD /
                                Energy-Charts; 15-min products since Oct 2025 averaged to hours), the same in every setup
@@ -43,6 +46,12 @@ SETUPS = {"z1": "1 zone (today)", "nodal": "Nodal (one price per node)", "z2": "
           "z3_entsoe": "3 zones (ENTSO-E DE3)", "z3_tso": "3 zones (TSO areas)", "z4_entsoe": "4 zones (ENTSO-E DE4)",
           "z4_tso": "4 zones (TSO areas)"}
 MIN_MW = 5.0  # smaller plant moves are not shown
+# generation mix groups, in the stacking order of the validated categorical palette (dashboard/index.html MIX)
+GROUPS = ["Wind", "Gas", "Other renewables", "Solar", "Other conventional", "Pumped storage", "Hard coal", "Lignite"]
+CONV_GROUP = {"Lignite": "Lignite", "Coal": "Hard coal", "CCGT": "Gas", "OCGT": "Gas", "Oil": "Other conventional",
+              "Other": "Other conventional", "Waste": "Other conventional"}
+RE_GROUP = {"wind_onshore": "Wind", "wind_offshore": "Wind", "solar": "Solar", "biomass": "Other renewables",
+            "hydro": "Other renewables", "other_renewable": "Other renewables", "pumped_storage": "Pumped storage"}
 SIMPLIFY_M = 1500  # map geometry tolerance
 COUNTRIES = {"DK": (9.4, 55.25), "NL": (5.6, 52.4), "BE": (5.3, 50.55), "LU": (5.7, 49.55), "FR": (6.9, 48.5),
              "CH": (8.2, 47.35), "AT": (12.6, 47.4), "CZ": (13.6, 49.9), "PL": (15.5, 52.3), "SE": (13.6, 55.15),
@@ -83,6 +92,43 @@ def round_geo(obj, nd: int = 3):
     if isinstance(obj, dict):
         return {k: round_geo(v, nd) for k, v in obj.items()}
     return obj
+
+
+def generation_mix(setup: str, series: pd.DataFrame, clusters: list, zc: pd.DataFrame, pieces: pd.DataFrame,
+                   plants: dict, cluster_of: pd.Series) -> np.ndarray:
+    """[before/after, hour, zone, group] generation [MW]; one zone ('Germany') for z1 and nodal."""
+    ci = {c: i for i, c in enumerate(clusters)}
+    gi = {g: i for i, g in enumerate(GROUPS)}
+    mk = np.load(run_file(setup, "n1_market_dispatch_2025").with_suffix(".npz"))
+    assert len(mk["hour"]) == 8760 and list(mk["clusters"]) == sorted(clusters)
+    x = np.zeros((8760, len(clusters), len(GROUPS)))
+    for typ, grp in CONV_GROUP.items():  # conventional market dispatch per block
+        sel = mk["block_type"] == typ
+        np.add.at(x[:, :, gi[grp]].T, [ci[c] for c in mk["block_node"][sel]], mk["p"][:, sel].T)
+    for tech, grp in RE_GROUP.items():  # renewables and pumped storage at their actual feed-in
+        if tech in series:
+            v = series[tech].reindex(columns=clusters, fill_value=0).values
+            x[:, :, gi[grp]] += v.clip(min=0)
+    order = [ci[c] for c in mk["clusters"]]
+    for k, tech in enumerate(mk["tech"]):  # minus market curtailment
+        x[:, order, gi[RE_GROUP[str(tech)]]] -= mk["curt"][:, :, k]
+    after = x.copy()  # plus all redispatch moves (also those below MIN_MW)
+    m = pieces[pieces["role"] == "market"].set_index("piece")
+    r = pieces[pieces["role"] == "grid_reserve"].set_index("piece")
+    np.add.at(after, (plants["hour"], [ci[c] for c in m.loc[plants["piece"], "cluster"]],
+                      [gi[CONV_GROUP[t]] for t in m.loc[plants["piece"], "type"]]), plants["up"] - plants["down"])
+    np.add.at(after, (plants["r_hour"], [ci[c] for c in r.loc[plants["r_piece"], "cluster"]],
+                      [gi[CONV_GROUP[t]] for t in r.loc[plants["r_piece"], "type"]]), plants["r_mw"])
+    np.add.at(after, (plants["c_hour"], [ci[cluster_of[str(plants["bus"][b])]] for b in plants["c_bus"]],
+                      [gi[RE_GROUP[str(plants["tech"][t])]] for t in plants["c_tech"]]), -plants["c_mw"])
+    col = "z1" if setup in ("z1", "nodal") else setup
+    zones = sorted(zc[col].unique())
+    zi = np.array([zones.index(zc.at[c, col]) for c in clusters])
+    out = np.zeros((2, 8760, len(zones), len(GROUPS)))
+    for j in range(len(zones)):
+        out[0, :, j] = x[:, zi == j].sum(axis=1)
+        out[1, :, j] = after[:, zi == j].sum(axis=1)
+    return out.clip(min=0)
 
 
 def run_file(setup: str, kind: str) -> Path:
@@ -147,7 +193,7 @@ def main() -> None:
         countries={k: list(v) for k, v in COUNTRIES.items()},
         start=str(times[0]), hours=len(times), months=[int((month == m).sum()) for m in range(1, 13)],
         geo=round_geo(dict(states=geo(states, "state"), zones=zone_geo, nodes=geo(areas, "cluster"))),
-        min_mw=MIN_MW)
+        min_mw=MIN_MW, groups=GROUPS)
     (OUT / "meta.json").write_text(json.dumps(meta, separators=(",", ":")))
 
     # prices
@@ -156,7 +202,8 @@ def main() -> None:
         index="time_utc", columns="cluster", values="price_no_slack_EUR_MWh")[clusters["cluster"]].values
     zonal = {s: pd.read_csv(GRID / f"zonal_fb_market_2025{SFX}_{s}.csv") for s in CONFIGS if s != "z1"}
 
-    load = read_inputs("clusters")[0]["load"][clusters["cluster"]].values  # hours × nodes [MW]
+    series = read_inputs("clusters")[0]
+    load = series["load"][clusters["cluster"]].values  # hours × nodes [MW]
     assert load.shape == (8760, len(clusters))
     actual = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv")["price_actual"].values  # = day_ahead_2025()
     borders = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv")
@@ -191,6 +238,7 @@ def main() -> None:
             z = zonal[s]
             price = z.pivot(index="time_utc", columns="zone", values="price_EUR_MWh").values
             netpos = z.pivot(index="time_utc", columns="zone", values="net_position_MW").values
+        mix = generation_mix(s, series, clusters["cluster"].tolist(), zc, pieces, d, cluster_of)
         for m in range(1, 13):
             hs = np.where(month == m)[0]
             arr = np.stack([before[hs], after[hs]], axis=1).clip(0, 255).astype(np.uint8)
@@ -200,6 +248,7 @@ def main() -> None:
                 g = by_hour.get(h)
                 rec = {"p": np.round(price[h], 1).tolist(), "l": np.round(load[h]).astype(int).tolist(),
                        "m": [] if g is None else [[int(i), int(round(w))] for i, w in zip(g["i"], g["mw"])]}
+                rec["g"] = np.round(mix[:, h]).astype(int).tolist()
                 if s not in ("z1", "nodal"):
                     rec["n"] = np.round(netpos[h]).astype(int).tolist()
                 hours.append(rec)
