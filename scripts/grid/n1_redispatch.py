@@ -54,6 +54,14 @@ Outputs (suffix _every<k> for a sample of every k-th day, _days<list> for test d
                                                              n-0 / n-1 rule (as n1_screening.py), found when ≥ 100 h
 - data/processed/grid/n1_redispatch_constraints_2025{sfx}.npz  (git-ignored) every active constraint: hour, line,
                                                              outage, shadow price, slack (for nodal prices later)
+- data/processed/grid/n1_plant_pieces_2025.csv              every block piece (a block's units at one substation)
+                                                             and grid-reserve piece: cluster, type, substation and its
+                                                             position, capacity, unit names ("" = units spread like
+                                                             load, no exact location); index = piece number
+- data/processed/grid/n1_redispatch_plants_2025{sfx}.npz    (git-ignored) per hour and plant, for the dashboard
+                                                             (2026-10-28): up / down per market piece, call-off per
+                                                             reserve piece, curtailment per substation × technology
+                                                             (only moves ≥ MIN_MOVE MW)
 
 Run:  .venv/bin/python scripts/grid/n1_redispatch.py [--every 4] [--days 0,1] [--workers 4]
       (after market_run.py --level clusters, plant_connections.py, n1_screening.py; needs MaStR)
@@ -87,6 +95,7 @@ DLR_TSOS = ["TenneT", "TransnetBW"]  # TSOs that apply dynamic line rating on ma
 DLR_WIND_Q = 0.99  # wind proxy = feed-in / this quantile of the TSO area's onshore wind, capped at 1
 MAX_ROUNDS = 20
 HOURS = 24  # one LP per day
+MIN_MOVE = 0.1  # MW; smaller moves of a plant piece are not saved for the dashboard
 
 CTX: dict = {}  # model data, set once per worker process
 
@@ -115,6 +124,28 @@ def block_shares(blocks: pd.DataFrame, plants: pd.DataFrame, role: str, rows: pd
     assert np.allclose(cap[blocks.index], blocks["p_nom_MW"], rtol=1e-6), "block capacity not kept"
     w["share"] = w["w"] / w["block"].map(cap)
     return w.drop(columns="w")
+
+
+def piece_table(w: pd.DataFrame, blocks: pd.DataFrame, plants: pd.DataFrame, role: str, rows: pd.DataFrame,
+                b: pd.DataFrame) -> pd.DataFrame:
+    """One row per piece (block, bus) of block_shares(): cluster, type, substation, capacity and the names of the
+    block's units connected there ("" where the block's units are spread like load, i.e. no exact location)."""
+    units = plants[plants["role"] == role]
+    located = units[units["node"] != "unlocated"]
+    r = rows[rows["unit"].isin(located.index)]
+    name = located["type"] + " " + located["marginal_cost_EUR_MWh"].round(2).astype(str)
+    at = pd.DataFrame({"block": located.loc[r["unit"], "node"].values + " " + name[r["unit"]].values,
+                       "bus": r["bus"].values, "unit": located.loc[r["unit"], "unit"].values})
+    names = at.groupby(["block", "bus"])["unit"].agg(lambda u: "; ".join(sorted(set(u))))
+    pos = b.set_index("bus_id")[["x", "y"]]
+    t = w.reset_index(drop=True).copy()
+    t["role"] = role
+    t["cluster"] = t["block"].map(blocks["node"])
+    t["type"] = t["block"].map(blocks["type"])
+    t["p_nom_MW"] = t["share"] * t["block"].map(blocks["p_nom_MW"])
+    t["units"] = [names.get((blk, bus), "") for blk, bus in zip(t["block"], t["bus"])]
+    t["lon"], t["lat"] = t["bus"].map(pos["x"]), t["bus"].map(pos["y"])
+    return t.drop(columns="share")
 
 
 def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.DatetimeIndex,
@@ -167,9 +198,12 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     load_w = weights["load"]
     bi = {bus: j for j, bus in enumerate(bus_list)}
 
+    pieces = []
+
     def piece_matrix(blocks, role):
         w = block_shares(blocks, plants, role, weights["unit_rows"], load_w, load_share)
         w = w[w["share"] > 1e-9]
+        pieces.append(piece_table(w, blocks, plants, role, weights["unit_rows"], b))
         bk = {blk: i for i, blk in enumerate(blocks.index)}
         return w["block"].map(bk).values, w["bus"].map(bi).values, w["share"].values
 
@@ -209,7 +243,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         blocks=market_blocks[["node", "type", "p_nom_MW"]], pb=pb, pj=pj, ps=ps,
         up_room=(p_max - p_set).clip(lower=0).values, down_room=(p_set - p_min).clip(lower=0).values,
         cost=cost.values, reserve=reserve[["node", "type", "p_nom_MW"]], rb=rb, rj=rj, rs=rs, r_cost=r_cost,
-        curt=curt, shed=shed, cluster_of=b.assign(bus=b["bus_id"].map(lambda x: merged.get(x, x)))
+        curt=curt, shed=shed, pieces=pd.concat(pieces, ignore_index=True), cluster_of=b.assign(bus=b["bus_id"].map(lambda x: merged.get(x, x)))
         .groupby("bus")["cluster"].first().reindex(bus_list).values)
 
 
@@ -390,12 +424,19 @@ def solve_day(args: tuple) -> dict:
     np.add.at(bus["grid_reserve"].T, c["rj"], xs[:, o["res"]:o["res"] + lp.nR].T)
     bus["curtail"] = xs[:, o["curt"]:o["shed"]].reshape(nT, lp.nJ, lp.nK)
     bus["shed"] = xs[:, o["shed"]:o["theta"]]
+    pu, pd_ = xs[:, o["up"]:o["up"] + lp.nP], xs[:, o["down"]:o["down"] + lp.nP]
+    th, tp = np.nonzero((pu >= MIN_MOVE) | (pd_ >= MIN_MOVE))
+    rh, rp = np.nonzero(xs[:, o["res"]:o["res"] + lp.nR] >= MIN_MOVE)
+    ch, cj, ck = np.nonzero(bus["curtail"] >= MIN_MOVE)
+    plant = dict(hour=th + hours[0], piece=tp, up=pu[th, tp], down=pd_[th, tp],
+                 r_hour=rh + hours[0], r_piece=rp, r_mw=xs[:, o["res"]:o["res"] + lp.nR][rh, rp],
+                 c_hour=ch + hours[0], c_bus=cj, c_tech=ck, c_mw=bus["curtail"][ch, cj, ck])
     print(f"day {day:3d} ({c['times'][hours[0]]:%Y-%m-%d}): {len(first):5d} market violations ({market_n0} n-0), "
           f"{rounds} rounds, {len(lp.cons):5d} constraints, slack {slack.sum():8.1f} MW, {time.time() - t0:5.1f} s",
           flush=True)
     return dict(hours=hours, up=up, down=down, res=res, bus=bus, cons=np.column_stack([cons[:, 0] + hours[0],
                 cons[:, 1:]]) if len(cons) else cons, dual=dual, slack=slack, f_after=f_after, rounds=rounds,
-                market_cons=len(first))
+                market_cons=len(first), plant=plant)
 
 
 def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
@@ -448,6 +489,19 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
         by_type.append({"kind": "curtail", "type": t, "TWh_per_year": bus["curtail"][:, :, k].sum() / 1e6 * scale})
     by_type = pd.DataFrame(by_type)
     by_type.round(3).to_csv(GRID / f"n1_redispatch_by_type_2025{sfx}.csv", index=False)
+
+    # per plant and hour, for the dashboard
+    pieces = c["pieces"]
+    n_market = int((pieces["role"] == "market").sum())
+    pieces.assign(piece=np.where(pieces["role"] == "market", np.arange(len(pieces)), np.arange(len(pieces)) - n_market))\
+        .round({"p_nom_MW": 2, "lon": 5, "lat": 5}).to_csv(GRID / "n1_plant_pieces_2025.csv", index=False)
+    pl = {k: np.concatenate([p["plant"][k] for p in parts]) for k in parts[0]["plant"]}
+    np.savez_compressed(GRID / f"n1_redispatch_plants_2025{sfx}.npz", **{k: v.astype(np.float32) if v.dtype.kind == "f"
+                        else v.astype(np.int32) for k, v in pl.items()}, bus=np.asarray(c["bus_list"], dtype=str),
+                        tech=np.asarray(CURTAILABLE, dtype=str), times=c["times"].values.astype("datetime64[s]")
+                        .astype(str))
+    assert np.isclose(pl["up"].sum(), up.sum(), rtol=1e-3, atol=len(pl["up"]) * MIN_MOVE + 1), "plant up ≠ block up"
+    assert np.isclose(pl["down"].sum(), down.sum(), rtol=1e-3, atol=len(pl["down"]) * MIN_MOVE + 1)
 
     # lines
     br = c["branches"]
