@@ -195,7 +195,8 @@ def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.
 
 def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
                   dlr: str | None = None, zones: str | None = None, days: list | None = None, gsk: str = "all",
-                  cnec: str = "all", countertrade: bool = True, market_curtail_bid: float = 0.0) -> dict:
+                  cnec: str = "all", countertrade: bool = True, market_curtail_bid: float = 0.0,
+                  all_buses: bool = False) -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     n = build_network(level="clusters")
@@ -209,7 +210,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     load_share = load.sum() / load.sum().sum()
     b = buses()
     branches, bus_list, merged = grid(b)
-    placer = Placer(b, bus_list, merged)
+    placer = Placer(b, bus_list, merged, all_buses=all_buses)
     areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
     weights = bus_weights(placer, areas, pd.read_csv(GRID / "plants_clusters_2025.csv", dtype={"plz": str}))
     p_fixed, _, times = injections(weights, bus_list, b, merged)
@@ -731,6 +732,8 @@ def main() -> None:
     parser.add_argument("--market-curtail-bid", type=float, default=0.0, help="cost of wind/solar curtailment in "
                         "the zonal market [€/MWh] (= minus their bid; default 0 since 2026-10-28, 46 = sensitivity); "
                         "redispatch keeps --curtail-cost")
+    parser.add_argument("--all-buses", action="store_true", help="old placement (before 2026-11-01): load, onshore "
+                        "wind/solar and small plants spread over all buses incl. junctions, suffix _allbuses")
     args = parser.parse_args()
     t0 = time.time()
     voltages = tuple(int(v) for v in args.n1_voltages.split(",")) if args.n1_voltages else None
@@ -751,8 +754,9 @@ def main() -> None:
     sfx += "_cnecborder" if args.zones and args.cnec == "border" else ""
     sfx += "_firm" if args.zones and args.firm else ""
     sfx += f"_bid{args.market_curtail_bid:.0f}" if args.zones and args.market_curtail_bid != 0.0 else ""
+    sfx += "_allbuses" if args.all_buses else ""
     ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
-                        not args.firm, args.market_curtail_bid)
+                        not args.firm, args.market_curtail_bid, args.all_buses)
     assert len(ctx["times"]) // HOURS == n_days
     jobs = [(d, args.curtail_cost) for d in days]
     if args.workers > 1:

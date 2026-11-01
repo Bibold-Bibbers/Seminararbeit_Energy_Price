@@ -1,0 +1,18 @@
+osm_id,name,status,replaced_by,note,source,checked
+way/1280178911,DolWin 6 HVDC converter Emden Ost,converter,,offshore converter (320 kV DC); load goes to the AC substation next to it,https://www.openstreetmap.org/way/1280178911,2026-11-01
+way/1280364402,SylWin 1 HVDC converter Büttel,converter,,offshore converter (320 kV DC),https://www.openstreetmap.org/way/1280364402,2026-11-01
+way/1280840212,BorWin 2 HVDC converter Diele,converter,,offshore converter (300 kV DC),https://www.openstreetmap.org/way/1280840212,2026-11-01
+way/1280843651,DolWin 2 HVDC converter Dörpen West,converter,,offshore converter (320 kV DC),https://www.openstreetmap.org/way/1280843651,2026-11-01
+way/1443360811,SuedLink converter Bergrheinfeld,construction,,HVDC converter under construction (landuse=construction); no injection,https://www.openstreetmap.org/way/1443360811,2026-11-01
+way/133342285,Umspannwerk Zolling,working,way/1568291190,old way deleted; redrawn in OSM as one object per voltage,https://www.openstreetmap.org/way/1568291190,2026-11-01
+way/137602559,Umspannwerk Irsching,working,way/1568291179,old way deleted; redrawn (380/220 kV part),https://www.openstreetmap.org/way/1568291179,2026-11-01
+way/24758329,Umspannwerk Eltmann,working,way/1568291173,old way deleted; redrawn (380 kV part),https://www.openstreetmap.org/way/1568291173,2026-11-01
+way/24768051,Umspannwerk Ingolstadt,working,way/1568291176,old way deleted; redrawn (380/220 kV part),https://www.openstreetmap.org/way/1568291176,2026-11-01
+way/28956649,Umspannwerk Schwandorf,working,way/1568291185,old way deleted; redrawn (380/220 kV part),https://www.openstreetmap.org/way/1568291185,2026-11-01
+way/29417741,Umspannwerk Regensburg,working,way/1568291184,old way kept without power tags; 220 kV part redrawn,https://www.openstreetmap.org/way/1568291184,2026-11-01
+way/55069713,Umspannwerk Aschaffenburg,working,way/1568291171,old way kept without power tags; 380 kV part redrawn,https://www.openstreetmap.org/way/1568291171,2026-11-01
+way/77694901,Umspannwerk Altheim,working,way/1568291170,old way deleted; redrawn (220 kV part),https://www.openstreetmap.org/way/1568291170,2026-11-01
+way/91080806,Umspannwerk Pirach,working,way/1568291181,old way deleted; redrawn (220 kV part),https://www.openstreetmap.org/way/1568291181,2026-11-01
+way/24765111,Umspannwerk Trennfeld,working,way/1568291189,old way now only the 110 kV part; 220 kV part redrawn,https://www.openstreetmap.org/way/1568291189,2026-11-01
+way/145680894,Station Trier (220 kV),disused,,OSM disused:power=substation (edit 2026-07-01); status in 2025 not checked,https://www.openstreetmap.org/way/145680894,2026-11-01
+way/24479003,Station Möllen (220 kV),disused,,OSM disused:power=substation; former power plant feed-in station,https://www.openstreetmap.org/way/24479003,2026-11-01

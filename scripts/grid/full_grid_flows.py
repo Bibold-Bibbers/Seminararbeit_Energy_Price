@@ -61,6 +61,17 @@ EHV_SITE_MW = 300  # plant sites (postcode) of at least this size connect to the
 LINE_CORRECTIONS = Path(__file__).resolve().parents[2] / "data" / "raw" / "grid" / "line_corrections.csv"  # JAO
 PLANT_CONNECTIONS = GRID / "plant_connections_2025.csv"  # real grid connection per unit, if built (phase B)
 K_SPREAD = 3  # load, renewables and small plants: spread over the k nearest substations (110 kV grid in between)
+# Injection sites (A1, decided by Lukas 2026-11-01): spread() only uses real substations. Real = the bus's OSM id is a
+# power=substation in our own OSM download (tso_areas.py), or a bus classified "working" by hand in
+# substation_overrides.csv (OSM ids missing from the download: redrawn, retagged or shut down since PyPSA-Eur's
+# snapshot). Converter stations get no load (the AC substation next to them takes it). Virtual buses (line junctions
+# and line ends) stay in the grid but get no injection. A site with two voltage levels is one candidate, its share
+# split 50/50 over its buses (the 110 kV connection belongs to the site; which level feeds it is unknown).
+OSM_SUBSTATIONS = Path(__file__).resolve().parents[2] / "data" / "raw" / "grid" / "osm_substations_DE.json"
+SUBSTATION_OVERRIDES = Path(__file__).resolve().parents[2] / "data" / "raw" / "grid" / "substation_overrides.csv"
+# OSM substation=* types that get no load / onshore wind / solar: converters (Lukas 2026-11-01) and cable transitions
+# (overhead line → cable, no transformer, no 110 kV connection: they act like junctions; Lukas 2026-11-01)
+NO_INJECTION_TYPES = {"converter", "transition"}
 RE_TECH = {"wind_onshore": "wind_onshore", "solar": "solar", "biomass": "biomass", "hydro": "hydro",
            "other_renewable": "biomass"}  # model series -> MaStR technology whose units place it
 
@@ -109,16 +120,43 @@ def ptdf(branches: pd.DataFrame, bus_list: list[str]) -> np.ndarray:
     return out
 
 
+def injection_sites(b: pd.DataFrame) -> pd.Series:
+    """bus_id -> site (OSM id of the real substation) for buses that may receive spread injections, else NaN."""
+    import json
+    tags = {f"{e['type']}/{e['id']}": e.get("tags", {}) for e in json.loads(OSM_SUBSTATIONS.read_text())["elements"]
+            if e.get("tags", {}).get("power") == "substation"}
+    ok = {k for k, t in tags.items() if t.get("substation") not in NO_INJECTION_TYPES}
+    if SUBSTATION_OVERRIDES.exists():
+        ov = pd.read_csv(SUBSTATION_OVERRIDES)
+        ok |= set(ov.loc[ov["status"] == "working", "osm_id"])
+        ok -= set(ov.loc[ov["status"] != "working", "osm_id"])
+    real = ~b["bus_id"].str.startswith("virtual") & b["key"].isin(ok)
+    return b["key"].where(real).set_axis(b["bus_id"].values)
+
+
 class Placer:
     """Points -> nearest connected substation of a given cluster."""
 
-    def __init__(self, b: pd.DataFrame, connected: list[str], merged: dict[str, str]):
+    def __init__(self, b: pd.DataFrame, connected: list[str], merged: dict[str, str], all_buses: bool = False):
         self.b = b.assign(bus=b["bus_id"].map(lambda x: merged.get(x, x)))
         xy = gpd.GeoSeries(gpd.points_from_xy(self.b["x"], self.b["y"]), crs="EPSG:4326").to_crs(CRS)
         self.b["X"], self.b["Y"] = xy.x.values, xy.y.values
         self.trees = {c: (cKDTree(g[["X", "Y"]].values), g["bus"].values) for c, g in self.b.groupby("cluster")}
         ehv = self.b[self.b["bus_id"].str.endswith("-380")]
         self.trees380 = {c: (cKDTree(g[["X", "Y"]].values), g["bus"].values) for c, g in ehv.groupby("cluster")}
+        # spread(): candidates = sites (all_buses: every bus is its own site, the old placement before 2026-11-01)
+        s = self.b.assign(site=self.b["bus_id"] if all_buses else self.b["bus_id"].map(injection_sites(b)))
+        s = s[s["site"].notna()]
+        self.sites = {}  # cluster -> (tree over site centres, list of bus arrays per site)
+        for c in self.b["cluster"].unique():
+            g = s[s["cluster"] == c]
+            if g.empty:  # no real substation in the cluster: fall back to all its buses
+                print(f"Placer: cluster {c} has no real substation, spread over all its buses")
+                g = self.b[self.b["cluster"] == c].assign(site=lambda d: d["bus_id"])
+            sg = g.groupby("site")
+            self.sites[c] = (cKDTree(sg[["X", "Y"]].mean().values), [np.unique(v) for v in sg["bus"].apply(list)])
+        n_sites = sum(len(v[1]) for v in self.sites.values())
+        print(f"Placer: spread over {n_sites} sites ({'all buses' if all_buses else 'real substations only'})")
 
     def nearest(self, cluster: pd.Series, x: np.ndarray, y: np.ndarray, ehv: bool = False) -> np.ndarray:
         out = np.empty(len(cluster), dtype=object)
@@ -137,16 +175,17 @@ class Placer:
         parts = []
         for c in pd.unique(cluster):
             m = (cluster == c).values
-            tree, names = self.trees[c]
-            kk = min(k, len(names))
+            tree, site_buses = self.sites[c]
+            kk = min(k, len(site_buses))
             d, i = tree.query(np.c_[x[m], y[m]], k=kk)
             d, i = d.reshape(-1, kk), i.reshape(-1, kk)
             inv = 1 / np.maximum(d, 1000.0)  # metres; within 1 km counts as on site
             share = inv / inv.sum(axis=1, keepdims=True)
-            parts.append(pd.DataFrame({"cluster": c, "bus": names[i.ravel()],
-                                       "w": (share * w[m][:, None]).ravel(),
-                                       "point": np.repeat(np.flatnonzero(m), kk)}))
-        return pd.concat(parts, ignore_index=True)
+            n_bus = np.array([len(v) for v in site_buses])[i.ravel()]  # a site's share split equally over its buses
+            parts.append(pd.DataFrame({"cluster": c, "bus": [site_buses[j] for j in i.ravel()],
+                                       "w": (share * w[m][:, None]).ravel() / n_bus,
+                                       "point": np.repeat(np.flatnonzero(m), kk)}).explode("bus"))
+        return pd.concat(parts, ignore_index=True).astype({"w": float})
 
 
 def shares(df: pd.DataFrame, key: list[str]) -> pd.DataFrame:
