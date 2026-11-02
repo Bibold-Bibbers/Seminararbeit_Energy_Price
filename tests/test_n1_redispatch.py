@@ -82,3 +82,24 @@ def test_line_corrections_consistent():
     assert (corr["circuits"] >= 1).all() and (corr["s_nom_MVA"] > 0).all() and (corr["x_ohm"] > 0).all()
     assert corr["source"].str.startswith("JAO").all()
     assert corr["line_id"].isin(read_net("lines.csv")["line_id"]).all()
+
+
+FLAT = "_every4_flat70"  # comparison run (task 3, 2026-11-02): no n-1, every monitored line ≤ 70 % of its rating
+
+
+def test_flat_limit_balanced_and_no_shedding():
+    g = summary(FLAT).loc["Germany", "TWh_per_year"]
+    assert g["shed"] < 0.001
+    assert abs(g["up"] + g["grid_reserve"] - g["down"] - g["curtail"]) < 0.05
+
+
+def test_flat_limit_held_after_redispatch():
+    """After the redispatch no line is above 70 % of its rating, except lines reported with slack (unrelievable)."""
+    lines = read(f"n1_redispatch_lines_2025{FLAT}.csv")
+    path = GRID / f"n1_line_loading_2025{FLAT}.npz"
+    if not path.exists():  # git-ignored
+        pytest.skip(f"{path.name} missing")
+    d = np.load(path)
+    over = (np.abs(d["after_n0"]) > 71).any(axis=0)  # % of the real rating, rounded to whole percent
+    slack_lines = set(lines.loc[lines["slack_h"] > 0, "line_id"])
+    assert set(d["line_id"][over]) <= slack_lines
