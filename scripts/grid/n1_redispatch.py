@@ -36,6 +36,11 @@ by n-1 on weak 220 kV lines): --n1-limit L lets a line carry L × its rating aft
 curative measures act; n-0 stays at 100 %), suffix _n1lim<L×100>; --n1-voltages 380 checks n-1 only on lines of those
 voltages (the others only n-0), suffix _n1v380.
 
+Flat limit --flat-limit F (task 3, 2026-11-02, 70 % decided by Lukas, all monitored lines): the n-1 check is
+switched off and every monitored line must stay ≤ F × its rating (the rule of thumb of PyPSA-Eur / PyPSA-DE,
+s_max_pu = 0.7), as the comparison case that shows what the explicit n-1 adds. Loadings in the outputs stay in % of the
+real rating; "overloaded" in the line table and the BNetzA comparison means above F × rating. Suffix _flat<F×100>.
+
 Dynamic line rating --dlr (2026-10-27, decided by Lukas, option 2 "DLR by TSO practice"): the German TSOs hardly use
 seasonal ratings but dynamic line rating (JAO handbook, Annex 1: TenneT "DLR is applied instead on many lines",
 TransnetBW "DLR is applied on many lines"); the static model uses the lowest value. With --dlr a line's rating in hour
@@ -196,7 +201,7 @@ def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.
 def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
                   dlr: str | None = None, zones: str | None = None, days: list | None = None, gsk: str = "all",
                   cnec: str = "all", countertrade: bool = True, market_curtail_bid: float = 0.0,
-                  all_buses: bool = False, lignite_cap: str = "monthly") -> dict:
+                  all_buses: bool = False, flat_limit: float | None = None, lignite_cap: str = "monthly") -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     n = build_network(level="clusters", lignite_cap=lignite_cap)
@@ -246,6 +251,8 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     mon, outages, m = contingencies(branches, bus_list, h, loop_lines())
     if n1_voltages:  # n-1 only on these voltages: the other lines keep their n-0 flow after any outage
         m[~np.isin(branches["voltage"].values[mon], n1_voltages)] = 0.0
+    if flat_limit is not None:  # flat rule instead of n-1: no outage moves flow, every line ≤ flat_limit × rating
+        m[:] = 0.0
 
     curt = np.stack([series[t].reindex(columns=clusters, fill_value=0).values.clip(min=0)
                      @ to_matrix(weights[t], load_w, clusters, bus_list) for t in CURTAILABLE], axis=2)
@@ -294,6 +301,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
           f"outages; context ready after {time.time() - t0:.0f} s")
     return dict(
         times=times, bus_list=bus_list, b=b, merged=merged, n1_limit=n1_limit,
+        n0_limit=1.0 if flat_limit is None else flat_limit,
         branches=branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]],
         x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
         f0=f0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
@@ -421,7 +429,7 @@ class DayLP:
                 lodf = float(c["m"][mi[l], ki[k]])
                 const += lodf * c["f0"][t, k]
                 cols.append(base + k), vals.append(lodf)
-            r = float(c["rating_t"][t, l]) * (c["n1_limit"] if k >= 0 else 1.0)
+            r = float(c["rating_t"][t, l]) * (c["n1_limit"] if k >= 0 else c["n0_limit"])
             for sign in (1.0, -1.0):  # sign × flow − slack ≤ rating − sign × const
                 starts.append(len(idx))
                 idx += cols + [first_slack + q]
@@ -457,7 +465,7 @@ def violations(f: np.ndarray, known: set, hours: np.ndarray) -> list[tuple]:
     mon = c["mon"]
     rating = c["rating_t"][hours][:, mon]
     out = []
-    n0 = np.abs(f[:, mon]) > rating + TOL
+    n0 = np.abs(f[:, mon]) > c["n0_limit"] * rating + TOL
     for ti, j in zip(*np.nonzero(n0)):
         if (ti, mon[j], -1) not in known:
             out.append((ti, int(mon[j]), -1))
@@ -669,11 +677,12 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
     lines = br.iloc[mon][["line_id", "bus0", "bus1", "voltage", "s_nom"]].reset_index(drop=True)
     lines["cluster0"] = lines["bus0"].map(dict(zip(c["bus_list"], c["cluster_of"])))
     lines["cluster1"] = lines["bus1"].map(dict(zip(c["bus_list"], c["cluster_of"])))
-    lines["market_n0_h"] = (np.abs(f_market[:, mon]) > rating + TOL).sum(axis=0)
-    lim = c["n1_limit"]
-    market_over = (np.abs(f_market[:, mon]) > rating + TOL) | (m_load * rating > lim * rating + TOL)
+    lim, lim0 = c["n1_limit"], c["n0_limit"]  # lim0 < 1 only with --flat-limit
+    lines["market_n0_h"] = (np.abs(f_market[:, mon]) > lim0 * rating + TOL).sum(axis=0)
+    market_over = (np.abs(f_market[:, mon]) > lim0 * rating + TOL) | (m_load * rating > lim * rating + TOL)
     lines["market_n1_h"] = (m_load * rating > lim * rating + TOL).sum(axis=0)
-    lines["after_at_limit_h"] = ((a_load * rating >= lim * rating - TOL) | (a_n0 * rating >= rating - TOL)).sum(axis=0)
+    lines["after_at_limit_h"] = ((a_load * rating >= lim * rating - TOL)
+                                 | (a_n0 * rating >= lim0 * rating - TOL)).sum(axis=0)
     branch = pd.Series(mon)
     lines["slack_h"] = branch.map(d[d["slack"] > TOL].groupby("line")["hour"].nunique()).fillna(0).astype(int)
     lines["mean_shadow_price"] = branch.map(d.groupby("line")["dual"].sum() / len(hours)).fillna(0.0)
@@ -740,6 +749,8 @@ def main() -> None:
     parser.add_argument("--lignite-fixed", action="store_true", help="test 2026-11-02: lignite in the market fixed at "
                         "its measured hourly SMARD output per TSO area (network.build_network lignite_cap='fixed'), "
                         "suffix _ligfix")
+    parser.add_argument("--flat-limit", type=float, default=None, help="comparison run (task 3, 2026-11-02): no n-1, "
+                        "every monitored line ≤ this share of its rating, e.g. 0.7 as in PyPSA-DE; suffix _flat70")
     args = parser.parse_args()
     t0 = time.time()
     voltages = tuple(int(v) for v in args.n1_voltages.split(",")) if args.n1_voltages else None
@@ -761,10 +772,13 @@ def main() -> None:
     sfx += "_firm" if args.zones and args.firm else ""
     sfx += f"_bid{args.market_curtail_bid:.0f}" if args.zones and args.market_curtail_bid != 0.0 else ""
     sfx += "_allbuses" if args.all_buses else ""
+    if args.flat_limit is not None:
+        assert not (args.zones or voltages or args.n1_limit != 1.0), "--flat-limit replaces n-1; no zones/n-1 options"
+        sfx += f"_flat{args.flat_limit * 100:.0f}"
     sfx += "_ligfix" if args.lignite_fixed else ""
     ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
-                        not args.firm, args.market_curtail_bid, args.all_buses,
-                        "fixed" if args.lignite_fixed else "monthly")
+                        not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=args.flat_limit,
+                        lignite_cap="fixed" if args.lignite_fixed else "monthly")
     assert len(ctx["times"]) // HOURS == n_days
     jobs = [(d, args.curtail_cost) for d in days]
     if args.workers > 1:
