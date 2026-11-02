@@ -1,7 +1,8 @@
-"""Tests for the n-1 redispatch on the real substations (phase B, n1_redispatch.py) and its line data.
+"""Tests for the redispatch on the real substations (phase B, n1_redispatch.py) and its line data.
 
-Reference values as of 2026-10-27: main case = n-1 checked on 380 kV lines, static ratings with the 10 JAO line
-corrections, full year (suffix _n1v380); update together with RESULTS.md when the run is deliberately changed.
+Reference values: main case since 2026-11-02 = flat 70 % on every monitored line (suffix _flat70); comparison = n-1
+checked on 380 kV lines (suffix _n1v380); both full year, static ratings with the 10 JAO line corrections. Update
+together with RESULTS.md when a run is deliberately changed.
 """
 
 import numpy as np
@@ -9,14 +10,16 @@ import pandas as pd
 import pytest
 from conftest import GRID, ROOT, read
 
-MAIN = "_n1v380"
-REFERENCE = {  # since 2026-10-28 with the real RE curtailment added back (before: 17.8 / 10.5 / 7.4 / 0.69)
-    "up_TWh": (20.3, 0.2),
-    "down_TWh": (9.3, 0.2),
-    "curtail_TWh": (11.1, 0.2),
-    "bnetza_found": (0.80, 0.02),
+MAIN = "_flat70"  # main case since 2026-11-02 (Lukas): every monitored line ≤ 70 % of its rating, no n-1
+N1 = "_n1v380"  # the n-1 model, main case 2026-10-27 to 2026-11-02, now the comparison
+REFERENCE = {  # full year 2025, with the real RE curtailment added back
+    MAIN: {"up_TWh": (19.6, 0.2), "down_TWh": (11.5, 0.2), "curtail_TWh": (8.2, 0.2), "bnetza_found": (0.69, 0.02)},
+    # since 2026-10-28 (before: 17.8 / 10.5 / 7.4 / 0.69)
+    N1: {"up_TWh": (20.3, 0.2), "down_TWh": (9.3, 0.2), "curtail_TWh": (11.1, 0.2), "bnetza_found": (0.80, 0.02)},
 }
-SENSITIVITIES = ["_n1lim120_n1v380", "_n1v380_dlr", "_n1v380_dlrjao"]  # all must need less redispatch than MAIN
+MAX_SLACK_LINES = {MAIN: 20, N1: 10}  # unrelievable lines: 70 % binds more 220 kV lines (15 vs. 7 in 2025)
+SENSITIVITIES = ["_n1lim120_n1v380", "_n1v380_dlr", "_n1v380_dlrjao"]  # all must need less redispatch than N1
+SAMPLE = "_every4_flat70"  # same-code sample every 4th day (2026-11-02)
 
 
 def summary(sfx=MAIN):
@@ -29,22 +32,27 @@ def found_share(sfx=MAIN):
     return dom.loc[dom["verdict"].str.startswith("found"), "bnetza_h_2023"].sum() / dom["bnetza_h_2023"].sum()
 
 
-def test_reference_values():
-    g = summary().loc["Germany", "TWh_per_year"]
-    got = {"up_TWh": g["up"], "down_TWh": g["down"], "curtail_TWh": g["curtail"], "bnetza_found": found_share()}
-    for key, (ref, tol) in REFERENCE.items():
+@pytest.mark.parametrize("sfx", [MAIN, N1])
+def test_reference_values(sfx):
+    g = summary(sfx).loc["Germany", "TWh_per_year"]
+    got = {"up_TWh": g["up"], "down_TWh": g["down"], "curtail_TWh": g["curtail"], "bnetza_found": found_share(sfx)}
+    for key, (ref, tol) in REFERENCE[sfx].items():
         assert abs(got[key] - ref) <= tol, (key, got[key])
 
 
-@pytest.mark.parametrize("sfx", [MAIN] + SENSITIVITIES)
+MAX_SHED_TWH = {MAIN: 0.002}  # 70 % full year 2025: ~1 GWh in 16 cluster-hours (Karlsruhe TransnetBW_1 7 Feb, max
+# 113 MW; TenneT_North_3 Feb/Mar), same 10,000 €/MWh penalty as the slack, i.e. lines that cannot be kept below 70 %
+
+
+@pytest.mark.parametrize("sfx", [MAIN, N1, SAMPLE] + SENSITIVITIES)
 def test_balanced_and_no_shedding(sfx):
-    """What goes up (plants, reserve) equals what goes down (plants, curtailment); no load is shed."""
+    """What goes up (plants, reserve) equals what goes down (plants, curtailment); (almost) no load is shed."""
     g = summary(sfx).loc["Germany", "TWh_per_year"]
-    assert g["shed"] < 0.001
+    assert g["shed"] < MAX_SHED_TWH.get(sfx, 0.001)
     assert abs(g["up"] + g["grid_reserve"] - g["down"] - g["curtail"]) < 0.05
 
 
-@pytest.mark.parametrize("sfx", [MAIN] + SENSITIVITIES)
+@pytest.mark.parametrize("sfx", [MAIN, N1] + SENSITIVITIES)
 def test_redispatch_never_saves_money(sfx):
     e = summary(sfx).loc["Germany", "mEUR_per_year"]
     assert e.drop("shed").sum() > 0
@@ -52,26 +60,42 @@ def test_redispatch_never_saves_money(sfx):
 
 @pytest.mark.parametrize("sfx", SENSITIVITIES)
 def test_looser_limits_need_less_redispatch(sfx):
-    assert summary(sfx).loc["Germany", ("TWh_per_year", "up")] < summary().loc["Germany", ("TWh_per_year", "up")]
+    """The n-1 sensitivities against the n-1 model."""
+    assert summary(sfx).loc["Germany", ("TWh_per_year", "up")] < summary(N1).loc["Germany", ("TWh_per_year", "up")]
 
 
-def test_hourly_balance():
-    """Every hour: up + reserve + shedding = down + curtailment (hourly file is git-ignored; skipped if missing)."""
-    h = read(f"n1_redispatch_hourly_2025{MAIN}.csv")
+@pytest.mark.parametrize("sfx", [MAIN, N1])
+def test_hourly_balance(sfx):
+    """Every hour: up + reserve + shedding = down + curtailment (hourly file not in the repo; skipped if missing)."""
+    h = read(f"n1_redispatch_hourly_2025{sfx}.csv")
     t = h.groupby("time_utc")[["up", "down", "grid_reserve", "curtail", "shed"]].sum()
     gap = t["up"] + t["grid_reserve"] + t["shed"] - t["down"] - t["curtail"]
     assert len(t) == 8760
     assert gap.abs().max() < 1.0
 
 
-def test_few_unrelievable_lines():
+@pytest.mark.parametrize("sfx", [MAIN, N1])
+def test_few_unrelievable_lines(sfx):
     """Only a handful of lines may keep a flow above their limit (slack): flows driven by fixed injections."""
-    lines = read(f"n1_redispatch_lines_2025{MAIN}.csv")
-    assert (lines["slack_h"] > 0).sum() <= 10
-    path = GRID / f"n1_redispatch_constraints_2025{MAIN}.npz"
-    if path.exists():  # git-ignored
+    lines = read(f"n1_redispatch_lines_2025{sfx}.csv")
+    assert (lines["slack_h"] > 0).sum() <= MAX_SLACK_LINES[sfx]
+    path = GRID / f"n1_redispatch_constraints_2025{sfx}.npz"
+    if path.exists():  # not in the repo
         d = np.load(path)
         assert d["slack"].sum() / 1e6 < 0.1  # TWh-equivalent of MW above the limit, summed over line-hours
+
+
+@pytest.mark.parametrize("sfx", [MAIN, SAMPLE])
+def test_flat_limit_held_after_redispatch(sfx):
+    """After the redispatch no line is above 70 % of its rating, except lines reported with slack (unrelievable)."""
+    lines = read(f"n1_redispatch_lines_2025{sfx}.csv")
+    path = GRID / f"n1_line_loading_2025{sfx}.npz"
+    if not path.exists():  # not in the repo
+        pytest.skip(f"{path.name} missing")
+    d = np.load(path)
+    over = (np.abs(d["after_n0"]) > 71).any(axis=0)  # % of the real rating, rounded to whole percent
+    slack_lines = set(lines.loc[lines["slack_h"] > 0, "line_id"])
+    assert set(d["line_id"][over]) <= slack_lines
 
 
 def test_line_corrections_consistent():
@@ -82,24 +106,3 @@ def test_line_corrections_consistent():
     assert (corr["circuits"] >= 1).all() and (corr["s_nom_MVA"] > 0).all() and (corr["x_ohm"] > 0).all()
     assert corr["source"].str.startswith("JAO").all()
     assert corr["line_id"].isin(read_net("lines.csv")["line_id"]).all()
-
-
-FLAT = "_every4_flat70"  # comparison run (task 3, 2026-11-02): no n-1, every monitored line ≤ 70 % of its rating
-
-
-def test_flat_limit_balanced_and_no_shedding():
-    g = summary(FLAT).loc["Germany", "TWh_per_year"]
-    assert g["shed"] < 0.001
-    assert abs(g["up"] + g["grid_reserve"] - g["down"] - g["curtail"]) < 0.05
-
-
-def test_flat_limit_held_after_redispatch():
-    """After the redispatch no line is above 70 % of its rating, except lines reported with slack (unrelievable)."""
-    lines = read(f"n1_redispatch_lines_2025{FLAT}.csv")
-    path = GRID / f"n1_line_loading_2025{FLAT}.npz"
-    if not path.exists():  # git-ignored
-        pytest.skip(f"{path.name} missing")
-    d = np.load(path)
-    over = (np.abs(d["after_n0"]) > 71).any(axis=0)  # % of the real rating, rounded to whole percent
-    slack_lines = set(lines.loc[lines["slack_h"] > 0, "line_id"])
-    assert set(d["line_id"][over]) <= slack_lines

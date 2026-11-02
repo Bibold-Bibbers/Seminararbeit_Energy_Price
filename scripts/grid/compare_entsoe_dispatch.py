@@ -17,7 +17,7 @@ Outputs
 - data/processed/grid/entsoe_vs_market_fuel_2025{sfx}.csv  per area x fuel: TWh, hourly corr, daily profiles
 - data/processed/grid/entsoe_vs_market_sites_2025{sfx}.csv per site: TWh, corr, running hours, down-hour check
 
-Run:  .venv/bin/python scripts/grid/compare_entsoe_dispatch.py [--sfx _n1v380]   (~20 s)
+Run:  .venv/bin/python scripts/grid/compare_entsoe_dispatch.py [--sfx _flat70 | _n1v380]   (~20 s)
 """
 
 import argparse
@@ -41,7 +41,7 @@ def area_of(node: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--sfx", default="_n1v380")
+    parser.add_argument("--sfx", default="_flat70")  # main case since 2026-11-02; n-1: _n1v380
     args = parser.parse_args()
 
     ent = pd.read_csv(GRID / "entsoe_generation_2025.csv", index_col=0, parse_dates=True)
