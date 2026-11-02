@@ -1,0 +1,3 @@
+direction,gap_mean_MW,gap_std_MW,R2_all,coef_solar_north,coef_solar_south,coef_wind,coef_imp_north,coef_imp_south,coef_imp_rest,coef_load,R2_drop_without_solar,R2_drop_without_wind,R2_drop_without_imports,R2_drop_without_load
+up,749.6561,1303.4865,0.292,-52.4286,77.9425,799.5104,153.2318,78.4214,35.7716,-149.3327,0.0002,0.0834,0.0055,0.0106
+down,412.6027,978.6254,0.0481,-14.9472,52.3825,127.9476,140.4424,140.415,-41.7658,-103.7952,0.0004,0.0038,0.0174,0.0091

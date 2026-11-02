@@ -1,0 +1,138 @@
+control_area,unit,eic,fuel,MW,ewi_unit,ewi_node,agrees
+50Hertz,HKW Halle Dieselstraße,11W0-0000-0038-O,gas,162.0,,,
+50Hertz,GuD Marzahn,11W0-0000-0100-I,gas,264.0,GuD Marzahn Gasturbine,50Hertz,True
+50Hertz,Arkona,11W0-0000-0152-T,wind_offshore,378.0,,,
+50Hertz,UW Bertikow Wind,11W0-0000-0191-G,wind_onshore,475.0,,,
+50Hertz,HKW Nord,11W0-0000-0340-T,gas,167.0,HKW Nord GT,TenneT_North,False
+50Hertz,SP Gottesgabe,11W0-0000-0387-T,solar,122.2,,,
+50Hertz,SP Alttrebbin,11W0-0000-0389-N,solar,122.2,,,
+50Hertz,Arcadis Ost 1,11W0-0000-0492-Z,wind_offshore,257.0,,,
+50Hertz,PV Boitzenburger Land,11W0-0000-0657-Q,solar,180.3,,,
+50Hertz,Energiepark Witznitz,11W0-0000-0771-V,solar,602.0,,,
+50Hertz,Windpark Baltic 1 and 2,11WD8BALT3W---PS,wind_offshore,336.3,,,
+50Hertz,KW Boxberg,11WD8BOXB1L----J,lignite,2470.0,,,
+50Hertz,Charlottenburg,11WD8CHAR5X----K,gas,144.0,HKW Charlottenburg Gasturbine 4,50Hertz,True
+50Hertz,GTHKW Nossener Bruecke,11WD8DRES5X---PZ,gas,260.0,,,
+50Hertz,PSW Geesthacht,11WD8GEHA5H----R,pumped_storage,120.0,,,
+50Hertz,PSW Goldisthal,11WD8GOLD1H----6,pumped_storage,1060.0,,,
+50Hertz,PSW Hohenwarte II,11WD8HOH22H----1,pumped_storage,320.0,,,
+50Hertz,KW Jänschwalde,11WD8JAEN1L----Z,lignite,2000.0,Kraftwerk Jänschwalde Block A,50Hertz,True
+50Hertz,HKW Klingenberg,11WD8KLIN5X----0,gas,164.0,HKW Klingenberg Dampfturbine 1,50Hertz,True
+50Hertz,HKW Lichterfelde,11WD8LICH5G----1,gas,300.0,,,
+50Hertz,KW Lippendorf,11WD8LIPD1L----P,lignite,1782.0,,,
+50Hertz,PSW Markersbach,11WD8MARK1H----7,pumped_storage,960.0,,,
+50Hertz,HKW Mitte,11WD8MITT5G----0,gas,444.0,HKW Mitte GTHKW,TenneT_North,False
+50Hertz,HKW Reuter West,11WD8REUW1C----4,hard_coal,564.0,HKW Reuter West Dampfturbine E,50Hertz,True
+50Hertz,Kraftwerk Rostock,11WD8ROST1C---P5,hard_coal,514.0,Kraftwerk Rostock Block A,50Hertz,True
+50Hertz,Schkopau,11WD8SCHK1L----O,lignite,900.0,Schkopau A,50Hertz,True
+50Hertz,Industriekraftwerk PCK,11WD8SCHW5X----D,oil,359.0,,,
+50Hertz,KW Schwarze Pumpe,11WD8SWPU1L----5,lignite,1510.0,Kraftwerk Schwarze Pumpe Block A,50Hertz,True
+50Hertz,HKW Tiefstack,11WD8TIEF5X----V,hard_coal,316.0,Tiefstack HKW Block 20,50Hertz,True
+50Hertz,HKW Wedel,11WD8WED15C----Q,hard_coal,250.0,HKW Wedel Block 2,TenneT_North,False
+Amprion,Datteln,11W0-0000-0043-Z,hard_coal,1052.0,Datteln 4,Amprion,True
+Amprion,Radag,11W0-0000-0145-O,hydro,112.3,,,
+Amprion,KMW_GENERATION,11W0-0000-0696-D,gas,870.0,,,
+Amprion,Herne,11W0-0000-0708-1,gas,608.1,GuD Herne,Amprion,True
+Amprion,GKM AG Amprion,11WD4GKM-2CD7--7,hard_coal,404.8,,,
+Amprion,Schluchsee,11WD4SWSW5HD7--F,pumped_storage,870.0,,,
+Amprion,HAMBORN-KW,11WD7BEEC5XHAKW5,other,385.0,,,
+Amprion,RUHRORT-KW,11WD7BEEC5XRUKWN,other,320.0,,,
+Amprion,Bergkamen,11WD7BERG1S--KWB,hard_coal,717.0,Bergkamen A,Amprion,True
+Amprion,HKW Niehl,11WD7BOLA--KWNIK,gas,866.0,,,
+Amprion,GuD Dormagen,11WD7BRAU5G-KW-N,gas,562.0,,,
+Amprion,Kraftwerk Flingern,11WD7ELLE5X--KWV,waste,189.1,,,
+Amprion,Emsland,11WD7EMSL-G-KW-T,gas,1820.0,Emsland B GT1,Amprion,True
+Amprion,HKW Merkenich,11WD7FUEH5GMEKW7,gas,185.0,,,
+Amprion,PSW-ROENK-KW,11WD7GARE5X-PSWB,pumped_storage,140.0,,,
+Amprion,HERDECKE,11WD7GARE5XHEKWQ,gas,424.0,Cuno Heizkraftwerk Herdecke H6,Amprion,True
+Amprion,Gersteinwerk,11WD7GERS-X-KW-C,gas,405.0,Gersteinwerk I GT (I1),Amprion,True
+Amprion,Herne,11WD7HERN2S--KWU,hard_coal,460.0,Herne 4,Amprion,True
+Amprion,Huckingen (HKM),11WD7HUCK2G--KWR,other,600.0,,,
+Amprion,Koepchenwerk,11WD7KOEP2P--KWG,pumped_storage,162.0,,,
+Amprion,KW Lünen,11WD7KWHU----KW9,hard_coal,746.0,Trianel Kohlekraftwerk Lünen,Amprion,True
+Amprion,Knapsack 1,11WD7KWKN----KW1,gas,784.0,,,
+Amprion,Knapsack 2,11WD7KWKN1GBL203,gas,426.0,,,
+Amprion,GuD Ludwigshafen Mitte,11WD7LUDW2GA800M,gas,412.0,GuD Mitte GT11,Amprion,True
+Amprion,GuD Ludwigshafen Süd,11WD7LUDW5GSUEDE,gas,345.0,SN-Süd-GUD-DT,50Hertz,False
+Amprion,Bexbach,11WD7MITB1C----N,hard_coal,726.0,Bexbach,Amprion,True
+Amprion,Neurath,11WD7NEUR-B-KW-B,lignite,2011.0,Neurath F,Amprion,True
+Amprion,Niederaußem,11WD7NIED-B-KW-5,lignite,2197.0,Niederaußem G,Amprion,True
+Amprion,Kraftwerk Lausward,11WD7NORF5G--KWG,gas,845.0,,,
+Amprion,HKW III,11WD7RHAU5G-3--3,gas,274.0,HKW III  Block A,Amprion,True
+Amprion,Scholven,11WD7SCHO-S--KWW,gas,138.0,Scholven 1 DT,Amprion,True
+Amprion,KW Hamm-Uentrop,11WD7STUM----KW9,gas,850.0,,,
+Amprion,Kraftwerk Römerbrücke,11WD7UCHT5XROSOK,gas,125.0,HKW-Römerbrücke Dampfturbinenanlage DT2,Amprion,True
+Amprion,Voelklingen,11WD7VOLK5S--KWI,hard_coal,390.0,,,
+Amprion,Walsum,11WD7WALS1S--KW0,hard_coal,725.0,Walsum 10,Amprion,True
+Amprion,Weiher,11WD7WEIH2S--KWV,hard_coal,656.0,Weiher 3,Amprion,True
+Amprion,Weisweiler,11WD7WEIS-B-KW-C,lignite,1753.0,Weisweiler H,Amprion,True
+Amprion,Weisweiler,11WD7WEIS-B-KW-C,lignite,2070.0,Weisweiler H,Amprion,True
+Amprion,Vianden,11WD72VIA2H-KW-0,pumped_storage,1294.0,,,
+TenneT,Windpark Nordsee One,11W0-0000-0029-P,wind_offshore,332.0,,,
+TenneT,Merkur Offshore GmbH,11W0-0000-0095-9,wind_offshore,396.0,,,
+TenneT,Borkum Riffgrund II,11W0-0000-0130-6,wind_offshore,450.0,,,
+TenneT,Küstenkraftwerk,11W0-0000-0162-P,gas,190.4,,,
+TenneT,Windpark Hohe See,11W0-0000-0169-4,wind_offshore,497.0,,,
+TenneT,Windpark Albatros,11W0-0000-0170-R,wind_offshore,112.0,,,
+TenneT,Deutsche Bucht,11W0-0000-0171-O,wind_offshore,252.0,,,
+TenneT,OWP Nordergründe GmbH,11W0-0000-0212-3,wind_offshore,108.0,,,
+TenneT,Trianel Windpark Borkum II,11W0-0000-0261-N,wind_offshore,200.0,,,
+TenneT,OWP Butendiek,11W0-0000-0279-W,wind_offshore,288.0,,,
+TenneT,GuD Sued,11W0-0000-0414-O,gas,136.0,,,
+TenneT,Kaskasi 1,11W0-0000-0512-P,wind_offshore,171.0,,,
+TenneT,Kaskasi 2,11W0-0000-0513-M,wind_offshore,171.0,,,
+TenneT,GuD 40,11W0-0000-0667-M,gas,150.0,GuD West 40 Gasturbine,TenneT_North,True
+TenneT,GuD 50,11W0-0000-0668-J,gas,150.0,GuD West 50 Gasturbine,TenneT_North,True
+TenneT,Gode Wind III,11W0-0000-0732-7,wind_offshore,242.0,,,
+TenneT,KW Hastedt,11WD2BHAS000271O,gas,106.0,,,
+TenneT,KW Mittelsbueren,11WD2BMIT0002731,gas,176.0,,,
+TenneT,Burghausen_GT,11WD2BUKW000310A,gas,120.0,,,
+TenneT,PSW Erzhausen,11WD2ERZH0002682,pumped_storage,220.0,,,
+TenneT,HKW West,11WD2FFW-000203E,gas,272.6,HKW West Block 4,TenneT_South,True
+TenneT,HKW Freimann,11WD2FREI000095T,gas,110.4,SWM HKW Freimann GT11,TenneT_South,True
+TenneT,Franken I,11WD2GEBE000177K,gas,823.0,,,
+TenneT,GKB Mittelsbueren,11WD2GKBB000334V,gas,450.0,,,
+TenneT,GKW Hannover (GKH),11WD2HANN5C----0,hard_coal,272.0,,,
+TenneT,KW Herrenhausen (KWH),11WD2HERR5GKW--1,gas,100.0,,,
+TenneT,Huntorf,11WD2HUKW000298J,gas,321.0,Huntorf GT,TenneT_North,True
+TenneT,Irsching,11WD2IRSC000179N,gas,1422.0,Irsching 6,TenneT_South,True
+TenneT,Töging,11WD2ITOK0002212,hydro,132.0,,,
+TenneT,KW Kühtai,11WD2KUET000160J,pumped_storage,289.0,,,
+TenneT,GKW Linden (GKL),11WD2LIND5G----6,gas,230.0,,,
+TenneT,Nord 2,11WD2NO2K000308Z,hard_coal,373.0,,,
+TenneT,Amrumbank West,11WD2OAMK000342L,wind_offshore,301.0,,,
+TenneT,Bard Offshore 1,11WD2OBA1000349Z,wind_offshore,400.0,,,
+TenneT,Borkum Riffgrund I,11WD2OBR1000278R,wind_offshore,312.0,,,
+TenneT,DanTysk,11WD2ODTK000336Y,wind_offshore,288.0,,,
+TenneT,Global Tech I,11WD2OGTI000264J,wind_offshore,400.0,,,
+TenneT,Gode Wind I,11WD2OGW1000346F,wind_offshore,332.0,,,
+TenneT,Gode Wind II,11WD2OGW20003378,wind_offshore,252.0,,,
+TenneT,Offshore Windpark,11WD2ONSO000218S,wind_offshore,288.0,,,
+TenneT,Offshore-Windpark RIFFGAT,11WD2ORG-000347Q,wind_offshore,113.0,,,
+TenneT,Windpark Trianel Borkum West,11WD2OTWB000266P,wind_offshore,200.0,,,
+TenneT,OWP Meerwind Süd|Ost,11WD2OWME000351X,wind_offshore,288.0,,,
+TenneT,Sandbank,11WD2OWS0000352F,wind_offshore,288.0,,,
+TenneT,Offshore-Windpark Veja Mate,11WD2OWVM000355S,wind_offshore,402.0,,,
+TenneT,Kraftwerk Plattling,11WD2PLAT000267Z,gas,120.0,Kraftwerk Plattling GT,TenneT_South,True
+TenneT,KW Silz,11WD2SILT000157E,hydro,500.0,,,
+TenneT,HKW-Nürnberg-Sandreuth,11WD2SRKW000345J,gas,181.0,HKW Sandreuth (DT1),TenneT_South,True
+TenneT,Sued GuD1,11WD2SUE1000099L,gas,444.2,SWM HKW Sued GuD1 GT2,TenneT_South,True
+TenneT,Sued GuD2,11WD2SUE2000103B,gas,400.0,SWM HKW Sued GuD2 GT61,TenneT_South,True
+TenneT,Waldeck II,11WD2W2--0002757,pumped_storage,480.0,,,
+TenneT,HKW Nord,11WD2WBNK000318M,hard_coal,123.0,,,
+TenneT,Kraftwerk Wilhelmshaven,11WD2WILK000286V,hard_coal,726.0,Kraftwerk Wilhelmshaven Onyx,TenneT_North,True
+TenneT,Kraftwerk Zolling,11WD2ZOLL0002880,hard_coal,472.0,Kraftwerk Zolling,TenneT_South,True
+TransnetBW,HKW Altbach/Deizisau,11WD4AL1KU1-S--E,hard_coal,595.0,Heizkraftwerk Altbach/Deizisau HKW 2 DT (Solobetrieb),TransnetBW,True
+TransnetBW,Rheinhafen-Dampfkraftwerk Karlsruhe,11WD4DAXLA-S---T,hard_coal,842.0,Rheinhafen-Dampfkraftwerk RDK 7,TransnetBW,True
+TransnetBW,GKM AG TNG,11WD4GKM-2CD4--J,hard_coal,607.1,,,
+TransnetBW,GKM AG DBEnergie,11WD4GKM-XCD0--3,hard_coal,111.2,,,
+TransnetBW,HKW Heilbronn,11WD4HLBR1CS---A,hard_coal,778.0,,,
+TransnetBW,Rheinkraftwerk Iffezheim,11WD4IFFE5G----Z,hydro,146.0,,,
+TransnetBW,KW Laufenburg,11WD4KWLFB5-S--M,hydro,106.0,,,
+TransnetBW,KW Rheinfelden DE,11WD4KWRHF5-S--Z,hydro,100.0,,,
+TransnetBW,HKW Stuttgart-Münster,11WD4MUST5G----B,waste,178.9,,,
+TransnetBW,Schluchseewerk AG,11WD4SAEK2HS---S,pumped_storage,180.0,,,
+TransnetBW,Schluchseewerk AG,11WD4SWSW5HD4--R,pumped_storage,258.0,,,
+TransnetBW,Kraftwerk Walheim,11WD4WALK5G----E,oil,136.0,Kraftwerk Walheim GTD,TransnetBW,True
+TransnetBW,Schluchseewerk AG,11WD4WEHR1HS---G,pumped_storage,455.0,,,
+TransnetBW,Vorarlberger Illwerke AG,11WD43VIWXHOILLM,pumped_storage,2142.0,,,

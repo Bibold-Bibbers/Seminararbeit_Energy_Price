@@ -75,7 +75,12 @@ def parse(path, area):
     rows = []
     for ts in (e for e in root.iter() if local(e.tag) == "TimeSeries"):
         fields = {local(e.tag): (e.text or "").strip() for e in ts.iter()}
-        rows.append({"control_area": area, "unit": fields.get("name"), "eic": fields.get("mRID"),
+        # the response holds one TimeSeries per unit and year (2024 and 2025): keep only the 2025 one
+        # (bug until 2026-11-02: both were summed, about 2x the capacity)
+        if not fields.get("start", "").startswith("2024-12-31T23:00"):
+            continue
+        rows.append({"control_area": area, "unit": fields.get("registeredResource.name"),
+                     "eic": fields.get("registeredResource.mRID"),
                      "fuel": PSR.get(fields.get("psrType"), fields.get("psrType")),
                      "MW": float(fields.get("quantity", "nan"))})
     return rows

@@ -1,0 +1,50 @@
+site,ntp_regex,units_regex,entsoe_regex,note
+Emsland,^Emsland,^Emsland,,Lingen; blocks B/C/D
+RDK Karlsruhe,Rheinhafen,Rheinhafen,^RDK|Rheinhafen,incl. reserve blocks
+Wilhelmshaven,Wilhelmshaven,Wilhelmshaven,,
+Schwarze Pumpe,Schwarze Pumpe,Schwarze Pumpe Block,,
+Knapsack,Knapsack|KNAPSACK,Knapsack,,Hürth
+Boxberg,Boxberg,^Boxberg,,
+Hamm-Uentrop,HAMMUENTROP,Trianel Gaskraftwerk Hamm,Hamm-Uentrop|HAMMUENTROP,TSO code HAMMUENTROP_10/20 = Trianel Hamm blocks 10/20
+GKM Mannheim,Grosskraftwerk Mannheim|GKM,^GKM Block,,
+Heilbronn,Heilbronn,Heilbronn,,incl. reserve blocks 5/6
+Jänschwalde,Jänschwalde,Jänschwalde,,
+Herdecke,HERDECKE,Herdecke,,
+Irsching,Irsching,^Irsching,,
+Lippendorf,Lippendorf,Lippendorf,,
+KMW Mainz-Wiesbaden,^KMW|Netzreservekraftwerk KMW,^KW[235] ,,Kraftwerke Mainz-Wiesbaden
+Niederaußem,NIEDERAUSSEM,Niederaußem,,
+Neurath,NEURATH,^Neurath,,
+Lausward,LAUSWARD,^SWD KWL,,Düsseldorf
+Niehl,NIEHL,Niehl,,Köln
+Weiher,Weiher,^Weiher,,grid reserve
+Weisweiler,WEISWEILER,Weisweiler,,
+Berlin Marzahn,Marzahn,Marzahn,,
+Walsum,WALSUM,Walsum,,
+Staudinger,Staudinger,Staudinger,,grid reserve
+Berlin Mitte,Berlin Mitte,^(GuD|HKW) Mitte,,
+Altbach,Altbach,Altbach,,incl. reserve block 1
+Bergkamen,BERGKAMEN,Bergkamen,,grid reserve
+Bexbach,Bexbach,^Bexbach,,grid reserve
+Schkopau,Schkopau,Schkopau,,
+Datteln,Datteln,Datteln,,
+Rostock,Rostock Kohle,Kraftwerk Rostock Block,^Kraftwerk Rostock,coal plant only
+Hamburg Wedel,Wedel,Wedel,,
+Herne,HERNE,Herne,,incl. reserve block 4
+Hannover Linden,Linden GKL,HKW Linden,,
+Berlin Lichterfelde,Lichterfelde,Lichterfelde,,
+Zolling,Zolling,Zolling,,
+Hannover GKH,GKH,^GKH,,
+Gersteinwerk,GERSTEINW,Gersteinwerk,,capacity reserve
+Hamburg Tiefstack,Tiefstack,Tiefstack,,
+Ingolstadt,Ingolstadt,^Ingolstadt,,grid reserve
+Walheim,Walheim,Walheim,,
+Berlin Reuter West,Reuter,Reuter,,
+Marbach,Marbach,Marbach,,grid reserve
+Leuna,Leuna,Leuna,,
+Halle-Trotha,Halle-Trotha,Halle-Trotha,,
+Dresden-Reick,Dresden-Reick,Dresden-Reick,,
+Leipzig Nord,Leipzig Nord,Leipzig Nord,,
+Eltmann,Eltmann,Eltmann,,
+Itzehoe,Itzehoe,Itzehoe,,
+Franken Nürnberg,^Franken,^Franken,,

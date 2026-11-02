@@ -102,6 +102,31 @@ def monthly_costs(blocks: pd.DataFrame, prices: pd.DataFrame) -> pd.DataFrame:
     return cost
 
 
+def lignite_measures_ntp() -> pd.DataFrame:
+    """Real redispatch on lignite plants 2025 per TSO node and hour [MW]: + for down measures, - for up measures
+    (Netztransparenz, current-related; spread over the hours each measure covers). For lignite_cap="fixed"."""
+    sites = {"50Hertz": r"Schwarze Pumpe|Boxberg|J.nschwalde|Lippendorf|Schkopau",
+             "Amprion": r"NIEDERAUSSEM|NEURATH|^WEISWEILER_[GH]$|Niederau|Neurath"}
+    d = pd.read_csv(ROOT / "data" / "raw" / "grid" / "netztransparenz_redispatch_2025.csv", sep=None, engine="python")
+    d = d[d["GRUND_DER_MASSNAHME"].isin(["Strombedingter Redispatch", "Strom- und Spannungsbedingter RD"])]
+    mw = pd.to_numeric(d["MITTLERE_LEISTUNG_MW"].astype(str).str.replace(".", "", regex=False)
+                       .str.replace(",", "."), errors="coerce")
+    sign = np.where(d["RICHTUNG"].str.contains("reduzieren"), 1.0, -1.0)
+    t0 = pd.to_datetime(d["BEGINN_DATUM"] + " " + d["BEGINN_UHRZEIT"], dayfirst=True).dt.tz_localize("UTC")
+    t1 = pd.to_datetime(d["ENDE_DATUM"] + " " + d["ENDE_UHRZEIT"], dayfirst=True).dt.tz_localize("UTC")
+    hours = pd.date_range("2025-01-01", periods=8760, freq="h", tz="UTC")
+    out = pd.DataFrame(0.0, index=hours, columns=list(sites))
+    for node, rx in sites.items():
+        m = d["BETROFFENE_ANLAGE"].str.contains(rx, regex=True, na=False).to_numpy()
+        for a, b, v in zip(t0[m], t1[m], (mw * sign)[m]):
+            a = max((a - hours[0]) / pd.Timedelta(hours=1), 0.0)
+            b = min((b - hours[0]) / pd.Timedelta(hours=1), 8760.0)
+            for h in range(int(np.floor(a)), int(np.ceil(b))):
+                out.iat[h, out.columns.get_loc(node)] += v * (min(b, h + 1) - max(a, h))
+    out.index = out.index.tz_localize(None)
+    return out
+
+
 def node_series() -> pd.DataFrame:
     """SMARD hourly series per TSO node, columns (series, node)."""
     smard = pd.read_csv(GRID / "smard_nodes_hourly_2025.csv", parse_dates=["time"])
@@ -268,6 +293,30 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
         cap_node = lig.groupby(node_of)["p_nom_MW"].sum()
         ratio = (top.reindex(columns=cap_node.index, fill_value=0) / cap_node).clip(upper=1)  # no SMARD lignite -> 0
         n.generators_t.p_max_pu[lig.index] = ratio[node_of].values
+    elif lignite_cap == "fixed":
+        # test 2026-11-02 (option A, decided by Lukas): lignite at its measured hourly output per TSO node, shared over
+        # the node's lignite blocks by capacity (p_min_pu = p_max_pu). Why: the economic dispatch made East German
+        # lignite far too flexible (50Hertz at 11 UTC 2.5 vs. 3.6 GW real, ENTSO-E), which inverted the daily profile of
+        # the redispatch (compare_ntp_redispatch.py, compare_entsoe_dispatch.py). The measured output (SMARD) is after
+        # the TSOs' redispatch, so the real lignite measures (Netztransparenz) are added back first (down +, up -), as
+        # the RE curtailment add-back. In hours where the fixed and minimum generation exceed the load (wind incl. the
+        # add-back; in reality wind was curtailed), the lignite floor is lowered by the excess so the market stays solvable.
+        smard = node_series()["lignite"].add(lignite_measures_ntp(), fill_value=0).clip(lower=0)
+        lig = blocks[blocks["type"] == "Lignite"]
+        node_of = bus_nodes(level)[lig["node"]].values
+        cap_node = lig.groupby(node_of)["p_nom_MW"].sum()
+        ratio = (smard.reindex(index=n.snapshots, columns=cap_node.index, fill_value=0) / cap_node).clip(upper=1)
+        pu = pd.DataFrame(ratio[node_of].values, index=n.snapshots, columns=lig.index)
+        n.generators_t.p_max_pu[lig.index] = pu
+        g = n.generators
+        pmin = n.get_switchable_as_dense("Generator", "p_min_pu").drop(columns=lig.index) * g.p_nom.drop(lig.index)
+        load = n.get_switchable_as_dense("Load", "p_set").sum(axis=1)
+        lig_mw = pu * lig["p_nom_MW"].values
+        room = (load - pmin.sum(axis=1)).clip(lower=0)  # what the load leaves for lignite above the other minima
+        scale = (room / lig_mw.sum(axis=1)).clip(upper=1).fillna(1)
+        n.generators_t.p_min_pu[lig.index] = pu.mul(scale, axis=0) * 0.999  # tiny margin against rounding
+        print(f"lignite fixed: {lig_mw.sum().sum() / 1e6:.1f} TWh; floor lowered in {(scale < 1).sum()} hours by "
+              f"{(lig_mw.sum(axis=1) * (1 - scale)).sum() / 1e6:.2f} TWh")
     else:
         assert lignite_cap is None, lignite_cap
 

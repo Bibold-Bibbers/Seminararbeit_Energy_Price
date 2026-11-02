@@ -196,10 +196,10 @@ def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.
 def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
                   dlr: str | None = None, zones: str | None = None, days: list | None = None, gsk: str = "all",
                   cnec: str = "all", countertrade: bool = True, market_curtail_bid: float = 0.0,
-                  all_buses: bool = False) -> dict:
+                  all_buses: bool = False, lignite_cap: str = "monthly") -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
-    n = build_network(level="clusters")
+    n = build_network(level="clusters", lignite_cap=lignite_cap)
     dispatch, _ = market(n)
     p_set, p_min, p_max, cost = block_bounds(n, dispatch, min_stable)
     print(f"market run done after {time.time() - t0:.0f} s")
@@ -619,7 +619,8 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
 
     # market dispatch per block and market curtailment, for the generation mix per zone in the dashboard
     np.savez_compressed(GRID / f"n1_market_dispatch_2025{sfx}.npz", hour=hours.astype(np.int32),
-                        p=c["market_p"][hours], block_node=np.asarray(blocks["node"].values, dtype=str),
+                        p=c["market_p"][hours], block=np.asarray(blocks.index, dtype=str),
+                        block_node=np.asarray(blocks["node"].values, dtype=str),
                         block_type=np.asarray(blocks["type"].values, dtype=str),
                         curt=(c["zonal"]["curt_mkt"][hours] if c.get("zonal") else
                               np.zeros((len(hours), len(c["clusters"]), len(CURTAILABLE)))).astype(np.float32),
@@ -629,7 +630,9 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
     pieces = c["pieces"]
     n_market = int((pieces["role"] == "market").sum())
     pieces.assign(piece=np.where(pieces["role"] == "market", np.arange(len(pieces)), np.arange(len(pieces)) - n_market))\
-        .round({"p_nom_MW": 2, "lon": 5, "lat": 5}).to_csv(GRID / "n1_plant_pieces_2025.csv", index=False)
+        .round({"p_nom_MW": 2, "lon": 5, "lat": 5}).to_csv(GRID / f"n1_plant_pieces_2025{sfx}.csv", index=False)
+    # per run since 2026-11-02: the pieces depend on the placement (A1), so one shared file no longer fits every run;
+    # n1_plant_pieces_2025.csv (no suffix) stays as the table of the runs before 2026-11-01 (old placement)
     pl = {k: np.concatenate([p["plant"][k] for p in parts]) for k in parts[0]["plant"]}
     np.savez_compressed(GRID / f"n1_redispatch_plants_2025{sfx}.npz", **{k: v.astype(np.float32) if v.dtype.kind == "f"
                         else v.astype(np.int32) for k, v in pl.items()}, bus=np.asarray(c["bus_list"], dtype=str),
@@ -734,6 +737,9 @@ def main() -> None:
                         "redispatch keeps --curtail-cost")
     parser.add_argument("--all-buses", action="store_true", help="old placement (before 2026-11-01): load, onshore "
                         "wind/solar and small plants spread over all buses incl. junctions, suffix _allbuses")
+    parser.add_argument("--lignite-fixed", action="store_true", help="test 2026-11-02: lignite in the market fixed at "
+                        "its measured hourly SMARD output per TSO area (network.build_network lignite_cap='fixed'), "
+                        "suffix _ligfix")
     args = parser.parse_args()
     t0 = time.time()
     voltages = tuple(int(v) for v in args.n1_voltages.split(",")) if args.n1_voltages else None
@@ -755,8 +761,10 @@ def main() -> None:
     sfx += "_firm" if args.zones and args.firm else ""
     sfx += f"_bid{args.market_curtail_bid:.0f}" if args.zones and args.market_curtail_bid != 0.0 else ""
     sfx += "_allbuses" if args.all_buses else ""
+    sfx += "_ligfix" if args.lignite_fixed else ""
     ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
-                        not args.firm, args.market_curtail_bid, args.all_buses)
+                        not args.firm, args.market_curtail_bid, args.all_buses,
+                        "fixed" if args.lignite_fixed else "monthly")
     assert len(ctx["times"]) // HOURS == n_days
     jobs = [(d, args.curtail_cost) for d in days]
     if args.workers > 1:
