@@ -108,7 +108,8 @@ from check_bottlenecks import buses  # noqa: E402
 from full_grid_flows import Placer, bus_weights, grid, injections, ptdf, to_matrix  # noqa: E402
 from n1_screening import FOUND_H, compare, contingencies, loop_lines, screen  # noqa: E402
 from jao_lines import jao_circuits  # noqa: E402
-from network import GRID, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices, read_inputs  # noqa: E402
+from network import (GRID, block_label, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices,  # noqa: E402
+                     read_inputs)
 from zonal_fb import ZonalMarket, cluster_zones  # noqa: E402
 from redispatch import (CURTAIL_COST, CURTAILABLE, EPS, MIN_STABLE, RESERVE_MARKUP, SHED_COST, block_bounds,  # noqa: E402
                         market)
@@ -124,10 +125,10 @@ CTX: dict = {}  # model data, set once per worker process
 
 
 def block_shares(blocks: pd.DataFrame, plants: pd.DataFrame, role: str, rows: pd.DataFrame, load_w: pd.DataFrame,
-                 load_share: pd.Series) -> pd.DataFrame:
+                 load_share: pd.Series, split_lignite: bool = False) -> pd.DataFrame:
     """Rows block, bus, share: each block of conventional_blocks() over the substations of its own units."""
     units = plants[plants["role"] == role]
-    name = units["type"] + " " + units["marginal_cost_EUR_MWh"].round(2).astype(str)
+    name = block_label(units, split_lignite)  # same names as network.conventional_blocks
     parts = []
     located = units[units["node"] != "unlocated"]
     r = rows[rows["unit"].isin(located.index)]
@@ -150,13 +151,13 @@ def block_shares(blocks: pd.DataFrame, plants: pd.DataFrame, role: str, rows: pd
 
 
 def piece_table(w: pd.DataFrame, blocks: pd.DataFrame, plants: pd.DataFrame, role: str, rows: pd.DataFrame,
-                b: pd.DataFrame) -> pd.DataFrame:
+                b: pd.DataFrame, split_lignite: bool = False) -> pd.DataFrame:
     """One row per piece (block, bus) of block_shares(): cluster, type, substation, capacity and the names of the
     block's units connected there ("" where the block's units are spread like load, i.e. no exact location)."""
     units = plants[plants["role"] == role]
     located = units[units["node"] != "unlocated"]
     r = rows[rows["unit"].isin(located.index)]
-    name = located["type"] + " " + located["marginal_cost_EUR_MWh"].round(2).astype(str)
+    name = block_label(located, split_lignite)
     at = pd.DataFrame({"block": located.loc[r["unit"], "node"].values + " " + name[r["unit"]].values,
                        "bus": r["bus"].values, "unit": located.loc[r["unit"], "unit"].values})
     names = at.groupby(["block", "bus"])["unit"].agg(lambda u: "; ".join(sorted(set(u))))
@@ -201,10 +202,11 @@ def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.
 def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
                   dlr: str | None = None, zones: str | None = None, days: list | None = None, gsk: str = "all",
                   cnec: str = "all", countertrade: bool = True, market_curtail_bid: float = 0.0,
-                  all_buses: bool = False, flat_limit: float | None = None, lignite_cap: str = "monthly") -> dict:
+                  all_buses: bool = False, flat_limit: float | None = None, lignite_cap: str = "monthly",
+                  unit_commitment: bool = False) -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
-    n = build_network(level="clusters", lignite_cap=lignite_cap)
+    n = build_network(level="clusters", lignite_cap=lignite_cap, unit_commitment=unit_commitment)
     dispatch, _ = market(n)
     p_set, p_min, p_max, cost = block_bounds(n, dispatch, min_stable)
     print(f"market run done after {time.time() - t0:.0f} s")
@@ -225,18 +227,18 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
 
     pieces = []
 
-    def piece_matrix(blocks, role):
-        w = block_shares(blocks, plants, role, weights["unit_rows"], load_w, load_share)
+    def piece_matrix(blocks, role, split=False):
+        w = block_shares(blocks, plants, role, weights["unit_rows"], load_w, load_share, split)
         w = w[w["share"] > 1e-9]
-        pieces.append(piece_table(w, blocks, plants, role, weights["unit_rows"], b))
+        pieces.append(piece_table(w, blocks, plants, role, weights["unit_rows"], b, split))
         bk = {blk: i for i, blk in enumerate(blocks.index)}
         return w["block"].map(bk).values, w["bus"].map(bi).values, w["share"].values
 
-    market_blocks = conventional_blocks(plants, "market", load_share)
+    market_blocks = conventional_blocks(plants, "market", load_share, split_lignite=unit_commitment)
     conv = list(dispatch.columns)
     assert set(conv) == set(market_blocks.index)
     market_blocks = market_blocks.loc[conv]
-    pb, pj, ps = piece_matrix(market_blocks, "market")
+    pb, pj, ps = piece_matrix(market_blocks, "market", unit_commitment)
     reserve = conventional_blocks(plants, "grid_reserve", load_share)
     rb, rj, rs = piece_matrix(reserve, "grid_reserve")
     r_cost = monthly_costs(reserve, monthly_fuel_prices()).loc[times.month].values  # hours × reserve blocks
@@ -749,6 +751,9 @@ def main() -> None:
     parser.add_argument("--lignite-fixed", action="store_true", help="test 2026-11-02: lignite in the market fixed at "
                         "its measured hourly SMARD output per TSO area (network.build_network lignite_cap='fixed'), "
                         "suffix _ligfix")
+    parser.add_argument("--unit-commitment", action="store_true", help="market with unit commitment (2026-11-02): "
+                        "lignite per plant, coal / CCGT blocks with on/off, min up/down time, start-up cost "
+                        "(data/raw/grid/unit_commitment_params.csv), CHP floor as a sum rule; suffix _uc")
     parser.add_argument("--flat-limit", type=float, default=None, help="comparison run (task 3, 2026-11-02): no n-1, "
                         "every monitored line ≤ this share of its rating, e.g. 0.7 as in PyPSA-DE; suffix _flat70")
     args = parser.parse_args()
@@ -776,9 +781,11 @@ def main() -> None:
         assert not (args.zones or voltages or args.n1_limit != 1.0), "--flat-limit replaces n-1; no zones/n-1 options"
         sfx += f"_flat{args.flat_limit * 100:.0f}"
     sfx += "_ligfix" if args.lignite_fixed else ""
+    sfx += "_uc" if args.unit_commitment else ""
     ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
                         not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=args.flat_limit,
-                        lignite_cap="fixed" if args.lignite_fixed else "monthly")
+                        lignite_cap="fixed" if args.lignite_fixed else "monthly",
+                        unit_commitment=args.unit_commitment)
     assert len(ctx["times"]) // HOURS == n_days
     jobs = [(d, args.curtail_cost) for d in days]
     if args.workers > 1:

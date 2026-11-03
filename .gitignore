@@ -39,3 +39,8 @@ dashboard/data/
 data/processed/grid/n1_market_dispatch_*.npz
 data/raw/grid/entsoe_generation/
 data/raw/grid/entsoe_units/
+
+# Local tool state (Claude Code worktrees, VibeWise notes)
+.claude/
+.vibe-wise/
+.pytest_cache/

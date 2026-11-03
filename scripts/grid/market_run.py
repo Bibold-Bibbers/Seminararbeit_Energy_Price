@@ -30,6 +30,7 @@ Run:  .venv/bin/python scripts/grid/market_run.py [--no-mustrun]   (after the st
 """
 
 import argparse
+import time
 import logging
 
 import numpy as np
@@ -47,11 +48,29 @@ def day_ahead_2025(snapshots: pd.DatetimeIndex) -> pd.Series:
     return s.resample("h").mean().reindex(snapshots)  # 15-min products since Oct 2025
 
 
-def solve(n) -> None:
+def chp_floor_rules(n, snapshots) -> None:
+    """Unit commitment (network.build_network(unit_commitment=True)): CHP floor as a sum rule per TSO node and fuel,
+    sum of the node's must-run blocks >= floor in every hour (n.meta["chp_floor"])."""
+    p = n.model["Generator-p"]
+    for name, gens, floor in n.meta.get("chp_floor", []):
+        rhs = floor.loc[snapshots].rename_axis("snapshot")
+        n.model.add_constraints(p.sel(name=gens).sum("name") >= rhs, name=name)
+
+
+def solve(n, months: list | None = None) -> None:
+    """One-zone market, month by month. months: only these months (unit-commitment tests); the other hours stay empty.
+    With unit commitment (committable generators) each month is a MILP: no duals, so no market price from the solve."""
     n.lines["s_nom"] = 1e6  # one bidding zone: no internal grid limits
-    for _, month in n.snapshots.to_series().groupby(n.snapshots.month):
-        status, condition = n.optimize(snapshots=month.index, solver_name="highs", log_to_console=False)
+    uc = bool(n.generators["committable"].any())
+    for m, month in n.snapshots.to_series().groupby(n.snapshots.month):
+        if months is not None and m not in months:
+            continue
+        t0 = time.time()
+        status, condition = n.optimize(snapshots=month.index, solver_name="highs", log_to_console=False,
+                                       extra_functionality=chp_floor_rules if uc else None)
         assert status == "ok", f"month {month.index[0]:%Y-%m}: {status} {condition}"
+        if uc:
+            print(f"  market month {m}: unit commitment solved in {time.time() - t0:.0f} s", flush=True)
 
 
 def share_equal_cost(n, conv: pd.Index, region: pd.Series | None = None) -> pd.DataFrame:
@@ -62,10 +81,13 @@ def share_equal_cost(n, conv: pd.Index, region: pd.Series | None = None) -> pd.D
     hour. With region (bus -> zone), blocks are only shared within a zone, so each zone keeps its net position.
     """
     p = n.generators_t.p[conv]
+    # blocks with unit commitment keep their solved output (sharing would move output onto plants that are off)
+    conv_shared = conv[~n.generators.loc[conv, "committable"].astype(bool).values]
     # same type + same EWI cost = same efficiency, so the same cost in every month
-    cost = n.generators.loc[conv, "carrier"] + " " + n.generators.loc[conv, "marginal_cost"].round(6).astype(str)
+    cost = (n.generators.loc[conv_shared, "carrier"] + " "
+            + n.generators.loc[conv_shared, "marginal_cost"].round(6).astype(str))
     if region is not None:
-        cost = cost + " " + n.generators.loc[conv, "bus"].map(region).astype(str)
+        cost = cost + " " + n.generators.loc[conv_shared, "bus"].map(region).astype(str)
     p_nom = n.generators.loc[conv, "p_nom"]
     p_min = n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * p_nom
     p_max = n.get_switchable_as_dense("Generator", "p_max_pu")[conv] * p_nom

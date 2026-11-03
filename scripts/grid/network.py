@@ -64,6 +64,7 @@ MARGIN = 0.7  # share of the thermal rating usable for flows (n-1 proxy), sensit
 MUSTRUN_WINDOW = 24  # hours; CHP must-run floor = rolling minimum of actual generation over this window (was 168)
 GAS_TYPES = ["CCGT", "OCGT"]
 MUSTRUN_TYPES = {"gas": GAS_TYPES, "hard_coal": ["Coal"]}  # SMARD series -> EWI plant types with a CHP floor
+UC_TYPES = ["Lignite", "Coal", "CCGT"]  # unit commitment (2026-11-02, Lukas): OCGT and oil stay flexible
 
 # EWI Merit-Order Tool 2025 defaults (documentation tables 1-6, as in plot_merit_order.py), per EWI plant type
 EWI_EUA = 69.35  # €/t CO2
@@ -180,17 +181,37 @@ def chp_floor(series: pd.DataFrame, window: int = MUSTRUN_WINDOW, fuel: str = "g
     return series[fuel].rolling(window, center=True, min_periods=1).min()
 
 
-def conventional_blocks(plants: pd.DataFrame, role: str, load_share: pd.Series) -> pd.DataFrame:
-    """EWI plants of one role per bus × type × cost; units without location spread by load share."""
+def block_label(units: pd.DataFrame, split_lignite: bool = False) -> pd.Series:
+    """Block name without the bus: "<type> <cost>"; with split_lignite (unit commitment) located lignite units get
+    their own block "<type> <cost> | <unit>", so each lignite plant has its own on/off status. Used by
+    conventional_blocks and by n1_redispatch.py, which must name the blocks the same way."""
+    label = units["type"] + " " + units["marginal_cost_EUR_MWh"].round(2).astype(str)
+    if split_lignite:
+        own = (units["type"] == "Lignite") & (units["node"] != "unlocated")
+        label = label.where(~own, label + " | " + units["unit"].astype(str))
+    return label
+
+
+def conventional_blocks(plants: pd.DataFrame, role: str, load_share: pd.Series,
+                        split_lignite: bool = False) -> pd.DataFrame:
+    """EWI plants of one role per bus × type × cost; units without location spread by load share.
+    split_lignite: one block per located lignite unit (unit commitment)."""
     units = plants[plants["role"] == role]
+    units = units.assign(label=block_label(units, split_lignite))
     located = units[units["node"] != "unlocated"]
     spread = units[units["node"] == "unlocated"]
     spread = pd.concat([spread.assign(node=bus, p_nom_MW=spread["p_nom_MW"] * share)
                         for bus, share in load_share.items()])
     blocks = (pd.concat([located, spread])
-              .groupby(["node", "type", "marginal_cost_EUR_MWh"], as_index=False)["p_nom_MW"].sum())
-    blocks.index = blocks["node"] + " " + blocks["type"] + " " + blocks["marginal_cost_EUR_MWh"].round(2).astype(str)
-    return blocks
+              .groupby(["node", "type", "marginal_cost_EUR_MWh", "label"], as_index=False)["p_nom_MW"].sum())
+    blocks.index = blocks["node"] + " " + blocks["label"]
+    return blocks.drop(columns="label")
+
+
+def uc_params() -> pd.DataFrame:
+    """Unit-commitment parameters per plant type (data/raw/grid/unit_commitment_params.csv; placeholders until Lukas
+    adds literature values)."""
+    return pd.read_csv(ROOT / "data" / "raw" / "grid" / "unit_commitment_params.csv", index_col="type")
 
 
 def border_reactance() -> pd.Series:
@@ -229,7 +250,7 @@ def node_imports(series: pd.DataFrame, level: str = "nodes") -> pd.DataFrame:
 
 def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_WINDOW,
                   fuel_prices: str = "monthly", level: str = "nodes", mustrun_fuels: tuple = ("gas", "hard_coal"),
-                  lignite_cap: str | None = "monthly") -> pypsa.Network:
+                  lignite_cap: str | None = "monthly", unit_commitment: bool = False) -> pypsa.Network:
     series, plants, borders = read_inputs(level)
     buses = list(series["load"].columns)
     n = pypsa.Network()
@@ -262,9 +283,24 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
     for bus in buses:
         add_fixed(f"{bus} net_import", "net_import", bus, imports[bus])
 
-    blocks = conventional_blocks(plants, "market", load_share)
+    blocks = conventional_blocks(plants, "market", load_share, split_lignite=unit_commitment)
     n.add("Generator", blocks.index, bus=blocks["node"], carrier=blocks["type"], p_nom=blocks["p_nom_MW"],
           marginal_cost=blocks["marginal_cost_EUR_MWh"])
+    if unit_commitment:
+        # full unit commitment (MILP, decided by Lukas 2026-11-02) for lignite plants and coal / CCGT blocks: on/off
+        # status, minimum load when on, minimum up and down times, start-up cost. Each month is solved on its own
+        # (market_run.solve), so every plant starts a month free (off long enough, may start at once)
+        par = uc_params()
+        uc = blocks[blocks["type"].isin(UC_TYPES)]
+        g = n.generators
+        g.loc[uc.index, "committable"] = True
+        g.loc[uc.index, "p_min_pu"] = uc["type"].map(par["min_load_pu"]).values
+        g.loc[uc.index, "min_up_time"] = uc["type"].map(par["min_up_h"]).values
+        g.loc[uc.index, "min_down_time"] = uc["type"].map(par["min_down_h"]).values
+        g.loc[uc.index, "start_up_cost"] = (uc["type"].map(par["start_up_cost_EUR_per_MW"]) * uc["p_nom_MW"]).values
+        g.loc[uc.index, "up_time_before"] = 0
+        g.loc[uc.index, "down_time_before"] = 10_000
+        n.meta["chp_floor"] = []  # sum rules, added in market_run.solve
     if fuel_prices == "monthly":
         cost = monthly_costs(blocks, monthly_fuel_prices())
         n.generators_t.marginal_cost[blocks.index] = cost.loc[n.snapshots.month].values
@@ -282,6 +318,15 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
         if fuel != "gas":  # SMARD hard coal includes plants outside the market (grid reserve): never above capacity
             floor = floor.clip(upper=cap, axis=1)
         assert (floor.max() <= cap + 1e-6).all(), f"must-run floor above the bus's {fuel} capacity"
+        if unit_commitment:
+            # option b (Lukas 2026-11-02, "CHP plants have to run for heat"): the floor is a sum rule per TSO node
+            # and fuel; which blocks stay on to cover it is the model's choice (each block keeps its own status)
+            node_floor = floor.T.groupby(node_of.values).sum().T
+            node_of_block = bus_nodes(level)[units["node"]].values
+            for node in node_floor.columns:
+                gens = list(units.index[node_of_block == node])
+                n.meta["chp_floor"].append((f"chp_floor {fuel} {node}", gens, node_floor[node]))
+            continue
         min_pu = (floor / cap).reindex(columns=units["node"])  # same share for all blocks of a bus
         n.generators_t.p_min_pu[units.index] = min_pu.set_axis(units.index, axis=1).values
 
@@ -294,6 +339,7 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
         ratio = (top.reindex(columns=cap_node.index, fill_value=0) / cap_node).clip(upper=1)  # no SMARD lignite -> 0
         n.generators_t.p_max_pu[lig.index] = ratio[node_of].values
     elif lignite_cap == "fixed":
+        assert not unit_commitment, "lignite_cap='fixed' fixes lignite; unit commitment would have nothing to decide"
         # test 2026-11-02 (option A, decided by Lukas): lignite at its measured hourly output per TSO node, shared over
         # the node's lignite blocks by capacity (p_min_pu = p_max_pu). Why: the economic dispatch made East German
         # lignite far too flexible (50Hertz at 11 UTC 2.5 vs. 3.6 GW real, ENTSO-E), which inverted the daily profile of

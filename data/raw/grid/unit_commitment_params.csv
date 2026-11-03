@@ -1,0 +1,4 @@
+type,min_load_pu,min_up_h,min_down_h,start_up_cost_EUR_per_MW,source
+Lignite,0.40,8,6,60,PLACEHOLDER (2026-11-02) - replace with literature values (Lukas)
+Coal,0.35,6,4,50,PLACEHOLDER (2026-11-02) - replace with literature values (Lukas)
+CCGT,0.40,4,2,40,PLACEHOLDER (2026-11-02) - replace with literature values (Lukas)
