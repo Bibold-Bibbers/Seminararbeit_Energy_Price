@@ -20,7 +20,7 @@ Method
 Output: data/processed/grid/redispatch_gap_drivers_2025{sfx}.csv (coefficients and R^2) and
         data/processed/grid/redispatch_gap_by_hour_2025{sfx}.csv (mean gap per hour of day, raw and residual)
 
-Run:  .venv/bin/python scripts/grid/explain_redispatch_gap.py [--sfx _n1v380]   (~10 s)
+Run:  .venv/bin/python scripts/grid/explain_redispatch_gap.py [--sfx _flat70 | _n1v380]   (~10 s)
 """
 
 import argparse
@@ -65,7 +65,7 @@ def ols(y: np.ndarray, X: np.ndarray) -> tuple[np.ndarray, float, np.ndarray]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--sfx", default="_n1v380")
+    parser.add_argument("--sfx", default="_flat70")  # main case since 2026-11-02; n-1: _n1v380
     args = parser.parse_args()
 
     sites = pd.read_csv(RAW / "ntp_plant_map.csv")

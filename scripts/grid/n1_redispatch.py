@@ -1,4 +1,5 @@
-"""Grid model, full-grid upgrade phase B: cost-based redispatch 2025 on the real substations with n-1 security.
+"""Grid model, full-grid upgrade phase B: cost-based redispatch 2025 on the real substations, every line ≤ 70 % of its
+rating (default since 2026-11-02) or with n-1 security (--n1, the comparison).
 
 Why: the redispatch of redispatch.py --critical-lines keeps 106 real lines below a flat 80 % of their rating, a stand-in
 for n-1 calibrated on BNetzA 2025, and moves plants only as cluster blocks. The TSOs keep every line below 100 % of its
@@ -36,10 +37,13 @@ by n-1 on weak 220 kV lines): --n1-limit L lets a line carry L × its rating aft
 curative measures act; n-0 stays at 100 %), suffix _n1lim<L×100>; --n1-voltages 380 checks n-1 only on lines of those
 voltages (the others only n-0), suffix _n1v380.
 
-Flat limit --flat-limit F (task 3, 2026-11-02, 70 % decided by Lukas, all monitored lines): the n-1 check is
-switched off and every monitored line must stay ≤ F × its rating (the rule of thumb of PyPSA-Eur / PyPSA-DE,
-s_max_pu = 0.7), as the comparison case that shows what the explicit n-1 adds. Loadings in the outputs stay in % of the
-real rating; "overloaded" in the line table and the BNetzA comparison means above F × rating. Suffix _flat<F×100>.
+Flat limit, the DEFAULT since 2026-11-02 (decided by Lukas; built the same day as task 3, all monitored lines): the
+n-1 check is switched off and every monitored line must stay ≤ FLAT_LIMIT = 70 % of its rating (the rule of thumb of
+PyPSA-Eur / PyPSA-DE, s_max_pu = 0.7); --flat-limit F sets another share. Loadings in the outputs stay in % of the real
+rating; "overloaded" in the line table and the BNetzA comparison means above F × rating. Suffix _flat<F×100>.
+The n-1 model (main case until 2026-11-02, now the comparison) runs with --n1 --n1-voltages 380 (suffix _n1v380);
+--zones, --n1-voltages and --n1-limit imply --n1, so the zone runs and n-1 sensitivities keep their n-1 rule and names.
+Run:  .venv/bin/python scripts/grid/n1_redispatch.py --every 1 --workers 4   (default 70 %, full year ~7 min)
 
 Dynamic line rating --dlr (2026-10-27, decided by Lukas, option 2 "DLR by TSO practice"): the German TSOs hardly use
 seasonal ratings but dynamic line rating (JAO handbook, Annex 1: TenneT "DLR is applied instead on many lines",
@@ -115,6 +119,7 @@ from redispatch import (CURTAIL_COST, CURTAILABLE, EPS, MIN_STABLE, RESERVE_MARK
                         market)
 
 TOL = 1.0  # MW above the limit before a line-hour counts as violated
+FLAT_LIMIT = 0.7  # default model since 2026-11-02 (Lukas): every monitored line ≤ 70 % of its rating, no n-1
 DLR_TSOS = ["TenneT", "TransnetBW"]  # TSOs that apply dynamic line rating on many lines (JAO handbook, Annex 1)
 DLR_WIND_Q = 0.99  # wind proxy = feed-in / this quantile of the TSO area's onshore wind, capped at 1
 MAX_ROUNDS = 20
@@ -754,8 +759,10 @@ def main() -> None:
     parser.add_argument("--unit-commitment", action="store_true", help="market with unit commitment (2026-11-02): "
                         "lignite per plant, coal / CCGT blocks with on/off, min up/down time, start-up cost "
                         "(data/raw/grid/unit_commitment_params.csv), CHP floor as a sum rule; suffix _uc")
-    parser.add_argument("--flat-limit", type=float, default=None, help="comparison run (task 3, 2026-11-02): no n-1, "
-                        "every monitored line ≤ this share of its rating, e.g. 0.7 as in PyPSA-DE; suffix _flat70")
+    parser.add_argument("--flat-limit", type=float, default=None, help="default model since 2026-11-02: no n-1, every "
+                        f"monitored line ≤ this share of its rating (default {FLAT_LIMIT}, as in PyPSA-DE); suffix _flat70")
+    parser.add_argument("--n1", action="store_true", help="n-1 model instead of the flat limit (main case until "
+                        "2026-11-02: add --n1-voltages 380, suffix _n1v380); implied by --zones, --n1-voltages, --n1-limit")
     args = parser.parse_args()
     t0 = time.time()
     voltages = tuple(int(v) for v in args.n1_voltages.split(",")) if args.n1_voltages else None
@@ -777,13 +784,16 @@ def main() -> None:
     sfx += "_firm" if args.zones and args.firm else ""
     sfx += f"_bid{args.market_curtail_bid:.0f}" if args.zones and args.market_curtail_bid != 0.0 else ""
     sfx += "_allbuses" if args.all_buses else ""
-    if args.flat_limit is not None:
-        assert not (args.zones or voltages or args.n1_limit != 1.0), "--flat-limit replaces n-1; no zones/n-1 options"
-        sfx += f"_flat{args.flat_limit * 100:.0f}"
+    # default since 2026-11-02 (Lukas): flat 70 %; n-1 with --n1 or any n-1 option (zones keep their n-1 CNECs)
+    n1_mode = args.n1 or bool(args.zones or voltages or args.n1_limit != 1.0)
+    assert not (n1_mode and args.flat_limit is not None), "--flat-limit replaces n-1; no --n1/zones/n-1 options"
+    flat_limit = None if n1_mode else (FLAT_LIMIT if args.flat_limit is None else args.flat_limit)
+    if flat_limit is not None:
+        sfx += f"_flat{flat_limit * 100:.0f}"
     sfx += "_ligfix" if args.lignite_fixed else ""
     sfx += "_uc" if args.unit_commitment else ""
     ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
-                        not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=args.flat_limit,
+                        not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=flat_limit,
                         lignite_cap="fixed" if args.lignite_fixed else "monthly",
                         unit_commitment=args.unit_commitment)
     assert len(ctx["times"]) // HOURS == n_days

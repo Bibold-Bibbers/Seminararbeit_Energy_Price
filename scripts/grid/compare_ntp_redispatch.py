@@ -32,7 +32,7 @@ Outputs
 - data/processed/grid/ntp_vs_model_profile_2025{sfx}.csv per month and per hour of day: real vs. model MW (up, down),
                                                           summed over the matched sites
 
-Run:  .venv/bin/python scripts/grid/compare_ntp_redispatch.py [--sfx _n1v380]   (~30 s)
+Run:  .venv/bin/python scripts/grid/compare_ntp_redispatch.py [--sfx _flat70 | _n1v380]   (~30 s)
 """
 
 import argparse
@@ -148,7 +148,7 @@ def near(active: np.ndarray, w: int) -> np.ndarray:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--sfx", default="_n1v380", help="model run suffix (default: main case)")
+    parser.add_argument("--sfx", default="_flat70", help="model run suffix (default: main case, flat 70 %%; n-1: _n1v380)")
     args = parser.parse_args()
 
     sites = pd.read_csv(RAW / "ntp_plant_map.csv")
