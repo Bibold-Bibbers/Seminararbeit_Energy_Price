@@ -78,7 +78,7 @@ def read(name: str, start: str, end: str) -> pd.DataFrame:
 
 def build(start: str, end: str, limits: bool, monitoring: str = "all", wind: str = "era5",
           neighbours: str = "curve", slope: float | dict | None = None, plants: str = "units",
-          uc: bool = True) -> pypsa.Network:
+          uc: bool = True, reserve: bool | None = None) -> pypsa.Network:
     """plants: "units" = every plant unit on its own substation (step 5; UC for the types in UC_PARAMS if uc),
     "blocks" = the thesis blocks split over their units' substations (steps 2-4)."""
     """slope: s for every border (float) or per country (dict); None = SLOPE (40) on every border."""
@@ -164,7 +164,8 @@ def build(start: str, end: str, limits: bool, monitoring: str = "all", wind: str
     shares = shares[shares["bus"].isin(bus_list)]
     pmax, pmin, cost = (read(f"block_{a}_2025.parquet", start, end) for a in ("p_max_pu", "p_min_pu", "marginal_cost"))
     r_cost = read("block_reserve_cost_2025.parquet", start, end)
-    roles = ["market", "grid_reserve"] if limits else ["market"]
+    roles = ["market", "grid_reserve"] if (limits if reserve is None else reserve) else ["market"]  # reserve: default
+    # = with limits (redispatch); the nodal market of twin_zones.py has limits but no reserve
     pieces = shares[shares["block"].map(blocks["role"]).isin(roles)].reset_index(drop=True)
     pieces["p_nom"] = pieces["share"] * pieces["block"].map(blocks["p_nom_MW"])
     if plants == "units":

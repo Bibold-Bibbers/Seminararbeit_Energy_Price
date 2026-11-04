@@ -157,7 +157,12 @@ def build_redispatch(start: str, end: str, m, status: pd.DataFrame, min_load: pd
     # C (Lukas 2026-11-04): ranking of started units and grid reserve = max(own cost, market price of the hour), so
     # neither can replace market plants without a bottleneck (never saves money), but both come before plants dearer
     # than the market; the report uses the real cost
-    px = pd.DataFrame(np.outer(price.values, np.ones(len(conv))), index=rd.snapshots, columns=conv)
+    def price_of(names):  # market price at each generator's bus: one series (one zone) or hours × buses (zones, nodal)
+        if isinstance(price, pd.DataFrame):
+            return price[g.loc[names, "bus"]].set_axis(names, axis=1).set_axis(rd.snapshots)
+        return pd.DataFrame(np.outer(price.values, np.ones(len(names))), index=rd.snapshots, columns=names)
+
+    px = price_of(conv)
     rank_up = mc[conv].where(on > 0.5, np.maximum(mc[conv], px)) + UP_EPS
     down = (p0[conv] - lower).clip(lower=0)
 
@@ -184,8 +189,7 @@ def build_redispatch(start: str, end: str, m, status: pd.DataFrame, min_load: pd
     add(re, " up", zero(re), (avail[re] - p0[re]).clip(lower=0), zero(re), "rd_re_up")
     add(re, " down", -p0[re].clip(lower=0), zero(re), zero(re), "rd_curtail")  # cost set per variant
     if reserve_rank == "price":
-        pr = pd.DataFrame(np.outer(price.values, np.ones(len(reserve))), index=rd.snapshots, columns=reserve)
-        r_rank = np.maximum(mc[reserve], pr)
+        r_rank = np.maximum(mc[reserve], price_of(reserve))
     elif reserve_rank == "calc":   # TSOs' calculatory price for grid reserve (same file as the renewables price)
         r_rank = pd.DataFrame(np.outer(calc_price(rd.snapshots, "price_grid_reserve").values, np.ones(len(reserve))),
                               index=rd.snapshots, columns=reserve)
