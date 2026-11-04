@@ -296,12 +296,14 @@ def main() -> None:
                     help="grid reserve in the objective: cost + 200 / max(cost, market price) / TSO calculatory price")
     ap.add_argument("--monitoring", choices=MONITORING, default="all", help="which branches are limited (twin_network)")
     ap.add_argument("--unit-bus", help="CSV mastr_id,bus: move these units to another substation (placement test)")
+    ap.add_argument("--jao-ratings", action="store_true", help="JAO rating on every line where OSM and JAO agree on circuits")
     ap.add_argument("--line-fix", help="CSV line_id,circuits,s_nom_MVA,x_ohm,note: twin-only line overrides (test)")
     ap.add_argument("--keep-off", action="store_true", help="units off in the market stay off (old rule)")
     ap.add_argument("--variants", nargs="+", choices=VARIANTS, default=list(VARIANTS))
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
     OUT.mkdir(parents=True, exist_ok=True)
+    twin_network.JAO_RATINGS = args.jao_ratings
     if args.line_fix:
         lf = pd.read_csv(args.line_fix)
         twin_network.LINE_FIX.update({r.line_id: (r.circuits, r.s_nom_MVA, r.x_ohm) for r in lf.itertuples()})
@@ -311,7 +313,8 @@ def main() -> None:
         twin_network.UNIT_BUS.update(dict(zip(ov["mastr_id"], ov["bus"])))
         print(f"[placement] {len(ov)} units moved: " + ", ".join(ov.get("note", ov["mastr_id"]).astype(str)))
     tag = f"{args.start}_{args.end}_res{args.reserve_rank}" + ("" if args.monitoring == "all" else f"_{args.monitoring}") + ("_keepoff" if args.keep_off else "") \
-        + (f"_{Path(args.unit_bus).stem}" if args.unit_bus else "") + (f"_{Path(args.line_fix).stem}" if args.line_fix else "")
+        + (f"_{Path(args.unit_bus).stem}" if args.unit_bus else "") + (f"_{Path(args.line_fix).stem}" if args.line_fix else "") \
+        + ("_jao" if args.jao_ratings else "")
 
     t0 = time.time()
     m, status, min_load, price = market(args.start, args.end)

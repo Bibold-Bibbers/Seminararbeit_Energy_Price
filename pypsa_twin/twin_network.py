@@ -62,6 +62,7 @@ UC_PARAMS = HERE.parent / "data" / "raw" / "grid" / "unit_commitment_params.csv"
 UNIT_BUS_FILE = HERE / "unit_bus_overrides.csv"  # documented placement fixes (mastr_id, bus, note, source)
 UNIT_BUS: dict[str, str] = (dict(pd.read_csv(UNIT_BUS_FILE)[["mastr_id", "bus"]].values) if UNIT_BUS_FILE.exists()
                             else {})  # mastr_id -> bus; callers may add more (twin_redispatch --unit-bus)
+JAO_RATINGS = False  # option B test: JAO ratings on all same-circuit matched lines (set by twin_redispatch --jao-ratings)
 LINE_FIX_FILE = HERE / "line_overrides.csv"  # documented twin-only line fixes (line_id, circuits, s_nom_MVA, x_ohm, ...)
 LINE_FIX: dict[str, tuple] = ({r.line_id: (r.circuits, r.s_nom_MVA, r.x_ohm) for r in pd.read_csv(LINE_FIX_FILE).itertuples()}
                               if LINE_FIX_FILE.exists() else {})  # callers may add more (twin_redispatch --line-fix)
@@ -100,6 +101,14 @@ def build(start: str, end: str, limits: bool, monitoring: str = "all", wind: str
     lines.loc[hit, "s_nom"] = corr.loc[hit, "s_nom_MVA"]
     lines.loc[hit, "x"] = corr.loc[hit, "x_ohm"]
     lines.loc[hit, "num_parallel"] = corr.loc[hit, "circuits"]
+    if JAO_RATINGS:  # option B (Lukas 2026-11-04, test): JAO rating where OSM and JAO agree on the circuits
+        j = pd.read_csv(THESIS_GRID / "jao_vs_osm_lines.csv").set_index("line_id")
+        j = j[(j["circuits"] == j["jao_circuits"]) & j["jao_rating_MVA"].notna()]
+        j = j[~j.index.isin(corr.index) & ~j.index.isin(list(LINE_FIX)) & j.index.isin(lines.index)]
+        ok = j["rating_ratio"].between(0.5, 2.0)
+        lines.loc[j.index[ok], "s_nom"] = j.loc[ok, "jao_rating_MVA"]
+        logging.warning("JAO ratings: %d lines set (%d higher, %d lower), %d skipped (ratio outside 0.5-2)", ok.sum(),
+                        (j.loc[ok, "rating_ratio"] > 1).sum(), (j.loc[ok, "rating_ratio"] < 1).sum(), (~ok).sum())
     if LINE_FIX:  # twin-only line fixes / tests: line_id -> (circuits, s_nom_MVA, x_ohm)
         for lid, (c, sn, x) in LINE_FIX.items():
             lines.loc[lid, ["num_parallel", "s_nom", "x"]] = [c, sn, x]
