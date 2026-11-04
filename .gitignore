@@ -44,3 +44,6 @@ data/raw/grid/entsoe_units/
 .claude/
 .vibe-wise/
 .pytest_cache/
+
+# Digital twin: generated inputs (regenerate with pypsa_twin/export_thesis_inputs.py) and ERA5 cutouts
+pypsa_twin/data/

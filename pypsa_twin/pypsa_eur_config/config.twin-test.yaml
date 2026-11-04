@@ -1,0 +1,33 @@
+# PyPSA-Eur override for the twin test build (step 1): electricity only, DE + neighbours, 1 week of 2025.
+# No PyPSA-Eur renewable profiles (no land-cover rasters): the twin adds its own wind/PV profiles later.
+run:
+  name: twin-test
+  shared_resources:
+    policy: false
+
+countries: ["DE", "FR", "NL", "BE", "LU", "DK", "PL", "CZ", "AT", "CH", "NO", "SE"]
+
+snapshots:
+  start: "2025-01-13"
+  end: "2025-01-20"
+
+electricity:
+  extendable_carriers:
+    Generator: []
+    StorageUnit: []
+    Store: []
+    Link: []
+  renewable_carriers: []
+
+clustering:
+  focus_weights:
+    DE: 0.65          # ~20 of 31 buses in Germany, one per neighbour country
+  cluster_network:
+    n_clusters: 31
+
+solving:
+  solver:
+    name: gurobi
+
+load:
+  supplement_synthetic: false   # synthetic load data ends 2023; ENTSO-E load covers 2025
