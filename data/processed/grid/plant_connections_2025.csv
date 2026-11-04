@@ -361,7 +361,7 @@ SEE979779484642,HKW-Römerbrücke Dampfturbinenanlage DT2,Energie SaarLorLux AG,
 SEE955310827123,Heizkraftwerk Leipzig Nord DT8B,Stadtwerke Leipzig GmbH,CCGT,market,21.96663,04105,50Hertz,50Hertz_6,Hochspannung,50Hertz,,"unchanged (110 kV or lower, or no location)",,,,,
 SEE976850689781,GuD Mitte DT10,BASF SE,Other,market,76.075,67063,Amprion,Amprion_9,Höchstspannung,Amprion,BASF,name,way/152924508-220,BASF,Amprion,Amprion_9,4.4
 SEE998199911088,Kraftwerk Lippendorf Block S,EnBW Energie Baden-Württemberg AG,Lignite,market,775.17,04575,50Hertz,50Hertz_6,Höchstspannung,50Hertz,UW Pulgar,name,way/442199284-380,Umspannwerk Pulgar,50Hertz,50Hertz_6,7.8
-SEE983252937631,Niederaußem K,RWE Power AG,Lignite,market,821.28,50129,Amprion,Amprion_4,Höchstspannung,Amprion,Rommerskirchen,name,virtual_way/33382745:1-220,220 kV Niederaußem 1a|2b|3c; Rommerskirchen Ost,Amprion,Amprion_4,2.1
+SEE983252937631,Niederaußem K,RWE Power AG,Lignite,market,821.28,50129,Amprion,Amprion_4,Höchstspannung,Amprion,Rommerskirchen,"manual: Niederaußem K on 380 kV via Rommerskirchen (grid map, OSM, MaStR point)",way/24839976-380,Umspannwerk Rommerskirchen,Amprion,Amprion_4,
 SEE925599434282,Neurath F,RWE Power AG,Lignite,market,922.2,41517,Amprion,Amprion_4,Höchstspannung,Amprion,Rommerskirchen,name,way/24839976-220,Umspannwerk Rommerskirchen,Amprion,Amprion_4,9.5
 SEE986249505394,Heizkraftwerk Leipzig Nord DT8C,Stadtwerke Leipzig GmbH,CCGT,market,22.27983,04105,50Hertz,50Hertz_6,Hochspannung,50Hertz,,"unchanged (110 kV or lower, or no location)",,,,,
 SEE920494524915,GuD Mitte GT11,BASF SE,OCGT,market,177.48,67063,Amprion,Amprion_9,Höchstspannung,Amprion,BASF,name,way/152924508-220,BASF,Amprion,Amprion_9,4.4

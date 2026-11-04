@@ -44,6 +44,14 @@ OUT = GRID / "plant_connections_2025.csv"
 TSO_CODE = {1000001: "50Hertz", 1000010: "Amprion", 1001564: "TenneT", 1001572: "TransnetBW"}  # MaStR control areas
 MAX_KM = 40  # a named substation farther from the plant's postcode than this is a different place with the same name
 MIN_WORD = 4
+# Manual placements, checked by hand (MaStR number -> model substation, reason). Applied after the automatic method.
+MANUAL = {
+    # 2026-11-04 (Lukas, digital twin volume-gap analysis): Niederaußem K (BoA 1) was matched by name to the 220 kV side
+    # ("220 kV Niederaußem 1a|2b|3c; Rommerskirchen Ost"); the Amprion grid map and OSM (380 kV circuits "Niederaußem
+    # 6f/7g/8h") show 380 kV at Niederaußem, whose 380 kV switchyard is not a model bus, so the MaStR connection point
+    # Rommerskirchen 380 kV (4 km, 10 × 380 kV circuits in JAO SGM 8th) is used. G and H stay (block assignment unknown).
+    "SEE983252937631": ("way/24839976-380", "Niederaußem K on 380 kV via Rommerskirchen (grid map, OSM, MaStR point)"),
+}
 STOP = {"uw", "umspannwerk", "umspannanlage", "station", "schaltwerk", "schaltanlage", "kraftwerk", "kw", "hkw", "gkw",
         "ikw", "block", "kv", "netzanschlusspunkt", "anlage", "werk", "gmbh", "und", "der", "die", "das", "von", "am",
         "an", "bei", "im", "in", "zum", "nord", "sued", "ost", "west", "mitte", "neu", "alt", "trafo", "feld", "abzweig",
@@ -126,6 +134,12 @@ def main() -> None:
     res = pd.concat([p.reset_index(drop=True), pd.DataFrame(rows)], axis=1)
     cols = ["mastr_id", "unit", "operator", "type", "role", "p_nom_MW", "plz", "node", "cluster", "voltage", "tso_mastr",
             "connection", "method", "bus", "bus_name", "bus_node", "bus_cluster", "distance_km"]
+    bb = b.set_index("bus_id")
+    for mid, (bus, why) in MANUAL.items():
+        i = res.index[res["mastr_id"] == mid]
+        assert len(i) == 1 and bus in bb.index, f"manual placement {mid} -> {bus}: unit or substation not found"
+        res.loc[i, ["method", "bus", "bus_name", "bus_node", "bus_cluster", "distance_km"]] = \
+            [f"manual: {why}", bus, bb.at[bus, "osm_name"], bb.at[bus, "node"], bb.at[bus, "cluster"], np.nan]
     res[cols].to_csv(OUT, index=False)
 
     gw = res["p_nom_MW"].sum() / 1e3

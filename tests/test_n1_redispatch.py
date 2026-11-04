@@ -13,7 +13,8 @@ from conftest import GRID, ROOT, read
 MAIN = "_flat70"  # main case since 2026-11-02 (Lukas): every monitored line ≤ 70 % of its rating, no n-1
 N1 = "_n1v380"  # the n-1 model, main case 2026-10-27 to 2026-11-02, now the comparison
 REFERENCE = {  # full year 2025, with the real RE curtailment added back
-    MAIN: {"up_TWh": (19.6, 0.2), "down_TWh": (11.5, 0.2), "curtail_TWh": (8.2, 0.2), "bnetza_found": (0.69, 0.02)},
+    MAIN: {"up_TWh": (18.0, 0.2), "down_TWh": (9.9, 0.2), "curtail_TWh": (8.1, 0.2), "bnetza_found": (0.69, 0.02)},
+    # since 2026-11-04: + 5 JAO circuit-gap line corrections and Niederaußem K on 380 kV (before: 19.6 / 11.5 / 8.2 / 0.69)
     # since 2026-10-28 (before: 17.8 / 10.5 / 7.4 / 0.69)
     N1: {"up_TWh": (20.3, 0.2), "down_TWh": (9.3, 0.2), "curtail_TWh": (11.1, 0.2), "bnetza_found": (0.80, 0.02)},
 }
