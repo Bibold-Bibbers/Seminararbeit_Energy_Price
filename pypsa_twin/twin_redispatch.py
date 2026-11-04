@@ -296,17 +296,22 @@ def main() -> None:
                     help="grid reserve in the objective: cost + 200 / max(cost, market price) / TSO calculatory price")
     ap.add_argument("--monitoring", choices=MONITORING, default="all", help="which branches are limited (twin_network)")
     ap.add_argument("--unit-bus", help="CSV mastr_id,bus: move these units to another substation (placement test)")
+    ap.add_argument("--line-fix", help="CSV line_id,circuits,s_nom_MVA,x_ohm,note: twin-only line overrides (test)")
     ap.add_argument("--keep-off", action="store_true", help="units off in the market stay off (old rule)")
     ap.add_argument("--variants", nargs="+", choices=VARIANTS, default=list(VARIANTS))
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
     OUT.mkdir(parents=True, exist_ok=True)
+    if args.line_fix:
+        lf = pd.read_csv(args.line_fix)
+        twin_network.LINE_FIX.update({r.line_id: (r.circuits, r.s_nom_MVA, r.x_ohm) for r in lf.itertuples()})
+        print(f"[lines] {len(lf)} lines changed: " + ", ".join(lf["note"].astype(str)))
     if args.unit_bus:
         ov = pd.read_csv(args.unit_bus)
         twin_network.UNIT_BUS.update(dict(zip(ov["mastr_id"], ov["bus"])))
         print(f"[placement] {len(ov)} units moved: " + ", ".join(ov.get("note", ov["mastr_id"]).astype(str)))
     tag = f"{args.start}_{args.end}_res{args.reserve_rank}" + ("" if args.monitoring == "all" else f"_{args.monitoring}") + ("_keepoff" if args.keep_off else "") \
-        + (f"_{Path(args.unit_bus).stem}" if args.unit_bus else "")
+        + (f"_{Path(args.unit_bus).stem}" if args.unit_bus else "") + (f"_{Path(args.line_fix).stem}" if args.line_fix else "")
 
     t0 = time.time()
     m, status, min_load, price = market(args.start, args.end)
@@ -334,6 +339,8 @@ def main() -> None:
         rows.append(summarize(rd, parts, v, rank, market_load, time.time() - t1))
         bt = binding_table(rd)
         bt.to_csv(OUT / f"rd_binding_{v}_{tag}.csv")
+        ld = loading(rd)[bt.index]   # hourly loading of the branches that bind at least once
+        ld.astype("float32").to_parquet(OUT / f"rd_binding_load_{v}_{tag}.parquet")
         g = bt.groupby(["comp", "v_nom"]).agg(branches=("hours_binding", "size"), hours=("hours_binding", "sum"),
                                                shadow_kEUR_per_MW=("shadow_EUR_per_MW", lambda x: x.sum() / 1e3))
         print(f"[{v}] binding branches by kind:\n" + g.round(1).to_string())

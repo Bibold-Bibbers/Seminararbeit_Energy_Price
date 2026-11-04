@@ -62,6 +62,9 @@ UC_PARAMS = HERE.parent / "data" / "raw" / "grid" / "unit_commitment_params.csv"
 UNIT_BUS_FILE = HERE / "unit_bus_overrides.csv"  # documented placement fixes (mastr_id, bus, note, source)
 UNIT_BUS: dict[str, str] = (dict(pd.read_csv(UNIT_BUS_FILE)[["mastr_id", "bus"]].values) if UNIT_BUS_FILE.exists()
                             else {})  # mastr_id -> bus; callers may add more (twin_redispatch --unit-bus)
+LINE_FIX_FILE = HERE / "line_overrides.csv"  # documented twin-only line fixes (line_id, circuits, s_nom_MVA, x_ohm, ...)
+LINE_FIX: dict[str, tuple] = ({r.line_id: (r.circuits, r.s_nom_MVA, r.x_ohm) for r in pd.read_csv(LINE_FIX_FILE).itertuples()}
+                              if LINE_FIX_FILE.exists() else {})  # callers may add more (twin_redispatch --line-fix)
 MUSTRUN: dict[int, tuple[pd.DataFrame, pd.Series]] = {}  # id(network) -> (MW floor per hour × block, unit -> block)
 
 
@@ -97,6 +100,9 @@ def build(start: str, end: str, limits: bool, monitoring: str = "all", wind: str
     lines.loc[hit, "s_nom"] = corr.loc[hit, "s_nom_MVA"]
     lines.loc[hit, "x"] = corr.loc[hit, "x_ohm"]
     lines.loc[hit, "num_parallel"] = corr.loc[hit, "circuits"]
+    if LINE_FIX:  # twin-only line fixes / tests: line_id -> (circuits, s_nom_MVA, x_ohm)
+        for lid, (c, sn, x) in LINE_FIX.items():
+            lines.loc[lid, ["num_parallel", "s_nom", "x"]] = [c, sn, x]
     trafos = base.transformers[base.transformers["bus0"].isin(bus_list) & base.transformers["bus1"].isin(bus_list)]
     loops = set(pd.read_csv(DATA / "loop_lines_thesis.csv")["line_id"])
     if monitoring == "loops_open":
