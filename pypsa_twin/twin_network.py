@@ -59,6 +59,9 @@ SHED_COST = 10_000.0     # €/MWh, as the thesis model
 CURTAIL_COST = 0.0       # €/MWh in this step; the redispatch pricing (EEG compensation) comes in step 6
 CURTAILABLE = ["wind_onshore", "wind_offshore", "solar"]
 UC_PARAMS = HERE.parent / "data" / "raw" / "grid" / "unit_commitment_params.csv"  # thesis placeholders (Lukas)
+UNIT_BUS_FILE = HERE / "unit_bus_overrides.csv"  # documented placement fixes (mastr_id, bus, note, source)
+UNIT_BUS: dict[str, str] = (dict(pd.read_csv(UNIT_BUS_FILE)[["mastr_id", "bus"]].values) if UNIT_BUS_FILE.exists()
+                            else {})  # mastr_id -> bus; callers may add more (twin_redispatch --unit-bus)
 MUSTRUN: dict[int, tuple[pd.DataFrame, pd.Series]] = {}  # id(network) -> (MW floor per hour × block, unit -> block)
 
 
@@ -180,6 +183,8 @@ def add_units(n, blocks, pieces, pmax, pmin, cost, r_cost, roles, uc, bus_list) 
     needed: the aggregates of < 10 MW plants (block capacity not covered by units), continuous as before."""
     units = pd.read_csv(DATA / "units_2025.csv")
     units = units[units["role"].isin(roles)]
+    if UNIT_BUS:  # placement test / override: MaStR unit id -> substation (set by the caller, e.g. --unit-bus)
+        units = units.assign(bus=units["mastr_id"].map(UNIT_BUS).fillna(units["bus"]))
     assert units["bus"].isin(bus_list).all(), "unit substation not in the grid"
     par = pd.read_csv(UC_PARAMS, index_col="type")
     names = "unit " + units["unit"].astype(str) + " " + units["type"]

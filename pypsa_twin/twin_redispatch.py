@@ -41,7 +41,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from twin_network import CURTAILABLE, DATA, MUSTRUN, S_MAX_PU, build, mustrun_rule
+import twin_network
+from twin_network import CURTAILABLE, DATA, MONITORING, MUSTRUN, S_MAX_PU, build, mustrun_rule
 from uc_market_test import fix_and_resolve, initial_state, rolling
 
 HERE = Path(__file__).resolve().parent
@@ -127,9 +128,9 @@ def market(start: str, end: str):
 
 
 def build_redispatch(start: str, end: str, m, status: pd.DataFrame, min_load: pd.Series, price: pd.Series,
-                     start_off: bool = True, reserve_rank: str = "markup"):
+                     start_off: bool = True, reserve_rank: str = "markup", monitoring: str = "all"):
     """Network with line limits, every market generator fixed at its market output, up/down generators around it."""
-    rd = build(start, end, limits=True, uc=False)
+    rd = build(start, end, limits=True, uc=False, monitoring=monitoring)
     g = rd.generators
     p0 = m.generators_t.p
     pnom = g["p_nom"]
@@ -262,28 +263,62 @@ def summarize(rd, parts: dict, variant: str, rank: pd.Series, market_load: pd.Da
     return out
 
 
+def binding_table(rd) -> pd.DataFrame:
+    """Per branch: hours at the limit, summed |shadow price| (€/MW over the period, = cost cut by 1 MW more capacity in
+    every hour), kind (line / transformer / cross-border line), voltage, rating, end buses."""
+    lim = S_MAX_PU - 1e-3
+    rows = []
+    for comp, df, mu_u, mu_l in (("line", rd.lines, rd.lines_t.mu_upper, rd.lines_t.mu_lower),
+                                 ("transformer", rd.transformers, rd.transformers_t.mu_upper, rd.transformers_t.mu_lower)):
+        p0 = getattr(rd, f"{comp}s_t").p0
+        ld = p0.abs() / df["s_nom"]
+        mu = (mu_u.abs() + mu_l.abs()).reindex(columns=df.index, fill_value=0.0)
+        hrs = (ld > lim).sum()
+        t = pd.DataFrame({"comp": comp, "hours_binding": hrs, "shadow_EUR_per_MW": mu.sum(),
+                          "s_nom_MVA": df["s_nom"], "bus0": df["bus0"], "bus1": df["bus1"]})
+        if comp == "line":
+            t["v_nom"] = rd.buses.loc[df["bus0"], "v_nom"].values
+            t.loc[df["bus0"].str.startswith("NB ") | df["bus1"].str.startswith("NB "), "comp"] = "cross-border"
+        else:
+            t["v_nom"] = "380/220"
+        rows.append(t[t["hours_binding"] > 0])
+    b = pd.concat(rows)
+    cl = pd.read_csv(DATA / "buses_thesis.csv").set_index("bus_id")["cluster"]
+    b["cluster0"], b["cluster1"] = b["bus0"].map(cl), b["bus1"].map(cl)
+    return b.sort_values("shadow_EUR_per_MW", ascending=False)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", default="2025-01-13")
     ap.add_argument("--end", default="2025-01-20")
     ap.add_argument("--reserve-rank", choices=["markup", "price", "calc"], default="markup",
                     help="grid reserve in the objective: cost + 200 / max(cost, market price) / TSO calculatory price")
+    ap.add_argument("--monitoring", choices=MONITORING, default="all", help="which branches are limited (twin_network)")
+    ap.add_argument("--unit-bus", help="CSV mastr_id,bus: move these units to another substation (placement test)")
     ap.add_argument("--keep-off", action="store_true", help="units off in the market stay off (old rule)")
     ap.add_argument("--variants", nargs="+", choices=VARIANTS, default=list(VARIANTS))
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
     OUT.mkdir(parents=True, exist_ok=True)
-    tag = f"{args.start}_{args.end}_res{args.reserve_rank}" + ("_keepoff" if args.keep_off else "")
+    if args.unit_bus:
+        ov = pd.read_csv(args.unit_bus)
+        twin_network.UNIT_BUS.update(dict(zip(ov["mastr_id"], ov["bus"])))
+        print(f"[placement] {len(ov)} units moved: " + ", ".join(ov.get("note", ov["mastr_id"]).astype(str)))
+    tag = f"{args.start}_{args.end}_res{args.reserve_rank}" + ("" if args.monitoring == "all" else f"_{args.monitoring}") + ("_keepoff" if args.keep_off else "") \
+        + (f"_{Path(args.unit_bus).stem}" if args.unit_bus else "")
 
     t0 = time.time()
     m, status, min_load, price = market(args.start, args.end)
     market_load = loading(m)
+    m.generators_t.p.astype("float32").to_parquet(OUT / f"market_p_{tag}.parquet")
+    status.astype("int8").to_parquet(OUT / f"market_status_{tag}.parquet")
     print(f"[market] done in {time.time() - t0:.0f} s; price mean {price.mean():.1f} €/MWh; "
           f"{int(status.sum().sum()):,} unit-hours on")
 
     t0 = time.time()
     rd, parts = build_redispatch(args.start, args.end, m, status, min_load, price, start_off=not args.keep_off,
-                                   reserve_rank=args.reserve_rank)
+                                   reserve_rank=args.reserve_rank, monitoring=args.monitoring)
     print(f"[redispatch] built in {time.time() - t0:.0f} s: {len(rd.generators)} generators")
     curt_names = parts["re"] + " down"
     rows = []
@@ -292,10 +327,18 @@ def main() -> None:
         set_t(rd, "generators", "marginal_cost",
               pd.DataFrame(np.outer(-rank.values, np.ones(len(curt_names))), index=rd.snapshots, columns=curt_names))
         t1 = time.time()
-        status_, cond = rd.optimize(solver_name="gurobi", solver_options=LP, extra_functionality=mustrun_rule)
+        status_, cond = rd.optimize(solver_name="gurobi", solver_options=LP, extra_functionality=mustrun_rule,
+                                    assign_all_duals=True)
         if status_ != "ok":
             raise SystemExit(f"[{v}] solver: {status_} / {cond}")
         rows.append(summarize(rd, parts, v, rank, market_load, time.time() - t1))
+        bt = binding_table(rd)
+        bt.to_csv(OUT / f"rd_binding_{v}_{tag}.csv")
+        g = bt.groupby(["comp", "v_nom"]).agg(branches=("hours_binding", "size"), hours=("hours_binding", "sum"),
+                                               shadow_kEUR_per_MW=("shadow_EUR_per_MW", lambda x: x.sum() / 1e3))
+        print(f"[{v}] binding branches by kind:\n" + g.round(1).to_string())
+        print(f"[{v}] top 15:\n" + bt.head(15)[["comp", "v_nom", "hours_binding", "shadow_EUR_per_MW", "s_nom_MVA",
+                                                  "cluster0", "cluster1"]].round(0).to_string())
         moves = rd.generators.index[rd.generators["carrier"].str.startswith(("rd_", "countertrade"))]
         rd.generators_t.p[moves].astype("float32").to_parquet(OUT / f"rd_{v}_{tag}.parquet")
     df = pd.DataFrame(rows)
