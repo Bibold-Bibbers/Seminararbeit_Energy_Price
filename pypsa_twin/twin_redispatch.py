@@ -7,12 +7,14 @@ Decided by Lukas 2026-11-04:
 - redispatch: LP on the same grid with every line and transformer ≤ 70 %. Per generator an "up" and a "down"
   generator around the market output (output = market + up − down), so the result reads directly as redispatch:
     committable units (lignite, coal, CCGT): on in the market -> up to availability, down to min load; off -> stay
-      off (UC status fixed; the full MILP redispatch is a later step)
+      off ... changed 2026-11-04 (A, Lukas): units off may start, 0 .. availability without min load, ranked at
+      max(cost, market price) (--keep-off = old rule; the full MILP redispatch is a later step)
     other conventional (OCGT, oil, other, waste, < 10 MW aggregates): 0 .. availability (they can start), the
       block must-run floor (CHP sum rule) is kept on market + up − down
     wind/PV: down = curtailment, up = undo curtailment of the market (cost 0)
-    grid reserve: up only (not in the market), real cost + RESERVE_MARKUP in the objective (thesis rule:
-      used after market plants), real cost in the report
+    grid reserve: up only (not in the market), ranked at max(real cost, market price) (C, Lukas 2026-11-04;
+      replaced the thesis markup of +200 €/MWh, which made it the last resort: real TSOs used it for ~40 % of the
+      up-moves in the test week), real cost in the report
     countertrading DK1/DK2/NO2 at the neighbour's day-ahead price, per border, direction and hour at most the real
       2025 countertrading of that hour (Netztransparenz; option B, Lukas 2026-11-04: the model overused it ~3× and
       in the wrong direction with only the yearly maxima), capped at the config.yaml maxima
@@ -47,8 +49,9 @@ CALC = HERE.parent / "data" / "raw" / "grid" / "redispatch_calculatory_prices.cs
 NTP = HERE.parent / "data" / "raw" / "grid" / "netztransparenz_redispatch_2025.csv"  # fetch_redispatch_ntp.py
 OUT = DATA / "results"
 PAID = 46.0             # €/MWh, compensation per MWh curtailed 2025 (BNetzA), as the thesis model
-RESERVE_MARKUP = 200.0  # €/MWh, objective only, as the thesis model (redispatch.py)
 LP = {"OutputFlag": 0, "Threads": 4}
+RESERVE_MARKUP = 200.0  # €/MWh, objective only, thesis rule (redispatch.py); --reserve-rank markup
+UP_EPS = 0.1            # €/MWh on every up move, objective only: stops zero-cost up + down of the same unit
 VARIANTS = ("paid", "calc")
 
 
@@ -60,10 +63,15 @@ def curtail_rank(snapshots: pd.DatetimeIndex, variant: str) -> pd.Series:
     """€/MWh per hour at which curtailment enters the objective."""
     if variant == "paid":
         return pd.Series(PAID, index=snapshots)
+    return calc_price(snapshots, "price_re")
+
+
+def calc_price(snapshots: pd.DatetimeIndex, column: str) -> pd.Series:
+    """TSOs' calculatory price valid in each hour (column of redispatch_calculatory_prices.csv)."""
     c = pd.read_csv(CALC, parse_dates=["valid_from"]).sort_values("valid_from")
     i = np.searchsorted(c["valid_from"].values, naive(snapshots).values, side="right") - 1
     assert (i >= 0).all(), "no calculatory price for some hours"
-    return pd.Series(c["price_re"].values[i], index=snapshots)
+    return pd.Series(c[column].values[i], index=snapshots)
 
 
 def real_countertrade(snapshots: pd.DatetimeIndex) -> pd.DataFrame:
@@ -118,7 +126,8 @@ def market(start: str, end: str):
     return n, status, min_load, price
 
 
-def build_redispatch(start: str, end: str, m, status: pd.DataFrame, min_load: pd.Series):
+def build_redispatch(start: str, end: str, m, status: pd.DataFrame, min_load: pd.Series, price: pd.Series,
+                     start_off: bool = True, reserve_rank: str = "markup"):
     """Network with line limits, every market generator fixed at its market output, up/down generators around it."""
     rd = build(start, end, limits=True, uc=False)
     g = rd.generators
@@ -141,7 +150,14 @@ def build_redispatch(start: str, end: str, m, status: pd.DataFrame, min_load: pd
     on[com] = status.values
     lower = floor[conv].copy()
     lower[com] = (status * (min_load[com] * pnom[com])).values
-    up = ((avail[conv] - p0[conv]) * on).clip(lower=0)
+    # A (Lukas 2026-11-04): units off in the market may start (LP: 0 .. availability, no min load), as the TSOs plan
+    # a day ahead; start_off=False = the old rule (units off stay off)
+    up = ((avail[conv] - p0[conv]) * (1.0 if start_off else on)).clip(lower=0)
+    # C (Lukas 2026-11-04): ranking of started units and grid reserve = max(own cost, market price of the hour), so
+    # neither can replace market plants without a bottleneck (never saves money), but both come before plants dearer
+    # than the market; the report uses the real cost
+    px = pd.DataFrame(np.outer(price.values, np.ones(len(conv))), index=rd.snapshots, columns=conv)
+    rank_up = mc[conv].where(on > 0.5, np.maximum(mc[conv], px)) + UP_EPS
     down = (p0[conv] - lower).clip(lower=0)
 
     # fix the market result
@@ -162,11 +178,19 @@ def build_redispatch(start: str, end: str, m, status: pd.DataFrame, min_load: pd
                marginal_cost=cost.set_axis(nm, axis=1), carrier=carrier)
 
     zero = lambda names: pd.DataFrame(0.0, index=rd.snapshots, columns=names)  # noqa: E731
-    add(conv, " up", zero(conv), up, mc[conv], "rd_up")
+    add(conv, " up", zero(conv), up, rank_up, "rd_up")
     add(conv, " down", -down, zero(conv), mc[conv], "rd_down")            # p < 0 saves the marginal cost
     add(re, " up", zero(re), (avail[re] - p0[re]).clip(lower=0), zero(re), "rd_re_up")
     add(re, " down", -p0[re].clip(lower=0), zero(re), zero(re), "rd_curtail")  # cost set per variant
-    set_t(rd, "generators", "marginal_cost", mc[reserve] + RESERVE_MARKUP)
+    if reserve_rank == "price":
+        pr = pd.DataFrame(np.outer(price.values, np.ones(len(reserve))), index=rd.snapshots, columns=reserve)
+        r_rank = np.maximum(mc[reserve], pr)
+    elif reserve_rank == "calc":   # TSOs' calculatory price for grid reserve (same file as the renewables price)
+        r_rank = pd.DataFrame(np.outer(calc_price(rd.snapshots, "price_grid_reserve").values, np.ones(len(reserve))),
+                              index=rd.snapshots, columns=reserve)
+    else:                          # thesis rule: real cost + RESERVE_MARKUP
+        r_rank = mc[reserve] + RESERVE_MARKUP
+    set_t(rd, "generators", "marginal_cost", r_rank)
 
     # countertrading (config.yaml: only where it happened in 2025)
     ct = yaml.safe_load((HERE / "config.yaml").read_text())["neighbours"]["countertrading"]
@@ -242,11 +266,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", default="2025-01-13")
     ap.add_argument("--end", default="2025-01-20")
+    ap.add_argument("--reserve-rank", choices=["markup", "price", "calc"], default="markup",
+                    help="grid reserve in the objective: cost + 200 / max(cost, market price) / TSO calculatory price")
+    ap.add_argument("--keep-off", action="store_true", help="units off in the market stay off (old rule)")
     ap.add_argument("--variants", nargs="+", choices=VARIANTS, default=list(VARIANTS))
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
     OUT.mkdir(parents=True, exist_ok=True)
-    tag = f"{args.start}_{args.end}"
+    tag = f"{args.start}_{args.end}_res{args.reserve_rank}" + ("_keepoff" if args.keep_off else "")
 
     t0 = time.time()
     m, status, min_load, price = market(args.start, args.end)
@@ -255,7 +282,8 @@ def main() -> None:
           f"{int(status.sum().sum()):,} unit-hours on")
 
     t0 = time.time()
-    rd, parts = build_redispatch(args.start, args.end, m, status, min_load)
+    rd, parts = build_redispatch(args.start, args.end, m, status, min_load, price, start_off=not args.keep_off,
+                                   reserve_rank=args.reserve_rank)
     print(f"[redispatch] built in {time.time() - t0:.0f} s: {len(rd.generators)} generators")
     curt_names = parts["re"] + " down"
     rows = []
