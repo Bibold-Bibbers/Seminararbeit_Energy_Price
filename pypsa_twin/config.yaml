@@ -18,6 +18,10 @@ network:
     suedostlink: false
 
 neighbours:                     # option B (Lukas 2026-11-03): one node each, priced at its real day-ahead price
+  # since 2026-11-05 (Lukas) default in twin_redispatch: --neighbours measured = node injects the measured flow (physical
+  # split, cross-border lines unlimited), NL split north (Diele) / south (neighbour_split.csv); the price curve below
+  # stays as --neighbours curve (it made the NL node a bypass past Emsland: 10 vs. 19 of 35 BNetzA elements)
+  default_mode: measured
   mode: historic_price
   zones: [FR, NL, BE, DK1, DK2, PL, CZ, AT, CH, NO2, SE4]
   price_curve: {steps: 12, step_MW: 500, slope_EUR_per_MWh_per_GW: 40}   # centred on measured flow (Lukas)

@@ -101,6 +101,18 @@ def real_countertrade(snapshots: pd.DatetimeIndex) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def border_buses(zone: str) -> pd.Series:
+    """German end buses of a neighbour zone's interconnectors -> share of the zone's capacity (as add_neighbours)."""
+    ic = pd.read_csv(twin_network.THESIS_GRID / "interconnectors_DE.csv")
+    ic["zone"] = [twin_network.ZONE_OF.get((c, k), c) for c, k in zip(ic["country"], ic["kind"])]
+    tb = pd.read_csv(DATA / "buses_thesis.csv")
+    merged = dict(zip(tb.loc[tb["merged_to"].notna(), "bus_id"], tb.loc[tb["merged_to"].notna(), "merged_to"]))
+    g = ic[ic["zone"] == zone].assign(de_bus=lambda d: d["de_bus"].map(lambda x: merged.get(x, x)))
+    assert len(g), f"no interconnector for {zone}"
+    cap = g.groupby("de_bus")["capacity_MW"].sum()
+    return cap / cap.sum()
+
+
 def loading(n) -> pd.DataFrame:
     return pd.concat([n.lines_t.p0.abs() / n.lines.s_nom, n.transformers_t.p0.abs() / n.transformers.s_nom], axis=1)
 
@@ -111,13 +123,13 @@ def set_t(n, component: str, attr: str, df: pd.DataFrame) -> None:
     store[attr] = pd.concat([store[attr].drop(columns=df.columns, errors="ignore"), df], axis=1)
 
 
-def market(start: str, end: str):
+def market(start: str, end: str, neighbours: str = "curve"):
     """UC market as uc_market_test.py: returns the network (dispatch after fix-and-resolve), the UC status and the
     min load (pu) of the committable units, and the hourly price."""
-    n = build(start, end, limits=False, uc=False)
+    n = build(start, end, limits=False, uc=False, neighbours=neighbours)
     n.optimize(solver_name="gurobi", solver_options=LP, extra_functionality=mustrun_rule)
     p_first = n.generators_t.p.iloc[0]
-    n = build(start, end, limits=False, uc=True)
+    n = build(start, end, limits=False, uc=True, neighbours=neighbours)
     com = n.generators.index[n.generators.committable]
     min_load = n.generators.loc[com, "p_min_pu"].copy()
     initial_state(n, p_first)
@@ -128,9 +140,10 @@ def market(start: str, end: str):
 
 
 def build_redispatch(start: str, end: str, m, status: pd.DataFrame, min_load: pd.Series, price: pd.Series,
-                     start_off: bool = True, reserve_rank: str = "markup", monitoring: str = "all"):
+                     start_off: bool = True, reserve_rank: str = "markup", monitoring: str = "all",
+                     neighbours: str = "curve"):
     """Network with line limits, every market generator fixed at its market output, up/down generators around it."""
-    rd = build(start, end, limits=True, uc=False, monitoring=monitoring)
+    rd = build(start, end, limits=True, uc=False, monitoring=monitoring, neighbours=neighbours)
     g = rd.generators
     p0 = m.generators_t.p
     pnom = g["p_nom"]
@@ -207,6 +220,14 @@ def build_redispatch(start: str, end: str, m, status: pd.DataFrame, min_load: pd
         for zone, lim in ct["limits_MW"].items():
             exp = real.get((zone, "export"), pd.Series(0.0, index=rd.snapshots)).clip(upper=lim)
             imp = real.get((zone, "import"), pd.Series(0.0, index=rd.snapshots)).clip(upper=lim)
+            if neighbours == "fixed":
+                # (a) Lukas 2026-11-05: exchange fixed at the measured flow, no neighbour nodes; the real countertrading
+                # enters at the German end of the zone's interconnectors (split by capacity), at the zone's price
+                ic = border_buses(zone)
+                for bus, sh in ic.items():
+                    rd.add("Generator", f"CT {zone} {bus}", bus=bus, p_nom=lim * sh, p_min_pu=-exp / lim,
+                           p_max_pu=imp / lim, marginal_cost=prices[zone], carrier="countertrade")
+                continue
             # HVDC-only neighbours (DK2 Kontek, NO2 NordLink): the link may move by the real countertrading
             lk = rd.links.index[rd.links["bus1"] == f"NB {zone}"]   # p0 > 0 = Germany -> neighbour
             if len(lk):
@@ -303,6 +324,13 @@ def main() -> None:
     ap.add_argument("--jao-ratings", action="store_true", help="JAO rating on every line where OSM and JAO agree on circuits")
     ap.add_argument("--line-fix", help="CSV line_id,circuits,s_nom_MVA,x_ohm,note: twin-only line overrides (test)")
     ap.add_argument("--keep-off", action="store_true", help="units off in the market stay off (old rule)")
+    ap.add_argument("--neighbours", choices=["curve", "price", "fixed", "measured"], default="measured",
+                    help="neighbour treatment (twin_network); fixed: measured flows, countertrading at the German border buses")
+    ap.add_argument("--nb-split", default=str(HERE / "neighbour_split.csv"),
+                    help="CSV zone,suffix,bus: split neighbour nodes (only --neighbours measured; default NL north/south "
+                         "(Lukas 2026-11-05); 'none' = one node per zone)")
+    ap.add_argument("--market-only", action="store_true", help="stop after the market (market_over_<tag>.csv)")
+    ap.add_argument("--move-fixed", help="CSV series,from_bus,to_bus,note: move a fixed feed-in series (placement test)")
     ap.add_argument("--variants", nargs="+", choices=VARIANTS, default=list(VARIANTS))
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(message)s")
@@ -316,21 +344,39 @@ def main() -> None:
         ov = pd.read_csv(args.unit_bus)
         twin_network.UNIT_BUS.update(dict(zip(ov["mastr_id"], ov["bus"])))
         print(f"[placement] {len(ov)} units moved: " + ", ".join(ov.get("note", ov["mastr_id"]).astype(str)))
+    if args.nb_split == "none" or args.neighbours != "measured":
+        args.nb_split = None
+    if args.nb_split:
+        sp = pd.read_csv(args.nb_split)
+        for r in sp.itertuples():
+            twin_network.NB_SPLIT.setdefault(r.zone, {}).setdefault(r.suffix, []).append(r.bus)
+        print(f"[neighbours] split: {twin_network.NB_SPLIT}")
+    if args.move_fixed:
+        mv = pd.read_csv(args.move_fixed)
+        twin_network.FIXED_MOVE.update({(r.series, r.from_bus): r.to_bus for r in mv.itertuples()})
+        print(f"[placement] {len(mv)} fixed series moved: " + ", ".join(mv["note"].astype(str)))
     tag = f"{args.start}_{args.end}_res{args.reserve_rank}" + ("" if args.monitoring == "all" else f"_{args.monitoring}") + ("_keepoff" if args.keep_off else "") \
         + (f"_{Path(args.unit_bus).stem}" if args.unit_bus else "") + (f"_{Path(args.line_fix).stem}" if args.line_fix else "") \
-        + ("_jao" if args.jao_ratings else "")
+        + ("_jao" if args.jao_ratings else "") + ("" if args.neighbours == "curve" else f"_nb{args.neighbours}") \
+        + (f"_{Path(args.move_fixed).stem}" if args.move_fixed else "") + ("_nlsplit" if args.nb_split and Path(args.nb_split).stem == "neighbour_split" else
+           f"_{Path(args.nb_split).stem}" if args.nb_split else "")
 
     t0 = time.time()
-    m, status, min_load, price = market(args.start, args.end)
+    m, status, min_load, price = market(args.start, args.end, args.neighbours)
     market_load = loading(m)
     m.generators_t.p.astype("float32").to_parquet(OUT / f"market_p_{tag}.parquet")
+    # hours each branch is above the 70 % limit in the market (the thesis model's rule for the BNetzA comparison)
+    (market_load > S_MAX_PU + 1e-3).sum().rename("market_over_h").to_csv(OUT / f"market_over_{tag}.csv")
     status.astype("int8").to_parquet(OUT / f"market_status_{tag}.parquet")
     print(f"[market] done in {time.time() - t0:.0f} s; price mean {price.mean():.1f} €/MWh; "
           f"{int(status.sum().sum()):,} unit-hours on")
+    if args.market_only:
+        return
 
     t0 = time.time()
     rd, parts = build_redispatch(args.start, args.end, m, status, min_load, price, start_off=not args.keep_off,
-                                   reserve_rank=args.reserve_rank, monitoring=args.monitoring)
+                                   reserve_rank=args.reserve_rank, monitoring=args.monitoring,
+                                   neighbours=args.neighbours)
     print(f"[redispatch] built in {time.time() - t0:.0f} s: {len(rd.generators)} generators")
     curt_names = parts["re"] + " down"
     rows = []

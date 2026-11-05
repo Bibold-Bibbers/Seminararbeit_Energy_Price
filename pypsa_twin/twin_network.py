@@ -66,6 +66,11 @@ JAO_RATINGS = False  # option B test: JAO ratings on all same-circuit matched li
 LINE_FIX_FILE = HERE / "line_overrides.csv"  # documented twin-only line fixes (line_id, circuits, s_nom_MVA, x_ohm, ...)
 LINE_FIX: dict[str, tuple] = ({r.line_id: (r.circuits, r.s_nom_MVA, r.x_ohm) for r in pd.read_csv(LINE_FIX_FILE).itertuples()}
                               if LINE_FIX_FILE.exists() else {})  # callers may add more (twin_redispatch --line-fix)
+FIXED_MOVE: dict[tuple[str, str], str] = {}  # (series, from_bus) -> to_bus: placement test (twin_redispatch --move-fixed)
+# test A (Lukas 2026-11-05): split a neighbour node into sub-nodes so it is no copper-plate bypass between distant
+# German tie points; zone -> {suffix: German end buses}; ties not listed stay on the main node. Only with
+# --neighbours measured: the measured flow is split over the sub-nodes by tie capacity (set by twin_redispatch --nb-split)
+NB_SPLIT: dict[str, dict[str, list[str]]] = {}
 MUSTRUN: dict[int, tuple[pd.DataFrame, pd.Series]] = {}  # id(network) -> (MW floor per hour × block, unit -> block)
 
 
@@ -136,7 +141,8 @@ def build(start: str, end: str, limits: bool, monitoring: str = "all", wind: str
         bz = border.columns[border.abs().sum() > 0]
         n.add("Load", bz, suffix=" border", bus=bz, p_set=-border[bz])  # import = negative load
     else:
-        add_neighbours(n, base, bus_list, curve=neighbours == "curve", slope=slope)
+        add_neighbours(n, base, bus_list, curve=neighbours in ("curve", "measured"), slope=slope,
+                       steps=neighbours != "measured")
     n.add("Generator", bus_list, suffix=" shed", bus=bus_list, p_nom=1e4, marginal_cost=SHED_COST, carrier="shed")
     n.add("Generator", bus_list, suffix=" spill", bus=bus_list, p_nom=1e4, p_min_pu=-1, p_max_pu=0,
           marginal_cost=-SHED_COST, carrier="spill")
@@ -149,6 +155,10 @@ def build(start: str, end: str, limits: bool, monitoring: str = "all", wind: str
         if not f.exists():
             continue
         x = read(f.name, start, end)
+        for (series, src), dst in FIXED_MOVE.items():
+            if series == s and src in x.columns:
+                x[dst] = (x[dst] if dst in x.columns else 0.0) + x[src]
+                x[src] = 0.0
         x = x.loc[:, x.abs().sum() > 0]
         if s == "pumped_storage":  # net feed-in can be negative (pumping): fixed until step 5
             n.add("Load", x.columns, suffix=f" {s}", bus=x.columns, p_set=-x)
@@ -261,8 +271,10 @@ def slopes(slope: float | dict | None) -> dict:
 
 
 def add_neighbours(n: pypsa.Network, base: pypsa.Network, bus_list: list[str], curve: bool = True,
-                   slope: float | dict | None = None) -> None:
-    """Option B: one priced node per neighbour zone, real cross-border lines and HVDC links; LU fixed."""
+                   slope: float | dict | None = None, steps: bool = True) -> None:
+    """Option B: one priced node per neighbour zone, real cross-border lines and HVDC links; LU fixed.
+    steps=False (--neighbours measured, Lukas 2026-11-05): the node injects exactly the measured flow, which then
+    splits physically over the zone's lines (instead of the capacity split of --neighbours fixed)."""
     ic = pd.read_csv(THESIS_GRID / "interconnectors_DE.csv")
     ic["zone"] = [ZONE_OF.get((c, k), c) for c, k in zip(ic["country"], ic["kind"])]
     tb = pd.read_csv(DATA / "buses_thesis.csv")
@@ -287,11 +299,19 @@ def add_neighbours(n: pypsa.Network, base: pypsa.Network, bus_list: list[str], c
         far = base.buses.loc[foreign] if foreign else base.buses.loc[[]]
         xy = far[["x", "y"]].mean() if len(far) else base.buses.loc[g["de_bus"], ["x", "y"]].mean()
         n.add("Bus", node, v_nom=380.0, x=xy["x"], y=xy["y"], carrier="AC", country=zone)
+        split = NB_SPLIT.get(zone, {})
+        assert not (split and steps), "NB_SPLIT only with --neighbours measured"
+        sub_of = {b: f"{node}-{sfx}" for sfx, bl in split.items() for b in bl}
+        for sn in set(sub_of.values()):
+            n.add("Bus", sn, v_nom=380.0, x=xy["x"], y=xy["y"], carrier="AC", country=zone)
+        tie_cap: dict[str, float] = {}
         for (lid, r), fb in zip(ac.iterrows(), foreign):
             de = merged.get(r["bus1"] if r["bus0"] == fb else r["bus0"], r["bus1"] if r["bus0"] == fb else r["bus0"])
-            b0, b1 = (node, de) if r["bus0"] == fb else (de, node)
-            assert {b0, b1} - {node} <= set(bus_list), f"{lid}: German end not in the grid"
-            n.add("Line", lid, bus0=b0, bus1=b1, x=r["x"], r=r["r"], s_nom=r["s_nom"], s_max_pu=S_MAX_PU,
+            nd = sub_of.get(de, node)
+            tie_cap[nd] = tie_cap.get(nd, 0.0) + r["s_nom"]
+            b0, b1 = (nd, de) if r["bus0"] == fb else (de, nd)
+            assert {b0, b1} - {nd} <= set(bus_list), f"{lid}: German end not in the grid"
+            n.add("Line", lid, bus0=b0, bus1=b1, x=r["x"], r=r["r"], s_nom=r["s_nom"], s_max_pu=S_MAX_PU if steps else 1e4,  # measured: exchange fixed, no limit (as fixed)
                   length=r["length"], num_parallel=r["num_parallel"], carrier="AC")
         for _, r in g[g["kind"] == "DC"].iterrows():
             n.add("Link", r["id"], bus0=r["de_bus"], bus1=node, p_nom=r["capacity_MW"], p_min_pu=-1.0, carrier="DC")
@@ -306,7 +326,21 @@ def add_neighbours(n: pypsa.Network, base: pypsa.Network, bus_list: list[str], c
             dk = ic[ic["country"] == "DK"]
             share = dk.loc[dk["zone"] == zone, "capacity_MW"].sum() / dk["capacity_MW"].sum()
         real = flows[country].reindex(snaps).values * share
+        if split:  # measured flow split over the sub-nodes by tie capacity
+            tot = sum(tie_cap.values())
+            for nd, c in tie_cap.items():
+                n.add("Load", f"{nd} measured", bus=nd, p_set=-real * c / tot)
+            continue
         n.add("Load", f"{node} measured", bus=node, p_set=-real)  # measured import = fixed injection
+        if not steps:
+            # measured flow can exceed the HVDC rating by a few MW (BE 1,002 / 1,000, NO2 1,404 / 1,400, SE4 617 / 600
+            # in Jan 2025): only-DC zones get at least the measured peak, else the fixed exchange is infeasible
+            lk = n.links.index[n.links["bus1"] == node]
+            if len(lk) and not (g["kind"] == "AC").any():
+                need = np.abs(real).max()
+                cap = n.links.loc[lk, "p_nom"]
+                n.links.loc[lk, "p_nom"] = cap * max(1.0, need / cap.sum())
+            continue
         s_zone = slopes(slope)[country]
         for k in range(1, STEPS + 1):
             d = s_zone * (k - 0.5) * STEP_MW / 1000
@@ -372,7 +406,7 @@ def main() -> None:
     ap.add_argument("--end", default="2025-01-20")
     ap.add_argument("--monitoring", choices=MONITORING, default="all")
     ap.add_argument("--wind", choices=["era5", "thesis"], default="era5")
-    ap.add_argument("--neighbours", choices=["curve", "price", "fixed"], default="curve")
+    ap.add_argument("--neighbours", choices=["curve", "price", "fixed", "measured"], default="curve")
     ap.add_argument("--slope", type=float, help="s for every border [€/MWh per GW]; default: calibrated file")
     args = ap.parse_args()
     logging.basicConfig(level=logging.WARNING)
