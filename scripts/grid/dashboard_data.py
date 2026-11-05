@@ -21,6 +21,9 @@ Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
 - flow_<setup>_<MM>.bin        flow direction, bits packed per line (numpy packbits, first line = highest bit)
                                [hour of month][before/after][ceil(lines / 8) bytes]: 1 = from the line's first end
                                (bus0, meta.lines[i][0:2]) to its second end, 0 = the other way (sign of the n-0 flow)
+- neighbours_<MM>.json         real day-ahead price per neighbour [€/MWh] (pypsa_twin/data/neighbour_prices_2025.csv,
+                               ENTSO-E A44 via pypsa_twin/fetch_neighbour_prices.py; DK = DK1, NO = NO2, SE = SE4,
+                               LU = DE-LU); skipped when that file is missing
 - borders_<MM>.json            measured cross-border flows per country (+ = import), the same in every setup
 - actual_<MM>.json             real day-ahead price DE-LU per hour [€/MWh] (data/raw/wholesale_DE-LU.csv, SMARD /
                                Energy-Charts; 15-min products since Oct 2025 averaged to hours), the same in every setup
@@ -210,10 +213,20 @@ def main() -> None:
     assert load.shape == (8760, len(clusters))
     actual = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv")["price_actual"].values  # = day_ahead_2025()
     borders = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv")
+    nb_file = ROOT / "pypsa_twin" / "data" / "neighbour_prices_2025.csv"
+    nb = pd.read_csv(nb_file) if nb_file.exists() else None
+    if nb is not None:
+        assert len(nb) == 8760, "neighbour prices: one row per hour of 2025"
+        nb = nb.rename(columns={"DK1": "DK", "NO2": "NO", "SE4": "SE", "DE_LU": "LU"})
+    else:
+        print(f"note: {nb_file} missing (run pypsa_twin/fetch_neighbour_prices.py): no neighbour prices")
     for m in range(1, 13):
         hs = np.where(month == m)[0]
         b = borders.iloc[hs]
         (OUT / f"actual_{m:02d}.json").write_text(json.dumps(np.round(actual[hs], 2).tolist()))
+        if nb is not None:
+            (OUT / f"neighbours_{m:02d}.json").write_text(json.dumps(
+                {c: nb[c].iloc[hs].round(1).tolist() for c in COUNTRIES}, separators=(",", ":")))
         (OUT / f"borders_{m:02d}.json").write_text(json.dumps(
             {c: b[c].round(0).astype(int).tolist() for c in COUNTRIES}, separators=(",", ":")))
 

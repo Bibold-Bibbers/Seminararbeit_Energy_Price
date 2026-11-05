@@ -5,65 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grid Bottlenecks 2025</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23e0602c'/%3E%3Cpath d='M9 2 4 9h4l-1 5 5-7H8z' fill='white'/%3E%3C/svg%3E">
-<!-- German transmission grid 2025: bidding-zone setups, bottlenecks and redispatch per hour.
+<!-- German transmission grid 2025: bidding-zone setups, bottlenecks and redispatch per hour, with the neighbours.
      Data: scripts/grid/dashboard_data.py -> dashboard/data/. Serve locally: python3 -m http.server -d dashboard 8765
-     Colours (validated with the dataviz validator, light and dark): line loading = one warm ordinal ramp, redispatch
-     up/down = red/blue diverging pair, zone price = one violet ramp, generation mix = the reference categorical order. -->
+     Map: MapLibre GL (WebGL) on the CARTO Positron / Dark Matter basemaps (© OpenStreetMap contributors, © CARTO);
+     neighbour outlines from Natural Earth (world-atlas). Colours (validated with the dataviz validator, light and dark):
+     line loading = one warm ordinal ramp, redispatch up/down = red/blue, price = one violet ramp (German zones and
+     neighbours on the same scale), generation mix = the reference categorical order. -->
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <style>
 :root {
   color-scheme: light;
-  --page: #efeee9; --land: #fcfcfb; --land-edge: #c3c2b7; --state: #e1e0d9; --dot: #d9d8d1;
-  --glass: rgba(252, 252, 251, .84); --glass-solid: #fcfcfb; --ring: rgba(11, 11, 11, .10);
-  --shadow: 0 12px 32px rgba(30, 28, 20, .10), 0 2px 6px rgba(30, 28, 20, .06);
+  --page: #efeee9; --land: #fcfcfb; --glass: rgba(252, 252, 251, .95); --glass-solid: #fcfcfb; --ring: rgba(11, 11, 11, .10);
+  --shadow: 0 10px 28px rgba(30, 28, 20, .12), 0 2px 6px rgba(30, 28, 20, .06);
   --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #7a7974; --hair: #e1e0d9; --axis: #c3c2b7; --wash: rgba(11, 11, 11, .045);
-  --line-380: #a3a29a; --line-220: #c4c3bc; --flow-hot: rgba(255, 255, 255, .95); --flow-quiet: rgba(60, 59, 56, .5);
+  --line-380: #8f8e86; --line-220: #b3b2aa; --flow-hot: #ffffff; --flow-quiet: #3c3b38;
   --heat-1: #f2a33a; --heat-2: #e0602c; --heat-3: #b0401a; --heat-4: #6e2309;
   --up: #e34948; --down: #2a78d6; --real: #1baf7a;
   --price-0: #ada1ee; --price-1: #9688e7; --price-2: #7b6bdf; --price-3: #6250d6; --price-4: #3e2f9e;
-  --zone-alpha: .26; --hl: #0b0b0b;
-  --bgrad: radial-gradient(ellipse 70% 80% at 38% 46%, #fbfbf9 0%, #ecebe6 72%);
+  --zone-alpha: .30; --nb-alpha: .14; --hl: #0b0b0b; --halo: #ffffff;
   --mix-1: #2a78d6; --mix-2: #eb6834; --mix-3: #1baf7a; --mix-4: #eda100; --mix-5: #e87ba4; --mix-6: #008300;
-  --mix-7: #6250d6; --mix-8: #e34948; --mix-ink-4: #0b0b0b;
+  --mix-7: #6250d6; --mix-8: #e34948;
   --panel-w: 384px; --dock-h: 226px;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --page: #0b0b0b; --land: #161615; --land-edge: #3a3936; --state: #2a2a28; --dot: #1f1f1d;
-    --glass: rgba(26, 26, 25, .80); --glass-solid: #1a1a19; --ring: rgba(255, 255, 255, .10);
-    --shadow: 0 16px 40px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .4);
+    --page: #0b0b0b; --land: #1a1a19; --glass: rgba(26, 26, 25, .95); --glass-solid: #1a1a19; --ring: rgba(255, 255, 255, .10);
+    --shadow: 0 14px 36px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .4);
     --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e88; --hair: #2c2c2a; --axis: #383835; --wash: rgba(255, 255, 255, .05);
-    --line-380: #77766f; --line-220: #55544e; --flow-hot: rgba(255, 255, 255, .92); --flow-quiet: rgba(255, 255, 255, .55);
+    --line-380: #8a8982; --line-220: #62615b; --flow-hot: #ffffff; --flow-quiet: #e8e7e3;
     --heat-1: #a8441c; --heat-2: #e0682e; --heat-3: #f5a065; --heat-4: #ffd3b0;
     --up: #e66767; --down: #3987e5; --real: #199e70;
     --price-0: #4a3ba6; --price-1: #6f60d8; --price-2: #9085e9; --price-3: #ada2f1; --price-4: #cfc8fa;
-    --zone-alpha: .2; --hl: #ffffff;
-    --bgrad: radial-gradient(ellipse 70% 80% at 38% 46%, #18181a 0%, #0b0b0b 70%);
+    --zone-alpha: .26; --nb-alpha: .20; --hl: #ffffff; --halo: #0e0e0e;
     --mix-1: #3987e5; --mix-2: #d95926; --mix-3: #199e70; --mix-4: #c98500; --mix-5: #d55181; --mix-6: #008300;
-    --mix-7: #9085e9; --mix-8: #e66767; --mix-ink-4: #ffffff;
+    --mix-7: #9085e9; --mix-8: #e66767;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0b0b0b; --land: #161615; --land-edge: #3a3936; --state: #2a2a28; --dot: #1f1f1d;
-  --glass: rgba(26, 26, 25, .80); --glass-solid: #1a1a19; --ring: rgba(255, 255, 255, .10);
-  --shadow: 0 16px 40px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .4);
+  --page: #0b0b0b; --land: #1a1a19; --glass: rgba(26, 26, 25, .95); --glass-solid: #1a1a19; --ring: rgba(255, 255, 255, .10);
+  --shadow: 0 14px 36px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .4);
   --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e88; --hair: #2c2c2a; --axis: #383835; --wash: rgba(255, 255, 255, .05);
-  --line-380: #77766f; --line-220: #55544e; --flow-hot: rgba(255, 255, 255, .92); --flow-quiet: rgba(255, 255, 255, .55);
+  --line-380: #8a8982; --line-220: #62615b; --flow-hot: #ffffff; --flow-quiet: #e8e7e3;
   --heat-1: #a8441c; --heat-2: #e0682e; --heat-3: #f5a065; --heat-4: #ffd3b0;
   --up: #e66767; --down: #3987e5; --real: #199e70;
   --price-0: #4a3ba6; --price-1: #6f60d8; --price-2: #9085e9; --price-3: #ada2f1; --price-4: #cfc8fa;
-  --zone-alpha: .2; --hl: #ffffff;
-    --bgrad: radial-gradient(ellipse 70% 80% at 38% 46%, #18181a 0%, #0b0b0b 70%);
+  --zone-alpha: .26; --nb-alpha: .20; --hl: #ffffff; --halo: #0e0e0e;
   --mix-1: #3987e5; --mix-2: #d95926; --mix-3: #199e70; --mix-4: #c98500; --mix-5: #d55181; --mix-6: #008300;
-  --mix-7: #9085e9; --mix-8: #e66767; --mix-ink-4: #ffffff;
+  --mix-7: #9085e9; --mix-8: #e66767;
 }
 @media (max-width: 1180px) { :root { --panel-w: 344px; } }
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
-body { margin: 0; background: var(--bgrad, var(--page)); color: var(--ink); overflow: hidden;
+body { margin: 0; background: var(--page); color: var(--ink); overflow: hidden;
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -71,13 +70,13 @@ button { cursor: pointer; }
 
 #app { position: fixed; inset: 0; }
 .stage { position: absolute; inset: 0; }
-#map { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
-#map:active { cursor: grabbing; }
+#map { position: absolute; inset: 0; }
+.maplibregl-ctrl-bottom-left { left: 16px; bottom: calc(var(--dock-h) + 24px); }
+.maplibregl-ctrl-attrib { font-size: 11px; }
 
-.glass { background: var(--glass); border: 1px solid var(--ring); border-radius: 16px; box-shadow: var(--shadow);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+/* panels: nearly opaque, no backdrop blur (blurring over an animated map costs a full re-composite per frame) */
+.glass { background: var(--glass); border: 1px solid var(--ring); border-radius: 16px; box-shadow: var(--shadow); }
 
-/* top row: brand + toolbar */
 .top { position: absolute; top: 16px; left: 16px; right: calc(var(--panel-w) + 32px); display: flex; gap: 12px;
   align-items: stretch; flex-wrap: wrap; pointer-events: none; z-index: 3; }
 .top > * { pointer-events: auto; }
@@ -92,7 +91,6 @@ button { cursor: pointer; }
   background-repeat: no-repeat; animation: busy 1s linear infinite; }
 .busy.on { opacity: 1; }
 @keyframes busy { from { background-position: -50% 0; } to { background-position: 150% 0; } }
-
 .seg { position: relative; display: inline-flex; padding: 3px; border-radius: 11px; background: var(--wash); }
 .seg button { position: relative; z-index: 1; border: 0; background: none; padding: 5px 10px; border-radius: 8px;
   color: var(--ink-2); font-size: 13px; font-weight: 550; white-space: nowrap; transition: color .2s; }
@@ -114,13 +112,12 @@ button { cursor: pointer; }
 .switch input:checked { background: var(--down); }
 .switch input:checked::after { transform: translateX(14px); }
 
-/* side panel */
 #side { position: absolute; top: 16px; right: 16px; bottom: 16px; width: var(--panel-w); overflow-y: auto; padding: 18px;
   z-index: 3; scrollbar-width: thin; }
 .sec + .sec { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--hair); }
 .sec h2 { margin: 0 0 10px; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3);
-  font-weight: 650; display: flex; justify-content: space-between; align-items: baseline; }
-.sec h2 small { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 11.5px; }
+  font-weight: 650; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sec h2 small { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 11.5px; text-align: right; }
 .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .kpi { border-radius: 12px; padding: 10px 10px 9px; background: var(--wash); position: relative; overflow: hidden; }
 .kpi .v { font-size: 26px; line-height: 1.05; font-weight: 680; letter-spacing: -.02em; display: flex; align-items: baseline; gap: 3px; }
@@ -133,16 +130,17 @@ button { cursor: pointer; }
 .mini b { display: block; font-size: 15px; color: var(--ink); font-weight: 620; }
 .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 6px 8px; margin: 0 -8px;
   border-radius: 9px; transition: background .15s; }
-.row[data-line], .row[data-item], .row[data-zone] { cursor: pointer; }
+.row[data-line], .row[data-item], .row[data-nb] { cursor: pointer; }
 .row:hover, .row.on { background: var(--wash); }
 .row .t { min-width: 0; }
 .row .t div:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
 .row .s { font-size: 11.5px; color: var(--ink-3); }
 .row .n { font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; text-align: right; white-space: nowrap; }
+.row .n small { display: block; font-weight: 500; color: var(--ink-3); font-size: 11.5px; }
 .track { height: 4px; border-radius: 2px; background: var(--wash); margin-top: 5px; position: relative; overflow: hidden; }
 .track i { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
 .sym { display: inline-block; vertical-align: -2px; margin-right: 6px; }
-.big { display: flex; align-items: baseline; gap: 8px; }
+.big { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .big .v { font-size: 34px; font-weight: 700; letter-spacing: -.025em; line-height: 1; }
 .big .u { color: var(--ink-2); font-size: 13px; }
 .delta { font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--wash); color: var(--ink-2); }
@@ -170,13 +168,11 @@ button { cursor: pointer; }
 .kbd kbd { font: 600 10.5px/1 system-ui, sans-serif; padding: 2px 5px; border-radius: 4px; border: 1px solid var(--ring);
   background: var(--glass-solid); color: var(--ink-2); }
 
-/* timeline dock */
 .dock { position: absolute; left: 16px; right: calc(var(--panel-w) + 32px); bottom: 16px; height: var(--dock-h);
   padding: 12px 16px 6px; z-index: 3; display: flex; flex-direction: column; }
 .dockhead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .play { width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; color: #fff; flex: none;
-  background: linear-gradient(135deg, var(--heat-2), var(--up)); box-shadow: 0 6px 18px rgba(227, 73, 72, .35);
-  transition: transform .15s; }
+  background: linear-gradient(135deg, var(--heat-2), var(--up)); box-shadow: 0 6px 18px rgba(227, 73, 72, .35); transition: transform .15s; }
 .play:hover { transform: scale(1.06); }
 .clock { display: flex; align-items: baseline; gap: 10px; }
 .clock .h { font-size: 28px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; }
@@ -184,16 +180,14 @@ button { cursor: pointer; }
 .dock .legend-row { margin: 0 0 0 auto; }
 #tl { flex: 1; width: 100%; min-height: 0; display: block; margin-top: 6px; touch-action: none; cursor: crosshair; }
 
-/* legend card */
-.legendcard { position: absolute; left: 16px; top: 112px; width: 214px; padding: 12px 14px; z-index: 2; font-size: 12px;
-  color: var(--ink-2); }
+.legendcard { position: absolute; left: 16px; top: 112px; width: 214px; padding: 12px 14px; z-index: 2; font-size: 12px; color: var(--ink-2); }
 .legendcard h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); font-weight: 650; }
 .legendcard .grp + .grp { margin-top: 10px; }
 .legendcard .it { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
 .legendcard .shapes { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
 .legendcard.collapsed .body { display: none; }
 .legendcard.collapsed { width: auto; }
-.legendhead { display: flex; justify-content: space-between; align-items: center; }
+.legendhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .legendhead button { border: 0; background: none; color: var(--ink-3); font-size: 11.5px; padding: 0; }
 .ramp { height: 8px; border-radius: 4px; margin: 4px 0 2px; }
 .rampax { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
@@ -201,7 +195,6 @@ button { cursor: pointer; }
 .zoombar { position: absolute; right: calc(var(--panel-w) + 32px); top: 50%; transform: translateY(-50%); display: flex;
   flex-direction: column; padding: 4px; gap: 2px; z-index: 2; }
 
-/* tooltip */
 #tip { position: fixed; pointer-events: none; z-index: 20; padding: 9px 11px; font-size: 12.5px; max-width: 290px;
   border-radius: 12px; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
 #tip.on { opacity: 1; transform: none; }
@@ -209,50 +202,40 @@ button { cursor: pointer; }
 #tip .m { color: var(--ink-3); font-size: 11.5px; }
 #tip .kv { display: grid; grid-template-columns: auto auto; gap: 1px 14px; margin-top: 4px; font-variant-numeric: tabular-nums; }
 #tip .kv span:nth-child(even) { text-align: right; font-weight: 600; }
+#fallback { position: absolute; inset: 0; display: none; place-items: center; text-align: center; padding: 40px; color: var(--ink-2); }
 
-/* map marks */
-.flow { fill: none; stroke-linecap: round; animation: flow linear infinite; }
-@keyframes flow { to { stroke-dashoffset: -14; } }
-.halo { transform-box: fill-box; transform-origin: center; animation: pulse 2.2s cubic-bezier(.2, .6, .3, 1) infinite; }
-@keyframes pulse { 0% { transform: scale(1); opacity: .65; } 100% { transform: scale(2.3); opacity: 0; } }
-.hlpulse { transform-box: fill-box; transform-origin: center; animation: pulse 1.4s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .flow, .halo, .hlpulse, .busy { animation: none !important; }
-  .flow { opacity: 0 !important; }
-  * { transition: none !important; }
-}
-
-/* narrow screens: everything in one column, map on top */
+@media (prefers-reduced-motion: reduce) { .busy { animation: none !important; } * { transition: none !important; } }
 @media (max-width: 900px) {
   body { overflow: auto; }
   #app { position: static; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 24px; }
+  #app > * { min-width: 0; max-width: 100%; }
   .top, #side, .dock, .legendcard { position: static; width: auto; right: auto; left: auto; top: auto; bottom: auto; }
   .top { order: 1; }
-  #app > * { min-width: 0; max-width: 100%; }
   .stage { order: 2; position: relative; height: min(66vh, 560px); min-height: 380px; border-radius: 16px; overflow: hidden;
     border: 1px solid var(--ring); }
-  .brand, .toolbar { width: 100%; }
-  #setupSeg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-  #setupSeg::-webkit-scrollbar { display: none; }
-  .long { display: none; }
-  .legendcard { width: auto; }
   .dock { order: 3; height: 230px; }
   #side { order: 4; overflow: visible; }
   .legendcard { order: 5; }
   .zoombar { right: 10px; }
+  .brand, .toolbar { width: 100%; }
+  #setupSeg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  #setupSeg::-webkit-scrollbar { display: none; }
   .seg button { padding: 5px 8px; font-size: 12.5px; }
+  .long { display: none; }
   .dock .legend-row { margin-left: 0; }
+  .maplibregl-ctrl-bottom-left { bottom: 0; left: 0; }
 }
 </style>
 </head>
 <body>
 <div id="app">
   <div class="stage" id="stage">
-    <svg id="map" role="img" aria-label="Map of Germany: transmission lines coloured by loading, zones by price, redispatched plants as symbols"></svg>
+    <div id="map" role="region" aria-label="Map: German transmission lines coloured by loading, zones and neighbours by price, redispatched plants as symbols"></div>
+    <div id="fallback">The map needs WebGL, which this browser has switched off. The timeline and the side panel still work.</div>
     <div class="zoombar glass">
       <button class="iconbtn" id="zIn" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
       <button class="iconbtn" id="zOut" aria-label="Zoom out"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-      <button class="iconbtn" id="zReset" aria-label="Reset zoom" title="Reset zoom"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 5V2h3M12 5V2H9M2 9v3h3M12 9v3H9"/></svg></button>
+      <button class="iconbtn" id="zReset" aria-label="Back to Germany" title="Back to Germany"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 5V2h3M12 5V2H9M2 9v3h3M12 9v3H9"/></svg></button>
     </div>
   </div>
 
@@ -290,7 +273,6 @@ button { cursor: pointer; }
   </section>
 
   <aside class="glass" id="side" aria-label="Details of the hour"></aside>
-
   <div class="legendcard glass" id="legend"></div>
 </div>
 <div id="tip" class="glass" role="tooltip"></div>
@@ -304,11 +286,25 @@ const TYPES = {  // plant / technology -> symbol and label (shape = type, colour
   Waste: [d3.symbolCross, "Waste"], wind_onshore: [d3.symbolStar, "Wind onshore"],
   wind_offshore: [d3.symbolStar, "Wind offshore"], solar: [d3.symbolWye, "Solar"] };
 const RE = new Set(["wind_onshore", "wind_offshore", "solar"]);
-const LOAD = [[70, "--heat-1", "70–90 %"], [90, "--heat-2", "90–100 %"], [100, "--heat-3", "100–120 %"],
-  [120, "--heat-4", "> 120 %"]];
+const LOAD = [[70, "--heat-1", "70–90 %"], [90, "--heat-2", "90–100 %"], [100, "--heat-3", "100–120 %"], [120, "--heat-4", "> 120 %"]];
 const SHORT = { z1: "1 zone", z2: "DE2", z3_entsoe: "DE3", z3_tso: "3 TSO", z4_entsoe: "DE4", z4_tso: "4 TSO", nodal: "Nodal" };
 const ORDER = ["z1", "z2", "z3_entsoe", "z3_tso", "z4_entsoe", "z4_tso", "nodal"];
+const STYLE = { light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+  dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json" };
+const FONT_B = ["Montserrat SemiBold", "Open Sans Bold"], FONT_R = ["Montserrat Medium", "Open Sans Regular"];
+const HOME = [[3.2, 46.4], [17.6, 55.95]];  // Germany and the edge of every neighbour
+const HOME_NARROW = [[5.6, 47.2], [15.2, 55.1]];  // phones: Germany only
 const DE_CENTER = [10.45, 51.16];
+const NB = {  // neighbours: Natural Earth id, name, label position on the map, price zone shown
+  DK: ["208", "Denmark", [9.7, 55.75], "DK1"], NL: ["528", "Netherlands", [5.55, 52.45], "NL"],
+  BE: ["056", "Belgium", [4.55, 50.65], "BE"], LU: ["442", "Luxembourg", [6.12, 49.8], "DE-LU"],
+  FR: ["250", "France", [5.0, 48.15], "FR"], CH: ["756", "Switzerland", [8.15, 46.85], "CH"],
+  AT: ["040", "Austria", [14.4, 47.55], "AT"], CZ: ["203", "Czechia", [15.35, 49.75], "CZ"],
+  PL: ["616", "Poland", [17.0, 52.3], "PL"], SE: ["752", "Sweden", [14.0, 55.75], "SE4"],
+  NO: ["578", "Norway", [6.9, 55.8], "NO2"] };
+const DASH = [[0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, 0.5], [3, 4, 0],
+  [0, 0.5, 3, 3.5], [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, 0.5]];
+const EMPTY = { type: "FeatureCollection", features: [] };
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmt = d3.format(",.0f"), fmt1 = d3.format(",.1f"), pct = d3.format(".0%");
@@ -318,107 +314,30 @@ const hh = h => String(h).padStart(2, "0") + ":00";
 const cls = x => x >= 120 ? 3 : x > 100 ? 2 : x >= 90 ? 1 : x >= 70 ? 0 : -1;  // 100 % = at the limit, not over it
 const sign = x => (x >= 0 ? "+" : "−");
 const sym = (s, fill, size = 64, w = 14) => `<svg class="sym" width="${w}" height="${w}" viewBox="${-w / 2} ${-w / 2} ${w} ${w}"><path d="${d3.symbol(s, size)()}" fill="${fill}"/></svg>`;
+const isDark = () => css("color-scheme") === "dark";
 
 const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, playing: null, sel: null, hover: null, prev: {} };
 const cache = new Map();
-let M, proj, path, monthStart, L, P = {}, K = 1, seq = 0, lineRegion = [], nodeIdx = new Map();
+let M, L, monthStart, lineRegion = [], nodeIdx = new Map(), NBGEO = null, map = null, mapReady = false, moves = [];
 
 async function get(url, bin, optional) {
   if (!cache.has(url)) cache.set(url, fetch(url).then(r => {
     if (!r.ok) { if (optional) return null; throw new Error(url); }
-    return bin ? r.arrayBuffer() : r.json(); }));
+    return bin ? r.arrayBuffer() : r.json(); }).catch(e => { if (optional) return null; throw e; }));
   return cache.get(url);
 }
 
-// ---------------------------------------------------------------------------------------------------------------
 // state in the URL (#z2/2025-01-15/14/after)
 function readHash() {
   const [s, d, h, v] = location.hash.slice(1).split("/");
   if (ORDER.includes(s)) S.setup = s;
   const t = new Date((d || "") + "T00:00:00Z");
   if (!isNaN(t) && t.getUTCFullYear() === 2025) S.day = Math.round((t - Date.UTC(2025, 0, 1)) / 864e5);
-  if (h !== undefined && +h >= 0 && +h < 24) S.hour = +h;
+  if (h !== undefined && h !== "" && +h >= 0 && +h < 24) S.hour = +h;
   if (v === "after" || v === "before") S.view = v;
 }
 function writeHash() {
-  const d = new Date(Date.UTC(2025, 0, 1 + S.day));
-  history.replaceState(null, "", `#${S.setup}/${iso(d)}/${S.hour}/${S.view}`);
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// map: layers
-const svg = d3.select("#map");
-const defs = svg.append("defs");
-const bg = svg.append("rect").attr("width", "100%").attr("height", "100%").attr("fill", "url(#dots)");
-const gRoot = svg.append("g");
-const gLand = gRoot.append("g"), gZones = gRoot.append("g"), gStates = gRoot.append("g"), gZoneEdge = gRoot.append("g"),
-  gLines = gRoot.append("g"), gFlow = gRoot.append("g"), gHot = gRoot.append("g"), gHi = gRoot.append("g"),
-  gHit = gRoot.append("g"), gLoad = gRoot.append("g"), gPlants = gRoot.append("g"), gBorders = gRoot.append("g"),
-  gLabels = gRoot.append("g");
-
-function buildDefs() {
-  defs.html(`
-    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="var(--dot)"/></pattern>
-    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/>
-      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000" flood-opacity="0.18"/></filter>
-    <marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse">
-      <path d="M0 0 10 5 0 10 2.5 5z" fill="var(--ink-2)"/></marker>`);
-}
-
-const zoom = d3.zoom().scaleExtent([1, 12])
-  .on("zoom", e => { gRoot.attr("transform", e.transform); K = e.transform.k; unscaleAll(); });
-svg.call(zoom).on("dblclick.zoom", null);
-const un = () => `scale(${1 / K})`;
-function unscaleAll() {
-  gPlants.selectAll("g.pl").attr("transform", d => `translate(${d.xy}) ${un()}`);
-  gLoad.selectAll("g").attr("transform", d => `translate(${d.xy}) ${un()}`);
-  gLabels.selectAll("g").attr("transform", d => `translate(${d.c}) ${un()}`);
-  gBorders.selectAll("g").attr("transform", d => `translate(${d.xy}) ${un()}`);
-  gHi.selectAll(".fix").attr("transform", d => `translate(${d.xy}) ${un()}`);
-}
-
-// fit Germany into the free area between the floating panels
-function layout() {
-  const st = document.getElementById("stage").getBoundingClientRect();
-  const W = st.width, H = st.height;
-  svg.attr("viewBox", `0 0 ${W} ${H}`);
-  let box = [[48, 44], [W - 48, H - 34]];  // narrow screens: room for the country labels
-  if (innerWidth > 900) {
-    const r = id => document.querySelector(id).getBoundingClientRect();
-    const top = Math.max(r(".brand").bottom, r(".toolbar").bottom);
-    document.getElementById("legend").style.top = `${top + 12}px`;
-    const lg = r("#legend");
-    const left = lg.width && lg.bottom > top ? lg.right + 16 : 24;
-    box = [[left + 46, top + 70], [r("#side").left - 76, r(".dock").top - 40]];
-    if (box[1][0] - box[0][0] < 260) box[0][0] = 40;
-  }
-  proj = d3.geoMercator().fitExtent(box, M.geo.states);
-  path = d3.geoPath(proj);
-  P.lines = M.lines.map(l => [proj([l[0], l[1]]), proj([l[2], l[3]])]);
-  P.nodes = M.nodes.map(n => proj([n[2], n[3]]));
-  P.items = M.items.map(it => proj([it[2], it[3]]));
-  P.center = proj(DE_CENTER);
-  drawStatic();
-  if (L) draw(false);
-}
-
-function drawStatic() {
-  gLand.attr("filter", "url(#soft)").selectAll("path").data(M.geo.states.features).join("path").attr("d", path)
-    .attr("fill", "var(--land)").attr("stroke", "var(--land)").attr("stroke-width", 2);
-  gStates.selectAll("path").data(M.geo.states.features).join("path").attr("d", path).attr("fill", "none")
-    .attr("stroke", "var(--state)").attr("stroke-width", .8).attr("vector-effect", "non-scaling-stroke");
-  gLines.selectAll("line").data(M.lines).join("line").attr("stroke-linecap", "round").attr("vector-effect", "non-scaling-stroke")
-    .attr("x1", (d, i) => P.lines[i][0][0]).attr("y1", (d, i) => P.lines[i][0][1])
-    .attr("x2", (d, i) => P.lines[i][1][0]).attr("y2", (d, i) => P.lines[i][1][1])
-    .attr("stroke", d => d[4] >= 380 ? "var(--line-380)" : "var(--line-220)").attr("stroke-width", d => d[4] >= 380 ? 1.3 : .8);
-  gHit.selectAll("line").data(M.lines).join("line").attr("stroke", "transparent").attr("stroke-width", 11)
-    .attr("vector-effect", "non-scaling-stroke").attr("stroke-linecap", "round").style("cursor", "pointer")
-    .attr("x1", (d, i) => P.lines[i][0][0]).attr("y1", (d, i) => P.lines[i][0][1])
-    .attr("x2", (d, i) => P.lines[i][1][0]).attr("y2", (d, i) => P.lines[i][1][1])
-    .on("mousemove", (ev, d) => lineTip(ev, M.lines.indexOf(d)))
-    .on("mouseleave", () => { hideTip(); setHover(null); })
-    .on("click", (ev, d) => select({ type: "line", i: M.lines.indexOf(d) }));
+  history.replaceState(null, "", `#${S.setup}/${iso(new Date(Date.UTC(2025, 0, 1 + S.day)))}/${S.hour}/${S.view}`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -434,32 +353,25 @@ function showTip(ev, html) {
 }
 const hideTip = () => tip.classed("on", false);
 const kv = rows => `<div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("")}</div>`;
-function lineTip(ev, i) {
-  const d = M.lines[i];
-  setHover({ type: "line", i });
-  showTip(ev, `<b>${d[4]} kV line</b> · ${lineRegion[i]}<div class="m">${M.line_id[i]}</div>` +
-    kv([["Rating", `${fmt(d[5])} MVA`], ["Market", `${L.b[i]} %`], ["After redispatch", `${L.a[i]} %`]]) +
-    `<div class="m" style="margin-top:4px">Larger of normal operation and after the worst outage. Click for the day.</div>`);
-}
 
 // ---------------------------------------------------------------------------------------------------------------
 // data
 async function load(setup, day, hour) {
   const h = day * 24 + hour, m = d3.bisectRight(monthStart, h) - 1, hm = h - monthStart[m], n = M.lines.length;
-  const [bin, flow, hours, borders, actual] = await Promise.all([get(`data/lines_${setup}_${mm(m)}.bin`, true),
+  const [bin, flow, hours, borders, actual, nbp] = await Promise.all([get(`data/lines_${setup}_${mm(m)}.bin`, true),
     get(`data/flow_${setup}_${mm(m)}.bin`, true, true), get(`data/hour_${setup}_${mm(m)}.json`),
-    get(`data/borders_${mm(m)}.json`), get(`data/actual_${mm(m)}.json`)]);
+    get(`data/borders_${mm(m)}.json`), get(`data/actual_${mm(m)}.json`), get(`data/neighbours_${mm(m)}.json`, false, true)]);
   const u = new Uint8Array(bin, hm * 2 * n, 2 * n), hm0 = hm - hour, nb = Math.ceil(n / 8);
-  const fb = flow ? new Uint8Array(flow, hm * 2 * nb, 2 * nb) : null;
-  const all = new Uint8Array(bin);
+  const fb = flow ? new Uint8Array(flow, hm * 2 * nb, 2 * nb) : null, all = new Uint8Array(bin);
   const dirOf = (i, after) => fb ? (fb[(after ? nb : 0) + (i >> 3)] >> (7 - (i & 7))) & 1 : 1;
   const loadAt = (k, i, after) => all[(hm0 + k) * 2 * n + (after ? n : 0) + i];
   const over = d3.range(24).map(k => { let c = 0; const o = (hm0 + k) * 2 * n; for (let i = 0; i < n; i++) if (all[o + i] > 100) c++; return c; });
-  return { b: u.subarray(0, n), a: u.subarray(n, 2 * n), rec: hours[hm], dirOf, loadAt, over, hasFlow: !!fb,
+  return { b: u.subarray(0, n), a: u.subarray(n, 2 * n), rec: hours[hm], dirOf, loadAt, over,
     border: Object.fromEntries(Object.entries(borders).map(([k, v]) => [k, v[hm]])),
+    nbPrice: nbp ? Object.fromEntries(Object.entries(nbp).map(([k, v]) => [k, v[hm]])) : null,
     day: hours.slice(hm0, hm0 + 24), actual: actual[hm], actualDay: actual.slice(hm0, hm0 + 24) };
 }
-
+let seq = 0;
 async function render() {
   const my = ++seq;
   busy(true);
@@ -469,116 +381,234 @@ async function render() {
   if (my !== seq) return;
   busy(false);
   L = next;
-  draw(true);
+  draw();
   writeHash();
 }
 const busy = on => d3.select("#busy").classed("on", on);
-
-// ---------------------------------------------------------------------------------------------------------------
-// drawing the hour
 const setup = () => M.setups.find(s => s.id === S.setup);
 const priceScale = () => d3.scaleLinear().domain([40, 70, 100, 130, 160]).range(d3.range(5).map(k => css(`--price-${k}`)))
   .interpolate(d3.interpolateLab).clamp(true);
+const loadsNow = () => S.view === "before" ? L.b : L.a;
 const dur = () => reduced ? 0 : S.playing ? 520 : 320;
 
-function draw(animate) {
-  const T = animate ? dur() : 0;
-  drawZones(T); drawLines(T); drawPlants(T); drawBorders(); drawLabels(); drawHighlight();
-  drawClock(); drawDock(); drawSide();
+function draw() { moves = plantMoves(); drawMap(); drawClock(); drawDock(); drawSide(); }
+
+// ---------------------------------------------------------------------------------------------------------------
+// map (MapLibre GL)
+function mapPadding() {
+  if (innerWidth <= 900) return { top: 30, bottom: 30, left: 30, right: 30 };
+  const r = id => document.querySelector(id).getBoundingClientRect();
+  const top = Math.max(r(".brand").bottom, r(".toolbar").bottom);
+  document.getElementById("legend").style.top = `${top + 12}px`;
+  const lg = r("#legend");
+  return { top: top + 24, left: (lg.width ? lg.right : 16) + 24, right: innerWidth - r("#side").left + 56, bottom: innerHeight - r(".dock").top + 24 };
+}
+const homeBox = () => innerWidth <= 900 ? HOME_NARROW : HOME;
+function home(animate) { if (map) map.fitBounds(homeBox(), { padding: mapPadding(), duration: animate && !reduced ? 700 : 0 }); }
+
+function initMap() {
+  const c = document.createElement("canvas");
+  if (!window.maplibregl || !(c.getContext("webgl2") || c.getContext("webgl"))) { d3.select("#fallback").style("display", "grid"); return; }
+  map = new maplibregl.Map({ container: "map", style: STYLE[isDark() ? "dark" : "light"], bounds: homeBox(),
+    fitBoundsOptions: { padding: mapPadding() }, minZoom: 3.5, maxZoom: 12, dragRotate: false, pitchWithRotate: false,
+    attributionControl: false, fadeDuration: 0 });
+  map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
+  map.touchZoomRotate.disableRotation();
+  map.on("style.load", () => { addLayers(); mapReady = true; if (L) drawMap(); });
+  map.once("load", () => { map.resize(); home(false); });  // the container's final size is known only now
+  map.on("mousemove", onMove);
+  map.on("mouseout", () => { hideTip(); setHover(null); });
+  map.on("click", onClick);
+  requestAnimationFrame(animate);
 }
 
-function drawZones(T) {
-  const su = setup(), nodal = S.setup === "nodal", price = priceScale();
-  const feats = nodal ? M.geo.nodes.features : M.geo.zones[S.setup].features;
-  const key = nodal ? "cluster" : "zone";
-  const priceOf = f => L.rec.p[su.zones.indexOf(f.properties[key])];
-  gZones.selectAll("path").data(feats, f => S.setup + f.properties[key]).join(
-      enter => enter.append("path").attr("fill-opacity", 0).attr("fill", f => price(priceOf(f))))
-    .attr("d", path)
-    .on("mousemove", (ev, f) => { const k = f.properties[key], zi = su.zones.indexOf(k);
-      const name = nodal ? M.nodes[nodeIdx.get(k)][1] : (su.zones.length > 1 ? k : "Germany");
-      const rows = [["Price", `${fmt1(priceOf(f))} €/MWh`]];
-      if (nodal) rows.push(["Load", `${fmt(L.rec.l[nodeIdx.get(k)])} MW`]);
-      if (L.rec.n) rows.push([L.rec.n[zi] >= 0 ? "Net export" : "Net import", `${fmt1(Math.abs(L.rec.n[zi]) / 1e3)} GW`]);
-      rows.push(["Load (zone)", `${fmt1(zoneLoad(nodal ? null : k) / 1e3)} GW`]);
-      showTip(ev, `<b>${name}</b>` + kv(nodal ? rows.slice(0, 2) : rows)); })
-    .on("mouseleave", hideTip)
-    .transition().duration(T).attr("fill", f => price(priceOf(f)))
-    .attr("fill-opacity", (+css("--zone-alpha") || .3) * (su.zones.length === 1 ? .5 : 1));  // one zone: no price contrast
-  gZoneEdge.selectAll("path").data(nodal || su.zones.length < 2 ? [] : feats, f => S.setup + f.properties.zone)
-    .join("path").attr("d", path).attr("fill", "none").attr("stroke", "var(--ink)").attr("stroke-opacity", .55)
-    .attr("stroke-width", 1.6).attr("stroke-linejoin", "round").attr("vector-effect", "non-scaling-stroke").attr("pointer-events", "none");
-  gZones.selectAll("path").attr("stroke", nodal ? "var(--land)" : "none").attr("stroke-width", .8).attr("vector-effect", "non-scaling-stroke");
+function icon(shape, fill, ring, px = 64, area = 1300) {
+  const c = document.createElement("canvas"); c.width = c.height = px;
+  const g = c.getContext("2d"); g.translate(px / 2, px / 2);
+  const p = new Path2D(d3.symbol(shape, area)());
+  g.lineJoin = "round"; g.lineWidth = 7; g.strokeStyle = ring; g.stroke(p); g.fillStyle = fill; g.fill(p);
+  return g.getImageData(0, 0, px, px);
+}
+function arrowIcon(color, ring) {  // pointing up (north); rotated per feature
+  const px = 48, c = document.createElement("canvas"); c.width = c.height = px;
+  const g = c.getContext("2d"), p = new Path2D("M24 4 L40 26 L30 26 L30 44 L18 44 L18 26 L8 26 Z");
+  g.lineJoin = "round"; g.lineWidth = 5; g.strokeStyle = ring; g.stroke(p); g.fillStyle = color; g.fill(p);
+  return g.getImageData(0, 0, px, px);
+}
+function addLayers() {
+  const ring = css("--halo");
+  for (const [t, [shape]] of Object.entries(TYPES)) for (const dir of ["up", "down"]) {
+    const id = `pl-${t}-${dir}`;
+    if (!map.hasImage(id)) map.addImage(id, icon(shape, css(dir === "up" ? "--up" : "--down"), ring), { pixelRatio: 2 });
+  }
+  if (!map.hasImage("arrow")) map.addImage("arrow", arrowIcon(css("--ink-2"), ring), { pixelRatio: 2 });
+  const firstLabel = map.getStyle().layers.find(l => l.type === "symbol")?.id;
+  for (const s of ["nb", "zones", "lines", "plants", "loads", "arrows", "labels", "hlp"])
+    if (!map.getSource(s)) map.addSource(s, { type: "geojson", data: EMPTY });
+  const zw = (base) => ["interpolate", ["exponential", 1.6], ["zoom"], 4, ["*", base, .6], 6, base, 9, ["*", base, 3], 12, ["*", base, 7]];
+  const add = (layer, before) => { if (!map.getLayer(layer.id)) map.addLayer(layer, before); };
+  // under the basemap labels
+  add({ id: "nb-fill", type: "fill", source: "nb", paint: { "fill-color": ["get", "col"], "fill-opacity": +css("--nb-alpha") } }, firstLabel);
+  add({ id: "nb-hl", type: "line", source: "nb", filter: ["==", ["get", "code"], ""], paint: { "line-color": css("--hl"), "line-width": 2.5, "line-opacity": .7 } }, firstLabel);
+  add({ id: "zones-fill", type: "fill", source: "zones", paint: { "fill-color": ["get", "col"], "fill-opacity": ["get", "op"] } }, firstLabel);
+  add({ id: "zones-edge", type: "line", source: "zones", filter: ["==", ["get", "edge"], 1],
+    paint: { "line-color": css("--ink"), "line-opacity": .55, "line-width": 2 } }, firstLabel);
+  add({ id: "lines-glow", type: "line", source: "lines", filter: [">=", ["get", "c"], 2], layout: { "line-cap": "round" },
+    paint: { "line-color": ["get", "col"], "line-width": zw(["*", ["get", "w"], 3.2]), "line-blur": zw(4), "line-opacity": .55 } }, firstLabel);
+  add({ id: "lines", type: "line", source: "lines", layout: { "line-cap": "round", "line-join": "round", "line-sort-key": ["get", "c"] },
+    paint: { "line-color": ["get", "col"], "line-width": zw(["get", "w"]) } }, firstLabel);
+  for (const k of [1, 2, 3]) add({ id: `flow-${k}`, type: "line", source: "lines", filter: ["==", ["get", "band"], k],
+    layout: { "line-cap": "butt" }, paint: { "line-color": ["get", "fc"], "line-opacity": ["get", "fo"],
+      "line-width": zw(["get", "fw"]), "line-dasharray": DASH[0] } }, firstLabel);
+  add({ id: "hl-line", type: "line", source: "lines", filter: ["in", ["get", "i"], ["literal", []]], layout: { "line-cap": "round" },
+    paint: { "line-color": css("--hl"), "line-width": zw(9), "line-opacity": .45, "line-blur": 2 } }, firstLabel);
+  add({ id: "lines-hit", type: "line", source: "lines", paint: { "line-color": "#000", "line-opacity": .001, "line-width": 14 } }, firstLabel);
+  // on top of the basemap labels
+  add({ id: "loads", type: "circle", source: "loads", paint: { "circle-radius": ["get", "r"], "circle-color": css("--ink"),
+    "circle-opacity": .05, "circle-stroke-color": css("--ink-2"), "circle-stroke-width": 1, "circle-stroke-opacity": .6 } });
+  add({ id: "plant-halo", type: "circle", source: "plants", filter: [">=", ["abs", ["get", "mw"]], 400],
+    paint: { "circle-radius": ["get", "hr"], "circle-color": "rgba(0,0,0,0)", "circle-stroke-width": 1.6,
+      "circle-stroke-color": ["get", "hc"], "circle-stroke-opacity": .6 } });
+  add({ id: "plants", type: "symbol", source: "plants", layout: { "icon-image": ["get", "icon"],
+    "icon-size": ["interpolate", ["linear"], ["zoom"], 4, ["*", ["get", "s"], .5], 6, ["get", "s"], 9, ["*", ["get", "s"], 1.4]],
+    "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-sort-key": ["get", "k"] } });
+  add({ id: "hl-plant", type: "circle", source: "hlp", paint: { "circle-radius": 16, "circle-color": "rgba(0,0,0,0)",
+    "circle-stroke-width": 2.2, "circle-stroke-color": css("--hl") } });
+  add({ id: "arrows", type: "symbol", source: "arrows", layout: { "icon-image": "arrow", "icon-size": ["get", "s"],
+    "icon-rotate": ["get", "rot"], "icon-rotation-alignment": "map", "icon-allow-overlap": true, "icon-ignore-placement": true } });
+  add({ id: "labels", type: "symbol", source: "labels", layout: { "text-field": ["get", "t"], "text-font": FONT_B,
+    "text-size": ["get", "ts"], "text-line-height": 1.25, "symbol-sort-key": ["get", "pri"], "text-padding": 2,
+    "text-max-width": 20 }, paint: { "text-color": css("--ink"), "text-halo-color": css("--land"), "text-halo-width": 1.8 } });
 }
 
-const loadsNow = () => S.view === "before" ? L.b : L.a;
-function drawLines(T) {
-  const v = loadsNow(), after = S.view === "after";
-  const w = (d, c) => c < 0 ? (d[4] >= 380 ? 1.3 : .8) : [1.9, 2.5, 3.3, 4.2][c];
-  gLines.selectAll("line").transition().duration(T)
-    .attr("stroke", (d, i) => { const c = cls(v[i]); return c < 0 ? (d[4] >= 380 ? "var(--line-380)" : "var(--line-220)") : `var(${LOAD[c][1]})`; })
-    .attr("stroke-width", (d, i) => w(d, cls(v[i])));
-  // glowing copies of the lines above their rating
-  const hot = d3.range(M.lines.length).filter(i => v[i] > 100);
-  gHot.selectAll("line").data(hot, i => i).join(
-      enter => enter.append("line").attr("stroke-linecap", "round").attr("vector-effect", "non-scaling-stroke")
-        .attr("filter", "url(#glow)").attr("pointer-events", "none").attr("opacity", 0))
-    .attr("x1", i => P.lines[i][0][0]).attr("y1", i => P.lines[i][0][1])
-    .attr("x2", i => P.lines[i][1][0]).attr("y2", i => P.lines[i][1][1])
-    .attr("stroke", i => `var(${LOAD[cls(v[i])][1]})`).attr("stroke-width", i => w(M.lines[i], cls(v[i])))
-    .transition().duration(T).attr("opacity", .9);
-  // power flow: dots running along the lines in the flow direction, faster when more loaded
-  const flowing = d3.range(M.lines.length).filter(i => v[i] >= 15).sort((a, b) => v[b] - v[a]).slice(0, 560);
-  gFlow.selectAll("line").data(flowing, i => i).join(
-      enter => enter.append("line").attr("class", "flow").attr("vector-effect", "non-scaling-stroke").attr("pointer-events", "none"))
-    .each(function (i) {
-      const fw = L.dirOf(i, after), [p0, p1] = fw ? P.lines[i] : [P.lines[i][1], P.lines[i][0]];
-      const c = cls(v[i]), x = Math.min(v[i], 140) / 100;
-      d3.select(this).attr("x1", p0[0]).attr("y1", p0[1]).attr("x2", p1[0]).attr("y2", p1[1])
-        .attr("stroke", c < 0 ? "var(--flow-quiet)" : "var(--flow-hot)")
-        .attr("stroke-width", c < 0 ? (M.lines[i][4] >= 380 ? 1.6 : 1.2) : Math.max(1.4, w(M.lines[i], c) * .62))
-        .attr("stroke-dasharray", "0.01 14").attr("opacity", .3 + .7 * Math.min(1, x))
-        .style("animation-duration", `${(14 / (8 + 52 * x * x)).toFixed(2)}s`);
-    });
+function drawMap() {
+  if (!mapReady || !L) return;
+  const su = setup(), nodal = S.setup === "nodal", price = priceScale(), v = loadsNow(), after = S.view === "after";
+  // neighbours, coloured by their real day-ahead price
+  if (NBGEO) map.getSource("nb").setData({ type: "FeatureCollection", features: NBGEO.map(f => {
+    const p = L.nbPrice ? L.nbPrice[f.properties.code] : null;
+    return { ...f, properties: { ...f.properties, col: p === null || p === undefined ? css("--axis") : price(p) } }; }) });
+  // zones / nodes
+  const feats = nodal ? M.geo.nodes.features : M.geo.zones[S.setup].features, key = nodal ? "cluster" : "zone";
+  const alpha = (+css("--zone-alpha") || .3) * (su.zones.length === 1 ? .45 : 1);
+  map.getSource("zones").setData({ type: "FeatureCollection", features: feats.map(f => ({ ...f,
+    properties: { ...f.properties, col: price(L.rec.p[su.zones.indexOf(f.properties[key])]), op: alpha, edge: !nodal && su.zones.length > 1 ? 1 : 0 } })) });
+  // lines: geometry in the flow direction, so the dashes run with the power
+  const quiet = [css("--line-220"), css("--line-380")], heat = LOAD.map(l => css(l[1]));
+  const flowHot = css("--flow-hot"), flowQuiet = css("--flow-quiet");
+  map.getSource("lines").setData({ type: "FeatureCollection", features: M.lines.map((d, i) => {
+    const c = cls(v[i]), w = c < 0 ? (d[4] >= 380 ? 1.4 : .9) : [2.2, 2.8, 3.6, 4.6][c];
+    const a = [d[0], d[1]], b = [d[2], d[3]], fwd = L.dirOf(i, after), x = Math.min(v[i], 140) / 100;
+    const band = v[i] < 15 ? 0 : c < 0 ? 1 : c <= 1 ? 2 : 3;
+    return { type: "Feature", geometry: { type: "LineString", coordinates: fwd ? [a, b] : [b, a] },
+      properties: { i, c, w, col: c < 0 ? quiet[d[4] >= 380 ? 1 : 0] : heat[c], band, fc: c < 0 ? flowQuiet : flowHot,
+        fo: c < 0 ? .25 + .45 * x : .9, fw: c < 0 ? Math.max(1.1, w * .9) : w * .55 } }; }) });
+  // plants (moves: computed in draw)
+  const sz = mw => .3 + .9 * Math.sqrt(Math.min(1, Math.abs(mw) / 1500));
+  map.getSource("plants").setData({ type: "FeatureCollection", features: moves.map((d, j) => ({ type: "Feature",
+    geometry: { type: "Point", coordinates: d.ll }, properties: { j, mw: d.mw, s: sz(d.mw), hr: 20 * sz(d.mw) + 3, k: -Math.abs(d.mw),
+      icon: `pl-${d.it[1]}-${d.mw > 0 ? "up" : "down"}`, hc: css(d.mw > 0 ? "--up" : "--down") } })) });
+  // load per node (nodal view)
+  const rl = d3.scaleSqrt().domain([0, 6000]).range([0, 26]);
+  map.getSource("loads").setData({ type: "FeatureCollection", features: nodal ? M.nodes.map((n, i) => ({ type: "Feature",
+    geometry: { type: "Point", coordinates: [n[2], n[3]] }, properties: { i, r: rl(L.rec.l[i]) } })) : [] });
+  // cross-border flows: arrow at the border, towards Germany for imports
+  map.getSource("arrows").setData({ type: "FeatureCollection", features: Object.entries(M.countries).filter(([c]) => Math.abs(L.border[c]) >= 50)
+    .map(([c, p]) => { const mw = L.border[c], dx = (DE_CENTER[0] - p[0]) * Math.cos(p[1] * Math.PI / 180), dy = DE_CENTER[1] - p[1];
+      const rot = Math.atan2(dx, dy) * 180 / Math.PI + (mw >= 0 ? 0 : 180);
+      return { type: "Feature", geometry: { type: "Point", coordinates: p }, properties: { rot, s: .45 + Math.min(.7, Math.abs(mw) / 4000) } }; }) });
+  // labels: zones and neighbours
+  const lab = [];
+  if (!nodal) for (const f of M.geo.zones[S.setup].features) {
+    const zi = su.zones.indexOf(f.properties.zone), z = su.zones.length > 1 ? f.properties.zone : "Germany";
+    const n = L.rec.n ? `\n${L.rec.n[zi] >= 0 ? "exports" : "imports"} ${fmt1(Math.abs(L.rec.n[zi]) / 1e3)} GW` : "";
+    lab.push({ type: "Feature", geometry: { type: "Point", coordinates: d3.geoCentroid(f) },
+      properties: { t: `${z.toUpperCase()}\n${fmt1(L.rec.p[zi])} €/MWh${n}`, ts: 13, pri: 0 } });
+  }
+  for (const [c, [, name, pos]] of Object.entries(NB)) {
+    const p = L.nbPrice ? L.nbPrice[c] : null, mw = L.border[c] ?? 0;
+    const flow = Math.abs(mw) < 50 ? "" : `\n${mw >= 0 ? "→ DE" : "DE →"} ${fmt1(Math.abs(mw) / 1e3)} GW`;
+    lab.push({ type: "Feature", geometry: { type: "Point", coordinates: pos },
+      properties: { t: `${name}${p === null || p === undefined ? "" : `\n${fmt1(p)} €/MWh`}${flow}`, ts: 11.5, pri: 1 } });
+  }
+  map.getSource("labels").setData({ type: "FeatureCollection", features: lab });
+  drawHighlight();
 }
 
 function plantMoves() {
-  let moves = L.rec.m.map(([i, mw]) => ({ key: i, i, it: M.items[i], mw, xy: P.items[i] }));
+  let mv = L.rec.m.map(([i, mw]) => ({ i, it: M.items[i], mw, ll: [M.items[i][2], M.items[i][3]] }));
   if (S.group) {
-    const g = d3.rollup(moves, vs => d3.sum(vs, d => d.mw), d => d.it[4], d => TYPES[d.it[1]][1], d => d.mw > 0);
-    moves = [];
+    const g = d3.rollup(mv, vs => d3.sum(vs, d => d.mw), d => d.it[4], d => TYPES[d.it[1]][1], d => d.mw > 0);
+    mv = [];
     for (const [cl, byType] of g) {
       const ni = nodeIdx.get(cl); if (ni === undefined) continue;
       let k = 0;
-      for (const [tl, byDir] of byType) for (const [isUp, mw] of byDir) {
+      for (const [tl, byDir] of byType) for (const [, mw] of byDir) {
         const typ = Object.keys(TYPES).find(x => TYPES[x][1] === tl), a = k++ * 2.1, node = M.nodes[ni];
-        const ll = [node[2] + .12 * Math.cos(a), node[3] + .08 * Math.sin(a)];
-        moves.push({ key: `${cl}|${tl}|${isUp}`, i: null, it: [`${tl}, ${node[1]}`, typ, ll[0], ll[1], cl], mw, xy: proj(ll), grouped: true });
+        mv.push({ i: null, it: [`${tl}, ${node[1]}`, typ, 0, 0, cl], mw, ll: [node[2] + .12 * Math.cos(a), node[3] + .08 * Math.sin(a)], grouped: true });
       }
     }
   }
-  return moves.sort((a, b) => Math.abs(b.mw) - Math.abs(a.mw));
+  return mv.sort((a, b) => Math.abs(b.mw) - Math.abs(a.mw));
 }
-function drawPlants(T) {
-  const moves = plantMoves(), r = d3.scaleSqrt().domain([0, 1500]).range([0, 21]).clamp(true);
-  const size = d => Math.max(60, Math.PI * r(Math.abs(d.mw)) ** 2);
-  const col = d => d.mw > 0 ? "var(--up)" : "var(--down)";
-  const g = gPlants.selectAll("g.pl").data(moves, d => d.key).join(
-      enter => { const g = enter.append("g").attr("class", "pl").style("cursor", "pointer");
-        g.append("circle").attr("class", "halo").attr("fill", "none").attr("stroke-width", 1.6);
-        g.append("path").attr("class", "s").attr("stroke", "var(--land)").attr("stroke-width", 1.6).attr("fill-opacity", .92)
-          .attr("d", d => d3.symbol(TYPES[d.it[1]][0], 1)());
-        return g; },
-      update => update,
-      exit => exit.transition().duration(T * .6).style("opacity", 0).remove())
-    .attr("transform", d => `translate(${d.xy}) ${un()}`)
-    .on("mousemove", (ev, d) => { setHover(d.i !== null ? { type: "item", i: d.i } : null); plantTip(ev, d); })
-    .on("mouseleave", () => { hideTip(); setHover(null); })
-    .on("click", (ev, d) => { if (d.i !== null) select({ type: "item", i: d.i }); });
-  g.select("path.s").attr("fill", col).transition().duration(T).attr("d", d => d3.symbol(TYPES[d.it[1]][0], size(d))());
-  g.select("circle.halo").attr("r", d => Math.sqrt(size(d) / Math.PI) + 2).attr("stroke", col)
-    .style("display", d => Math.abs(d.mw) >= 400 && !reduced ? null : "none");
-  g.order();
+
+// flow animation: one dash step per layer, faster for more loaded lines; halo pulse for large plants
+const STEP = [0, 130, 80, 45];
+const stepNow = [0, -1, -1, -1];
+let lastHalo = 0;
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (!mapReady || reduced || document.hidden) return;
+  for (const k of [1, 2, 3]) {
+    const s = Math.floor(t / STEP[k]) % DASH.length;
+    if (s !== stepNow[k] && map.getLayer(`flow-${k}`)) { stepNow[k] = s; map.setPaintProperty(`flow-${k}`, "line-dasharray", DASH[s]); }
+  }
+  if (t - lastHalo > 50 && map.getLayer("plant-halo")) {
+    lastHalo = t; const ph = (t % 2200) / 2200;
+    map.setPaintProperty("plant-halo", "circle-radius", ["*", ["get", "hr"], 1 + 1.2 * ph]);
+    map.setPaintProperty("plant-halo", "circle-stroke-opacity", .65 * (1 - ph));
+  }
+}
+
+// hover and click on the map: plants, lines, nodes, zones, neighbours (first hit wins)
+const PICK = ["plants", "lines-hit", "loads", "zones-fill", "nb-fill"];
+function pick(e) {
+  const layers = PICK.filter(l => map.getLayer(l));
+  return map.queryRenderedFeatures([[e.point.x - 3, e.point.y - 3], [e.point.x + 3, e.point.y + 3]], { layers })
+    .sort((a, b) => PICK.indexOf(a.layer.id) - PICK.indexOf(b.layer.id))[0];
+}
+function onMove(e) {
+  if (!L) return;
+  const f = pick(e), ev = e.originalEvent;
+  map.getCanvas().style.cursor = f && ["plants", "lines-hit"].includes(f.layer.id) ? "pointer" : "";
+  if (!f) { hideTip(); setHover(null); return; }
+  const id = f.layer.id, p = f.properties, su = setup();
+  if (id === "plants") { const d = moves[p.j]; setHover(d && d.i !== null ? { type: "item", i: d.i } : null); if (d) plantTip(ev, d); }
+  else if (id === "lines-hit") lineTip(ev, p.i);
+  else if (id === "loads") { setHover(null); const n = M.nodes[p.i];
+    showTip(ev, `<b>${n[1]}</b>` + kv([["Load", `${fmt(L.rec.l[p.i])} MW`], ["Price", `${fmt1(L.rec.p[su.zones.indexOf(n[0])])} €/MWh`]])); }
+  else if (id === "zones-fill") { setHover(null);
+    const nodal = S.setup === "nodal", k = nodal ? p.cluster : p.zone, zi = su.zones.indexOf(k);
+    const name = nodal ? M.nodes[nodeIdx.get(k)][1] : (su.zones.length > 1 ? k : "Germany");
+    const rows = [["Price", `${fmt1(L.rec.p[zi])} €/MWh`]];
+    if (nodal) rows.push(["Load", `${fmt(L.rec.l[nodeIdx.get(k)])} MW`]);
+    else { if (L.rec.n) rows.push([L.rec.n[zi] >= 0 ? "Net export" : "Net import", `${fmt1(Math.abs(L.rec.n[zi]) / 1e3)} GW`]);
+      rows.push(["Load", `${fmt1(zoneLoad(su.zones.length > 1 ? k : null) / 1e3)} GW`]); }
+    showTip(ev, `<b>${name}</b>` + kv(rows)); }
+  else if (id === "nb-fill") { setHover({ type: "nb", c: p.code }); nbTip(ev, p.code); }
+}
+function onClick(e) {
+  const f = pick(e);
+  if (!f) return;
+  if (f.layer.id === "lines-hit") select({ type: "line", i: f.properties.i });
+  else if (f.layer.id === "plants") { const d = moves[f.properties.j]; if (d && d.i !== null) select({ type: "item", i: d.i }); }
+}
+function lineTip(ev, i) {
+  const d = M.lines[i];
+  setHover({ type: "line", i });
+  showTip(ev, `<b>${d[4]} kV line</b> · ${lineRegion[i]}<div class="m">${M.line_id[i]}</div>` +
+    kv([["Rating", `${fmt(d[5])} MVA`], ["Market", `${L.b[i]} %`], ["After redispatch", `${L.a[i]} %`]]) +
+    `<div class="m" style="margin-top:4px">Larger of normal operation and after the worst outage. Click for the day.</div>`);
 }
 function plantTip(ev, d) {
   const dir = d.mw > 0 ? "up" : RE.has(d.it[1]) ? "curtailed" : "down";
@@ -587,79 +617,30 @@ function plantTip(ev, d) {
     (S.setup === "nodal" ? `<div class="m">difference of the nodal to the one-zone market dispatch</div>` : "") +
     (d.grouped ? "" : `<div class="m" style="margin-top:4px">Click for the day.</div>`));
 }
-
-function drawBorders() {
-  const data = Object.entries(M.countries).map(([c, p]) => {
-    const xy = proj(p), dx = P.center[0] - xy[0], dy = P.center[1] - xy[1], len = Math.hypot(dx, dy) || 1;
-    return { c, xy, ux: dx / len, uy: dy / len, mw: L.border[c] };
-  });
-  const g = gBorders.selectAll("g").data(data, d => d.c).join(enter => {
-      const g = enter.append("g").attr("pointer-events", "none");
-      g.append("line").attr("stroke", "var(--ink-2)").attr("stroke-linecap", "round").attr("marker-end", "url(#arr)");
-      g.append("text").attr("class", "c").attr("text-anchor", "middle").attr("font-size", 11.5).attr("font-weight", 700);
-      g.append("text").attr("class", "v").attr("text-anchor", "middle").attr("font-size", 11).attr("dy", 13);
-      return g; })
-    .attr("transform", d => `translate(${d.xy}) ${un()}`);
-  g.select("line").each(function (d) {  // import (+): arrow towards Germany; export: away from it
-    const [a, b] = d.mw >= 0 ? [8, 32] : [32, 8];
-    d3.select(this).attr("x1", d.ux * a).attr("y1", d.uy * a).attr("x2", d.ux * b).attr("y2", d.uy * b)
-      .attr("stroke-width", 1.4 + Math.min(4, Math.abs(d.mw) / 900)).style("display", Math.abs(d.mw) < 50 ? "none" : null);
-  });
-  g.selectAll("text").attr("transform", d => `translate(${-d.ux * 14},${-d.uy * 14 - 4})`)
-    .attr("fill", "var(--ink)").attr("paint-order", "stroke").attr("stroke", "var(--page)").attr("stroke-width", 3.5);
-  g.select(".c").text(d => d.c);
-  g.select(".v").attr("fill", "var(--ink-2)").attr("font-variant-numeric", "tabular-nums")
-    .text(d => `${d.mw >= 0 ? "in" : "out"} ${fmt1(Math.abs(d.mw) / 1e3)} GW`);
+function nbTip(ev, c) {
+  const [, name, , zone] = NB[c], p = L.nbPrice ? L.nbPrice[c] : null, mw = L.border[c] ?? 0, de = meanPrice(L.rec);
+  showTip(ev, `<b>${name}</b><div class="m">price zone ${zone} · real day-ahead price</div>` +
+    kv([["Price", p === null || p === undefined ? "–" : `${fmt1(p)} €/MWh`],
+      [mw >= 0 ? "Flow to Germany" : "Flow from Germany", `${fmt1(Math.abs(mw) / 1e3)} GW`],
+      ["Germany (model)", `${fmt1(de)} €/MWh`]]) + `<div class="m" style="margin-top:4px">Flows fixed at the measured 2025 values.</div>`);
 }
 
-function drawLabels() {
-  const su = setup(), nodal = S.setup === "nodal";
-  const lab = nodal ? [] : M.geo.zones[S.setup].features.map(f => ({ f, c: path.centroid(f), zi: su.zones.indexOf(f.properties.zone) }));
-  const g = gLabels.selectAll("g").data(lab, d => S.setup + d.f.properties.zone).join(enter => {
-      const g = enter.append("g").attr("pointer-events", "none");
-      g.append("text").attr("class", "n").attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 650)
-        .attr("letter-spacing", ".06em").attr("dy", -16);
-      g.append("text").attr("class", "p").attr("text-anchor", "middle").attr("font-size", 19).attr("font-weight", 720).attr("dy", 4);
-      g.append("text").attr("class", "x").attr("text-anchor", "middle").attr("font-size", 11).attr("dy", 19);
-      return g; })
-    .attr("transform", d => `translate(${d.c}) ${un()}`);
-  g.selectAll("text").attr("paint-order", "stroke").attr("stroke", "var(--land)").attr("stroke-width", 4).attr("stroke-linejoin", "round");
-  g.select(".n").attr("fill", "var(--ink-2)").text(d => (su.zones.length > 1 ? d.f.properties.zone : "Germany").toUpperCase());
-  g.select(".p").attr("fill", "var(--ink)").text(d => `${fmt1(L.rec.p[d.zi])} €`);
-  g.select(".x").attr("fill", "var(--ink-2)")
-    .text(d => L.rec.n ? `${L.rec.n[d.zi] >= 0 ? "exports" : "imports"} ${fmt1(Math.abs(L.rec.n[d.zi]) / 1e3)} GW` : "€/MWh");
-  // load per node (nodal view): hollow circles, area ∝ MW
-  const rl = d3.scaleSqrt().domain([0, 6000]).range([0, 24]);
-  gLoad.selectAll("g").data(nodal ? M.nodes.map((n, i) => ({ n, i, xy: P.nodes[i], mw: L.rec.l[i] })) : [], d => d.n[0])
-    .join(enter => { const g = enter.append("g"); g.append("circle"); return g; })
-    .attr("transform", d => `translate(${d.xy}) ${un()}`)
-    .select("circle").attr("r", d => rl(d.mw)).attr("fill", "var(--ink)").attr("fill-opacity", .05)
-    .attr("stroke", "var(--ink-2)").attr("stroke-width", 1).attr("stroke-opacity", .6)
-    .on("mousemove", (ev, d) => showTip(ev, `<b>${d.n[1]}</b>` + kv([["Load", `${fmt(d.mw)} MW`], ["Price", `${fmt1(L.rec.p[su.zones.indexOf(d.n[0])])} €/MWh`]])))
-    .on("mouseleave", hideTip);
-}
-
-// hover / selection highlight on the map
 function setHover(h) {
-  const same = (a, b) => (a && b && a.type === b.type && a.i === b.i) || (!a && !b);
+  const same = (a, b) => (!a && !b) || (a && b && a.type === b.type && a.i === b.i && a.c === b.c);
   if (same(S.hover, h)) return;
   S.hover = h; drawHighlight();
   d3.selectAll("#side .row").classed("on", function () {
-    return h && ((h.type === "line" && +this.dataset.line === h.i) || (h.type === "item" && +this.dataset.item === h.i)); });
+    return !!h && ((h.type === "line" && +this.dataset.line === h.i) || (h.type === "item" && +this.dataset.item === h.i) ||
+      (h.type === "nb" && this.dataset.nb === h.c)); });
 }
 function drawHighlight() {
-  const marks = [S.sel, S.hover].filter(Boolean).filter((d, k, a) => k === 0 || !(a[0].type === d.type && a[0].i === d.i));
-  const lines = marks.filter(d => d.type === "line"), items = marks.filter(d => d.type === "item");
-  gHi.selectAll("line").data(lines, d => d.i).join(enter => enter.append("line").attr("stroke-linecap", "round")
-      .attr("vector-effect", "non-scaling-stroke").attr("pointer-events", "none").attr("filter", "url(#glow)"))
-    .attr("x1", d => P.lines[d.i][0][0]).attr("y1", d => P.lines[d.i][0][1])
-    .attr("x2", d => P.lines[d.i][1][0]).attr("y2", d => P.lines[d.i][1][1])
-    .attr("stroke", "var(--hl)").attr("stroke-opacity", .5).attr("stroke-width", 7);
-  gHi.selectAll("g.fix").data(items, d => d.i).join(enter => { const g = enter.append("g").attr("class", "fix");
-      g.append("circle").attr("r", 13).attr("fill", "none").attr("stroke", "var(--hl)").attr("stroke-width", 2);
-      g.append("circle").attr("class", "hlpulse").attr("r", 13).attr("fill", "none").attr("stroke", "var(--hl)").attr("stroke-width", 2);
-      return g; })
-    .each(d => { d.xy = P.items[d.i]; }).attr("transform", d => `translate(${d.xy}) ${un()}`).attr("pointer-events", "none");
+  if (!mapReady) return;
+  const marks = [S.sel, S.hover].filter(Boolean);
+  map.setFilter("hl-line", ["in", ["get", "i"], ["literal", marks.filter(d => d.type === "line").map(d => d.i)]]);
+  const nb = marks.find(d => d.type === "nb");
+  map.setFilter("nb-hl", ["==", ["get", "code"], nb ? nb.c : ""]);
+  map.getSource("hlp").setData({ type: "FeatureCollection", features: marks.filter(d => d.type === "item").map(d => ({ type: "Feature",
+    geometry: { type: "Point", coordinates: [M.items[d.i][2], M.items[d.i][3]] }, properties: {} })) });
 }
 function select(sel) {
   S.sel = sel && S.sel && sel.type === S.sel.type && sel.i === S.sel.i ? null : sel;
@@ -704,14 +685,10 @@ function drawDock() {
   const omax = Math.max(1, d3.max(days, d => d.over));
   const heat = d3.scaleLinear().domain([0, omax]).range([css("--wash"), css("--heat-3")]).interpolate(d3.interpolateRgb);
   tl.selectAll("*").remove();
-  // current hour
-  tl.append("rect").attr("x", x(S.hour) - 3).attr("width", x.bandwidth() + 6).attr("y", 0).attr("height", H - 12)
-    .attr("rx", 6).attr("fill", "var(--wash)");
-  // row 1: lines above their rating (market)
+  tl.append("rect").attr("x", x(S.hour) - 3).attr("width", x.bandwidth() + 6).attr("y", 0).attr("height", H - 12).attr("rx", 6).attr("fill", "var(--wash)");
   tl.append("text").attr("x", 0).attr("y", 8).attr("font-size", 10).attr("fill", "var(--ink-3)").text("Over");
   tl.append("g").selectAll("rect").data(days).join("rect").attr("x", d => x(d.k)).attr("width", x.bandwidth())
     .attr("y", yCells[0]).attr("height", yCells[1] - yCells[0]).attr("rx", 2).attr("fill", d => d.over ? heat(d.over) : "var(--wash)");
-  // row 2: redispatch up / down (one axis, GW, mirrored)
   const gy = tl.append("g").attr("font-size", 10).attr("fill", "var(--ink-3)").attr("text-anchor", "end");
   gy.append("text").attr("x", m.l - 8).attr("y", yb(gmax) + 8).text(`+${fmt1(gmax / 1e3)}`);
   gy.append("text").attr("x", m.l - 8).attr("y", yb(-gmax)).text(`−${fmt1(gmax / 1e3)}`);
@@ -724,31 +701,22 @@ function drawDock() {
   bars.selectAll(".d").data(days).join("rect").attr("x", d => x(d.k)).attr("width", x.bandwidth())
     .attr("y", yb(0) + 1).attr("height", d => Math.max(0, yb(-d.down) - yb(0) - 1)).attr("rx", 3).attr("fill", "var(--down)")
     .attr("fill-opacity", d => d.k === S.hour ? 1 : .72);
-  // row 3: prices (one axis, €/MWh)
   const gp = tl.append("g");
-  gp.selectAll("line").data(yp.ticks(3)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", yp).attr("y2", yp)
-    .attr("stroke", "var(--hair)");
+  gp.selectAll("line").data(yp.ticks(3)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", yp).attr("y2", yp).attr("stroke", "var(--hair)");
   gp.selectAll("text").data(yp.ticks(3)).join("text").attr("x", m.l - 8).attr("y", d => yp(d) + 3).attr("text-anchor", "end")
     .attr("font-size", 10).attr("fill", "var(--ink-3)").text(d => d);
   const cx = d => x(d.k) + x.bandwidth() / 2;
   if (setup().zones.length > 1)
     tl.append("path").datum(days).attr("fill", "var(--price-2)").attr("fill-opacity", .22)
       .attr("d", d3.area().x(cx).y0(d => yp(d.lo)).y1(d => yp(d.hi)).curve(d3.curveMonotoneX));
-  tl.append("path").datum(days).attr("fill", "none").attr("stroke", "var(--real)").attr("stroke-width", 2)
-    .attr("d", d3.line().x(cx).y(d => yp(d.real)).curve(d3.curveMonotoneX));
-  tl.append("path").datum(days).attr("fill", "none").attr("stroke", "var(--ink)").attr("stroke-width", 2)
-    .attr("d", d3.line().x(cx).y(d => yp(d.p)).curve(d3.curveMonotoneX));
-  tl.append("circle").attr("cx", cx(days[S.hour])).attr("cy", yp(days[S.hour].p)).attr("r", 4.5).attr("fill", "var(--ink)")
-    .attr("stroke", "var(--glass-solid)").attr("stroke-width", 2);
-  tl.append("circle").attr("cx", cx(days[S.hour])).attr("cy", yp(days[S.hour].real)).attr("r", 4.5).attr("fill", "var(--real)")
-    .attr("stroke", "var(--glass-solid)").attr("stroke-width", 2);
-  // hour axis
+  tl.append("path").datum(days).attr("fill", "none").attr("stroke", "var(--real)").attr("stroke-width", 2).attr("d", d3.line().x(cx).y(d => yp(d.real)).curve(d3.curveMonotoneX));
+  tl.append("path").datum(days).attr("fill", "none").attr("stroke", "var(--ink)").attr("stroke-width", 2).attr("d", d3.line().x(cx).y(d => yp(d.p)).curve(d3.curveMonotoneX));
+  tl.append("circle").attr("cx", cx(days[S.hour])).attr("cy", yp(days[S.hour].p)).attr("r", 4.5).attr("fill", "var(--ink)").attr("stroke", "var(--glass-solid)").attr("stroke-width", 2);
+  tl.append("circle").attr("cx", cx(days[S.hour])).attr("cy", yp(days[S.hour].real)).attr("r", 4.5).attr("fill", "var(--real)").attr("stroke", "var(--glass-solid)").attr("stroke-width", 2);
   tl.append("g").selectAll("text").data(d3.range(0, 24, innerWidth < 600 ? 6 : 3)).join("text").attr("x", k => x(k) + x.bandwidth() / 2)
     .attr("y", H - 2).attr("text-anchor", "middle").attr("font-size", 10).attr("font-variant-numeric", "tabular-nums")
     .attr("fill", k => k === S.hour ? "var(--ink)" : "var(--ink-3)").attr("font-weight", k => k === S.hour ? 700 : 400).text(hh);
-  // interaction: hover = read the hour, click / drag = go there
-  const cross = tl.append("line").attr("y1", 0).attr("y2", H - 12).attr("stroke", "var(--ink-3)").attr("stroke-width", 1)
-    .attr("pointer-events", "none").style("display", "none");
+  const cross = tl.append("line").attr("y1", 0).attr("y2", H - 12).attr("stroke", "var(--ink-3)").attr("pointer-events", "none").style("display", "none");
   const hourAt = ev => { const [px] = d3.pointer(ev, node); return Math.max(0, Math.min(23, Math.floor((px - m.l) / x.step()))); };
   let dragging = false;
   tl.append("rect").attr("x", m.l - 4).attr("width", W - m.l - m.r + 8).attr("y", 0).attr("height", H).attr("fill", "transparent")
@@ -795,12 +763,12 @@ function plantRow(d, vmax) {
     <div class="track"><i style="left:0;width:${Math.abs(d.mw) / vmax * 100}%;background:${col}"></i></div></div>
     <div class="n">${sign(d.mw)}${fmt(Math.abs(d.mw))} MW</div></div>`;
 }
-function spark(vals, opt) {  // small one-axis chart for the inspector: series [{vals, color, label}], refs [y]
+function spark(vals, opt) {
   const W = 320, H = 100, m = { l: 40, r: 16, t: 12, b: 16 };
   const x = d3.scaleLinear().domain([0, 23]).range([m.l, W - m.r]);
   const all = vals.flatMap(s => s.vals);
   const y = d3.scaleLinear().domain(opt.domain || [Math.min(0, d3.min(all)), Math.max(1, d3.max(all))]).nice(3).range([H - m.b, m.t]);
-  const line = d3.line().defined(v => v !== null).x((v, k) => x(k)).y(v => y(v)).curve(d3.curveMonotoneX);
+  const line = d3.line().x((v, k) => x(k)).y(v => y(v)).curve(d3.curveMonotoneX);
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:10px">
     ${y.ticks(3).map(t => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--hair)"/>
       <text x="${m.l - 6}" y="${y(t) + 3}" text-anchor="end" font-size="10" fill="var(--ink-3)">${t}${opt.unit || ""}</text>`).join("")}
@@ -819,11 +787,10 @@ function inspector() {
   if (S.sel.type === "line") {
     const i = S.sel.i, d = M.lines[i];
     const b = d3.range(24).map(k => L.loadAt(k, i, false)), a = d3.range(24).map(k => L.loadAt(k, i, true));
-    const hrs = b.filter(v => v > 100).length;
     return `<div class="sec"><div class="insp">${close}<h3>${d[4]} kV line · ${lineRegion[i]}</h3>
       <div class="s">${M.line_id[i]} · rating ${fmt(d[5])} MVA</div>
       <div class="chips"><span class="chip">market <b>${L.b[i]} %</b></span><span class="chip">after redispatch <b>${L.a[i]} %</b></span>
-        <span class="chip"><b>${hrs}</b> h over 100 % today</span></div>
+        <span class="chip"><b>${b.filter(v => v > 100).length}</b> h over 100 % today</span></div>
       ${spark([{ vals: b, color: "var(--heat-2)" }, { vals: a, color: "var(--ink)" }], { unit: "%", domain: [0, Math.max(130, d3.max(b), d3.max(a))], refs: [[100, "rating"], [120, "after an outage"]] })}
       <div class="legend-row" style="margin-top:4px"><span><svg width="16" height="8"><path d="M1 4h14" stroke="var(--heat-2)" stroke-width="2"/></svg>market</span>
         <span><svg width="16" height="8"><path d="M1 4h14" stroke="var(--ink)" stroke-width="2"/></svg>after redispatch</span></div></div></div>`;
@@ -839,7 +806,7 @@ function inspector() {
     <p class="note" style="margin-top:4px">Redispatch per hour in MW (+ up, − down / curtailed; moves under ${M.min_mw} MW not stored).</p></div></div>`;
 }
 function drawSide() {
-  const su = setup(), nodal = S.setup === "nodal", moves = plantMoves(), v = loadsNow();
+  const su = setup(), nodal = S.setup === "nodal", v = loadsNow();
   const up = d3.sum(moves, d => Math.max(d.mw, 0)), down = -d3.sum(moves, d => Math.min(d.mw, 0));
   const over = d3.sum(L.b, x => x > 100), overA = d3.sum(L.a, x => x > 100);
   const imp = d3.sum(Object.values(L.border)), days = dayStats();
@@ -848,8 +815,6 @@ function drawSide() {
   const price = priceScale();
   const kpi = (k, val, f, unit, label, color, frac) => `<div class="kpi"><div class="v"><span class="cu" data-k="${k}" data-v="${val}" data-f="${f}">${d3.format(f)(S.prev[k] ?? val)}</span><small>${unit}</small></div>
     <div class="l"><i class="dotk" style="background:${color}"></i>${label}</div><i class="bar" style="width:${frac * 100}%;background:${color}"></i></div>`;
-
-  // prices
   let prices;
   if (su.zones.length === 1) {
     const p = L.rec.p[0], dlt = p - L.actual;
@@ -869,14 +834,21 @@ function drawSide() {
   } else {
     const nmax = Math.max(1000, d3.max(L.rec.n, Math.abs));
     prices = su.zones.map((z, k) => { const n = L.rec.n[k], w = Math.abs(n) / nmax * 50;
-      return `<div class="row" data-zone="${z}"><div class="t"><div><i class="sw" style="background:${price(L.rec.p[k])};margin-right:7px;border-radius:3px"></i>${z}</div>
+      return `<div class="row"><div class="t"><div><i class="sw" style="background:${price(L.rec.p[k])};margin-right:7px;border-radius:3px"></i>${z}</div>
         <div class="s">${n >= 0 ? "exports" : "imports"} ${fmt1(Math.abs(n) / 1e3)} GW · load ${fmt1(zoneLoad(z) / 1e3)} GW</div>
         <div class="track"><i style="background:var(--ink-3);left:${n >= 0 ? 50 : 50 - w}%;width:${w}%"></i><i style="left:calc(50% - 1px);width:2px;background:var(--axis)"></i></div></div>
         <div class="n">${fmt1(L.rec.p[k])} €</div></div>`; }).join("") +
       `<div class="cmp"><div>Real day-ahead DE-LU<b>${fmt1(L.actual)} €/MWh</b></div><div>Spread between zones<b>${fmt1(d3.max(L.rec.p) - d3.min(L.rec.p))} €/MWh</b></div></div>`;
   }
-
-  // generation mix
+  // neighbours: real price and measured flow, sorted by flow
+  const nbRows = Object.entries(NB).map(([c, [, name, , zone]]) => ({ c, name, zone, p: L.nbPrice ? L.nbPrice[c] : null, mw: L.border[c] ?? 0 }))
+    .sort((a, b) => Math.abs(b.mw) - Math.abs(a.mw));
+  const fmax = Math.max(1000, d3.max(nbRows, d => Math.abs(d.mw)));
+  const nbHtml = nbRows.map(d => { const w = Math.abs(d.mw) / fmax * 50;
+    return `<div class="row" data-nb="${d.c}"><div class="t"><div><i class="sw" style="background:${d.p === null || d.p === undefined ? "var(--axis)" : price(d.p)};margin-right:7px;border-radius:3px"></i>${d.name} <span class="s">${d.zone}</span></div>
+      <div class="s">${Math.abs(d.mw) < 50 ? "no flow" : d.mw >= 0 ? `imports to DE ${fmt1(d.mw / 1e3)} GW` : `exports from DE ${fmt1(-d.mw / 1e3)} GW`}</div>
+      <div class="track"><i style="background:var(--ink-3);left:${d.mw >= 0 ? 50 - w : 50}%;width:${w}%"></i><i style="left:calc(50% - 1px);width:2px;background:var(--axis)"></i></div></div>
+      <div class="n">${d.p === null || d.p === undefined ? "–" : `${fmt1(d.p)} €`}</div></div>`; }).join("");
   const zonesMix = su.zones.length > 1 && !nodal ? su.zones : ["Germany"];
   const g = L.rec.g[S.view === "before" ? 0 : 1];
   const mix = zonesMix.map((z, j) => { const tot = d3.sum(g[j]);
@@ -884,7 +856,6 @@ function drawSide() {
     return `<div class="mixhead"><b>${z}</b><span>load ${fmt1(zoneLoadAt(L.rec, zonesMix.length > 1 ? z : null) / 1e3)} · gen. ${fmt1(tot / 1e3)} GW</span></div>
       <div class="mixbar">${segs.map(d => `<div style="flex:${d.p};background:var(--mix-${d.k + 1});color:${d.k === 3 ? "#0b0b0b" : "#fff"}"
         data-tip="<b>${z}: ${M.groups[d.k]}</b><br>${fmt(d.mw)} MW · ${d3.format(".1%")(d.p)}">${d.p >= .11 ? pct(d.p) : ""}</div>`).join("")}</div>`; }).join("");
-
   const ups = moves.filter(d => d.mw > 0).slice(0, 5), downs = moves.filter(d => d.mw < 0).slice(0, 5);
   const pmax = Math.max(1, d3.max(moves, d => Math.abs(d.mw)) || 1);
   const top = d3.range(M.lines.length).sort((a, b) => v[b] - v[a]).slice(0, 8), vmax = Math.max(120, v[top[0]] || 0);
@@ -902,6 +873,7 @@ function drawSide() {
         <div>Over 100 % after<b>${overA}</b></div></div>
     </div>
     <div class="sec"><h2>Price <small>${su.title}</small></h2>${prices}</div>
+    <div class="sec"><h2>Neighbours <small>real day-ahead price · measured flow</small></h2>${nbHtml}</div>
     <div class="sec"><h2>Generation mix <small>${S.view === "before" ? "market" : "after redispatch"}</small></h2>${mix}
       <div class="legend-row">${M.groups.map((n, k) => `<span><i class="sw" style="background:var(--mix-${k + 1})"></i>${n}</span>`).join("")}</div></div>
     <div class="sec"><h2>Redispatch <small>${S.group ? "per node" : "largest plants"}</small></h2>
@@ -917,7 +889,8 @@ function drawSide() {
       : su.zones.length > 1 ? "Zonal markets: flow-based exchange between zones, redispatch on the real grid afterwards; shifts between zones as countertrading at the zone prices."
       : "One zone, as today: merit order without grid limits, then redispatch on the real grid."}
       Lines: the larger of normal operation and after the worst outage, in % of the rating (n-1 on 380 kV allows 120 % after an outage).
-      Cross-border flows fixed at the measured 2025 values; plant moves ≥ ${M.min_mw} MW. Times in UTC.</p>
+      Neighbours: flows fixed at the measured 2025 values; their prices are the real day-ahead prices (ENTSO-E), on the same colour scale as the German zones.
+      Plant moves ≥ ${M.min_mw} MW. Times in UTC. Map © OpenStreetMap contributors, © CARTO.</p>
       <p class="kbd" style="margin-top:10px"><kbd>←</kbd> <kbd>→</kbd> hour · <kbd>⇧</kbd>+<kbd>←</kbd> <kbd>→</kbd> day · <kbd>space</kbd> play · <kbd>B</kbd>/<kbd>A</kbd> market / after · <kbd>T</kbd> theme · <kbd>Esc</kbd> close</p></div>`);
   countUps();
 }
@@ -928,21 +901,24 @@ function drawLegend() {
   const shapes = [[d3.symbolCircle, "Lignite"], [d3.symbolSquare, "Hard coal"], [d3.symbolTriangle, "Gas"],
     [d3.symbolDiamond, "Oil"], [d3.symbolCross, "Other, waste"], [d3.symbolStar, "Wind"], [d3.symbolWye, "Solar"]]
     .map(([s, l]) => `<span class="it">${sym(s, "var(--ink-2)", 52, 12)}${l}</span>`).join("");
-  d3.select("#legend").html(`<div class="legendhead"><h4 style="margin:0">Legend</h4><button id="legToggle" aria-expanded="true">hide</button></div>
+  const collapsed = d3.select("#legend").classed("collapsed");
+  d3.select("#legend").html(`<div class="legendhead"><h4 style="margin:0">Legend</h4><button id="legToggle" aria-expanded="${!collapsed}">${collapsed ? "show" : "hide"}</button></div>
     <div class="body" style="margin-top:8px">
     <div class="grp"><h4>Line loading</h4>
       <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--line-380)" stroke-width="1.6" stroke-linecap="round"/></svg>under 70 %</div>
       ${LOAD.map(([, v, l], k) => `<div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(${v})" stroke-width="${[2, 2.6, 3.4, 4.2][k]}" stroke-linecap="round"/></svg>${l}</div>`).join("")}
-      <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--heat-2)" stroke-width="3" stroke-linecap="round"/><line x1="2" y1="4" x2="24" y2="4" stroke="#fff" stroke-width="2" stroke-dasharray="0.01 7" stroke-linecap="round"/></svg>dots = flow direction</div></div>
+      <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--heat-2)" stroke-width="3" stroke-linecap="round"/><line x1="2" y1="4" x2="24" y2="4" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 4"/></svg>dashes = flow direction</div></div>
     <div class="grp"><h4>Redispatch</h4>
       <div class="it">${sym(d3.symbolCircle, "var(--up)", 70, 14)}up<span style="width:10px"></span>${sym(d3.symbolCircle, "var(--down)", 70, 14)}down / curtailed</div>
-      <div class="shapes">${shapes}</div><div class="note" style="margin-top:4px">area ∝ MW</div></div>
+      <div class="shapes">${shapes}</div><div class="note" style="margin-top:4px">size ∝ MW</div></div>
     <div class="grp"><h4>Price €/MWh</h4><div class="ramp" style="background:linear-gradient(90deg,${d3.range(5).map(k => css(`--price-${k}`)).join(",")})"></div>
-      <div class="rampax"><span>40</span><span>70</span><span>100</span><span>130</span><span>160+</span></div></div>
+      <div class="rampax"><span>≤ 40</span><span>70</span><span>100</span><span>130</span><span>160+</span></div>
+      <div class="note" style="margin-top:4px">German zones: model · neighbours: real day-ahead</div></div>
+    <div class="grp"><h4>Cross-border</h4><div class="it"><svg width="14" height="14" viewBox="0 0 48 48"><path d="M24 4 L40 26 L30 26 L30 44 L18 44 L18 26 L8 26 Z" fill="var(--ink-2)"/></svg>measured flow, size ∝ GW</div></div>
     </div>`);
   d3.select("#legToggle").on("click", function () {
     const c = d3.select("#legend").classed("collapsed"); d3.select("#legend").classed("collapsed", !c);
-    d3.select(this).text(c ? "hide" : "show").attr("aria-expanded", c); layout(); });
+    d3.select(this).text(c ? "hide" : "show").attr("aria-expanded", c); home(true); });
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -968,12 +944,12 @@ function togglePlay() {
 }
 const SUN = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg>`;
 const MOON = `<svg width="16" height="16" viewBox="0 0 16 16"><path d="M13.5 9.8A5.8 5.8 0 0 1 6.2 2.5a5.8 5.8 0 1 0 7.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-const isDark = () => css("color-scheme") === "dark";
 function setTheme(t) {
-  if (t) document.documentElement.dataset.theme = t;
-  try { if (t) localStorage.setItem("grid-theme", t); } catch (e) { /* storage blocked: keep for this view */ }
+  if (t) { document.documentElement.dataset.theme = t; try { localStorage.setItem("grid-theme", t); } catch (e) { /* storage blocked */ } }
   d3.select("#theme").html(isDark() ? SUN : MOON);
-  drawLegend(); if (L) draw(false);
+  drawLegend();
+  if (map) { mapReady = false; map.setStyle(STYLE[isDark() ? "dark" : "light"], { diff: false }); }  // layers come back on style.load
+  if (L) { drawDock(); drawSide(); }
 }
 
 function bind() {
@@ -986,16 +962,17 @@ function bind() {
     if (!isNaN(t)) goDay(Math.round((t - Date.UTC(2025, 0, 1)) / 864e5)); });
   d3.select("#dPrev").on("click", () => goDay(S.day - 1));
   d3.select("#dNext").on("click", () => goDay(S.day + 1));
-  d3.select("#group").on("change", e => { S.group = e.target.checked; draw(false); });
+  d3.select("#group").on("change", e => { S.group = e.target.checked; if (L) draw(); });
   d3.select("#play").html(PLAY).on("click", togglePlay);
   d3.select("#theme").on("click", () => setTheme(isDark() ? "light" : "dark"));
-  d3.select("#zIn").on("click", () => svg.transition().duration(300).call(zoom.scaleBy, 1.6));
-  d3.select("#zOut").on("click", () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6));
-  d3.select("#zReset").on("click", () => svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity));
+  d3.select("#zIn").on("click", () => map && map.zoomIn());
+  d3.select("#zOut").on("click", () => map && map.zoomOut());
+  d3.select("#zReset").on("click", () => home(true));
   const side = d3.select("#side");
   side.on("mouseover", ev => { const r = ev.target.closest(".row");
       if (r && r.dataset.line) setHover({ type: "line", i: +r.dataset.line });
-      else if (r && r.dataset.item) setHover({ type: "item", i: +r.dataset.item }); })
+      else if (r && r.dataset.item) setHover({ type: "item", i: +r.dataset.item });
+      else if (r && r.dataset.nb) setHover({ type: "nb", c: r.dataset.nb }); })
     .on("mouseout", ev => { if (!ev.relatedTarget || !ev.relatedTarget.closest?.(".row")) setHover(null); })
     .on("mousemove", ev => { const t = ev.target.closest("[data-tip]"); if (t) showTip(ev, t.dataset.tip); else hideTip(); })
     .on("mouseleave", hideTip)
@@ -1013,10 +990,10 @@ function bind() {
     else if (e.key === "t" || e.key === "T") setTheme(isDark() ? "light" : "dark");
     else if (e.key === "Escape") select(null);
   });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTheme(null));
-  new ResizeObserver(() => { layout(); segThumb(document.getElementById("setupSeg")); segThumb(document.getElementById("viewSeg")); })
-    .observe(document.getElementById("stage"));
-  addEventListener("resize", () => L && drawDock());
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (!document.documentElement.dataset.theme) setTheme(null); });
+  let rt;
+  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
+    segThumb(document.getElementById("setupSeg")); segThumb(document.getElementById("viewSeg")); if (L) drawDock(); }, 120); });
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1024,19 +1001,24 @@ async function init() {
   try { const t = localStorage.getItem("grid-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; }
   catch (e) { /* storage blocked */ }
   readHash();
+  d3.select("#theme").html(isDark() ? SUN : MOON);
   M = await get("data/meta.json");
   monthStart = d3.cumsum([0, ...M.months]);
   M.nodes.forEach((n, i) => nodeIdx.set(n[0], i));
-  // region name of each line: the node closest to its middle
   lineRegion = M.lines.map(l => { const mx = (l[0] + l[2]) / 2, my = (l[1] + l[3]) / 2;
     return d3.least(M.nodes, n => (n[2] - mx) ** 2 * .4 + (n[3] - my) ** 2)[1]; });
-  buildDefs();
   bind();
   drawLegend();
-  d3.select("#theme").html(isDark() ? SUN : MOON);
   d3.select("#group").property("checked", S.group);
-  layout();
   segThumb(document.getElementById("setupSeg")); segThumb(document.getElementById("viewSeg"));
+  initMap();
+  get("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json", false, true).then(w => {  // neighbour outlines
+    if (!w) return;
+    const ids = new Map(Object.entries(NB).map(([c, d]) => [d[0], c]));
+    NBGEO = topojson.feature(w, w.objects.countries).features.filter(f => ids.has(f.id))
+      .map(f => ({ type: "Feature", geometry: f.geometry, properties: { code: ids.get(f.id) } }));
+    drawMap();
+  });
   await render();
 }
 init();
