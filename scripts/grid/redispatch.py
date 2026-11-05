@@ -202,9 +202,21 @@ def block_bounds(n, dispatch: pd.DataFrame, min_stable: dict[str, float] | None 
     cost = n.get_switchable_as_dense("Generator", "marginal_cost")[conv]
     p_min = n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * p_nom
     p_max = n.get_switchable_as_dense("Generator", "p_max_pu")[conv] * p_nom
+    uc = conv[gen.loc[conv, "committable"].astype(bool).values] if "committable" in gen else conv[:0]
+    if len(uc):
+        # unit commitment (fixed 2026-11-05): p_min_pu of a committable block is its minimum load WHEN ON. Before,
+        # every block was clipped up to it, so blocks that are off in the market entered the redispatch at ~40 %.
+        # Now the market status decides: off -> output 0, lower bound 0, may be started up to its available capacity
+        # (no minimum load in the LP, as in the twin, option A); on -> down to its minimum load only
+        status = n.generators_t.status.reindex(index=dispatch.index, columns=uc)
+        assert status.notna().all().all(), "unit commitment: market status missing for some blocks or hours"
+        on = status > 0.5
+        p_min[uc] = p_min[uc].where(on, 0.0)
+        off_out = dispatch[uc].where(~on, 0.0).abs().max().max()
+        assert off_out < 1.0, f"unit commitment: a block that is off produces {off_out:.1f} MW in the market"
     p_set = dispatch.clip(lower=p_min)  # guard against solver tolerances below the must-run floor
     for kind, share in (min_stable or {}).items():  # running units only down to their minimum stable output
-        cols = conv[gen.loc[conv, "carrier"] == kind]
+        cols = conv[(gen.loc[conv, "carrier"] == kind).values].difference(uc)  # UC blocks: their own minimum load
         p_min[cols] = p_min[cols].clip(lower=share * p_set[cols])
     return p_set, p_min, p_max, cost
 

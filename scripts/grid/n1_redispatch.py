@@ -420,6 +420,22 @@ class DayLP:
         self.lp = LP(a, np.concatenate(cost), np.concatenate(lo), np.concatenate(hi), np.zeros(a.shape[0]),
                      np.zeros(a.shape[0]))  # Gurobi, or HiGHS without a licence (lp_solver.py)
         self.n_base_cols, self.n_base_rows = a.shape[1], a.shape[0]
+        # change cost (--change-cost, Lukas 2026-11-05): c €/MW on every change of a plant piece's redispatch
+        # (up − down) from one hour to the next, against plants taking turns hour by hour; a solver penalty only,
+        # not part of the reported redispatch cost. Columns and rows sit between the base model and the line rows.
+        self.n_extra_cols = self.n_extra_rows = 0
+        ccost = c.get("change_cost", 0.0)
+        if ccost > 0 and nT > 1:
+            n = (nT - 1) * nP
+            first = self.lp.add_cols(2 * n, np.full(2 * n, ccost), np.zeros(2 * n), np.full(2 * n, np.inf))
+            t, i, q = np.repeat(np.arange(1, nT), nP), np.tile(P, nT - 1), np.arange(n)
+            nc = self.nc
+            cols = np.stack([t * nc + o["up"] + i, t * nc + o["down"] + i, (t - 1) * nc + o["up"] + i,
+                             (t - 1) * nc + o["down"] + i, first + q, first + n + q], axis=1)
+            # r_t − r_{t−1} − increase + decrease = 0, with r = up − down
+            self.lp.add_rows(np.zeros(n), np.zeros(n), np.arange(n) * 6, cols.ravel(),
+                             np.tile([1.0, -1.0, -1.0, 1.0, -1.0, 1.0], n))
+            self.n_extra_cols, self.n_extra_rows = 2 * n, n
         self.cons: list[tuple] = []  # (hour index, line, outage or -1), in the order of their rows and slacks
 
     def add(self, cons: list[tuple]) -> None:
@@ -500,8 +516,8 @@ def solve_day(args: tuple) -> dict:
     o, nT, nc = lp.off, lp.nT, lp.nc
     xs = x[:nT * nc].reshape(nT, nc)
     all_dual = lp.lp.row_dual()
-    row_dual = all_dual[lp.n_base_rows:]
-    slack = x[nT * nc:]
+    row_dual = all_dual[lp.n_base_rows + lp.n_extra_rows:]  # line rows (after the change-cost rows)
+    slack = x[nT * nc + lp.n_extra_cols:]
     cons = np.array(lp.cons, dtype=np.int64).reshape(-1, 3) if lp.cons else np.zeros((0, 3), dtype=np.int64)
     dual = row_dual[0::2] - row_dual[1::2] if len(row_dual) else row_dual  # upper minus lower direction
     f_after = lp.flows(x)
@@ -758,6 +774,8 @@ def main() -> None:
     parser.add_argument("--n1-corridors", type=int, default=None, metavar="H", help="test 2026-11-05: flat limit, but "
                         "n-1 (n-0 at 100 %%) on the lines whose outage constraint binds ≥ H h in the full n-1 run "
                         "(n1_redispatch_constraints_2025_n1v380.npz); suffix _n1c<H>")
+    parser.add_argument("--change-cost", type=float, default=0.0, help="test 2026-11-05: €/MW per hour-to-hour "
+                        "change of a plant piece's redispatch (against flicker; solver penalty only); suffix _cc<c>")
     parser.add_argument("--n1-corridor-rule", default="market", choices=["bind", "market"], help="corridor lines: "
                         "'bind' = outage constraint binds ≥ H h after redispatch in the n-1 run (suffix _n1c<H>, "
                         "tested 2026-11-05: no gain); 'market' = market flows above the rating after an outage ≥ H h "
@@ -804,11 +822,13 @@ def main() -> None:
     sfx += f"_n1{'c' if args.n1_corridor_rule == 'bind' else 'm'}{args.n1_corridors}" if n1_lines is not None else ""
     sfx += "_ligfix" if args.lignite_fixed else ""
     sfx += "_uc" if args.unit_commitment else ""
+    sfx += f"_cc{args.change_cost:g}" if args.change_cost > 0 else ""
     ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
                         not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=flat_limit,
                         lignite_cap="fixed" if args.lignite_fixed else "monthly",
                         unit_commitment=args.unit_commitment, n1_lines=n1_lines)
     assert len(ctx["times"]) // HOURS == n_days
+    ctx["change_cost"] = args.change_cost
     jobs = [(d, args.curtail_cost) for d in days]
     if args.workers > 1:
         with mp.get_context("spawn").Pool(args.workers, initializer=init_worker, initargs=(ctx,)) as pool:
