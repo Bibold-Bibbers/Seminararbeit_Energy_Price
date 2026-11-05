@@ -4,397 +4,1041 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grid Bottlenecks 2025</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23e0602c'/%3E%3Cpath d='M9 2 4 9h4l-1 5 5-7H8z' fill='white'/%3E%3C/svg%3E">
 <!-- German transmission grid 2025: bidding-zone setups, bottlenecks and redispatch per hour.
-     Data: scripts/grid/dashboard_data.py -> dashboard/data/. Serve locally: python -m http.server -d dashboard -->
+     Data: scripts/grid/dashboard_data.py -> dashboard/data/. Serve locally: python3 -m http.server -d dashboard 8765
+     Colours (validated with the dataviz validator, light and dark): line loading = one warm ordinal ramp, redispatch
+     up/down = red/blue diverging pair, zone price = one violet ramp, generation mix = the reference categorical order. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <style>
 :root {
   color-scheme: light;
-  --surface-0: #f4f3ef; --surface-1: #fcfcfb; --border: #dddcd6;
-  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #7a7974;
-  --state: #b9b8b1; --land: #f1f0ec; --line-quiet: #c9c8c2;
-  --load-1: #ef9466; --load-2: #e0602c; --load-3: #b0401a; --load-4: #742a0c;
-  --up: #e34948; --down: #2a78d6; --ring: #fcfcfb;
-  --price-lo: #cde2fb; --price-hi: #104281;
+  --page: #efeee9; --land: #fcfcfb; --land-edge: #c3c2b7; --state: #e1e0d9; --dot: #d9d8d1;
+  --glass: rgba(252, 252, 251, .84); --glass-solid: #fcfcfb; --ring: rgba(11, 11, 11, .10);
+  --shadow: 0 12px 32px rgba(30, 28, 20, .10), 0 2px 6px rgba(30, 28, 20, .06);
+  --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #7a7974; --hair: #e1e0d9; --axis: #c3c2b7; --wash: rgba(11, 11, 11, .045);
+  --line-380: #a3a29a; --line-220: #c4c3bc; --flow-hot: rgba(255, 255, 255, .95); --flow-quiet: rgba(60, 59, 56, .5);
+  --heat-1: #f2a33a; --heat-2: #e0602c; --heat-3: #b0401a; --heat-4: #6e2309;
+  --up: #e34948; --down: #2a78d6; --real: #1baf7a;
+  --price-0: #ada1ee; --price-1: #9688e7; --price-2: #7b6bdf; --price-3: #6250d6; --price-4: #3e2f9e;
+  --zone-alpha: .26; --hl: #0b0b0b;
+  --bgrad: radial-gradient(ellipse 70% 80% at 38% 46%, #fbfbf9 0%, #ecebe6 72%);
   --mix-1: #2a78d6; --mix-2: #eb6834; --mix-3: #1baf7a; --mix-4: #eda100; --mix-5: #e87ba4; --mix-6: #008300;
-  --mix-7: #6250d6; --mix-8: #e34948;
+  --mix-7: #6250d6; --mix-8: #e34948; --mix-ink-4: #0b0b0b;
+  --panel-w: 384px; --dock-h: 226px;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
-    --surface-0: #121211; --surface-1: #1a1a19; --border: #383835;
-    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e88;
-    --state: #55544f; --land: #242422; --line-quiet: #44433f;
-    --load-1: #a8441c; --load-2: #d95926; --load-3: #f08a5c; --load-4: #fbc3a5;
-    --up: #e66767; --down: #3987e5; --ring: #1a1a19;
-    --price-lo: #1c3350; --price-hi: #9ec5f4;
+    --page: #0b0b0b; --land: #161615; --land-edge: #3a3936; --state: #2a2a28; --dot: #1f1f1d;
+    --glass: rgba(26, 26, 25, .80); --glass-solid: #1a1a19; --ring: rgba(255, 255, 255, .10);
+    --shadow: 0 16px 40px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .4);
+    --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e88; --hair: #2c2c2a; --axis: #383835; --wash: rgba(255, 255, 255, .05);
+    --line-380: #77766f; --line-220: #55544e; --flow-hot: rgba(255, 255, 255, .92); --flow-quiet: rgba(255, 255, 255, .55);
+    --heat-1: #a8441c; --heat-2: #e0682e; --heat-3: #f5a065; --heat-4: #ffd3b0;
+    --up: #e66767; --down: #3987e5; --real: #199e70;
+    --price-0: #4a3ba6; --price-1: #6f60d8; --price-2: #9085e9; --price-3: #ada2f1; --price-4: #cfc8fa;
+    --zone-alpha: .2; --hl: #ffffff;
+    --bgrad: radial-gradient(ellipse 70% 80% at 38% 46%, #18181a 0%, #0b0b0b 70%);
     --mix-1: #3987e5; --mix-2: #d95926; --mix-3: #199e70; --mix-4: #c98500; --mix-5: #d55181; --mix-6: #008300;
-    --mix-7: #9085e9; --mix-8: #e66767;
+    --mix-7: #9085e9; --mix-8: #e66767; --mix-ink-4: #ffffff;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --surface-0: #121211; --surface-1: #1a1a19; --border: #383835;
-  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #8f8e88;
-  --state: #55544f; --land: #242422; --line-quiet: #44433f;
-  --load-1: #a8441c; --load-2: #d95926; --load-3: #f08a5c; --load-4: #fbc3a5;
-  --up: #e66767; --down: #3987e5; --ring: #1a1a19;
-  --price-lo: #1c3350; --price-hi: #9ec5f4;
+  --page: #0b0b0b; --land: #161615; --land-edge: #3a3936; --state: #2a2a28; --dot: #1f1f1d;
+  --glass: rgba(26, 26, 25, .80); --glass-solid: #1a1a19; --ring: rgba(255, 255, 255, .10);
+  --shadow: 0 16px 40px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .4);
+  --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e88; --hair: #2c2c2a; --axis: #383835; --wash: rgba(255, 255, 255, .05);
+  --line-380: #77766f; --line-220: #55544e; --flow-hot: rgba(255, 255, 255, .92); --flow-quiet: rgba(255, 255, 255, .55);
+  --heat-1: #a8441c; --heat-2: #e0682e; --heat-3: #f5a065; --heat-4: #ffd3b0;
+  --up: #e66767; --down: #3987e5; --real: #199e70;
+  --price-0: #4a3ba6; --price-1: #6f60d8; --price-2: #9085e9; --price-3: #ada2f1; --price-4: #cfc8fa;
+  --zone-alpha: .2; --hl: #ffffff;
+    --bgrad: radial-gradient(ellipse 70% 80% at 38% 46%, #18181a 0%, #0b0b0b 70%);
   --mix-1: #3987e5; --mix-2: #d95926; --mix-3: #199e70; --mix-4: #c98500; --mix-5: #d55181; --mix-6: #008300;
-  --mix-7: #9085e9; --mix-8: #e66767;
+  --mix-7: #9085e9; --mix-8: #e66767; --mix-ink-4: #ffffff;
 }
+@media (max-width: 1180px) { :root { --panel-w: 344px; } }
+
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--surface-0); color: var(--text-primary);
-  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
-header { padding: 14px 16px 8px; }
-h1 { font-size: 18px; margin: 0 0 2px; font-weight: 600; }
-.sub { color: var(--text-secondary); font-size: 13px; margin: 0; }
-.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 8px 16px 12px;
-  border-bottom: 1px solid var(--border); }
-.controls label { display: flex; gap: 6px; align-items: center; color: var(--text-secondary); font-size: 13px; }
-select, input[type=date], button { font: inherit; color: var(--text-primary); background: var(--surface-1);
-  border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bgrad, var(--page)); color: var(--ink); overflow: hidden;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-input[type=range] { width: 220px; }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-.seg button { border: 0; border-radius: 0; padding: 4px 10px; background: var(--surface-1); color: var(--text-secondary); }
-.seg button[aria-pressed=true] { background: var(--text-primary); color: var(--surface-1); }
-#hourLabel { font-variant-numeric: tabular-nums; min-width: 110px; color: var(--text-primary); }
-main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; padding: 16px; }
-@media (max-width: 900px) { main { grid-template-columns: 1fr; } input[type=range] { width: 160px; } }
-.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-#map { width: 100%; height: calc(100vh - 190px); min-height: 360px; display: block; cursor: grab; touch-action: none; }
+:focus-visible { outline: 2px solid var(--down); outline-offset: 2px; }
+
+#app { position: fixed; inset: 0; }
+.stage { position: absolute; inset: 0; }
+#map { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #map:active { cursor: grabbing; }
-.mapwrap { position: relative; }
-.zoombar { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 4px; }
-.zoombar button { width: 32px; height: 32px; padding: 0; font-size: 16px; line-height: 1; }
-.hint { position: absolute; left: 8px; bottom: 4px; font-size: 11px; color: var(--text-muted); pointer-events: none; }
-.side h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted);
-  margin: 14px 0 6px; font-weight: 600; }
-.side h2:first-child { margin-top: 0; }
+
+.glass { background: var(--glass); border: 1px solid var(--ring); border-radius: 16px; box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+
+/* top row: brand + toolbar */
+.top { position: absolute; top: 16px; left: 16px; right: calc(var(--panel-w) + 32px); display: flex; gap: 12px;
+  align-items: stretch; flex-wrap: wrap; pointer-events: none; z-index: 3; }
+.top > * { pointer-events: auto; }
+.brand { padding: 11px 16px 11px 14px; display: flex; gap: 12px; align-items: center; }
+.mark { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--heat-2), var(--up)); box-shadow: 0 4px 14px rgba(224, 96, 44, .35); }
+.brand h1 { font-size: 15px; line-height: 1.2; margin: 0; font-weight: 650; letter-spacing: -.01em; }
+.brand p { margin: 2px 0 0; font-size: 12px; color: var(--ink-2); }
+.toolbar { padding: 7px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; position: relative; overflow: hidden; }
+.busy { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; opacity: 0; transition: opacity .2s;
+  background: linear-gradient(90deg, transparent, var(--heat-2), var(--up), transparent); background-size: 50% 100%;
+  background-repeat: no-repeat; animation: busy 1s linear infinite; }
+.busy.on { opacity: 1; }
+@keyframes busy { from { background-position: -50% 0; } to { background-position: 150% 0; } }
+
+.seg { position: relative; display: inline-flex; padding: 3px; border-radius: 11px; background: var(--wash); }
+.seg button { position: relative; z-index: 1; border: 0; background: none; padding: 5px 10px; border-radius: 8px;
+  color: var(--ink-2); font-size: 13px; font-weight: 550; white-space: nowrap; transition: color .2s; }
+.seg button[aria-pressed="true"] { color: var(--ink); }
+.seg .thumb { position: absolute; top: 3px; bottom: 3px; border-radius: 8px; background: var(--glass-solid);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .14), 0 0 0 1px var(--ring); transition: left .32s cubic-bezier(.3, .8, .3, 1), width .32s cubic-bezier(.3, .8, .3, 1); }
+.daypick { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 11px; background: var(--wash); }
+.daypick button, .iconbtn { border: 0; background: none; width: 30px; height: 30px; border-radius: 8px; display: grid;
+  place-items: center; color: var(--ink-2); }
+.daypick button:hover, .iconbtn:hover { background: var(--wash); color: var(--ink); }
+.daypick input { border: 0; background: none; padding: 4px 2px; width: 128px; font-size: 13px; font-weight: 550;
+  font-variant-numeric: tabular-nums; }
+.switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); padding: 0 6px;
+  cursor: pointer; user-select: none; }
+.switch input { appearance: none; width: 32px; height: 18px; border-radius: 9px; background: var(--axis); margin: 0;
+  position: relative; cursor: pointer; transition: background .2s; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .25s cubic-bezier(.3, .8, .3, 1); }
+.switch input:checked { background: var(--down); }
+.switch input:checked::after { transform: translateX(14px); }
+
+/* side panel */
+#side { position: absolute; top: 16px; right: 16px; bottom: 16px; width: var(--panel-w); overflow-y: auto; padding: 18px;
+  z-index: 3; scrollbar-width: thin; }
+.sec + .sec { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--hair); }
+.sec h2 { margin: 0 0 10px; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3);
+  font-weight: 650; display: flex; justify-content: space-between; align-items: baseline; }
+.sec h2 small { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 11.5px; }
 .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.kpi { background: var(--surface-0); border-radius: 8px; padding: 8px; }
-.kpi .v { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.kpi .l { font-size: 11px; color: var(--text-secondary); }
-table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-td { padding: 3px 4px; border-bottom: 1px solid var(--border); vertical-align: top; }
-td.n { text-align: right; white-space: nowrap; }
-.sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
-.legend span { display: inline-flex; align-items: center; gap: 5px; }
-#tip { position: fixed; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
-  border-radius: 8px; padding: 8px 10px; font-size: 12.5px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
-  max-width: 300px; display: none; z-index: 10; }
-#tip b { font-weight: 600; }
-#tip .m { color: var(--text-secondary); }
-.mixbar { display: flex; gap: 2px; height: 16px; margin: 3px 0 10px; }
-.mixbar div { height: 100%; border-radius: 2px; font-size: 10px; color: #fff; text-align: center; line-height: 16px;
-  overflow: hidden; white-space: nowrap; }
-.mixhead { display: flex; justify-content: space-between; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.mixhead span { color: var(--text-secondary); }
-.note { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
-#status { font-size: 12px; color: var(--text-muted); }
+.kpi { border-radius: 12px; padding: 10px 10px 9px; background: var(--wash); position: relative; overflow: hidden; }
+.kpi .v { font-size: 26px; line-height: 1.05; font-weight: 680; letter-spacing: -.02em; display: flex; align-items: baseline; gap: 3px; }
+.kpi .v small { font-size: 12px; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+.kpi .l { font-size: 11.5px; color: var(--ink-2); margin-top: 4px; display: flex; align-items: center; gap: 5px; }
+.kpi .bar { position: absolute; left: 0; bottom: 0; height: 3px; border-radius: 0 3px 3px 0; transition: width .5s cubic-bezier(.3, .8, .3, 1); }
+.dotk { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.mini div { font-size: 11.5px; color: var(--ink-2); }
+.mini b { display: block; font-size: 15px; color: var(--ink); font-weight: 620; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 6px 8px; margin: 0 -8px;
+  border-radius: 9px; transition: background .15s; }
+.row[data-line], .row[data-item], .row[data-zone] { cursor: pointer; }
+.row:hover, .row.on { background: var(--wash); }
+.row .t { min-width: 0; }
+.row .t div:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.row .s { font-size: 11.5px; color: var(--ink-3); }
+.row .n { font-variant-numeric: tabular-nums; font-size: 13px; font-weight: 600; text-align: right; white-space: nowrap; }
+.track { height: 4px; border-radius: 2px; background: var(--wash); margin-top: 5px; position: relative; overflow: hidden; }
+.track i { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
+.sym { display: inline-block; vertical-align: -2px; margin-right: 6px; }
+.big { display: flex; align-items: baseline; gap: 8px; }
+.big .v { font-size: 34px; font-weight: 700; letter-spacing: -.025em; line-height: 1; }
+.big .u { color: var(--ink-2); font-size: 13px; }
+.delta { font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--wash); color: var(--ink-2); }
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.cmp div { font-size: 11.5px; color: var(--ink-2); }
+.cmp b { display: block; font-size: 16px; color: var(--ink); font-weight: 620; }
+.mixhead { display: flex; justify-content: space-between; font-size: 12.5px; margin: 8px 0 4px; }
+.mixhead span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.mixbar { display: flex; gap: 2px; height: 22px; }
+.mixbar div { border-radius: 4px; font-size: 10.5px; font-weight: 650; color: #fff; display: grid; place-items: center;
+  overflow: hidden; white-space: nowrap; transition: flex .5s cubic-bezier(.3, .8, .3, 1); }
+.legend-row { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--ink-2); margin-top: 10px; }
+.legend-row span { display: inline-flex; align-items: center; gap: 5px; }
+.sw { width: 9px; height: 9px; border-radius: 2px; display: inline-block; flex: none; }
+.note { font-size: 11.5px; color: var(--ink-3); line-height: 1.5; margin: 0; }
+.insp { border-radius: 14px; padding: 14px; background: var(--wash); position: relative; animation: rise .35s cubic-bezier(.3, .8, .3, 1); }
+.insp .x { position: absolute; top: 8px; right: 8px; }
+.insp h3 { margin: 0; font-size: 15px; font-weight: 650; padding-right: 30px; }
+.insp .s { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.chip { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: var(--glass-solid); border: 1px solid var(--ring); }
+.chip b { font-weight: 650; }
+.kbd { font-size: 11px; color: var(--ink-3); }
+.kbd kbd { font: 600 10.5px/1 system-ui, sans-serif; padding: 2px 5px; border-radius: 4px; border: 1px solid var(--ring);
+  background: var(--glass-solid); color: var(--ink-2); }
+
+/* timeline dock */
+.dock { position: absolute; left: 16px; right: calc(var(--panel-w) + 32px); bottom: 16px; height: var(--dock-h);
+  padding: 12px 16px 6px; z-index: 3; display: flex; flex-direction: column; }
+.dockhead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.play { width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; color: #fff; flex: none;
+  background: linear-gradient(135deg, var(--heat-2), var(--up)); box-shadow: 0 6px 18px rgba(227, 73, 72, .35);
+  transition: transform .15s; }
+.play:hover { transform: scale(1.06); }
+.clock { display: flex; align-items: baseline; gap: 10px; }
+.clock .h { font-size: 28px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+.clock .d { color: var(--ink-2); font-size: 13px; }
+.dock .legend-row { margin: 0 0 0 auto; }
+#tl { flex: 1; width: 100%; min-height: 0; display: block; margin-top: 6px; touch-action: none; cursor: crosshair; }
+
+/* legend card */
+.legendcard { position: absolute; left: 16px; top: 112px; width: 214px; padding: 12px 14px; z-index: 2; font-size: 12px;
+  color: var(--ink-2); }
+.legendcard h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); font-weight: 650; }
+.legendcard .grp + .grp { margin-top: 10px; }
+.legendcard .it { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+.legendcard .shapes { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
+.legendcard.collapsed .body { display: none; }
+.legendcard.collapsed { width: auto; }
+.legendhead { display: flex; justify-content: space-between; align-items: center; }
+.legendhead button { border: 0; background: none; color: var(--ink-3); font-size: 11.5px; padding: 0; }
+.ramp { height: 8px; border-radius: 4px; margin: 4px 0 2px; }
+.rampax { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+.zoombar { position: absolute; right: calc(var(--panel-w) + 32px); top: 50%; transform: translateY(-50%); display: flex;
+  flex-direction: column; padding: 4px; gap: 2px; z-index: 2; }
+
+/* tooltip */
+#tip { position: fixed; pointer-events: none; z-index: 20; padding: 9px 11px; font-size: 12.5px; max-width: 290px;
+  border-radius: 12px; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
+#tip.on { opacity: 1; transform: none; }
+#tip b { font-weight: 650; }
+#tip .m { color: var(--ink-3); font-size: 11.5px; }
+#tip .kv { display: grid; grid-template-columns: auto auto; gap: 1px 14px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+#tip .kv span:nth-child(even) { text-align: right; font-weight: 600; }
+
+/* map marks */
+.flow { fill: none; stroke-linecap: round; animation: flow linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -14; } }
+.halo { transform-box: fill-box; transform-origin: center; animation: pulse 2.2s cubic-bezier(.2, .6, .3, 1) infinite; }
+@keyframes pulse { 0% { transform: scale(1); opacity: .65; } 100% { transform: scale(2.3); opacity: 0; } }
+.hlpulse { transform-box: fill-box; transform-origin: center; animation: pulse 1.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .flow, .halo, .hlpulse, .busy { animation: none !important; }
+  .flow { opacity: 0 !important; }
+  * { transition: none !important; }
+}
+
+/* narrow screens: everything in one column, map on top */
+@media (max-width: 900px) {
+  body { overflow: auto; }
+  #app { position: static; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 24px; }
+  .top, #side, .dock, .legendcard { position: static; width: auto; right: auto; left: auto; top: auto; bottom: auto; }
+  .top { order: 1; }
+  #app > * { min-width: 0; max-width: 100%; }
+  .stage { order: 2; position: relative; height: min(66vh, 560px); min-height: 380px; border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--ring); }
+  .brand, .toolbar { width: 100%; }
+  #setupSeg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  #setupSeg::-webkit-scrollbar { display: none; }
+  .long { display: none; }
+  .legendcard { width: auto; }
+  .dock { order: 3; height: 230px; }
+  #side { order: 4; overflow: visible; }
+  .legendcard { order: 5; }
+  .zoombar { right: 10px; }
+  .seg button { padding: 5px 8px; font-size: 12.5px; }
+  .dock .legend-row { margin-left: 0; }
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>German transmission grid 2025: bidding zones, bottlenecks and redispatch</h1>
-  <p class="sub">PyPSA model with n-1 security on the real 220/380 kV grid. Pick a setup, a day and an hour.</p>
-</header>
-<div class="controls">
-  <label>Setup <select id="setup"></select></label>
-  <label>Day <input type="date" id="day" min="2025-01-01" max="2025-12-31" value="2025-01-15"></label>
-  <label><button id="play" aria-label="Play the day">▶</button>
-    <input type="range" id="hour" min="0" max="23" value="0" aria-label="Hour"> <span id="hourLabel"></span></label>
-  <span class="seg" role="group" aria-label="Line loading">
-    <button id="vBefore" aria-pressed="true">Before redispatch</button><button id="vAfter" aria-pressed="false">After</button>
-  </span>
-  <label><input type="checkbox" id="group"> Plants per node</label>
-  <span id="status"></span>
-</div>
-<main>
-  <div class="card">
-    <div class="mapwrap">
-      <svg id="map" role="img" aria-label="Map of Germany with lines, zones and plants"></svg>
-      <div class="zoombar"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button>
-        <button id="zReset" aria-label="Reset zoom" title="Reset zoom">⤢</button></div>
-      <span class="hint">Scroll or pinch to zoom, drag to move</span>
+<div id="app">
+  <div class="stage" id="stage">
+    <svg id="map" role="img" aria-label="Map of Germany: transmission lines coloured by loading, zones by price, redispatched plants as symbols"></svg>
+    <div class="zoombar glass">
+      <button class="iconbtn" id="zIn" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button class="iconbtn" id="zOut" aria-label="Zoom out"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button class="iconbtn" id="zReset" aria-label="Reset zoom" title="Reset zoom"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 5V2h3M12 5V2H9M2 9v3h3M12 9v3H9"/></svg></button>
     </div>
-    <div class="legend" id="legend"></div>
   </div>
-  <aside class="card side" id="side"></aside>
-</main>
-<div id="tip"></div>
+
+  <div class="top">
+    <header class="brand glass">
+      <div class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 1.5 3.5 10H9l-1 6.5L14.5 8H9z"/></svg></div>
+      <div><h1>Grid Bottlenecks · Germany 2025</h1>
+        <p>PyPSA model on the real 220/380 kV grid · n-1 with 120 % after an outage</p></div>
+    </header>
+    <nav class="toolbar glass" aria-label="Controls">
+      <div class="seg" id="setupSeg" role="group" aria-label="Market setup"><span class="thumb"></span></div>
+      <div class="daypick">
+        <button id="dPrev" aria-label="Previous day"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M7.5 2 3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <input type="date" id="day" min="2025-01-01" max="2025-12-31" aria-label="Day">
+        <button id="dNext" aria-label="Next day"><svg width="12" height="12" viewBox="0 0 12 12"><path d="m4.5 2 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <div class="seg" id="viewSeg" role="group" aria-label="Line loading">
+        <span class="thumb"></span>
+        <button data-v="before" aria-pressed="true" title="Line loading of the market dispatch (key B)">Market</button>
+        <button data-v="after" aria-pressed="false" title="Line loading after the redispatch (key A)">After<span class="long"> redispatch</span></button>
+      </div>
+      <label class="switch"><input type="checkbox" id="group"> Plants per node</label>
+      <button class="iconbtn" id="theme" aria-label="Switch light / dark theme" title="Theme (key T)"></button>
+      <div class="busy" id="busy"></div>
+    </nav>
+  </div>
+
+  <section class="dock glass" aria-label="Day timeline">
+    <div class="dockhead">
+      <button class="play" id="play" aria-label="Play the day (space)"></button>
+      <div class="clock"><span class="h" id="clockH">00:00</span><span class="d" id="clockD"></span></div>
+      <div class="legend-row" id="dockLegend"></div>
+    </div>
+    <svg id="tl" role="img" aria-label="Timeline of the day: overloaded lines, redispatch up and down, model and real price"></svg>
+  </section>
+
+  <aside class="glass" id="side" aria-label="Details of the hour"></aside>
+
+  <div class="legendcard glass" id="legend"></div>
+</div>
+<div id="tip" class="glass" role="tooltip"></div>
+
 <script>
-const TYPES = {  // plant / technology -> symbol and label (shape = type, colour = up/down)
+// ---------------------------------------------------------------------------------------------------------------
+// constants and helpers
+const TYPES = {  // plant / technology -> symbol and label (shape = type, colour = up / down)
   Lignite: [d3.symbolCircle, "Lignite"], Coal: [d3.symbolSquare, "Hard coal"], CCGT: [d3.symbolTriangle, "Gas"],
   OCGT: [d3.symbolTriangle, "Gas"], Oil: [d3.symbolDiamond, "Oil"], Other: [d3.symbolCross, "Other"],
   Waste: [d3.symbolCross, "Waste"], wind_onshore: [d3.symbolStar, "Wind onshore"],
   wind_offshore: [d3.symbolStar, "Wind offshore"], solar: [d3.symbolWye, "Solar"] };
-const LOAD = [[70, "--load-1", "70–90 %"], [90, "--load-2", "90–100 %"], [100, "--load-3", "100–120 %"],
-  [120, "--load-4", "> 120 %"]];
+const RE = new Set(["wind_onshore", "wind_offshore", "solar"]);
+const LOAD = [[70, "--heat-1", "70–90 %"], [90, "--heat-2", "90–100 %"], [100, "--heat-3", "100–120 %"],
+  [120, "--heat-4", "> 120 %"]];
+const SHORT = { z1: "1 zone", z2: "DE2", z3_entsoe: "DE3", z3_tso: "3 TSO", z4_entsoe: "DE4", z4_tso: "4 TSO", nodal: "Nodal" };
+const ORDER = ["z1", "z2", "z3_entsoe", "z3_tso", "z4_entsoe", "z4_tso", "nodal"];
+const DE_CENTER = [10.45, 51.16];
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const fmt = d3.format(",.0f"), fmt1 = d3.format(",.1f");
-const S = { setup: "z1", day: 14, hour: 0, view: "before", group: false, playing: null };
+const fmt = d3.format(",.0f"), fmt1 = d3.format(",.1f"), pct = d3.format(".0%");
+const dayFmt = d3.utcFormat("%a, %-d %B %Y"), iso = d3.utcFormat("%Y-%m-%d");
+const mm = m => String(m + 1).padStart(2, "0");
+const hh = h => String(h).padStart(2, "0") + ":00";
+const cls = x => x >= 120 ? 3 : x > 100 ? 2 : x >= 90 ? 1 : x >= 70 ? 0 : -1;  // 100 % = at the limit, not over it
+const sign = x => (x >= 0 ? "+" : "−");
+const sym = (s, fill, size = 64, w = 14) => `<svg class="sym" width="${w}" height="${w}" viewBox="${-w / 2} ${-w / 2} ${w} ${w}"><path d="${d3.symbol(s, size)()}" fill="${fill}"/></svg>`;
+
+const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, playing: null, sel: null, hover: null, prev: {} };
 const cache = new Map();
-let M, path, proj, monthStart;
+let M, proj, path, monthStart, L, P = {}, K = 1, seq = 0, lineRegion = [], nodeIdx = new Map();
 
-const svg = d3.select("#map");
-const W = 720, H = 860;
-svg.attr("viewBox", `0 0 ${W} ${H}`);
-const gRoot = svg.append("g");
-const gZones = gRoot.append("g"), gStates = gRoot.append("g"), gLines = gRoot.append("g"), gLoad = gRoot.append("g"),
-  gPlants = gRoot.append("g"),
-  gLabels = gRoot.append("g"), gCountries = gRoot.append("g");
-let K = 1;  // zoom factor; symbols and labels keep their size on screen (zoom and map size), strokes do not scale
-const fitScale = () => { const r = svg.node().getBoundingClientRect(); return Math.min(r.width / W, r.height / H) || 1; };
-let DS = 1;
-const unscale = () => `scale(${1 / (K * DS)})`;
-addEventListener("resize", () => { DS = fitScale(); rescale(); });
-const zoom = d3.zoom().scaleExtent([1, 10]).translateExtent([[-100, -100], [W + 100, H + 100]])
-  .on("zoom", e => { gRoot.attr("transform", e.transform); K = e.transform.k; rescale(); });
-svg.call(zoom).on("dblclick.zoom", null);
-function rescale() {
-  gPlants.selectAll("path").attr("transform", d => `translate(${proj([d.it[2], d.it[3]])}) ${unscale()}`);
-  gLoad.selectAll("circle").attr("transform", d => `translate(${proj([d.n[2], d.n[3]])}) ${unscale()}`);
-  gLabels.selectAll("g").attr("transform", d => `translate(${d.c}) ${unscale()}`);
-  gCountries.selectAll("text").attr("transform", ([c, p]) => `translate(${proj(p)}) ${unscale()}`);
-}
-const tip = d3.select("#tip");
-function showTip(ev, html) { tip.style("display", "block").html(html);
-  const r = tip.node().getBoundingClientRect();
-  tip.style("left", Math.min(ev.clientX + 14, innerWidth - r.width - 8) + "px")
-     .style("top", Math.min(ev.clientY + 14, innerHeight - r.height - 8) + "px"); }
-const hideTip = () => tip.style("display", "none");
-
-async function get(url, bin) {
-  if (!cache.has(url)) cache.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(url); return bin ? r.arrayBuffer() : r.json(); }));
+async function get(url, bin, optional) {
+  if (!cache.has(url)) cache.set(url, fetch(url).then(r => {
+    if (!r.ok) { if (optional) return null; throw new Error(url); }
+    return bin ? r.arrayBuffer() : r.json(); }));
   return cache.get(url);
 }
-const mm = m => String(m + 1).padStart(2, "0");
 
-async function init() {
-  M = await get("data/meta.json");
-  DS = fitScale();
-  monthStart = d3.cumsum([0, ...M.months]);
-  proj = d3.geoMercator().fitExtent([[95, 70], [W - 95, H - 45]], M.geo.states);
+// ---------------------------------------------------------------------------------------------------------------
+// state in the URL (#z2/2025-01-15/14/after)
+function readHash() {
+  const [s, d, h, v] = location.hash.slice(1).split("/");
+  if (ORDER.includes(s)) S.setup = s;
+  const t = new Date((d || "") + "T00:00:00Z");
+  if (!isNaN(t) && t.getUTCFullYear() === 2025) S.day = Math.round((t - Date.UTC(2025, 0, 1)) / 864e5);
+  if (h !== undefined && +h >= 0 && +h < 24) S.hour = +h;
+  if (v === "after" || v === "before") S.view = v;
+}
+function writeHash() {
+  const d = new Date(Date.UTC(2025, 0, 1 + S.day));
+  history.replaceState(null, "", `#${S.setup}/${iso(d)}/${S.hour}/${S.view}`);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// map: layers
+const svg = d3.select("#map");
+const defs = svg.append("defs");
+const bg = svg.append("rect").attr("width", "100%").attr("height", "100%").attr("fill", "url(#dots)");
+const gRoot = svg.append("g");
+const gLand = gRoot.append("g"), gZones = gRoot.append("g"), gStates = gRoot.append("g"), gZoneEdge = gRoot.append("g"),
+  gLines = gRoot.append("g"), gFlow = gRoot.append("g"), gHot = gRoot.append("g"), gHi = gRoot.append("g"),
+  gHit = gRoot.append("g"), gLoad = gRoot.append("g"), gPlants = gRoot.append("g"), gBorders = gRoot.append("g"),
+  gLabels = gRoot.append("g");
+
+function buildDefs() {
+  defs.html(`
+    <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="var(--dot)"/></pattern>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#000" flood-opacity="0.18"/></filter>
+    <marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10 2.5 5z" fill="var(--ink-2)"/></marker>`);
+}
+
+const zoom = d3.zoom().scaleExtent([1, 12])
+  .on("zoom", e => { gRoot.attr("transform", e.transform); K = e.transform.k; unscaleAll(); });
+svg.call(zoom).on("dblclick.zoom", null);
+const un = () => `scale(${1 / K})`;
+function unscaleAll() {
+  gPlants.selectAll("g.pl").attr("transform", d => `translate(${d.xy}) ${un()}`);
+  gLoad.selectAll("g").attr("transform", d => `translate(${d.xy}) ${un()}`);
+  gLabels.selectAll("g").attr("transform", d => `translate(${d.c}) ${un()}`);
+  gBorders.selectAll("g").attr("transform", d => `translate(${d.xy}) ${un()}`);
+  gHi.selectAll(".fix").attr("transform", d => `translate(${d.xy}) ${un()}`);
+}
+
+// fit Germany into the free area between the floating panels
+function layout() {
+  const st = document.getElementById("stage").getBoundingClientRect();
+  const W = st.width, H = st.height;
+  svg.attr("viewBox", `0 0 ${W} ${H}`);
+  let box = [[48, 44], [W - 48, H - 34]];  // narrow screens: room for the country labels
+  if (innerWidth > 900) {
+    const r = id => document.querySelector(id).getBoundingClientRect();
+    const top = Math.max(r(".brand").bottom, r(".toolbar").bottom);
+    document.getElementById("legend").style.top = `${top + 12}px`;
+    const lg = r("#legend");
+    const left = lg.width && lg.bottom > top ? lg.right + 16 : 24;
+    box = [[left + 46, top + 70], [r("#side").left - 76, r(".dock").top - 40]];
+    if (box[1][0] - box[0][0] < 260) box[0][0] = 40;
+  }
+  proj = d3.geoMercator().fitExtent(box, M.geo.states);
   path = d3.geoPath(proj);
-  d3.select("#setup").selectAll("option").data(M.setups).join("option").attr("value", d => d.id).text(d => d.title);
-  gStates.selectAll("path").data(M.geo.states.features).join("path").attr("d", path)
-    .attr("fill", "none").attr("stroke", "var(--state)").attr("stroke-width", .6).attr("stroke-dasharray", "3 2")
-    .attr("vector-effect", "non-scaling-stroke");
-  const lineSel = gLines.selectAll("line").data(M.lines).join("line")
-    .attr("x1", d => proj([d[0], d[1]])[0]).attr("y1", d => proj([d[0], d[1]])[1])
-    .attr("x2", d => proj([d[2], d[3]])[0]).attr("y2", d => proj([d[2], d[3]])[1])
-    .attr("stroke-linecap", "round").attr("vector-effect", "non-scaling-stroke");
-  lineSel.on("mousemove", (ev, d) => { const i = M.lines.indexOf(d), L = S.loads;
-      showTip(ev, `<b>${d[4]} kV line</b> <span class="m">${M.line_id[i]}</span><br>Rating ${fmt(d[5])} MVA<br>` +
-        `Loading before redispatch <b>${L ? L.b[i] : "–"} %</b><br>after <b>${L ? L.a[i] : "–"} %</b>` +
-        `<div class="m">larger of n-0 and after the worst outage</div>`); })
-    .on("mouseleave", hideTip);
-  drawLegend();
-  bind();
-  await render();
+  P.lines = M.lines.map(l => [proj([l[0], l[1]]), proj([l[2], l[3]])]);
+  P.nodes = M.nodes.map(n => proj([n[2], n[3]]));
+  P.items = M.items.map(it => proj([it[2], it[3]]));
+  P.center = proj(DE_CENTER);
+  drawStatic();
+  if (L) draw(false);
 }
 
-function bind() {
-  d3.select("#setup").on("change", e => { S.setup = e.target.value; render(); });
-  d3.select("#day").on("change", e => { const d = new Date(e.target.value + "T00:00:00Z");
-    if (!isNaN(d)) { S.day = Math.round((d - new Date("2025-01-01T00:00:00Z")) / 864e5); render(); } });
-  d3.select("#hour").on("input", e => { S.hour = +e.target.value; render(); });
-  d3.select("#vBefore").on("click", () => setView("before"));
-  d3.select("#vAfter").on("click", () => setView("after"));
-  d3.select("#group").on("change", e => { S.group = e.target.checked; render(); });
-  d3.select("#zIn").on("click", () => svg.transition().duration(250).call(zoom.scaleBy, 1.6));
-  d3.select("#zOut").on("click", () => svg.transition().duration(250).call(zoom.scaleBy, 1 / 1.6));
-  d3.select("#zReset").on("click", () => svg.transition().duration(250).call(zoom.transform, d3.zoomIdentity));
-  d3.select("#play").on("click", () => {
-    if (S.playing) { clearInterval(S.playing); S.playing = null; d3.select("#play").text("▶"); return; }
-    d3.select("#play").text("❚❚");
-    S.playing = setInterval(() => { S.hour = (S.hour + 1) % 24; d3.select("#hour").property("value", S.hour); render(); }, 900);
-  });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { drawLegend(); render(); });
+function drawStatic() {
+  gLand.attr("filter", "url(#soft)").selectAll("path").data(M.geo.states.features).join("path").attr("d", path)
+    .attr("fill", "var(--land)").attr("stroke", "var(--land)").attr("stroke-width", 2);
+  gStates.selectAll("path").data(M.geo.states.features).join("path").attr("d", path).attr("fill", "none")
+    .attr("stroke", "var(--state)").attr("stroke-width", .8).attr("vector-effect", "non-scaling-stroke");
+  gLines.selectAll("line").data(M.lines).join("line").attr("stroke-linecap", "round").attr("vector-effect", "non-scaling-stroke")
+    .attr("x1", (d, i) => P.lines[i][0][0]).attr("y1", (d, i) => P.lines[i][0][1])
+    .attr("x2", (d, i) => P.lines[i][1][0]).attr("y2", (d, i) => P.lines[i][1][1])
+    .attr("stroke", d => d[4] >= 380 ? "var(--line-380)" : "var(--line-220)").attr("stroke-width", d => d[4] >= 380 ? 1.3 : .8);
+  gHit.selectAll("line").data(M.lines).join("line").attr("stroke", "transparent").attr("stroke-width", 11)
+    .attr("vector-effect", "non-scaling-stroke").attr("stroke-linecap", "round").style("cursor", "pointer")
+    .attr("x1", (d, i) => P.lines[i][0][0]).attr("y1", (d, i) => P.lines[i][0][1])
+    .attr("x2", (d, i) => P.lines[i][1][0]).attr("y2", (d, i) => P.lines[i][1][1])
+    .on("mousemove", (ev, d) => lineTip(ev, M.lines.indexOf(d)))
+    .on("mouseleave", () => { hideTip(); setHover(null); })
+    .on("click", (ev, d) => select({ type: "line", i: M.lines.indexOf(d) }));
 }
-function setView(v) { S.view = v; d3.select("#vBefore").attr("aria-pressed", v === "before");
-  d3.select("#vAfter").attr("aria-pressed", v === "after"); render(); }
 
-async function load(setup, h) {
-  const m = d3.bisectRight(monthStart, h) - 1, hm = h - monthStart[m], n = M.lines.length;
-  const [bin, hours, borders, actual] = await Promise.all([get(`data/lines_${setup}_${mm(m)}.bin`, true),
-    get(`data/hour_${setup}_${mm(m)}.json`), get(`data/borders_${mm(m)}.json`), get(`data/actual_${mm(m)}.json`)]);
-  const u = new Uint8Array(bin, hm * 2 * n, 2 * n);
-  return { b: u.subarray(0, n), a: u.subarray(n, 2 * n), rec: hours[hm],
+// ---------------------------------------------------------------------------------------------------------------
+// tooltip
+const tip = d3.select("#tip");
+function showTip(ev, html) {
+  tip.html(html).classed("on", true);
+  const r = tip.node().getBoundingClientRect();
+  let x = ev.clientX + 16, y = ev.clientY + 16;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 16;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 16;
+  tip.style("left", Math.max(8, x) + "px").style("top", Math.max(8, y) + "px");
+}
+const hideTip = () => tip.classed("on", false);
+const kv = rows => `<div class="kv">${rows.map(([k, v]) => `<span>${k}</span><span>${v}</span>`).join("")}</div>`;
+function lineTip(ev, i) {
+  const d = M.lines[i];
+  setHover({ type: "line", i });
+  showTip(ev, `<b>${d[4]} kV line</b> · ${lineRegion[i]}<div class="m">${M.line_id[i]}</div>` +
+    kv([["Rating", `${fmt(d[5])} MVA`], ["Market", `${L.b[i]} %`], ["After redispatch", `${L.a[i]} %`]]) +
+    `<div class="m" style="margin-top:4px">Larger of normal operation and after the worst outage. Click for the day.</div>`);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// data
+async function load(setup, day, hour) {
+  const h = day * 24 + hour, m = d3.bisectRight(monthStart, h) - 1, hm = h - monthStart[m], n = M.lines.length;
+  const [bin, flow, hours, borders, actual] = await Promise.all([get(`data/lines_${setup}_${mm(m)}.bin`, true),
+    get(`data/flow_${setup}_${mm(m)}.bin`, true, true), get(`data/hour_${setup}_${mm(m)}.json`),
+    get(`data/borders_${mm(m)}.json`), get(`data/actual_${mm(m)}.json`)]);
+  const u = new Uint8Array(bin, hm * 2 * n, 2 * n), hm0 = hm - hour, nb = Math.ceil(n / 8);
+  const fb = flow ? new Uint8Array(flow, hm * 2 * nb, 2 * nb) : null;
+  const all = new Uint8Array(bin);
+  const dirOf = (i, after) => fb ? (fb[(after ? nb : 0) + (i >> 3)] >> (7 - (i & 7))) & 1 : 1;
+  const loadAt = (k, i, after) => all[(hm0 + k) * 2 * n + (after ? n : 0) + i];
+  const over = d3.range(24).map(k => { let c = 0; const o = (hm0 + k) * 2 * n; for (let i = 0; i < n; i++) if (all[o + i] > 100) c++; return c; });
+  return { b: u.subarray(0, n), a: u.subarray(n, 2 * n), rec: hours[hm], dirOf, loadAt, over, hasFlow: !!fb,
     border: Object.fromEntries(Object.entries(borders).map(([k, v]) => [k, v[hm]])),
-    day: hours.slice(hm - S.hour, hm - S.hour + 24), actual: actual[hm],
-    actualDay: actual.slice(hm - S.hour, hm - S.hour + 24), m, hm };
+    day: hours.slice(hm0, hm0 + 24), actual: actual[hm], actualDay: actual.slice(hm0, hm0 + 24) };
 }
 
-let seq = 0;
 async function render() {
-  const my = ++seq, h = S.day * 24 + S.hour;
-  const t = new Date(Date.UTC(2025, 0, 1, h));
-  d3.select("#hourLabel").text(`${String(S.hour).padStart(2, "0")}:00 UTC`);
-  d3.select("#status").text("loading …");
-  let L;
-  try { L = await load(S.setup, h); } catch (e) { d3.select("#status").text("data missing: " + e.message); return; }
+  const my = ++seq;
+  busy(true);
+  let next;
+  try { next = await load(S.setup, S.day, S.hour); }
+  catch (e) { busy(false); d3.select("#side").html(`<div class="sec"><h2>Data missing</h2><p class="note">${e.message}. Run scripts/grid/dashboard_data.py.</p></div>`); return; }
   if (my !== seq) return;
-  d3.select("#status").text("");
-  S.loads = L;
-  const setup = M.setups.find(s => s.id === S.setup), nodal = S.setup === "nodal";
-  const price = d3.scaleSequential(d3.interpolateRgb(css("--price-lo"), css("--price-hi"))).domain([40, 160]).clamp(true);
+  busy(false);
+  L = next;
+  draw(true);
+  writeHash();
+}
+const busy = on => d3.select("#busy").classed("on", on);
 
-  // zones (or nodes) coloured by price
+// ---------------------------------------------------------------------------------------------------------------
+// drawing the hour
+const setup = () => M.setups.find(s => s.id === S.setup);
+const priceScale = () => d3.scaleLinear().domain([40, 70, 100, 130, 160]).range(d3.range(5).map(k => css(`--price-${k}`)))
+  .interpolate(d3.interpolateLab).clamp(true);
+const dur = () => reduced ? 0 : S.playing ? 520 : 320;
+
+function draw(animate) {
+  const T = animate ? dur() : 0;
+  drawZones(T); drawLines(T); drawPlants(T); drawBorders(); drawLabels(); drawHighlight();
+  drawClock(); drawDock(); drawSide();
+}
+
+function drawZones(T) {
+  const su = setup(), nodal = S.setup === "nodal", price = priceScale();
   const feats = nodal ? M.geo.nodes.features : M.geo.zones[S.setup].features;
   const key = nodal ? "cluster" : "zone";
-  const priceOf = f => L.rec.p[setup.zones.indexOf(f.properties[key])];
-  gZones.selectAll("path").data(feats, f => S.setup + f.properties[key]).join("path").attr("d", path)
-    .attr("fill", f => price(priceOf(f))).attr("fill-opacity", .38)
-    .attr("stroke", nodal ? "var(--surface-1)" : "var(--text-secondary)").attr("stroke-width", nodal ? .6 : 1.6)
-    .attr("vector-effect", "non-scaling-stroke")
-    .on("mousemove", (ev, f) => { const k = f.properties[key];
-      const name = nodal ? (M.nodes.find(n => n[0] === k) || [k, k])[1] : k;
-      const zi = setup.zones.indexOf(k);
-      showTip(ev, `<b>${name}</b><br>Price <b>${fmt1(priceOf(f))} €/MWh</b>` +
-        (nodal ? `<br>Load ${fmt(L.rec.l[M.nodes.findIndex(n => n[0] === k)])} MW` : "") +
-        (L.rec.n ? `<br>${L.rec.n[zi] >= 0 ? "Exports" : "Imports"} ${fmt1(Math.abs(L.rec.n[zi]) / 1e3)} GW` : "")); })
-    .on("mouseleave", hideTip);
-  const lab = nodal ? [] : feats.map(f => ({ f, c: path.centroid(f), zi: setup.zones.indexOf(f.properties.zone) }));
-  gLabels.selectAll("g").data(lab, d => S.setup + d.f.properties.zone).join(enter => {
-      const g = enter.append("g").attr("pointer-events", "none");
-      g.append("text").attr("class", "n").attr("text-anchor", "middle").attr("font-size", 12).attr("font-weight", 600);
-      g.append("text").attr("class", "p").attr("text-anchor", "middle").attr("font-size", 12.5).attr("dy", 16);
-      return g; })
-    .attr("transform", d => `translate(${d.c}) ${unscale()}`)
-    .call(g => g.select(".n").text(d => setup.zones.length > 1 ? d.f.properties.zone : "Germany")
-      .attr("fill", "var(--text-primary)").attr("paint-order", "stroke").attr("stroke", "var(--surface-1)").attr("stroke-width", 3))
-    .call(g => g.select(".p").text(d => `${fmt1(L.rec.p[d.zi])} €/MWh` + (L.rec.n ? ` · ${L.rec.n[d.zi] >= 0 ? "exp." : "imp."} ${fmt1(Math.abs(L.rec.n[d.zi]) / 1e3)} GW` : ""))
-      .attr("fill", "var(--text-secondary)").attr("paint-order", "stroke").attr("stroke", "var(--surface-1)").attr("stroke-width", 3));
+  const priceOf = f => L.rec.p[su.zones.indexOf(f.properties[key])];
+  gZones.selectAll("path").data(feats, f => S.setup + f.properties[key]).join(
+      enter => enter.append("path").attr("fill-opacity", 0).attr("fill", f => price(priceOf(f))))
+    .attr("d", path)
+    .on("mousemove", (ev, f) => { const k = f.properties[key], zi = su.zones.indexOf(k);
+      const name = nodal ? M.nodes[nodeIdx.get(k)][1] : (su.zones.length > 1 ? k : "Germany");
+      const rows = [["Price", `${fmt1(priceOf(f))} €/MWh`]];
+      if (nodal) rows.push(["Load", `${fmt(L.rec.l[nodeIdx.get(k)])} MW`]);
+      if (L.rec.n) rows.push([L.rec.n[zi] >= 0 ? "Net export" : "Net import", `${fmt1(Math.abs(L.rec.n[zi]) / 1e3)} GW`]);
+      rows.push(["Load (zone)", `${fmt1(zoneLoad(nodal ? null : k) / 1e3)} GW`]);
+      showTip(ev, `<b>${name}</b>` + kv(nodal ? rows.slice(0, 2) : rows)); })
+    .on("mouseleave", hideTip)
+    .transition().duration(T).attr("fill", f => price(priceOf(f)))
+    .attr("fill-opacity", (+css("--zone-alpha") || .3) * (su.zones.length === 1 ? .5 : 1));  // one zone: no price contrast
+  gZoneEdge.selectAll("path").data(nodal || su.zones.length < 2 ? [] : feats, f => S.setup + f.properties.zone)
+    .join("path").attr("d", path).attr("fill", "none").attr("stroke", "var(--ink)").attr("stroke-opacity", .55)
+    .attr("stroke-width", 1.6).attr("stroke-linejoin", "round").attr("vector-effect", "non-scaling-stroke").attr("pointer-events", "none");
+  gZones.selectAll("path").attr("stroke", nodal ? "var(--land)" : "none").attr("stroke-width", .8).attr("vector-effect", "non-scaling-stroke");
+}
 
-  // lines by loading
-  const v = S.view === "before" ? L.b : L.a;
-  const cls = x => x >= 120 ? 3 : x > 100 ? 2 : x >= 90 ? 1 : x >= 70 ? 0 : -1;  // 100 % = at the limit, not over it
-  gLines.selectAll("line").attr("stroke", (d, i) => { const c = cls(v[i]); return c < 0 ? "var(--line-quiet)" : `var(${LOAD[c][1]})`; })
-    .attr("stroke-width", (d, i) => { const c = cls(v[i]); return c < 0 ? (d[4] >= 380 ? .9 : .5) : 1.6 + c * .9; })
-    .sort((a, b) => 0);
-  gLines.selectAll("line").filter((d, i) => cls(v[i]) >= 0).raise();
+const loadsNow = () => S.view === "before" ? L.b : L.a;
+function drawLines(T) {
+  const v = loadsNow(), after = S.view === "after";
+  const w = (d, c) => c < 0 ? (d[4] >= 380 ? 1.3 : .8) : [1.9, 2.5, 3.3, 4.2][c];
+  gLines.selectAll("line").transition().duration(T)
+    .attr("stroke", (d, i) => { const c = cls(v[i]); return c < 0 ? (d[4] >= 380 ? "var(--line-380)" : "var(--line-220)") : `var(${LOAD[c][1]})`; })
+    .attr("stroke-width", (d, i) => w(d, cls(v[i])));
+  // glowing copies of the lines above their rating
+  const hot = d3.range(M.lines.length).filter(i => v[i] > 100);
+  gHot.selectAll("line").data(hot, i => i).join(
+      enter => enter.append("line").attr("stroke-linecap", "round").attr("vector-effect", "non-scaling-stroke")
+        .attr("filter", "url(#glow)").attr("pointer-events", "none").attr("opacity", 0))
+    .attr("x1", i => P.lines[i][0][0]).attr("y1", i => P.lines[i][0][1])
+    .attr("x2", i => P.lines[i][1][0]).attr("y2", i => P.lines[i][1][1])
+    .attr("stroke", i => `var(${LOAD[cls(v[i])][1]})`).attr("stroke-width", i => w(M.lines[i], cls(v[i])))
+    .transition().duration(T).attr("opacity", .9);
+  // power flow: dots running along the lines in the flow direction, faster when more loaded
+  const flowing = d3.range(M.lines.length).filter(i => v[i] >= 15).sort((a, b) => v[b] - v[a]).slice(0, 560);
+  gFlow.selectAll("line").data(flowing, i => i).join(
+      enter => enter.append("line").attr("class", "flow").attr("vector-effect", "non-scaling-stroke").attr("pointer-events", "none"))
+    .each(function (i) {
+      const fw = L.dirOf(i, after), [p0, p1] = fw ? P.lines[i] : [P.lines[i][1], P.lines[i][0]];
+      const c = cls(v[i]), x = Math.min(v[i], 140) / 100;
+      d3.select(this).attr("x1", p0[0]).attr("y1", p0[1]).attr("x2", p1[0]).attr("y2", p1[1])
+        .attr("stroke", c < 0 ? "var(--flow-quiet)" : "var(--flow-hot)")
+        .attr("stroke-width", c < 0 ? (M.lines[i][4] >= 380 ? 1.6 : 1.2) : Math.max(1.4, w(M.lines[i], c) * .62))
+        .attr("stroke-dasharray", "0.01 14").attr("opacity", .3 + .7 * Math.min(1, x))
+        .style("animation-duration", `${(14 / (8 + 52 * x * x)).toFixed(2)}s`);
+    });
+}
 
-  // load per node, only in the nodal view: hollow circles, area ∝ MW
-  const nodeLoad = M.nodes.map((n, i) => ({ n, mw: L.rec.l[i] }));
-  const rl = d3.scaleSqrt().domain([0, 6000]).range([0, 26]);
-  gLoad.selectAll("circle").data(nodal ? nodeLoad : [], d => d.n[0]).join("circle")
-    .attr("transform", d => `translate(${proj([d.n[2], d.n[3]])}) ${unscale()}`).attr("r", d => rl(d.mw))
-    .attr("fill", "var(--text-primary)").attr("fill-opacity", .06).attr("stroke", "var(--text-secondary)")
-    .attr("stroke-width", 1.2).attr("stroke-dasharray", "2 2")
-    .on("mousemove", (ev, d) => showTip(ev, `<b>${d.n[1]}</b><br>Load <b>${fmt(d.mw)} MW</b>`))
-    .on("mouseleave", hideTip);
-
-  // plants
-  let moves = L.rec.m.map(([i, mw]) => ({ it: M.items[i], mw }));
+function plantMoves() {
+  let moves = L.rec.m.map(([i, mw]) => ({ key: i, i, it: M.items[i], mw, xy: P.items[i] }));
   if (S.group) {
     const g = d3.rollup(moves, vs => d3.sum(vs, d => d.mw), d => d.it[4], d => TYPES[d.it[1]][1], d => d.mw > 0);
     moves = [];
-    for (const [cl, byType] of g) { const node = M.nodes.find(n => n[0] === cl); if (!node) continue;
+    for (const [cl, byType] of g) {
+      const ni = nodeIdx.get(cl); if (ni === undefined) continue;
       let k = 0;
-      for (const [tl, byDir] of byType) for (const [, mw] of byDir) {
-        const typ = Object.keys(TYPES).find(x => TYPES[x][1] === tl);
-        const a = k++ * 2.1;
-        moves.push({ it: [`${tl}, ${node[1]}`, typ, node[2] + .12 * Math.cos(a), node[3] + .08 * Math.sin(a), cl], mw, grouped: true });
-      } }
+      for (const [tl, byDir] of byType) for (const [isUp, mw] of byDir) {
+        const typ = Object.keys(TYPES).find(x => TYPES[x][1] === tl), a = k++ * 2.1, node = M.nodes[ni];
+        const ll = [node[2] + .12 * Math.cos(a), node[3] + .08 * Math.sin(a)];
+        moves.push({ key: `${cl}|${tl}|${isUp}`, i: null, it: [`${tl}, ${node[1]}`, typ, ll[0], ll[1], cl], mw, xy: proj(ll), grouped: true });
+      }
+    }
   }
-  moves.sort((a, b) => Math.abs(b.mw) - Math.abs(a.mw));
-  const r = d3.scaleSqrt().domain([0, 1500]).range([0, 22]).clamp(true);
-  gPlants.selectAll("path").data(moves).join("path")
-    .attr("transform", d => `translate(${proj([d.it[2], d.it[3]])}) ${unscale()}`)
-    .attr("d", d => d3.symbol(TYPES[d.it[1]][0], Math.max(64, Math.PI * r(Math.abs(d.mw)) ** 2))())
-    .attr("fill", d => d.mw > 0 ? "var(--up)" : "var(--down)").attr("fill-opacity", .85)
-    .attr("stroke", "var(--ring)").attr("stroke-width", 1.2)
-    .on("mousemove", (ev, d) => showTip(ev, `<b>${d.it[0]}</b><br>${TYPES[d.it[1]][1]}<br>` +
-      `<b>${d.mw > 0 ? "+" : "−"}${fmt(Math.abs(d.mw))} MW</b> ${d.mw > 0 ? "up" : d.it[1] in {wind_onshore: 1, wind_offshore: 1, solar: 1} ? "curtailed" : "down"}` +
-      (S.setup === "nodal" ? `<div class="m">difference of the nodal to the one-zone market dispatch</div>` : "")))
+  return moves.sort((a, b) => Math.abs(b.mw) - Math.abs(a.mw));
+}
+function drawPlants(T) {
+  const moves = plantMoves(), r = d3.scaleSqrt().domain([0, 1500]).range([0, 21]).clamp(true);
+  const size = d => Math.max(60, Math.PI * r(Math.abs(d.mw)) ** 2);
+  const col = d => d.mw > 0 ? "var(--up)" : "var(--down)";
+  const g = gPlants.selectAll("g.pl").data(moves, d => d.key).join(
+      enter => { const g = enter.append("g").attr("class", "pl").style("cursor", "pointer");
+        g.append("circle").attr("class", "halo").attr("fill", "none").attr("stroke-width", 1.6);
+        g.append("path").attr("class", "s").attr("stroke", "var(--land)").attr("stroke-width", 1.6).attr("fill-opacity", .92)
+          .attr("d", d => d3.symbol(TYPES[d.it[1]][0], 1)());
+        return g; },
+      update => update,
+      exit => exit.transition().duration(T * .6).style("opacity", 0).remove())
+    .attr("transform", d => `translate(${d.xy}) ${un()}`)
+    .on("mousemove", (ev, d) => { setHover(d.i !== null ? { type: "item", i: d.i } : null); plantTip(ev, d); })
+    .on("mouseleave", () => { hideTip(); setHover(null); })
+    .on("click", (ev, d) => { if (d.i !== null) select({ type: "item", i: d.i }); });
+  g.select("path.s").attr("fill", col).transition().duration(T).attr("d", d => d3.symbol(TYPES[d.it[1]][0], size(d))());
+  g.select("circle.halo").attr("r", d => Math.sqrt(size(d) / Math.PI) + 2).attr("stroke", col)
+    .style("display", d => Math.abs(d.mw) >= 400 && !reduced ? null : "none");
+  g.order();
+}
+function plantTip(ev, d) {
+  const dir = d.mw > 0 ? "up" : RE.has(d.it[1]) ? "curtailed" : "down";
+  showTip(ev, `<b>${d.it[0]}</b><div class="m">${TYPES[d.it[1]][1]}${d.grouped ? " · all plants of this type in the node" : ""}</div>` +
+    kv([["Redispatch", `${sign(d.mw)}${fmt(Math.abs(d.mw))} MW ${dir}`]]) +
+    (S.setup === "nodal" ? `<div class="m">difference of the nodal to the one-zone market dispatch</div>` : "") +
+    (d.grouped ? "" : `<div class="m" style="margin-top:4px">Click for the day.</div>`));
+}
+
+function drawBorders() {
+  const data = Object.entries(M.countries).map(([c, p]) => {
+    const xy = proj(p), dx = P.center[0] - xy[0], dy = P.center[1] - xy[1], len = Math.hypot(dx, dy) || 1;
+    return { c, xy, ux: dx / len, uy: dy / len, mw: L.border[c] };
+  });
+  const g = gBorders.selectAll("g").data(data, d => d.c).join(enter => {
+      const g = enter.append("g").attr("pointer-events", "none");
+      g.append("line").attr("stroke", "var(--ink-2)").attr("stroke-linecap", "round").attr("marker-end", "url(#arr)");
+      g.append("text").attr("class", "c").attr("text-anchor", "middle").attr("font-size", 11.5).attr("font-weight", 700);
+      g.append("text").attr("class", "v").attr("text-anchor", "middle").attr("font-size", 11).attr("dy", 13);
+      return g; })
+    .attr("transform", d => `translate(${d.xy}) ${un()}`);
+  g.select("line").each(function (d) {  // import (+): arrow towards Germany; export: away from it
+    const [a, b] = d.mw >= 0 ? [8, 32] : [32, 8];
+    d3.select(this).attr("x1", d.ux * a).attr("y1", d.uy * a).attr("x2", d.ux * b).attr("y2", d.uy * b)
+      .attr("stroke-width", 1.4 + Math.min(4, Math.abs(d.mw) / 900)).style("display", Math.abs(d.mw) < 50 ? "none" : null);
+  });
+  g.selectAll("text").attr("transform", d => `translate(${-d.ux * 14},${-d.uy * 14 - 4})`)
+    .attr("fill", "var(--ink)").attr("paint-order", "stroke").attr("stroke", "var(--page)").attr("stroke-width", 3.5);
+  g.select(".c").text(d => d.c);
+  g.select(".v").attr("fill", "var(--ink-2)").attr("font-variant-numeric", "tabular-nums")
+    .text(d => `${d.mw >= 0 ? "in" : "out"} ${fmt1(Math.abs(d.mw) / 1e3)} GW`);
+}
+
+function drawLabels() {
+  const su = setup(), nodal = S.setup === "nodal";
+  const lab = nodal ? [] : M.geo.zones[S.setup].features.map(f => ({ f, c: path.centroid(f), zi: su.zones.indexOf(f.properties.zone) }));
+  const g = gLabels.selectAll("g").data(lab, d => S.setup + d.f.properties.zone).join(enter => {
+      const g = enter.append("g").attr("pointer-events", "none");
+      g.append("text").attr("class", "n").attr("text-anchor", "middle").attr("font-size", 11).attr("font-weight", 650)
+        .attr("letter-spacing", ".06em").attr("dy", -16);
+      g.append("text").attr("class", "p").attr("text-anchor", "middle").attr("font-size", 19).attr("font-weight", 720).attr("dy", 4);
+      g.append("text").attr("class", "x").attr("text-anchor", "middle").attr("font-size", 11).attr("dy", 19);
+      return g; })
+    .attr("transform", d => `translate(${d.c}) ${un()}`);
+  g.selectAll("text").attr("paint-order", "stroke").attr("stroke", "var(--land)").attr("stroke-width", 4).attr("stroke-linejoin", "round");
+  g.select(".n").attr("fill", "var(--ink-2)").text(d => (su.zones.length > 1 ? d.f.properties.zone : "Germany").toUpperCase());
+  g.select(".p").attr("fill", "var(--ink)").text(d => `${fmt1(L.rec.p[d.zi])} €`);
+  g.select(".x").attr("fill", "var(--ink-2)")
+    .text(d => L.rec.n ? `${L.rec.n[d.zi] >= 0 ? "exports" : "imports"} ${fmt1(Math.abs(L.rec.n[d.zi]) / 1e3)} GW` : "€/MWh");
+  // load per node (nodal view): hollow circles, area ∝ MW
+  const rl = d3.scaleSqrt().domain([0, 6000]).range([0, 24]);
+  gLoad.selectAll("g").data(nodal ? M.nodes.map((n, i) => ({ n, i, xy: P.nodes[i], mw: L.rec.l[i] })) : [], d => d.n[0])
+    .join(enter => { const g = enter.append("g"); g.append("circle"); return g; })
+    .attr("transform", d => `translate(${d.xy}) ${un()}`)
+    .select("circle").attr("r", d => rl(d.mw)).attr("fill", "var(--ink)").attr("fill-opacity", .05)
+    .attr("stroke", "var(--ink-2)").attr("stroke-width", 1).attr("stroke-opacity", .6)
+    .on("mousemove", (ev, d) => showTip(ev, `<b>${d.n[1]}</b>` + kv([["Load", `${fmt(d.mw)} MW`], ["Price", `${fmt1(L.rec.p[su.zones.indexOf(d.n[0])])} €/MWh`]])))
     .on("mouseleave", hideTip);
-
-  // cross-border flows
-  gCountries.selectAll("text").data(Object.entries(M.countries)).join("text")
-    .attr("transform", ([c, p]) => `translate(${proj(p)}) ${unscale()}`).attr("text-anchor", "middle").attr("font-size", 12)
-    .attr("fill", "var(--text-secondary)").attr("paint-order", "stroke").attr("stroke", "var(--surface-1)").attr("stroke-width", 3)
-    .text(([c]) => { const x = L.border[c]; return `${c} ${x >= 0 ? "→ DE" : "← DE"} ${fmt1(Math.abs(x) / 1e3)} GW`; });
-
-  side(L, moves, setup, nodal);
 }
 
-function zoneLoad(L, zone) {  // sum of the load of the zone's nodes
-  if (S.setup === "z1" || S.setup === "nodal") return d3.sum(L.rec.l);
-  return d3.sum(M.nodes, (n, i) => M.zone_of[S.setup][n[0]] === zone ? L.rec.l[i] : 0);
+// hover / selection highlight on the map
+function setHover(h) {
+  const same = (a, b) => (a && b && a.type === b.type && a.i === b.i) || (!a && !b);
+  if (same(S.hover, h)) return;
+  S.hover = h; drawHighlight();
+  d3.selectAll("#side .row").classed("on", function () {
+    return h && ((h.type === "line" && +this.dataset.line === h.i) || (h.type === "item" && +this.dataset.item === h.i)); });
+}
+function drawHighlight() {
+  const marks = [S.sel, S.hover].filter(Boolean).filter((d, k, a) => k === 0 || !(a[0].type === d.type && a[0].i === d.i));
+  const lines = marks.filter(d => d.type === "line"), items = marks.filter(d => d.type === "item");
+  gHi.selectAll("line").data(lines, d => d.i).join(enter => enter.append("line").attr("stroke-linecap", "round")
+      .attr("vector-effect", "non-scaling-stroke").attr("pointer-events", "none").attr("filter", "url(#glow)"))
+    .attr("x1", d => P.lines[d.i][0][0]).attr("y1", d => P.lines[d.i][0][1])
+    .attr("x2", d => P.lines[d.i][1][0]).attr("y2", d => P.lines[d.i][1][1])
+    .attr("stroke", "var(--hl)").attr("stroke-opacity", .5).attr("stroke-width", 7);
+  gHi.selectAll("g.fix").data(items, d => d.i).join(enter => { const g = enter.append("g").attr("class", "fix");
+      g.append("circle").attr("r", 13).attr("fill", "none").attr("stroke", "var(--hl)").attr("stroke-width", 2);
+      g.append("circle").attr("class", "hlpulse").attr("r", 13).attr("fill", "none").attr("stroke", "var(--hl)").attr("stroke-width", 2);
+      return g; })
+    .each(d => { d.xy = P.items[d.i]; }).attr("transform", d => `translate(${d.xy}) ${un()}`).attr("pointer-events", "none");
+}
+function select(sel) {
+  S.sel = sel && S.sel && sel.type === S.sel.type && sel.i === S.sel.i ? null : sel;
+  drawHighlight(); drawSide();
+  if (S.sel) document.getElementById("side").scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
 }
 
-function mixHtml(L, setup, nodal) {  // generation mix and load per zone (Germany for one zone and nodal)
-  const zones = setup.zones.length > 1 && !nodal ? setup.zones : ["Germany"];
+// ---------------------------------------------------------------------------------------------------------------
+// clock and day timeline
+function drawClock() {
+  d3.select("#clockH").text(`${hh(S.hour)}`);
+  d3.select("#clockD").text(`${dayFmt(new Date(Date.UTC(2025, 0, 1 + S.day)))} · UTC`);
+  d3.select("#day").property("value", iso(new Date(Date.UTC(2025, 0, 1 + S.day))));
+}
+function zoneLoadAt(rec, zone) {
+  if (S.setup === "z1" || S.setup === "nodal" || zone === null) return d3.sum(rec.l);
+  return d3.sum(M.nodes, (n, i) => M.zone_of[S.setup][n[0]] === zone ? rec.l[i] : 0);
+}
+const zoneLoad = zone => zoneLoadAt(L.rec, zone);
+function meanPrice(rec) {  // load-weighted over zones or nodes
+  const su = setup();
+  if (su.zones.length === 1) return rec.p[0];
+  const w = S.setup === "nodal" ? su.zones.map(z => rec.l[nodeIdx.get(z)]) : su.zones.map(z => zoneLoadAt(rec, z));
+  return d3.sum(rec.p, (p, k) => p * w[k]) / d3.sum(w);
+}
+function dayStats() {
+  return L.day.map((rec, k) => ({ k, up: d3.sum(rec.m, ([, mw]) => Math.max(mw, 0)), down: -d3.sum(rec.m, ([, mw]) => Math.min(mw, 0)),
+    p: meanPrice(rec), lo: d3.min(rec.p), hi: d3.max(rec.p), real: L.actualDay[k], over: L.over[k] }));
+}
+
+const tl = d3.select("#tl");
+function drawDock() {
+  const days = dayStats();
+  const node = tl.node(), W = node.clientWidth || 600, H = node.clientHeight || 140;
+  tl.attr("viewBox", `0 0 ${W} ${H}`);
+  const m = { l: 46, r: 10 }, x = d3.scaleBand().domain(d3.range(24)).range([m.l, W - m.r]).paddingInner(.14);
+  const yCells = [0, 9], yBars = [18, 18 + (H - 18) * .44], yPrice = [yBars[1] + 14, H - 16];
+  const gmax = Math.max(500, d3.max(days, d => Math.max(d.up, d.down)));
+  const yb = d3.scaleLinear().domain([-gmax, gmax]).range([yBars[1], yBars[0]]);
+  const ext = d3.extent(days.flatMap(d => [d.lo, d.hi, d.real]));
+  const yp = d3.scaleLinear().domain([Math.floor((ext[0] - 5) / 10) * 10, Math.ceil((ext[1] + 5) / 10) * 10]).range([yPrice[1], yPrice[0]]);
+  const omax = Math.max(1, d3.max(days, d => d.over));
+  const heat = d3.scaleLinear().domain([0, omax]).range([css("--wash"), css("--heat-3")]).interpolate(d3.interpolateRgb);
+  tl.selectAll("*").remove();
+  // current hour
+  tl.append("rect").attr("x", x(S.hour) - 3).attr("width", x.bandwidth() + 6).attr("y", 0).attr("height", H - 12)
+    .attr("rx", 6).attr("fill", "var(--wash)");
+  // row 1: lines above their rating (market)
+  tl.append("text").attr("x", 0).attr("y", 8).attr("font-size", 10).attr("fill", "var(--ink-3)").text("Over");
+  tl.append("g").selectAll("rect").data(days).join("rect").attr("x", d => x(d.k)).attr("width", x.bandwidth())
+    .attr("y", yCells[0]).attr("height", yCells[1] - yCells[0]).attr("rx", 2).attr("fill", d => d.over ? heat(d.over) : "var(--wash)");
+  // row 2: redispatch up / down (one axis, GW, mirrored)
+  const gy = tl.append("g").attr("font-size", 10).attr("fill", "var(--ink-3)").attr("text-anchor", "end");
+  gy.append("text").attr("x", m.l - 8).attr("y", yb(gmax) + 8).text(`+${fmt1(gmax / 1e3)}`);
+  gy.append("text").attr("x", m.l - 8).attr("y", yb(-gmax)).text(`−${fmt1(gmax / 1e3)}`);
+  gy.append("text").attr("x", m.l - 8).attr("y", yb(0) + 3).text("GW");
+  tl.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", yb(0)).attr("y2", yb(0)).attr("stroke", "var(--axis)");
+  const bars = tl.append("g");
+  bars.selectAll(".u").data(days).join("rect").attr("x", d => x(d.k)).attr("width", x.bandwidth())
+    .attr("y", d => yb(d.up)).attr("height", d => Math.max(0, yb(0) - yb(d.up) - 1)).attr("rx", 3).attr("fill", "var(--up)")
+    .attr("fill-opacity", d => d.k === S.hour ? 1 : .72);
+  bars.selectAll(".d").data(days).join("rect").attr("x", d => x(d.k)).attr("width", x.bandwidth())
+    .attr("y", yb(0) + 1).attr("height", d => Math.max(0, yb(-d.down) - yb(0) - 1)).attr("rx", 3).attr("fill", "var(--down)")
+    .attr("fill-opacity", d => d.k === S.hour ? 1 : .72);
+  // row 3: prices (one axis, €/MWh)
+  const gp = tl.append("g");
+  gp.selectAll("line").data(yp.ticks(3)).join("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", yp).attr("y2", yp)
+    .attr("stroke", "var(--hair)");
+  gp.selectAll("text").data(yp.ticks(3)).join("text").attr("x", m.l - 8).attr("y", d => yp(d) + 3).attr("text-anchor", "end")
+    .attr("font-size", 10).attr("fill", "var(--ink-3)").text(d => d);
+  const cx = d => x(d.k) + x.bandwidth() / 2;
+  if (setup().zones.length > 1)
+    tl.append("path").datum(days).attr("fill", "var(--price-2)").attr("fill-opacity", .22)
+      .attr("d", d3.area().x(cx).y0(d => yp(d.lo)).y1(d => yp(d.hi)).curve(d3.curveMonotoneX));
+  tl.append("path").datum(days).attr("fill", "none").attr("stroke", "var(--real)").attr("stroke-width", 2)
+    .attr("d", d3.line().x(cx).y(d => yp(d.real)).curve(d3.curveMonotoneX));
+  tl.append("path").datum(days).attr("fill", "none").attr("stroke", "var(--ink)").attr("stroke-width", 2)
+    .attr("d", d3.line().x(cx).y(d => yp(d.p)).curve(d3.curveMonotoneX));
+  tl.append("circle").attr("cx", cx(days[S.hour])).attr("cy", yp(days[S.hour].p)).attr("r", 4.5).attr("fill", "var(--ink)")
+    .attr("stroke", "var(--glass-solid)").attr("stroke-width", 2);
+  tl.append("circle").attr("cx", cx(days[S.hour])).attr("cy", yp(days[S.hour].real)).attr("r", 4.5).attr("fill", "var(--real)")
+    .attr("stroke", "var(--glass-solid)").attr("stroke-width", 2);
+  // hour axis
+  tl.append("g").selectAll("text").data(d3.range(0, 24, innerWidth < 600 ? 6 : 3)).join("text").attr("x", k => x(k) + x.bandwidth() / 2)
+    .attr("y", H - 2).attr("text-anchor", "middle").attr("font-size", 10).attr("font-variant-numeric", "tabular-nums")
+    .attr("fill", k => k === S.hour ? "var(--ink)" : "var(--ink-3)").attr("font-weight", k => k === S.hour ? 700 : 400).text(hh);
+  // interaction: hover = read the hour, click / drag = go there
+  const cross = tl.append("line").attr("y1", 0).attr("y2", H - 12).attr("stroke", "var(--ink-3)").attr("stroke-width", 1)
+    .attr("pointer-events", "none").style("display", "none");
+  const hourAt = ev => { const [px] = d3.pointer(ev, node); return Math.max(0, Math.min(23, Math.floor((px - m.l) / x.step()))); };
+  let dragging = false;
+  tl.append("rect").attr("x", m.l - 4).attr("width", W - m.l - m.r + 8).attr("y", 0).attr("height", H).attr("fill", "transparent")
+    .on("pointerdown", ev => { dragging = true; node.setPointerCapture(ev.pointerId); goHour(hourAt(ev)); })
+    .on("pointerup pointercancel", () => { dragging = false; })
+    .on("pointermove", ev => {
+      const k = hourAt(ev), d = days[k];
+      cross.style("display", null).attr("x1", cx(d)).attr("x2", cx(d));
+      if (dragging && k !== S.hour) goHour(k);
+      showTip(ev, `<b>${hh(k)} UTC</b>` + kv([["Lines over 100 % (market)", d.over], ["Redispatch up", `${fmt1(d.up / 1e3)} GW`],
+        ["Down / curtailed", `${fmt1(d.down / 1e3)} GW`], [setup().zones.length > 1 ? "Model price (load-weighted)" : "Model price", `${fmt1(d.p)} €/MWh`],
+        ["Real price DE-LU", `${fmt1(d.real)} €/MWh`]]));
+    })
+    .on("pointerleave", () => { cross.style("display", "none"); hideTip(); });
+  d3.select("#dockLegend").html(
+    `<span><i class="sw" style="background:var(--heat-3)"></i>lines over 100 %</span>` +
+    `<span><i class="sw" style="background:var(--up)"></i>up</span><span><i class="sw" style="background:var(--down)"></i>down / curtailed</span>` +
+    `<span><svg width="16" height="8"><path d="M1 4h14" stroke="var(--ink)" stroke-width="2"/></svg>model price${setup().zones.length > 1 ? " (band: zones)" : ""}</span>` +
+    `<span><svg width="16" height="8"><path d="M1 4h14" stroke="var(--real)" stroke-width="2"/></svg>real DE-LU</span>`);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// side panel
+function countUps() {
+  d3.selectAll("#side .cu").each(function () {
+    const k = this.dataset.k, to = +this.dataset.v, f = d3.format(this.dataset.f || ",.1f");
+    const from = S.prev[k] ?? to; S.prev[k] = to;
+    if (reduced || from === to) { this.textContent = f(to); return; }
+    d3.select(this).transition().duration(dur() + 180).ease(d3.easeCubicOut)
+      .tween("text", function () { const i = d3.interpolateNumber(from, to); return t => { this.textContent = f(i(t)); }; });
+  });
+}
+function lineRow(i, v, vmax) {
+  const d = M.lines[i], c = cls(v);
+  return `<div class="row" data-line="${i}"><div class="t"><div>${lineRegion[i]} · ${d[4]} kV</div>
+    <div class="s">${fmt(d[5])} MVA · market ${L.b[i]} % → after ${L.a[i]} %</div>
+    <div class="track"><i style="left:0;width:${Math.min(100, v / vmax * 100)}%;background:${c < 0 ? "var(--ink-3)" : `var(${LOAD[c][1]})`}"></i></div></div>
+    <div class="n">${v} %</div></div>`;
+}
+function plantRow(d, vmax) {
+  const col = d.mw > 0 ? "var(--up)" : "var(--down)";
+  return `<div class="row" ${d.i !== null ? `data-item="${d.i}"` : ""}><div class="t"><div>${sym(TYPES[d.it[1]][0], col, 56, 13)}${d.it[0]}</div>
+    <div class="s">${TYPES[d.it[1]][1]}${d.grouped ? " · per node" : ""}</div>
+    <div class="track"><i style="left:0;width:${Math.abs(d.mw) / vmax * 100}%;background:${col}"></i></div></div>
+    <div class="n">${sign(d.mw)}${fmt(Math.abs(d.mw))} MW</div></div>`;
+}
+function spark(vals, opt) {  // small one-axis chart for the inspector: series [{vals, color, label}], refs [y]
+  const W = 320, H = 100, m = { l: 40, r: 16, t: 12, b: 16 };
+  const x = d3.scaleLinear().domain([0, 23]).range([m.l, W - m.r]);
+  const all = vals.flatMap(s => s.vals);
+  const y = d3.scaleLinear().domain(opt.domain || [Math.min(0, d3.min(all)), Math.max(1, d3.max(all))]).nice(3).range([H - m.b, m.t]);
+  const line = d3.line().defined(v => v !== null).x((v, k) => x(k)).y(v => y(v)).curve(d3.curveMonotoneX);
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:10px">
+    ${y.ticks(3).map(t => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--hair)"/>
+      <text x="${m.l - 6}" y="${y(t) + 3}" text-anchor="end" font-size="10" fill="var(--ink-3)">${t}${opt.unit || ""}</text>`).join("")}
+    ${(opt.refs || []).map(([v, lab], k, a) => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ink-3)" stroke-width="1"/>
+      ${k > 0 && Math.abs(y(v) - y(a[k - 1][0])) < 12 ? "" : `<text x="${W - m.r}" y="${y(v) - 3}" text-anchor="end" font-size="9.5" fill="var(--ink-3)">${lab}</text>`}`).join("")}
+    <rect x="${x(S.hour) - 5}" width="10" y="${m.t - 4}" height="${H - m.b - m.t + 4}" rx="3" fill="var(--wash)"/>
+    ${opt.bars ? vals[0].vals.map((v, k) => `<rect x="${x(k) - 4.5}" width="9" rx="2" y="${v >= 0 ? y(v) : y(0)}" height="${Math.abs(y(v) - y(0))}"
+      fill="${v >= 0 ? "var(--up)" : "var(--down)"}" fill-opacity="${k === S.hour ? 1 : .7}"/>`).join("")
+      : vals.map(s => `<path d="${line(s.vals)}" fill="none" stroke="${s.color}" stroke-width="2"/>`).join("")}
+    ${[0, 6, 12, 18, 23].map(k => `<text x="${x(k)}" y="${H - 3}" text-anchor="middle" font-size="10" fill="var(--ink-3)">${hh(k)}</text>`).join("")}
+  </svg>`;
+}
+function inspector() {
+  if (!S.sel) return "";
+  const close = `<button class="iconbtn x" data-close aria-label="Close"><svg width="12" height="12" viewBox="0 0 12 12"><path d="m2 2 8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`;
+  if (S.sel.type === "line") {
+    const i = S.sel.i, d = M.lines[i];
+    const b = d3.range(24).map(k => L.loadAt(k, i, false)), a = d3.range(24).map(k => L.loadAt(k, i, true));
+    const hrs = b.filter(v => v > 100).length;
+    return `<div class="sec"><div class="insp">${close}<h3>${d[4]} kV line · ${lineRegion[i]}</h3>
+      <div class="s">${M.line_id[i]} · rating ${fmt(d[5])} MVA</div>
+      <div class="chips"><span class="chip">market <b>${L.b[i]} %</b></span><span class="chip">after redispatch <b>${L.a[i]} %</b></span>
+        <span class="chip"><b>${hrs}</b> h over 100 % today</span></div>
+      ${spark([{ vals: b, color: "var(--heat-2)" }, { vals: a, color: "var(--ink)" }], { unit: "%", domain: [0, Math.max(130, d3.max(b), d3.max(a))], refs: [[100, "rating"], [120, "after an outage"]] })}
+      <div class="legend-row" style="margin-top:4px"><span><svg width="16" height="8"><path d="M1 4h14" stroke="var(--heat-2)" stroke-width="2"/></svg>market</span>
+        <span><svg width="16" height="8"><path d="M1 4h14" stroke="var(--ink)" stroke-width="2"/></svg>after redispatch</span></div></div></div>`;
+  }
+  const i = S.sel.i, it = M.items[i];
+  const mw = L.day.map(rec => { const e = rec.m.find(([j]) => j === i); return e ? e[1] : 0; });
+  return `<div class="sec"><div class="insp">${close}<h3>${sym(TYPES[it[1]][0], "var(--ink-2)", 70, 15)}${it[0]}</h3>
+    <div class="s">${TYPES[it[1]][1]} · ${M.nodes[nodeIdx.get(it[4])]?.[1] || it[4]}</div>
+    <div class="chips"><span class="chip">this hour <b>${sign(mw[S.hour])}${fmt(Math.abs(mw[S.hour]))} MW</b></span>
+      <span class="chip">today up <b>${fmt1(d3.sum(mw, v => Math.max(v, 0)) / 1e3)} GWh</b></span>
+      <span class="chip">down <b>${fmt1(-d3.sum(mw, v => Math.min(v, 0)) / 1e3)} GWh</b></span></div>
+    ${spark([{ vals: mw }], { bars: true, unit: "" })}
+    <p class="note" style="margin-top:4px">Redispatch per hour in MW (+ up, − down / curtailed; moves under ${M.min_mw} MW not stored).</p></div></div>`;
+}
+function drawSide() {
+  const su = setup(), nodal = S.setup === "nodal", moves = plantMoves(), v = loadsNow();
+  const up = d3.sum(moves, d => Math.max(d.mw, 0)), down = -d3.sum(moves, d => Math.min(d.mw, 0));
+  const over = d3.sum(L.b, x => x > 100), overA = d3.sum(L.a, x => x > 100);
+  const imp = d3.sum(Object.values(L.border)), days = dayStats();
+  const dayUp = d3.sum(days, d => d.up) / 1e3, dayDown = d3.sum(days, d => d.down) / 1e3;
+  const gmaxDay = Math.max(1, d3.max(days, d => Math.max(d.up, d.down)));
+  const price = priceScale();
+  const kpi = (k, val, f, unit, label, color, frac) => `<div class="kpi"><div class="v"><span class="cu" data-k="${k}" data-v="${val}" data-f="${f}">${d3.format(f)(S.prev[k] ?? val)}</span><small>${unit}</small></div>
+    <div class="l"><i class="dotk" style="background:${color}"></i>${label}</div><i class="bar" style="width:${frac * 100}%;background:${color}"></i></div>`;
+
+  // prices
+  let prices;
+  if (su.zones.length === 1) {
+    const p = L.rec.p[0], dlt = p - L.actual;
+    prices = `<div class="big"><span class="v"><span class="cu" data-k="p" data-v="${p}" data-f=",.1f">${fmt1(S.prev.p ?? p)}</span></span><span class="u">€/MWh model</span>
+      <span class="delta">${sign(dlt)}${fmt1(Math.abs(dlt))} vs. real</span></div>
+      <div class="cmp"><div>Real day-ahead DE-LU<b>${fmt1(L.actual)} €/MWh</b></div><div>Day mean model / real<b>${fmt1(d3.mean(days, d => d.p))} / ${fmt1(d3.mean(days, d => d.real))}</b></div></div>`;
+  } else if (nodal) {
+    const pts = su.zones.map((z, k) => ({ z, k, p: L.rec.p[k], name: M.nodes[nodeIdx.get(z)][1] }));
+    const [lo, hi] = d3.extent(pts, d => d.p), x = d3.scaleLinear().domain([Math.min(lo, hi - 1), Math.max(hi, lo + 1)]).nice().range([10, 330]);
+    const stack = new Map();
+    const dots = pts.sort((a, b) => a.p - b.p).map(d => { const bx = Math.round(x(d.p) / 9); const n = stack.get(bx) || 0; stack.set(bx, n + 1);
+      return `<circle cx="${x(d.p)}" cy="${40 - n * 9}" r="4.2" fill="${price(d.p)}" stroke="var(--glass-solid)" stroke-width="1.5"><title>${d.name}: ${fmt1(d.p)} €/MWh</title></circle>`; }).join("");
+    const lo1 = d3.least(pts, d => d.p), hi1 = d3.greatest(pts, d => d.p);
+    prices = `<div class="big"><span class="v"><span class="cu" data-k="p" data-v="${meanPrice(L.rec)}" data-f=",.1f">${fmt1(S.prev.p ?? meanPrice(L.rec))}</span></span><span class="u">€/MWh load-weighted mean</span></div>
+      <svg viewBox="0 0 340 62" width="100%" style="display:block;margin-top:8px">${x.ticks(4).map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="6" y2="46" stroke="var(--hair)"/><text x="${x(t)}" y="58" font-size="10" text-anchor="middle" fill="var(--ink-3)">${t}</text>`).join("")}${dots}</svg>
+      <div class="cmp"><div>Cheapest · ${lo1.name}<b>${fmt1(lo1.p)} €/MWh</b></div><div>Dearest · ${hi1.name}<b>${fmt1(hi1.p)} €/MWh</b></div></div>`;
+  } else {
+    const nmax = Math.max(1000, d3.max(L.rec.n, Math.abs));
+    prices = su.zones.map((z, k) => { const n = L.rec.n[k], w = Math.abs(n) / nmax * 50;
+      return `<div class="row" data-zone="${z}"><div class="t"><div><i class="sw" style="background:${price(L.rec.p[k])};margin-right:7px;border-radius:3px"></i>${z}</div>
+        <div class="s">${n >= 0 ? "exports" : "imports"} ${fmt1(Math.abs(n) / 1e3)} GW · load ${fmt1(zoneLoad(z) / 1e3)} GW</div>
+        <div class="track"><i style="background:var(--ink-3);left:${n >= 0 ? 50 : 50 - w}%;width:${w}%"></i><i style="left:calc(50% - 1px);width:2px;background:var(--axis)"></i></div></div>
+        <div class="n">${fmt1(L.rec.p[k])} €</div></div>`; }).join("") +
+      `<div class="cmp"><div>Real day-ahead DE-LU<b>${fmt1(L.actual)} €/MWh</b></div><div>Spread between zones<b>${fmt1(d3.max(L.rec.p) - d3.min(L.rec.p))} €/MWh</b></div></div>`;
+  }
+
+  // generation mix
+  const zonesMix = su.zones.length > 1 && !nodal ? su.zones : ["Germany"];
   const g = L.rec.g[S.view === "before" ? 0 : 1];
-  const bars = zones.map((z, j) => {
-    const tot = d3.sum(g[j]);
-    const segs = g[j].map((mw, k) => ({ mw, k, p: tot > 0 ? mw / tot : 0 })).filter(d => d.p > 0.004);
-    return `<div class="mixhead"><b>${z}</b><span>load ${fmt1(zoneLoad(L, z) / 1e3)} GW · generation ${fmt1(tot / 1e3)} GW</span></div>
-      <div class="mixbar">${segs.map(d => `<div style="flex:${d.p};background:var(--mix-${d.k + 1})"
-        data-tip="<b>${z}: ${M.groups[d.k]}</b><br>${fmt(d.mw)} MW · ${d3.format(".1%")(d.p)} of the generation">${d.p >= .09 ? d3.format(".0%")(d.p) : ""}</div>`).join("")}</div>`;
-  }).join("");
-  const legend = M.groups.map((n, k) => `<span><span class="sw" style="border-radius:2px;background:var(--mix-${k + 1})"></span>${n}</span>`).join("");
-  return `<h2>Generation mix and load ${S.view === "before" ? "(market)" : "(after redispatch)"}</h2>${bars}
-    <div class="legend" style="margin-top:0">${legend}</div>
-    <p class="note">Generation inside the zone; the rest of the load comes from other zones or abroad. Follows the
-      before/after switch.</p>`;
-}
+  const mix = zonesMix.map((z, j) => { const tot = d3.sum(g[j]);
+    const segs = g[j].map((mw, k) => ({ mw, k, p: tot > 0 ? mw / tot : 0 })).filter(d => d.p > .004);
+    return `<div class="mixhead"><b>${z}</b><span>load ${fmt1(zoneLoadAt(L.rec, zonesMix.length > 1 ? z : null) / 1e3)} · gen. ${fmt1(tot / 1e3)} GW</span></div>
+      <div class="mixbar">${segs.map(d => `<div style="flex:${d.p};background:var(--mix-${d.k + 1});color:${d.k === 3 ? "#0b0b0b" : "#fff"}"
+        data-tip="<b>${z}: ${M.groups[d.k]}</b><br>${fmt(d.mw)} MW · ${d3.format(".1%")(d.p)}">${d.p >= .11 ? pct(d.p) : ""}</div>`).join("")}</div>`; }).join("");
 
-function side(L, moves, setup, nodal) {
-  const up = d3.sum(moves.filter(d => d.mw > 0), d => d.mw), down = -d3.sum(moves.filter(d => d.mw < 0), d => d.mw);
-  const over = Array.from(L.b).filter(x => x > 100).length;
-  const dayUp = d3.sum(L.day, rec => d3.sum(rec.m, ([, mw]) => Math.max(mw, 0))) / 1e3;
-  const imp = d3.sum(Object.values(L.border));
-  const top = (arr, n) => arr.slice(0, n).map(d => `<tr><td><span class="sw" style="background:${d.mw > 0 ? "var(--up)" : "var(--down)"}"></span>${d.it[0]}<div class="m" style="color:var(--text-muted);font-size:11px">${TYPES[d.it[1]][1]}</div></td><td class="n">${d.mw > 0 ? "+" : "−"}${fmt(Math.abs(d.mw))} MW</td></tr>`).join("");
-  const prices = setup.zones.map((z, i) => [nodal ? (M.nodes.find(n => n[0] === z) || [, z])[1] : z, L.rec.p[i]]);
-  const priceRows = nodal
-    ? `<tr><td>Cheapest: ${d3.least(prices, d => d[1])[0]}</td><td class="n">${fmt1(d3.min(prices, d => d[1]))} €/MWh</td></tr>
-       <tr><td>Mean of the 34 nodes</td><td class="n">${fmt1(d3.mean(prices, d => d[1]))} €/MWh</td></tr>
-       <tr><td>Dearest: ${d3.greatest(prices, d => d[1])[0]}</td><td class="n">${fmt1(d3.max(prices, d => d[1]))} €/MWh</td></tr>`
-    : prices.map(([z, p], i) => `<tr><td>${setup.zones.length > 1 ? z : "Germany"}</td><td class="n">${fmt1(p)} €/MWh</td>` +
-        (L.rec.n ? `<td class="n">${L.rec.n[i] >= 0 ? "+" : "−"}${fmt1(Math.abs(L.rec.n[i]) / 1e3)} GW</td>` : "") + `</tr>`).join("");
+  const ups = moves.filter(d => d.mw > 0).slice(0, 5), downs = moves.filter(d => d.mw < 0).slice(0, 5);
+  const pmax = Math.max(1, d3.max(moves, d => Math.abs(d.mw)) || 1);
+  const top = d3.range(M.lines.length).sort((a, b) => v[b] - v[a]).slice(0, 8), vmax = Math.max(120, v[top[0]] || 0);
+
   d3.select("#side").html(`
-    <h2>This hour</h2>
-    <div class="kpis">
-      <div class="kpi"><div class="v">${fmt1(up / 1e3)}</div><div class="l">GW up</div></div>
-      <div class="kpi"><div class="v">${fmt1(down / 1e3)}</div><div class="l">GW down / curtailed</div></div>
-      <div class="kpi"><div class="v">${over}</div><div class="l">lines > 100 % before redispatch</div></div>
+    ${inspector()}
+    <div class="sec"><h2>This hour <small>${hh(S.hour)} UTC · ${S.view === "before" ? "market" : "after redispatch"}</small></h2>
+      <div class="kpis">
+        ${kpi("up", up / 1e3, ",.1f", "GW", "up", "var(--up)", up / gmaxDay)}
+        ${kpi("down", down / 1e3, ",.1f", "GW", "down / curtailed", "var(--down)", down / gmaxDay)}
+        ${kpi("over", over, ",.0f", "", "lines > 100 %", "var(--heat-3)", Math.min(1, over / Math.max(1, d3.max(L.over))))}
+      </div>
+      <div class="mini"><div>Load<b><span class="cu" data-k="load" data-v="${d3.sum(L.rec.l) / 1e3}" data-f=",.1f">${fmt1(d3.sum(L.rec.l) / 1e3)}</span> GW</b></div>
+        <div>${imp >= 0 ? "Net import" : "Net export"}<b>${fmt1(Math.abs(imp) / 1e3)} GW</b></div>
+        <div>Over 100 % after<b>${overA}</b></div></div>
     </div>
-    <table style="margin-top:8px"><tr><td>Load in Germany (model input)</td><td class="n">${fmt1(d3.sum(L.rec.l) / 1e3)} GW</td></tr></table>
-    <h2>Prices${L.rec.n ? " and net exports" : ""}</h2><table>${priceRows}</table>
-    ${mixHtml(L, setup, nodal)}
-    <table style="margin-top:6px"><tr><td><b>Real day-ahead price DE-LU</b><div style="color:var(--text-muted);font-size:11px">EPEX, via SMARD; one zone in reality</div></td>
-      <td class="n"><b>${fmt1(L.actual)} €/MWh</b></td></tr>
-      ${S.setup === "z1" ? `<tr><td>Model minus real</td><td class="n">${L.rec.p[0] - L.actual >= 0 ? "+" : "−"}${fmt1(Math.abs(L.rec.p[0] - L.actual))} €/MWh</td></tr>
-      <tr><td>Day mean: model / real</td><td class="n">${fmt1(d3.mean(L.day, r => r.p[0]))} / ${fmt1(d3.mean(L.actualDay))} €/MWh</td></tr>` : ""}</table>
-    <h2>Largest plants up</h2><table>${top(moves.filter(d => d.mw > 0), 6) || "<tr><td>none</td></tr>"}</table>
-    <h2>Largest plants down / curtailed</h2><table>${top(moves.filter(d => d.mw < 0), 6) || "<tr><td>none</td></tr>"}</table>
-    <h2>This day</h2>
-    <table><tr><td>Redispatch up (plants ≥ ${M.min_mw} MW)</td><td class="n">${fmt1(dayUp)} GWh</td></tr>
-      <tr><td>Net import this hour (measured)</td><td class="n">${fmt1(imp / 1e3)} GW</td></tr></table>
-    <p class="note">${nodal ? "Nodal: the one-zone n-1 run; its redispatched dispatch is the nodal market dispatch, so the plants show the difference to the one-zone market and the lines need no redispatch." :
-      "Zonal markets: flow-based exchange between zones, redispatch on the real grid afterwards; shifts between zones as countertrading at the zone prices."}
-      Cross-border flows are fixed at their measured 2025 values. Times in UTC.</p>`);
+    <div class="sec"><h2>Price <small>${su.title}</small></h2>${prices}</div>
+    <div class="sec"><h2>Generation mix <small>${S.view === "before" ? "market" : "after redispatch"}</small></h2>${mix}
+      <div class="legend-row">${M.groups.map((n, k) => `<span><i class="sw" style="background:var(--mix-${k + 1})"></i>${n}</span>`).join("")}</div></div>
+    <div class="sec"><h2>Redispatch <small>${S.group ? "per node" : "largest plants"}</small></h2>
+      ${ups.map(d => plantRow(d, pmax)).join("") || `<p class="note">No plant goes up this hour.</p>`}
+      <div style="height:6px"></div>
+      ${downs.map(d => plantRow(d, pmax)).join("") || `<p class="note">No plant goes down this hour.</p>`}</div>
+    <div class="sec"><h2>Most loaded lines <small>${S.view === "before" ? "market" : "after redispatch"}</small></h2>
+      ${top.map(i => lineRow(i, v[i], vmax)).join("")}</div>
+    <div class="sec"><h2>This day</h2>
+      <div class="mini"><div>Redispatch up<b>${fmt1(dayUp)} GWh</b></div><div>Down / curt.<b>${fmt1(dayDown)} GWh</b></div>
+        <div>Hours with lines > 100 %<b>${d3.sum(L.over, c => c > 0)} / 24</b></div></div></div>
+    <div class="sec"><p class="note">${nodal ? "Nodal: the one-zone run's redispatched dispatch is the nodal market dispatch, so plants show the difference to the one-zone market and the lines need no redispatch afterwards."
+      : su.zones.length > 1 ? "Zonal markets: flow-based exchange between zones, redispatch on the real grid afterwards; shifts between zones as countertrading at the zone prices."
+      : "One zone, as today: merit order without grid limits, then redispatch on the real grid."}
+      Lines: the larger of normal operation and after the worst outage, in % of the rating (n-1 on 380 kV allows 120 % after an outage).
+      Cross-border flows fixed at the measured 2025 values; plant moves ≥ ${M.min_mw} MW. Times in UTC.</p>
+      <p class="kbd" style="margin-top:10px"><kbd>←</kbd> <kbd>→</kbd> hour · <kbd>⇧</kbd>+<kbd>←</kbd> <kbd>→</kbd> day · <kbd>space</kbd> play · <kbd>B</kbd>/<kbd>A</kbd> market / after · <kbd>T</kbd> theme · <kbd>Esc</kbd> close</p></div>`);
+  countUps();
 }
 
-d3.select("#side").on("mousemove", ev => { const t = ev.target.closest("[data-tip]");
-  if (t) showTip(ev, t.dataset.tip); else hideTip(); }).on("mouseleave", hideTip);
-
+// ---------------------------------------------------------------------------------------------------------------
+// legend card
 function drawLegend() {
-  const sym = (s, fill) => `<svg width="14" height="14" viewBox="-7 -7 14 14"><path d="${d3.symbol(s, 60)()}" fill="${fill}"/></svg>`;
-  const seen = new Set();
-  d3.select("#legend").html(
-    LOAD.map(([, v, l]) => `<span><svg width="22" height="8"><line x1="1" y1="4" x2="21" y2="4" stroke="var(${v})" stroke-width="3" stroke-linecap="round"/></svg>${l}</span>`).join("") +
-    `<span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="var(--text-secondary)" stroke-width="1.2" stroke-dasharray="2 2"/></svg>load per node (nodal view)</span>` +
-    `<span>${sym(d3.symbolCircle, "var(--up)")}up</span><span>${sym(d3.symbolCircle, "var(--down)")}down / curtailed</span>` +
-    Object.values(TYPES).filter(([, l]) => !seen.has(l) && seen.add(l)).map(([s, l]) => `<span>${sym(s, "var(--text-secondary)")}${l}</span>`).join("") +
-    `<span><svg width="60" height="10"><defs><linearGradient id="pg"><stop offset="0" stop-color="${css("--price-lo")}"/><stop offset="1" stop-color="${css("--price-hi")}"/></linearGradient></defs><rect width="60" height="10" rx="2" fill="url(#pg)"/></svg>price 40 → 160 €/MWh</span>`);
+  const shapes = [[d3.symbolCircle, "Lignite"], [d3.symbolSquare, "Hard coal"], [d3.symbolTriangle, "Gas"],
+    [d3.symbolDiamond, "Oil"], [d3.symbolCross, "Other, waste"], [d3.symbolStar, "Wind"], [d3.symbolWye, "Solar"]]
+    .map(([s, l]) => `<span class="it">${sym(s, "var(--ink-2)", 52, 12)}${l}</span>`).join("");
+  d3.select("#legend").html(`<div class="legendhead"><h4 style="margin:0">Legend</h4><button id="legToggle" aria-expanded="true">hide</button></div>
+    <div class="body" style="margin-top:8px">
+    <div class="grp"><h4>Line loading</h4>
+      <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--line-380)" stroke-width="1.6" stroke-linecap="round"/></svg>under 70 %</div>
+      ${LOAD.map(([, v, l], k) => `<div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(${v})" stroke-width="${[2, 2.6, 3.4, 4.2][k]}" stroke-linecap="round"/></svg>${l}</div>`).join("")}
+      <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--heat-2)" stroke-width="3" stroke-linecap="round"/><line x1="2" y1="4" x2="24" y2="4" stroke="#fff" stroke-width="2" stroke-dasharray="0.01 7" stroke-linecap="round"/></svg>dots = flow direction</div></div>
+    <div class="grp"><h4>Redispatch</h4>
+      <div class="it">${sym(d3.symbolCircle, "var(--up)", 70, 14)}up<span style="width:10px"></span>${sym(d3.symbolCircle, "var(--down)", 70, 14)}down / curtailed</div>
+      <div class="shapes">${shapes}</div><div class="note" style="margin-top:4px">area ∝ MW</div></div>
+    <div class="grp"><h4>Price €/MWh</h4><div class="ramp" style="background:linear-gradient(90deg,${d3.range(5).map(k => css(`--price-${k}`)).join(",")})"></div>
+      <div class="rampax"><span>40</span><span>70</span><span>100</span><span>130</span><span>160+</span></div></div>
+    </div>`);
+  d3.select("#legToggle").on("click", function () {
+    const c = d3.select("#legend").classed("collapsed"); d3.select("#legend").classed("collapsed", !c);
+    d3.select(this).text(c ? "hide" : "show").attr("aria-expanded", c); layout(); });
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// controls
+function segThumb(seg) {
+  const on = seg.querySelector('button[aria-pressed="true"]'), th = seg.querySelector(".thumb");
+  if (on) { th.style.left = on.offsetLeft + "px"; th.style.width = on.offsetWidth + "px"; }
+}
+function goHour(h) { S.hour = (h + 24) % 24; render(); }
+function goDay(d) { S.day = Math.max(0, Math.min(364, d)); render(); }
+function setView(v) { S.view = v;
+  d3.selectAll("#viewSeg button").attr("aria-pressed", function () { return this.dataset.v === v; });
+  segThumb(document.getElementById("viewSeg")); render(); }
+function setSetup(s) { S.setup = s;
+  d3.selectAll("#setupSeg button").attr("aria-pressed", function () { return this.dataset.s === s; });
+  segThumb(document.getElementById("setupSeg")); render(); }
+const PLAY = `<svg width="16" height="16" viewBox="0 0 16 16"><path d="M4.5 2.8v10.4L13 8z" fill="#fff"/></svg>`;
+const PAUSE = `<svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 3h3v10H4zM9 3h3v10H9z" fill="#fff"/></svg>`;
+function togglePlay() {
+  if (S.playing) { clearInterval(S.playing); S.playing = null; d3.select("#play").html(PLAY).attr("aria-label", "Play the day (space)"); return; }
+  d3.select("#play").html(PAUSE).attr("aria-label", "Pause (space)");
+  S.playing = setInterval(() => { if (S.hour === 23) { S.hour = 0; goDay(S.day + 1); } else goHour(S.hour + 1); }, 1100);
+}
+const SUN = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1 1M12 12l1 1M3 13l1-1M12 4l1-1"/></svg>`;
+const MOON = `<svg width="16" height="16" viewBox="0 0 16 16"><path d="M13.5 9.8A5.8 5.8 0 0 1 6.2 2.5a5.8 5.8 0 1 0 7.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+const isDark = () => css("color-scheme") === "dark";
+function setTheme(t) {
+  if (t) document.documentElement.dataset.theme = t;
+  try { if (t) localStorage.setItem("grid-theme", t); } catch (e) { /* storage blocked: keep for this view */ }
+  d3.select("#theme").html(isDark() ? SUN : MOON);
+  drawLegend(); if (L) draw(false);
+}
+
+function bind() {
+  d3.select("#setupSeg").selectAll("button").data(ORDER.filter(s => M.setups.some(x => x.id === s))).join("button")
+    .attr("data-s", d => d).attr("aria-pressed", d => d === S.setup).attr("title", d => M.setups.find(x => x.id === d).title)
+    .text(d => SHORT[d] || d).on("click", (ev, d) => setSetup(d));
+  d3.selectAll("#viewSeg button").attr("aria-pressed", function () { return this.dataset.v === S.view; })
+    .on("click", function () { setView(this.dataset.v); });
+  d3.select("#day").on("change", e => { const t = new Date(e.target.value + "T00:00:00Z");
+    if (!isNaN(t)) goDay(Math.round((t - Date.UTC(2025, 0, 1)) / 864e5)); });
+  d3.select("#dPrev").on("click", () => goDay(S.day - 1));
+  d3.select("#dNext").on("click", () => goDay(S.day + 1));
+  d3.select("#group").on("change", e => { S.group = e.target.checked; draw(false); });
+  d3.select("#play").html(PLAY).on("click", togglePlay);
+  d3.select("#theme").on("click", () => setTheme(isDark() ? "light" : "dark"));
+  d3.select("#zIn").on("click", () => svg.transition().duration(300).call(zoom.scaleBy, 1.6));
+  d3.select("#zOut").on("click", () => svg.transition().duration(300).call(zoom.scaleBy, 1 / 1.6));
+  d3.select("#zReset").on("click", () => svg.transition().duration(400).call(zoom.transform, d3.zoomIdentity));
+  const side = d3.select("#side");
+  side.on("mouseover", ev => { const r = ev.target.closest(".row");
+      if (r && r.dataset.line) setHover({ type: "line", i: +r.dataset.line });
+      else if (r && r.dataset.item) setHover({ type: "item", i: +r.dataset.item }); })
+    .on("mouseout", ev => { if (!ev.relatedTarget || !ev.relatedTarget.closest?.(".row")) setHover(null); })
+    .on("mousemove", ev => { const t = ev.target.closest("[data-tip]"); if (t) showTip(ev, t.dataset.tip); else hideTip(); })
+    .on("mouseleave", hideTip)
+    .on("click", ev => { if (ev.target.closest("[data-close]")) return select(null);
+      const r = ev.target.closest(".row");
+      if (r && r.dataset.line) select({ type: "line", i: +r.dataset.line });
+      else if (r && r.dataset.item) select({ type: "item", i: +r.dataset.item }); });
+  addEventListener("keydown", e => {
+    if (e.target.matches("input, select, textarea")) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); e.shiftKey ? goDay(S.day + 1) : (S.hour === 23 ? (S.hour = 0, goDay(S.day + 1)) : goHour(S.hour + 1)); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); e.shiftKey ? goDay(S.day - 1) : (S.hour === 0 ? (S.hour = 23, goDay(S.day - 1)) : goHour(S.hour - 1)); }
+    else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+    else if (e.key === "b" || e.key === "B") setView("before");
+    else if (e.key === "a" || e.key === "A") setView("after");
+    else if (e.key === "t" || e.key === "T") setTheme(isDark() ? "light" : "dark");
+    else if (e.key === "Escape") select(null);
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTheme(null));
+  new ResizeObserver(() => { layout(); segThumb(document.getElementById("setupSeg")); segThumb(document.getElementById("viewSeg")); })
+    .observe(document.getElementById("stage"));
+  addEventListener("resize", () => L && drawDock());
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+async function init() {
+  try { const t = localStorage.getItem("grid-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; }
+  catch (e) { /* storage blocked */ }
+  readHash();
+  M = await get("data/meta.json");
+  monthStart = d3.cumsum([0, ...M.months]);
+  M.nodes.forEach((n, i) => nodeIdx.set(n[0], i));
+  // region name of each line: the node closest to its middle
+  lineRegion = M.lines.map(l => { const mx = (l[0] + l[2]) / 2, my = (l[1] + l[3]) / 2;
+    return d3.least(M.nodes, n => (n[2] - mx) ** 2 * .4 + (n[3] - my) ** 2)[1]; });
+  buildDefs();
+  bind();
+  drawLegend();
+  d3.select("#theme").html(isDark() ? SUN : MOON);
+  d3.select("#group").property("checked", S.group);
+  layout();
+  segThumb(document.getElementById("setupSeg")); segThumb(document.getElementById("viewSeg"));
+  await render();
+}
 init();
 </script>
 </body>

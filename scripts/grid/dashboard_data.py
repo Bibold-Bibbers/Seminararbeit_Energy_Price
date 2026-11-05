@@ -18,6 +18,9 @@ Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
                                generation per zone and GROUPS before and after the redispatch ("g": [before, after],
                                each zones × groups [MW]; market dispatch from n1_market_dispatch_*.npz, renewables at
                                their feed-in minus curtailment, pumped storage only when generating)
+- flow_<setup>_<MM>.bin        flow direction, bits packed per line (numpy packbits, first line = highest bit)
+                               [hour of month][before/after][ceil(lines / 8) bytes]: 1 = from the line's first end
+                               (bus0, meta.lines[i][0:2]) to its second end, 0 = the other way (sign of the n-0 flow)
 - borders_<MM>.json            measured cross-border flows per country (+ = import), the same in every setup
 - actual_<MM>.json             real day-ahead price DE-LU per hour [€/MWh] (data/raw/wholesale_DE-LU.csv, SMARD /
                                Energy-Charts; 15-min products since Oct 2025 averaged to hours), the same in every setup
@@ -218,8 +221,9 @@ def main() -> None:
         lf = np.load(run_file(s, "n1_line_loading_2025").with_suffix(".npz"))
         before = np.maximum(np.abs(lf["market_n0"]), lf["market_n1"])
         after = np.maximum(np.abs(lf["after_n0"]), lf["after_n1"])
+        dir_b, dir_a = lf["market_n0"] >= 0, lf["after_n0"] >= 0  # flow direction bus0 -> bus1
         if s == "nodal":  # the nodal market already respects the grid: no redispatch afterwards
-            before = after
+            before, dir_b = after, dir_a
         d = plants["z1" if s == "nodal" else s]
         moves = [pd.DataFrame({"h": d["hour"], "i": [key[("market", int(p))] for p in d["piece"]],
                                "mw": d["up"] - d["down"]}),
@@ -243,6 +247,8 @@ def main() -> None:
             hs = np.where(month == m)[0]
             arr = np.stack([before[hs], after[hs]], axis=1).clip(0, 255).astype(np.uint8)
             (OUT / f"lines_{s}_{m:02d}.bin").write_bytes(arr.tobytes())
+            bits = np.packbits(np.stack([dir_b[hs], dir_a[hs]], axis=1), axis=2)  # hours × 2 × ceil(n / 8)
+            (OUT / f"flow_{s}_{m:02d}.bin").write_bytes(bits.tobytes())
             hours = []
             for h in hs:
                 g = by_hour.get(h)
