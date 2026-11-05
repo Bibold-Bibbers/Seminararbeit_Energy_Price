@@ -1,683 +1,683 @@
 route,voltage,energy_TWh,rating_MVA,parallel,h_bottleneck,pieces,mean_loading
-Dollern – Krempermarsch – Kummerfeld – Sottrum – Stade-West,380,19.1517,6792.41,1,1924,8,0.3219
-Hamburg Nord – Hamburg/Ost,380,15.6907,6792.0,1,1012,1,0.2637
-Brokdorf – Krempermarsch – Wilster,380,14.9249,6792.41,1,1823,3,0.2508
-Hanekenfähr – Meppen,380,12.9329,3396.205,1,4081,4,0.4347
-Meppen – Niederlangen,380,12.4888,3396.205,1,2430,1,0.4198
-Niederlangen – Rhede,380,12.3546,3396.205,1,2353,4,0.4153
-Landesbergen – Ohlensehlen – Ovenstädt – Sottrum,380,11.5661,3396.205,1,3650,7,0.3888
-Brauweiler – Rommerskirchen,220,9.5218,1966.224,1,0,3,0.5528
-Ensdorf – Uchtelfangen,380,9.3811,3396.205,1,0,1,0.3153
-Hanekenfähr – Öchtel,380,9.3185,3396.205,1,792,1,0.3132
-Borken – Gießen Nord,380,9.29,3396.205,1,266,1,0.3123
-Roxel – Uentrop Nord+ANK – Öchtel,380,9.2492,3396.205,1,2309,7,0.3109
-Mittelbexbach – Uchtelfangen,380,9.1074,3396.205,1,34,1,0.3061
-Audorf Süd – Hamburg Nord,380,9.1054,3396.205,1,9,1,0.3061
-Knapsack – Oberzier – Paffendorf – Sechtem,380,8.4371,3396.205,1,43,5,0.2836
-Gronau – Kottigerhook,380,8.3799,3396.205,1,637,1,0.2817
-Amprion Rheinau – Transnet BW Hoheneck,380,8.2685,3396.205,1,0,1,0.2779
-Hamburg Nord – Kernkraftwerk Brunsbüttel,380,8.166,3396.205,1,847,1,0.2745
-Conneforde/Ost – Rhede,380,8.098,3396.205,1,1273,2,0.2722
-Ließem – Sechtem – Weißenthurm,380,8.0908,3396.205,1,0,3,0.272
-Mittelbexbach – Otterbach,380,7.9868,3396.205,1,22,1,0.2685
-Pfungstadt – Umspannstation Bischofsheim – Urberach,380,7.8351,3396.205,1,569,4,0.2634
-Aßlar – Dauersberg – Dillenburg – Limburg,380,7.8113,6792.41,2,28,8,0.1313
-Kottigerhook – Kusenhorst,380,7.6823,1698.103,1,3820,2,0.5164
-Gasturbinenkraftwerk – Pfungstadt,380,7.4872,5094.308,1,31,1,0.1678
-Dollern – Sottrum,380,7.4687,3396.206,2,157,7,0.251
-Lambsheim – Otterbach,380,7.4351,3396.205,1,23,1,0.2499
-Gronau – Hanekenfähr,380,7.1894,3396.205,1,675,1,0.2417
-Sandershausen/Ost – Vörden,380,7.1305,3396.205,1,125,2,0.2397
-Bürstadt – Gasturbinenkraftwerk,380,7.1095,5094.308,1,7,1,0.1593
-Grohnde – Vörden,380,7.0815,3396.205,1,103,1,0.238
-Audorf Süd – Handewitt,380,7.0564,3396.205,1,11,1,0.2372
-KÜA Klein Henstedter Heide – Sankt Hülfe,380,7.0562,3396.205,1,1714,2,0.2372
-Bacharach – Waldlaubersheim,380,7.0484,3396.205,1,97,1,0.2369
-Audorf Süd – Schuby/West,380,7.0454,3396.205,1,11,1,0.2368
-Borken – Twistetal – Waldeck,380,7.0029,3396.205,1,3,3,0.2354
-Ohlensehlen – Sankt Hülfe – Wehrendorf,380,6.985,3396.205,1,1716,3,0.2348
-Bacharach – Koblenz – Weißenthurm,380,6.9712,3396.205,1,88,3,0.2343
-Karlsruhe-Daxlanden – Netzknoten Kühmoos,380,6.9602,5094.308,1,248,3,0.156
-Elsen – Nehden – Twistetal,380,6.8218,6792.41,1,8,5,0.1146
-Friedrichshain – Marzahn,380,6.8074,5094.308,1,0,1,0.1525
-Kusenhorst – Polsum,380,6.7884,6792.41,1,0,1,0.1141
-KÜA Havekost – KÜA Klein Henstedter Heide,380,6.7338,3396.205,1,1567,1,0.2263
-Handewitt,380,6.7026,3396.205,1,0,1,0.2253
-Bürstadt – Waldlaubersheim,380,6.6712,3396.205,1,93,1,0.2242
-Elsfleth/West – Ganderkesee – Niedervieland,380,6.6698,2917.0,1,2337,3,0.261
-Anlage 315 – Transnet BW Hoheneck,380,6.6663,3396.205,1,0,1,0.2241
-Ganderkesee – KÜA Havekost,380,6.5715,3396.205,1,1502,1,0.2209
-Ottenhofen – Raitersaich,380,6.5627,1698.103,1,482,2,0.4412
-Dellmensingen – Donau Ost;Donau West,380,6.3012,3396.205,1,0,1,0.2118
-Remptendorf – Röhrsdorf – Weida,380,6.1075,3396.205,1,4,3,0.2053
-Bruchsal-Kändelweg – Gleichstrom-Philippsburg – Pulverdingen,380,6.039,3396.205,1,0,8,0.203
-Kernkraftwerk Brunsbüttel – Wilster,380,6.0316,3396.206,2,1351,4,0.2027
-Anlage 315,380,6.023,3396.205,1,0,1,0.2024
-Mechlenreuth – Redwitz,380,5.955,1698.103,1,492,4,0.4003
-Perleberg – Stendal West – Umspannstation Putlitz,380,5.8373,3396.205,1,0,4,0.1962
-"Laichingen – RWE-Donauleitung , – Wendlingen",380,5.8344,3396.205,1,0,3,0.1961
-Bergshausen – Sandershausen/Ost,380,5.7743,3396.205,1,87,1,0.1941
-"Anlage 315 – RWE-Donauleitung ,",380,5.7378,1698.103,1,2270,1,0.3857
-Brauweiler – Sechtem,380,5.6418,3396.205,1,18,2,0.1896
-Hamburg/Ost – Schaltwerk Krümmel (50 Hertz),380,5.6152,2369.0,1,1168,1,0.2706
-Hamburg/Ost – Schaltwerk Krümmel (50 Hertz),380,5.6152,2369.0,1,1168,1,0.2706
-Hessen Ost+Nassau Ltg – Trebur Süd,380,5.5887,1698.103,1,1074,1,0.3757
-Lambsheim – Weingarten,380,5.5561,3396.205,1,21,2,0.1868
-Dellmensingen – Laichingen,380,5.5397,3396.205,1,0,1,0.1862
-Ltg 517 und 520 – Neuenhagen – Vierraden,380,5.5149,6792.411,3,147,8,0.0927
-Bergshausen – Borken,380,5.4831,3396.205,1,78,1,0.1843
-Amprion Rheinau – Bürstadt,380,5.4404,1698.103,1,1878,1,0.3657
-Amprion Rheinau – Bürstadt,380,5.4404,1698.103,1,1878,1,0.3657
-Hamburg Nord – Kummerfeld,380,5.3808,3396.205,1,585,1,0.1809
-Sechtem – Siegburg,380,5.3789,1698.103,1,6,2,0.3616
-Gransee – Ltg 293 und 294 sowie 517 und 518,380,5.3566,3396.205,1,0,1,0.18
-Halfeshof – Opladen,380,5.3474,3396.205,1,0,1,0.1797
-Schaltwerk Bärwalde – Schmölln,380,5.3002,1698.103,1,533,1,0.3563
-Schaltwerk Bärwalde – Schmölln,380,5.3002,1698.103,1,533,1,0.3563
-Etzenricht – Mechlenreuth,380,5.2795,1698.103,1,358,1,0.3549
-Altentreptow Süd – Gransee,380,5.2678,3396.205,1,0,1,0.1771
-Friedrichshain – Mitte,380,5.2574,3396.205,1,0,1,0.1767
-Kabelübergangsanlage Nord – Lamspringe,380,5.0855,3396.206,2,60,3,0.1709
-Gersteinwerk – Uentrop Nord+ANK,380,5.0364,3396.205,1,317,1,0.1693
-Audorf Süd – Wilster,380,5.0074,3396.205,1,7,1,0.1683
-Altentreptow Nord – Altentreptow Süd,380,4.9807,3396.205,1,0,1,0.1674
-Kabelübergangsanlage Nord – Wahle,380,4.9494,3396.205,1,0,1,0.1664
-Redwitz – Remptendorf,380,4.9414,1698.103,1,842,1,0.3322
-Redwitz – Remptendorf,380,4.9414,1698.103,1,842,1,0.3322
-Großschwabhausen – Remptendorf – Vieselbach,380,4.8846,3396.205,1,0,3,0.1642
-Eickum – Ovenstädt,380,4.8808,1698.103,1,1990,1,0.3281
-Eickum – Ovenstädt,380,4.8808,1698.103,1,1990,1,0.3281
-Hardegsen – Lamspringe,380,4.864,3396.205,1,0,2,0.1635
-Garenfeld – Kruckel,380,4.7803,3396.206,2,0,4,0.1607
-Conneforde/Ost,380,4.7444,3396.206,2,65,2,0.1595
-Altbach 1 – Wendlingen,380,4.7354,3396.205,1,0,1,0.1592
-2x ; 1x – Pulverdingen,380,4.6838,3396.205,1,0,1,0.1574
-Hessen Ost+Nassau Ltg – Limburg,380,4.6554,3396.205,1,0,1,0.1565
-Dauersberg – Siegburg,380,4.6461,3396.205,1,0,1,0.1562
-Bechterdissen – Eickum,380,4.6217,1698.103,1,2506,1,0.3107
-Bechterdissen – Eickum,380,4.6217,1698.103,1,2506,1,0.3107
-Grafenrheinfeld – Großkrotzenburg,380,4.5767,6792.412,4,8,7,0.0769
-Stadorf – Wahle,380,4.5538,1698.103,1,628,1,0.3061
-Stadorf – Wahle,380,4.5538,1698.103,1,628,1,0.3061
-Lauchstädt – Vieselbach,380,4.5231,1698.103,1,768,1,0.3041
-Lauchstädt – Vieselbach,380,4.5231,1698.103,1,768,1,0.3041
-Eiberg – Mettmann,380,4.4952,3396.205,1,3,2,0.1511
-Altentreptow Nord – Lubmin,380,4.4827,1698.103,1,43,1,0.3014
-Datteln West – Lippe,380,4.4706,1698.103,1,1718,1,0.3005
-Meckenheim – Sechtem,380,4.4386,1698.103,1,82,1,0.2984
-Lüneburg – Schaltwerk Krümmel (50 Hertz),380,4.4284,1698.103,1,1136,1,0.2977
-Lüneburg – Schaltwerk Krümmel (50 Hertz),380,4.4284,1698.103,1,1136,1,0.2977
-Altenfeld – Redwitz,380,4.3666,1698.103,1,383,1,0.2935
-Altenfeld – Redwitz,380,4.3666,1698.103,1,383,1,0.2935
-Weingarten,380,4.3637,3396.206,2,1,2,0.1467
-Lüneburg – Stadorf,380,4.3587,1698.103,1,1299,1,0.293
-Lüneburg – Stadorf,380,4.3587,1698.103,1,1299,1,0.293
-Kruckel – Umspannungsanlage Uentrop – Unna,380,4.3306,3396.205,1,1650,5,0.1456
-Ltg 293 und 294 sowie 517 und 518 – Ltg 518,380,4.2732,1698.103,1,0,1,0.2873
-Anlage 302;Hohck-Wdlng – Drehstromschaltwerk Neckarwestheim – Mühlhausen – Transnet BW Hoheneck,380,4.2257,3396.205,1,1207,5,0.142
-Eisenhüttenstadt – Heinersdorf – Preilack,380,4.2207,3396.205,1,0,3,0.1419
-Heide-West – Husum Nord,380,4.2138,3396.205,1,0,1,0.1416
-Gießen Nord – Karben,380,4.1711,1698.103,1,213,1,0.2804
-Gießen Nord – Karben,380,4.1711,1698.103,1,213,1,0.2804
-Bürstadt – Lambsheim,380,4.1703,3396.205,1,97,1,0.1402
-Hamburg Nord – Hamburg/Nord,220,4.1392,983.112,1,356,1,0.4806
-Karben – Ltg 3011 sowie Bahnstrom Höchst-Friedberg und Höchst-Rödelheim und 15kV Sp,380,4.115,3396.205,1,0,1,0.1383
-Mettmann – Ohligs,380,4.1109,3396.205,1,1,1,0.1382
-Großgartach TransnetBW – Hüffenhardt,380,4.0321,1698.103,1,207,1,0.2711
-Niederstotzingen – Rotensohl,380,4.0186,3396.205,1,0,1,0.1351
-Datteln West,380,4.0136,3396.205,1,0,1,0.1349
-Goldshöfe – Rotensohl,380,4.0133,3396.205,1,0,1,0.1349
-"BZW-WDL/MEZ , TRS-WDL , MEZ-WEN – Wendlingen",380,3.9942,3396.205,1,0,1,0.1343
-Niederstedem – Rommersheim,380,3.986,3396.205,1,1,1,0.134
-Datteln West – Mengede,380,3.9818,1698.103,1,669,1,0.2677
-Datteln West – Mengede,380,3.9818,1698.103,1,669,1,0.2677
-Hardegsen – Sandershausen/Ost,380,3.9718,1698.103,1,1029,1,0.267
-Emscherbruch – Mengede,380,3.9696,3396.205,1,0,1,0.1334
-Dellmensingen – Niederstotzingen,380,3.9304,3396.205,1,0,1,0.1321
-Halfeshof – Linde,380,3.9271,3396.205,1,0,1,0.132
-Dipperz – Mecklar,380,3.8851,1698.103,1,525,1,0.2612
-Dipperz – Mecklar,380,3.8851,1698.103,1,525,1,0.2612
-Hamburg/Süd,380,3.8738,3396.205,1,0,1,0.1302
-Fühlingen – Opladen,220,3.8669,1966.224,1,0,4,0.2245
-Karlsruhe-Daxlanden – Karlsruhe-West,220,3.8634,983.112,1,0,1,0.4486
-Altbach 1 – Anlage 302;Hohck-Wdlng,380,3.8625,1698.103,1,1571,2,0.2597
-Fühlingen – Rommerskirchen,220,3.8594,1966.224,1,0,3,0.2241
-Großgartach TransnetBW – Pulverdingen,380,3.8552,3396.205,1,0,4,0.1296
-Altlußheim – Elsenz – Neurott – Weinheim,220,3.8143,983.112,1,120,4,0.4429
-Heinersdorf – Neuenhagen,380,3.8103,3396.205,1,0,1,0.1281
-Dipperz – Großkrotzenburg,380,3.8102,1698.103,1,321,1,0.2561
-Dipperz – Großkrotzenburg,380,3.8102,1698.103,1,321,1,0.2561
-Oberzier – Rommersheim,380,3.7893,3396.205,1,1,1,0.1274
-Osterath – Rommerskirchen – Sankt Peter,380,3.7761,6792.41,2,0,11,0.0635
-Eiberg – Hüllen – Weitmar West,380,3.7622,1698.103,1,394,3,0.2529
-2x ; 1x – Oberjettingen,380,3.7586,1698.103,1,0,1,0.2527
-Emscherbruch – Hüllen,380,3.7557,1698.103,1,393,1,0.2525
-Ohligs – Opladen – Sankt Peter,380,3.7407,3396.205,1,1,3,0.1257
-Altenfeld – Vieselbach,380,3.7105,1698.103,1,90,1,0.2494
-Altenfeld – Vieselbach,380,3.7105,1698.103,1,90,1,0.2494
-Ltg 517 und 520 – Ltg 518,380,3.6765,1698.103,1,0,1,0.2472
-Goldshöfe – Kupferzell,380,3.6634,1698.103,1,4,1,0.2463
-Bergkamen A – Gersteinwerk,380,3.6629,3396.205,1,51,1,0.1231
-Meckenheim – Weißenthurm,380,3.5976,1698.103,1,21,2,0.2418
-Kupferzell – Stalldorf,380,3.5964,1698.103,1,5,1,0.2418
-Brauweiler – Rommerskirchen,380,3.5811,1698.103,1,539,1,0.2407
-"BZW-WDL/MEZ , NET-RTW , MEZ-NET – BZW-WDL/MEZ , TRS-WDL , MEZ-WEN",380,3.5799,3396.205,1,0,1,0.1203
-Dünnwald – Opladen,220,3.5729,983.112,1,0,1,0.4149
-Redwitz – Würgau,380,3.5193,1698.103,1,49,1,0.2366
-Donau Ost;Donau West – Kötz,380,3.5169,1698.103,1,24,2,0.2364
-Röhrsdorf – Streumen,380,3.5135,1698.103,1,0,1,0.2362
-Röhrsdorf – Streumen,380,3.5135,1698.103,1,0,1,0.2362
-Klein Ilsede – Wahle,380,3.5076,1698.103,1,247,1,0.2358
-Grafenrheinfeld – Stalldorf,380,3.5062,1698.103,1,4,1,0.2357
-Bergkamen A – Lippe,380,3.4999,3396.205,1,1546,2,0.1176
-Drehstromschaltwerk Neckarwestheim – Großgartach TransnetBW,380,3.4941,1698.103,1,25,1,0.2349
-Utfort – Walsum,380,3.4565,1698.103,1,553,1,0.2324
-Klein Ilsede – Mehrum-Nord,380,3.4419,3396.205,1,0,1,0.1157
-Isar – Ottenhofen,380,3.3886,5094.308,1,0,1,0.0759
-Remptendorf – Weida,380,3.3786,3396.205,1,1,1,0.1136
-Kernkraftwerk Brunsbüttel – Süderdonn,380,3.375,1698.103,1,1065,1,0.2269
-Kernkraftwerk Brunsbüttel – Süderdonn,380,3.375,1698.103,1,1065,1,0.2269
-Gundelfingen – Kötz,380,3.3743,3396.205,1,0,1,0.1134
-Gundelfingen – Meitingen,380,3.3449,3396.205,1,0,1,0.1124
-Aßlar – Gießen Nord,380,3.3438,1698.103,1,230,1,0.2248
-Handewitt – Schuby/West,380,3.3401,1698.103,1,5,1,0.2245
-Handewitt – Schuby/West,380,3.3401,1698.103,1,5,1,0.2245
-Oberhaid – Redwitz,380,3.3322,1698.103,1,86,1,0.224
-Kriegenbrunn – Redwitz,380,3.3307,1698.103,1,31,1,0.2239
-Marzahn – Neuenhagen,380,3.3226,1698.103,1,0,1,0.2234
-Marzahn – Neuenhagen,380,3.3226,1698.103,1,0,1,0.2234
-Ensdorf – Saarwellingen – Uchtelfangen,220,3.2947,983.112,1,0,4,0.3826
-Charlottenburg – Reuter,380,3.2918,3396.205,1,0,2,0.1106
-Paffendorf – Rommerskirchen,380,3.2892,1698.103,1,579,1,0.2211
-GKM B – UA Mutterstadt,220,3.286,983.112,1,0,1,0.3816
-GKM B – UA Mutterstadt,220,3.286,983.112,1,0,1,0.3816
-Handewitt – Jardelund,380,3.2635,1698.103,1,0,1,0.2194
-Handewitt – Jardelund,380,3.2635,1698.103,1,0,1,0.2194
-Höpfingen – Hüffenhardt,380,3.2594,1698.103,1,132,1,0.2191
-Raitersaich – Würgau,380,3.2566,1698.103,1,37,1,0.2189
-Kraftwerk Herrenwyk – Siems,380,3.2562,1698.103,1,0,1,0.2189
-Kusenhorst – Polsum,380,3.2457,3396.205,1,0,1,0.1091
-Dollern – Hamburg/Süd,380,3.2381,3396.205,1,957,1,0.1088
-Conneforde/Ost – Unterweser,380,3.2377,1698.103,1,3168,1,0.2177
-Elsfleth/West – Farge,380,3.2237,3396.205,1,0,1,0.1084
-Bixterheide Nord – Garenfeld,220,3.2166,983.112,1,96,1,0.3735
-Dollern – Farge,380,3.1836,3396.205,1,0,2,0.107
-Meitingen – Oberbachern,380,3.1661,3396.205,1,0,1,0.1064
-Rommerskirchen – Sechtem,380,3.1652,1698.103,1,0,1,0.2128
-Bechterdissen – Gütersloh,380,3.1517,1698.103,1,1005,1,0.2119
-Niederstedem – Osburg,380,3.1515,3396.205,1,775,5,0.1059
-Bühl – Karlsruhe-Daxlanden – Tiengen,220,3.1381,983.112,1,0,6,0.3644
-Engstlatt – Oberjettingen,380,3.1314,3396.205,1,0,1,0.1053
-Grafenrheinfeld – Redwitz,380,3.1313,1698.103,1,74,2,0.2105
-Isar – Pleinting,380,3.1263,3396.205,1,0,1,0.1051
-Lauchstädt,380,3.1229,3396.206,2,0,2,0.105
-Grohnde – Landesbergen,380,3.1034,1698.103,1,1,1,0.2086
-Grohnde – Landesbergen,380,3.1034,1698.103,1,1,1,0.2086
-Hattorf – Wahle,380,3.0877,1698.103,1,364,1,0.2076
-Hattorf – Wahle,380,3.0877,1698.103,1,364,1,0.2076
-Etzenricht – Plattling,380,3.0857,3396.205,1,4,4,0.1037
-Hattorf – Helmstedt,380,3.0779,1698.103,1,423,1,0.2069
-Hattorf – Helmstedt,380,3.0779,1698.103,1,423,1,0.2069
-Helmstedt – Wolmirstedt,380,3.0745,1698.103,1,282,1,0.2067
-Helmstedt – Wolmirstedt,380,3.0745,1698.103,1,282,1,0.2067
-Grafenrheinfeld – Höpfingen,380,3.0711,1698.103,1,106,1,0.2065
-Oberzier – Siersdorf,380,3.0561,3396.205,1,0,2,0.1027
-Eisenach – Mecklar,380,3.0275,1698.103,1,19,1,0.2035
-Mecklar – Vieselbach,380,3.0237,1698.103,1,22,1,0.2033
-Eisenach – Vieselbach,380,3.0124,1698.103,1,19,1,0.2025
-Pulverdingen – Transnet BW Hoheneck,380,3.0022,3396.205,1,0,1,0.1009
-Bollenacker – Brauweiler – Sechtem,220,2.9614,491.556,1,411,4,0.6877
-Enniger – Uentrop Nord+ANK,380,2.9601,3396.205,1,0,1,0.0995
-Grafenrheinfeld – Oberhaid,380,2.9567,1698.103,1,65,1,0.1988
-Dettingen – Großkrotzenburg,380,2.9548,1698.103,1,222,1,0.1986
-Heide-West – Süderdonn,380,2.9464,1698.103,1,668,1,0.1981
-Heide-West – Süderdonn,380,2.9464,1698.103,1,668,1,0.1981
-Kriftel – Ltg 3011 sowie Bahnstrom Höchst-Friedberg und Höchst-Rödelheim und 15kV Sp,380,2.9262,1698.103,1,396,1,0.1967
-Opladen – Rommerskirchen,380,2.9214,3396.205,1,0,1,0.0982
-Graustein – Schaltwerk Bärwalde,380,2.9132,1698.103,1,21,1,0.1958
-Graustein – Schaltwerk Bärwalde,380,2.9132,1698.103,1,21,1,0.1958
-Blockland – Conneforde/Ost – Huntorf – Sottrum,220,2.8803,983.112,1,80,5,0.3345
-Enniger – Gütersloh,380,2.8681,3396.205,1,0,1,0.0964
-Großgartach TransnetBW – Heilbronn,380,2.8584,1698.103,1,0,1,0.1922
-Algermissen – Mehrum-Nord,380,2.8452,3396.205,1,0,1,0.0956
-Landesbergen – Wechold,220,2.8265,983.112,1,1,1,0.3282
-Putlitz Süd ( ) – Umspannstation Putlitz,380,2.8077,3396.205,1,0,1,0.0944
-Ludersheim – Raitersaich,220,2.7994,983.112,1,0,1,0.3251
-"BZW-WDL/MEZ , NET-RTW , MEZ-NET – Herbertingen",380,2.792,1698.103,1,0,1,0.1877
-Pulgar – Vieselbach,380,2.7503,1698.103,1,0,1,0.1849
-Pulgar – Vieselbach,380,2.7503,1698.103,1,0,1,0.1849
-Algermissen – Grohnde,380,2.7341,3396.205,1,11,3,0.0919
-Stendal West – Wolmirstedt,380,2.7286,1698.103,1,0,1,0.1834
-Stendal West – Wolmirstedt,380,2.7286,1698.103,1,0,1,0.1834
-Stendal West – Wolmirstedt,380,2.7218,1698.103,1,0,1,0.183
-Großkrotzenburg – Urberach,380,2.715,1698.103,1,230,1,0.1825
-Großkrotzenburg – Karben,380,2.6916,1698.103,1,0,1,0.1809
-Großkrotzenburg – Karben,380,2.6916,1698.103,1,0,1,0.1809
-Kabelübergabestation Löchte – Niederrhein,380,2.6831,3396.205,1,0,4,0.0902
-Hagenwerder – Schmölln,380,2.6688,1698.103,1,0,1,0.1794
-Hagenwerder – Schmölln,380,2.6688,1698.103,1,0,1,0.1794
-Dauersberg – Linde,380,2.6515,1698.103,1,0,1,0.1782
-Altlußheim – DAXLA-NEURO,220,2.6458,983.112,1,26,1,0.3072
-Gohrpunkt – Rommerskirchen,220,2.6392,983.112,1,0,1,0.3064
-Kriegenbrunn – Raitersaich,380,2.6355,1698.103,1,2,1,0.1772
-Dellmensingen – Obermooweiler,380,2.6268,1698.103,1,3,1,0.1766
-Teufelsbruch – Wolmirstedt – Wustermark,380,2.5861,3396.205,1,0,3,0.0869
-Conneforde/Ost – Sande,380,2.5741,3396.206,2,0,7,0.0865
-Oberbachern – Ottenhofen,380,2.5699,1698.103,1,0,1,0.1728
-Oberbachern – Ottenhofen,380,2.5684,1698.103,1,0,1,0.1727
-Niederrhein – Polsum,380,2.5659,1698.103,1,172,2,0.1725
-Knapsack – Sechtem,220,2.5607,983.112,1,0,2,0.2973
-Görries – Schaltwerk Krümmel (50 Hertz),380,2.5557,1698.103,1,2,1,0.1718
-Schaltwerk Krümmel (50 Hertz) – Wessin,380,2.5537,1698.103,1,2,1,0.1717
-Elmenhorst Süd+ANK – Pöppinghausen – Ruhrzink,220,2.5458,983.112,1,0,3,0.2956
-Osterath – Rath – Selbeck – Utfort,380,2.539,3396.205,1,142,9,0.0853
-Netzknoten Kühmoos,380,2.5345,5094.308,2,0,2,0.0568
-Karnap – Kusenhorst,380,2.5223,3396.205,1,0,1,0.0848
-ENGST-TRSNG 1x – Engstlatt,380,2.5201,3396.205,1,0,1,0.0847
-Vöhringen Amprion – Woringen,380,2.5056,1698.103,1,0,1,0.1684
-Ragow – Thyrow,380,2.5047,3396.205,1,0,1,0.0842
-Mecklar – Sandershausen/Ost,380,2.5046,1698.103,1,59,1,0.1684
-Mecklar – Sandershausen/Ost,380,2.5046,1698.103,1,59,1,0.1684
-Reuter – Teufelsbruch,380,2.4877,3396.205,1,0,1,0.0836
-Datteln 4 – Datteln West,380,2.4872,1698.103,1,0,1,0.1672
-Datteln 4 – Datteln West,380,2.4872,1698.103,1,0,1,0.1672
-Dettingen – Urberach,380,2.4771,1698.103,1,152,1,0.1665
-Koblenz – Weißenthurm,380,2.4445,1698.103,1,9,1,0.1643
--Grünkraut – Herbertingen,380,2.4384,1698.103,1,0,1,0.1639
-Herbertingen – Tiengen,380,2.4309,1698.103,1,0,1,0.1634
-Sottrum – Wechold,220,2.4285,983.112,1,0,1,0.282
-Trebur Süd – Umspannstation Bischofsheim,380,2.4222,1698.103,1,67,1,0.1628
-Trebur Süd – Umspannstation Bischofsheim,380,2.4222,1698.103,1,67,1,0.1628
-Homburg – Mittelbexbach,220,2.417,983.112,1,0,1,0.2807
-Gleichstrom-Philippsburg – Karlsruhe-Daxlanden,380,2.4024,1698.103,1,0,1,0.1615
-Gleichstrom-Philippsburg – Karlsruhe-Daxlanden,380,2.4024,1698.103,1,0,1,0.1615
-Farbwerke Höchst Süd (FWH-S) – Kriftel – Trebur Süd,380,2.4022,3396.206,2,0,5,0.0807
-Osburg – Uchtelfangen,380,2.3995,1698.103,1,275,1,0.1613
-Kruckel – Mengede,380,2.3983,1698.103,1,0,1,0.1612
-Mittelbexbach – Uchtelfangen,220,2.3888,983.112,1,0,1,0.2774
-Görries – Güstrow,380,2.3733,1698.103,1,0,1,0.1595
-Dresden Süd – Schmölln,380,2.3314,1698.103,1,0,1,0.1567
-Dresden Süd – Schmölln,380,2.3314,1698.103,1,0,1,0.1567
-Güstrow – Wessin,380,2.3284,1698.103,1,0,1,0.1565
-Güstrow – Putlitz Süd ( ) – Siedenbrünzow,380,2.3089,1698.103,1,0,3,0.1552
-HUEFF-WIESL-NEURO – Hüffenhardt,380,2.3034,1698.103,1,0,1,0.1548
-Geithe – Umspannungsanlage Uentrop,380,2.2996,3396.205,1,0,1,0.0773
-BASF – Bürstadt – Homburg – UA Mutterstadt,220,2.2898,983.112,1,1,5,0.2659
-Bertikow – Vierraden,380,2.2753,1698.103,1,0,1,0.153
-Bertikow – Vierraden,380,2.2753,1698.103,1,0,1,0.153
-Hamburg/Ost – Hamburg/Süd,380,2.2632,1698.103,1,1525,1,0.1521
-Hamburg/Ost – Hamburg/Süd,380,2.2632,1698.103,1,1525,1,0.1521
-Husum Nord – Klixbüll-Süd,380,2.198,3396.205,1,0,1,0.0739
-Graustein – Preilack,380,2.1802,1698.103,1,0,1,0.1466
-Graustein – Preilack,380,2.1802,1698.103,1,0,1,0.1466
-Borken – Mecklar,380,2.1713,1698.103,1,0,1,0.146
-Borken – Mecklar,380,2.1713,1698.103,1,0,1,0.146
-Konverter Fedderwarden – Sande,380,2.1647,3396.205,1,0,1,0.0728
-Edelstahl Krefeld – Osterath,220,2.1646,983.112,1,0,1,0.2513
-Brauweiler – Knapsack,380,2.1645,1698.103,1,0,1,0.1455
-Gleichstrom-Philippsburg,380,2.1561,1698.103,1,0,1,0.1449
-Preilack – Ragow,380,2.1464,1698.103,1,0,1,0.1443
-Preilack – Ragow,380,2.1464,1698.103,1,0,1,0.1443
-Elsenz – Hoheneck West,220,2.1353,983.112,1,0,1,0.2479
-Klostermansfeld – Lauchstädt,380,2.1163,1698.103,1,16,1,0.1423
-Klostermansfeld – Lauchstädt,380,2.1163,1698.103,1,16,1,0.1423
-Leupolz – Woringen,380,2.1065,1698.103,1,0,1,0.1416
-Dörnigheim – Großkrotzenburg,220,2.1001,1474.668,1,0,1,0.1626
-HUEFF-WIESL-NEURO – HUEFF-WIESL-NEURO;WIESL-NEURO,380,2.0902,1698.103,1,0,1,0.1405
-Plattling – Pleinting,380,2.0641,1698.103,1,0,1,0.1388
-Pasewalk – Umspannstation Windpark Iven,220,2.0533,983.112,1,0,1,0.2384
-Donau Ost;Donau West – Vöhringen Amprion,380,2.051,3396.205,1,0,1,0.0689
-Karlsruhe-Daxlanden – Oberwald,220,2.0428,491.556,1,0,1,0.4744
-Bechterdissen – Elsen,380,2.0363,1698.103,1,0,1,0.1369
-Bechterdissen – Elsen,380,2.0363,1698.103,1,0,1,0.1369
-Röhrsdorf – Weida,220,2.0168,983.112,1,0,2,0.2342
-Bergmannsglück – Büscherhof – Gelsenberg,220,2.0014,1474.668,2,0,5,0.1549
-Klostermansfeld – Wolmirstedt,380,2.0012,1698.103,1,0,1,0.1345
-Klostermansfeld – Wolmirstedt,380,2.0012,1698.103,1,0,1,0.1345
-Datteln West,380,1.9995,1698.103,1,0,1,0.1344
-Datteln West,380,1.9995,1698.103,1,0,1,0.1344
-Pleinting – Sittling,220,1.9812,1966.224,1,0,8,0.115
-Elsfleth/West – Unterweser,380,1.9519,1698.103,1,740,1,0.1312
-Elsfleth/West – Unterweser,380,1.9519,1698.103,1,740,1,0.1312
-"ENGST-TRSNG 1x – LFBSS , ENGST-KUHMO-VILLI",380,1.9489,3396.205,1,0,1,0.0655
-Altdöbern – Streumen,380,1.9072,1698.103,1,0,1,0.1282
-Altenkleusheim – Bixterheide Nord,220,1.8891,983.112,1,0,1,0.2194
-Bentwisch – Güstrow,220,1.8627,491.556,1,243,1,0.4326
-Neufinsing,220,1.8585,491.556,1,3,2,0.4316
-Bergmannsglück – Scholven D,220,1.8568,1966.224,1,0,1,0.1078
-Oberzier – Verlautenheide – Zukunft,380,1.8535,3396.206,2,0,4,0.0623
--Grünkraut – Obermooweiler,380,1.8245,1698.103,1,0,1,0.1227
-Hanekenfähr – Wehrendorf,380,1.8194,1698.103,1,786,1,0.1223
-Ragow – Streumen,380,1.8,1698.103,1,0,1,0.121
-Ragow – Streumen,380,1.8,1698.103,1,0,1,0.121
-Oberbrunn,220,1.7805,983.112,1,37,1,0.2068
-Niederrhein – Walsum,380,1.7773,3396.205,1,4,6,0.0597
-Güstrow – Umspannstation Windpark Iven,220,1.7653,983.112,1,0,1,0.205
-Mengede – Witten,380,1.7435,1698.103,1,0,1,0.1172
-Hessen Ost+Nassau Ltg – Koblenz,380,1.7242,1698.103,1,0,1,0.1159
-Schaltwerk Bärwalde – Streumen,380,1.7053,1698.103,1,0,1,0.1146
-Schaltwerk Bärwalde – Streumen,380,1.7053,1698.103,1,0,1,0.1146
-202A – Hamburg/Nord,220,1.7047,983.112,1,0,1,0.1979
-Hanekenfähr – Kusenhorst,220,1.7031,491.556,1,748,2,0.3955
-Bocklemünd – Brauweiler,220,1.7027,983.112,1,0,1,0.1977
-Förderstedt – Jessen Nord (Schweinitz),380,1.6881,1698.103,1,0,1,0.1135
-Bertikow – Pasewalk,380,1.687,1698.103,1,0,1,0.1134
-Bertikow – Pasewalk,380,1.687,1698.103,1,0,1,0.1134
-Lechhausen – Meitingen,380,1.6824,1698.103,1,0,1,0.1131
-Amelsbüren – Hanekenfähr – Ibbenbüren,220,1.6578,491.556,1,540,3,0.385
-Hamburg/Nord – Lübeck West,220,1.6375,491.556,1,0,1,0.3803
-Hamburg/Nord – Lübeck West,220,1.6375,491.556,1,0,1,0.3803
-Raitersaich – Sittling,220,1.6189,983.112,1,0,2,0.188
-Krün,220,1.6113,983.112,1,4,1,0.1871
-Uentrop Nord+ANK – Umspannungsanlage Uentrop,380,1.6067,3396.205,1,0,1,0.054
-Uentrop Nord+ANK – Umspannungsanlage Uentrop,380,1.606,3396.205,1,0,1,0.054
-Markersbach – Röhrsdorf – Zwönitz,380,1.6035,3396.205,1,0,3,0.0539
-DAXLA-NEURO – Neurott,220,1.6011,491.556,1,80,1,0.3718
-Hattingen – Witten,380,1.6,1698.103,1,0,2,0.1076
-Preilack – Streumen,380,1.5874,1698.103,1,0,1,0.1067
-Quint – Saarwellingen,220,1.5524,983.112,1,7,5,0.1803
-Bechterdissen – Lage – Veltheim,220,1.5513,983.112,1,0,3,0.1801
-Grafenrheinfeld – Raitersaich,380,1.547,1698.103,1,0,1,0.104
-Grafenrheinfeld – Raitersaich,380,1.547,1698.103,1,0,1,0.104
-Dünnwald – Gremberghoven,220,1.5453,983.112,1,0,1,0.1794
-Jessen Nord (Schweinitz) – Lauchstädt,380,1.5314,1698.103,1,0,1,0.1029
-Emscherbruch – Kusenhorst,380,1.5183,3396.205,1,0,1,0.051
-Eula – Streumen,380,1.5038,1698.103,1,0,1,0.1011
-Eula – Streumen,380,1.5038,1698.103,1,0,1,0.1011
-Dresden Süd – Freiberg Nord,380,1.4733,1698.103,1,0,1,0.099
-Beeck – Ruhrort,220,1.4679,983.112,1,0,1,0.1705
-Altenkleusheim – Setzer Wiese,220,1.462,983.112,1,0,3,0.1698
-Amelsbüren – Gersteinwerk,220,1.4603,491.556,1,437,1,0.3391
-Förderstedt – Wolmirstedt,380,1.4163,1698.103,1,0,1,0.0952
-Förderstedt – Wolmirstedt,380,1.4163,1698.103,1,0,1,0.0952
-Dresden Süd – Röhrsdorf,380,1.4126,1698.103,1,0,1,0.095
-Rommerskirchen,220,1.4069,1966.224,2,0,2,0.0817
-Eula – Pulgar,380,1.4014,1698.103,1,0,1,0.0942
-Eula – Pulgar,380,1.4014,1698.103,1,0,1,0.0942
-Hauptumspannwerk Menzing – Oberbachern,380,1.3987,1698.103,1,0,1,0.094
-Hauptumspannwerk Menzing – Oberbachern,380,1.3987,1698.103,1,0,1,0.094
-Förderstedt – Ragow,380,1.3979,1698.103,1,0,1,0.094
-Charlottenburg – Mitte,380,1.3844,1698.103,1,0,1,0.0931
-DAXLA-NEURO – Karlsruhe-Daxlanden,220,1.3747,864.0,1,0,2,0.1816
-Freiberg Nord – Röhrsdorf,380,1.3623,1698.103,1,0,1,0.0916
-Karlsruhe-Daxlanden – Oberwald,220,1.3622,491.556,1,0,2,0.3164
-Wehrendorf – Westerkappeln,380,1.3516,1698.103,1,0,1,0.0909
-Nehden – Umspannungsanlage Uentrop,380,1.3448,1698.103,1,0,1,0.0904
-Ltg 436 Perleberg – Perleberg,380,1.3438,1698.103,1,0,1,0.0903
-Arpe – Umspannungsanlage Uentrop,380,1.3357,1698.103,1,0,1,0.0898
-Dauersberg – Siegburg,220,1.3157,983.112,1,0,1,0.1528
-Brauweiler – Knapsack,220,1.2952,491.556,1,0,1,0.3008
-Eiberg – Eller – Hattingen – Opladen – Reisholz,220,1.2931,983.112,1,107,7,0.1502
-Großkrotzenburg – Raitersaich,220,1.2862,983.112,1,0,3,0.1493
-Lüstringen – Wehrendorf,220,1.2833,983.112,1,0,1,0.149
-Thyrow – Wustermark,380,1.2758,1698.103,1,0,1,0.0858
-Gremberghoven – Stockem,220,1.2737,983.112,1,0,1,0.1479
-Arpe – Nehden,380,1.2725,1698.103,1,0,1,0.0855
-Dörnigheim – Frankfurt Nord,220,1.2703,1474.668,1,0,1,0.0983
-Gleidingen – Wahle,220,1.2619,983.112,1,0,1,0.1465
-Parchim Süd – Wustermark,220,1.249,491.556,1,0,6,0.2901
-Sandershausen,220,1.2451,983.112,1,0,1,0.1446
-Gersteinwerk – Wambel,220,1.2377,491.556,1,0,1,0.2874
-Gersteinwerk – Wambel,220,1.2377,491.556,1,0,1,0.2874
-Sechtem – Weißenthurm,220,1.2367,491.556,1,0,2,0.2872
-Lauchstädt – Marke,380,1.2216,1698.103,1,0,1,0.0821
-Altdöbern – Preilack,380,1.2168,1698.103,1,0,1,0.0818
-Dülken – Fichtenhain Ost+Utfort West,220,1.2135,983.112,1,0,1,0.1409
-Ludersheim – Sittling,220,1.2011,983.112,1,0,1,0.1395
-Beeck – Walsum,220,1.1915,1474.668,1,0,1,0.0922
-Kusenhorst – Scholven D,220,1.1902,983.112,1,0,1,0.1382
-Meitingen – Oberottmarshausen,380,1.1861,1698.103,1,0,1,0.0797
-Hanekenfähr – Westerkappeln,380,1.1829,1698.103,1,1,1,0.0795
-Hauptumspannwerk Föhring – Ottenhofen,380,1.1746,1698.103,1,0,1,0.079
-Hauptumspannwerk Föhring – Ottenhofen,380,1.1746,1698.103,1,0,1,0.079
-Rommerskirchen,380,1.1717,3396.205,1,0,1,0.0394
-Bochum – Eiberg – Emscherbruch – Hochlarmark Ost+West,220,1.1616,983.112,1,0,4,0.1349
-Hattingen – Herdecke Nord+Süd,220,1.1602,1966.224,1,0,1,0.0674
-Ludersheim – Pleinting,220,1.1559,491.556,1,0,3,0.2684
-Bidingen – Leupolz,380,1.1501,1698.103,1,0,1,0.0773
-Lahe – Mehrum-Nord,220,1.1471,491.556,1,0,1,0.2664
-Karnap – Rosenblumendelle,380,1.1373,3396.205,1,0,1,0.0382
-Niederstedem – SA Bauler,220,1.099,983.112,1,0,1,0.1276
-Hochlarmark Ost+West – Pöppinghausen,220,1.0928,983.112,1,0,1,0.1269
-Eiberg – Karnap,380,1.0827,1698.103,1,0,1,0.0728
-Fichtenhain Ost+Utfort West – Ürdingen West,220,1.0487,491.556,1,0,1,0.2435
-202A – Itzehoe/West,220,1.0483,983.112,1,0,1,0.1217
-Edelstahl Krefeld – Fichtenhain Ost+Utfort West,220,1.0299,983.112,1,0,1,0.1196
-Bidingen – Oberottmarshausen,380,1.026,1698.103,1,0,1,0.069
-Gleidingen – Hallendorf – Mehrum-Nord,220,1.0172,983.112,1,0,4,0.1181
-Hoheneck West – Hüffenhardt,220,1.0157,491.556,1,0,5,0.2359
-Ragow – Schönewalde,380,1.0079,1698.103,1,0,1,0.0678
-Donau Ost;Donau West – Vöhringen Amprion,380,0.996,1698.103,1,0,1,0.067
-Utfort – Ürdingen West,220,0.9956,983.112,1,0,1,0.1156
-DAXLA-NEURO,220,0.9952,491.556,1,0,1,0.2311
-Jessen Nord (Schweinitz) – Schönewalde,380,0.9787,1698.103,1,0,1,0.0658
-Jessen Nord (Schweinitz) – Ragow,380,0.9657,1698.103,1,0,1,0.0649
-Netzknoten Kühmoos,220,0.9594,1966.224,1,0,1,0.0557
-Sechtem – Siegburg,220,0.9594,491.556,1,0,1,0.2228
-Sechtem – Siegburg,220,0.9594,491.556,1,0,1,0.2228
-Sandershausen,220,0.9537,983.112,1,0,1,0.1107
-Kruckel – Witten,380,0.9529,1698.103,1,0,1,0.0641
-HUEFF-WIESL-NEURO;WIESL-NEURO – Neurott,380,0.9415,3396.205,1,0,1,0.0316
-Hamborn – Walsum,220,0.9409,983.112,1,0,1,0.1093
-Lubmin – Siedenbrünzow,380,0.9248,1698.103,1,0,1,0.0622
-Lubmin – Siedenbrünzow,380,0.9248,1698.103,1,0,1,0.0622
-Opladen,380,0.9235,1698.103,1,0,1,0.0621
-Siegburg – Stockem,220,0.9168,983.112,1,0,1,0.1065
-Jessen Nord (Schweinitz) – Ragow,380,0.908,1698.103,1,0,1,0.061
-Amelsbüren – Münster,220,0.9033,491.556,1,0,1,0.2098
-Ltg 293 und 294 sowie 517 und 518 – Nordring Berlin,220,0.9021,983.112,1,0,1,0.1048
-Oberbachern – Oberbrunn,220,0.8972,762.0,1,0,1,0.1344
-Oberbachern – Oberbrunn,220,0.8972,762.0,1,0,1,0.1344
-Cappenberg Süd+Elmenhorst Süd – Elmenhorst Süd+ANK,220,0.8933,491.556,1,0,1,0.2075
-Landesbergen – und Betriebszentrum Lehrte,220,0.8929,491.556,1,0,1,0.2074
-Jessen Nord (Schweinitz) – Marke,380,0.8916,1698.103,1,0,1,0.0599
-Hoheneck West – Hüffenhardt,220,0.8877,491.556,1,0,1,0.2062
-Ahlten – Mehrum-Nord,220,0.8875,491.556,1,0,1,0.2061
-Weißenthurm,220,0.8847,983.112,1,0,3,0.1027
-Gohrpunkt – Osterath,220,0.873,983.112,1,0,1,0.1014
-Klixbüll-Süd,380,0.8633,3396.205,1,0,1,0.029
-Beeck – Walsum,220,0.8526,983.112,1,0,1,0.099
-Karlsruhe Ost – Oberwald,220,0.82,491.556,1,0,1,0.1904
-Götterswick Süd + Wesel Ost – Niederrhein,220,0.8198,491.556,1,0,1,0.1904
-Cappenberg Süd+Elmenhorst Süd – Elmenhorst Süd+ANK – Gersteinwerk,220,0.8136,983.112,1,0,5,0.0945
-Conneforde/Ost – Konverter Fedderwarden,220,0.8133,983.112,1,0,1,0.0944
-Altenfeld – Remptendorf,380,0.8103,1698.103,1,0,1,0.0545
-Altenfeld – Remptendorf,380,0.8103,1698.103,1,0,1,0.0545
-Anlage 315 – Mühlhausen,380,0.8023,3396.205,1,0,2,0.027
-Herdecke Nord+Süd – Pöppinghausen,220,0.7905,983.112,1,0,3,0.0918
-Bixterheide – Bixterheide Nord,220,0.79,983.112,1,0,1,0.0917
-Hochlarmark Ost+West – Kusenhorst,220,0.7817,983.112,1,0,1,0.0908
-Ltg 293 und 294,220,0.7796,983.112,1,0,1,0.0905
-Elsenz – Heidelberg-Süd,220,0.7765,491.556,1,0,1,0.1803
-Maade – Voslapp,220,0.7744,983.112,1,0,1,0.0899
-Bixterheide Nord – Opladen,220,0.7672,983.112,1,0,1,0.0891
-Eula – Taucha,220,0.7544,491.556,1,0,1,0.1752
-Eula – Taucha,220,0.7544,491.556,1,0,1,0.1752
-Thyrow – Wuhlheide,220,0.7524,983.112,1,0,1,0.0874
-Netze BW Bünzwangen – Wendlingen,380,0.7522,3396.205,1,0,1,0.0253
-Bentwisch – Lüdershagen,220,0.7431,491.556,1,0,1,0.1726
-Dauersberg – Setzer Wiese,220,0.7365,983.112,1,0,4,0.0855
-Neufinsing – Oberbachern,220,0.7351,491.556,1,0,1,0.1707
-Neufinsing – Oberbachern,220,0.7351,491.556,1,0,1,0.1707
-Konverter Fedderwarden – Maade,220,0.7302,983.112,1,0,1,0.0848
-Niederrhein – Scholven D,220,0.7248,983.112,1,0,2,0.0842
-Altenfeld – Pumpspeicherwerk Goldisthal,380,0.7247,1698.103,1,0,1,0.0487
-Altenfeld – Pumpspeicherwerk Goldisthal,380,0.7247,1698.103,1,0,1,0.0487
-Götterswick Süd + Wesel Ost – Utfort,220,0.7136,491.556,1,0,1,0.1657
-Marzahn – Wuhlheide,220,0.7059,983.112,1,0,1,0.082
-Netzknoten Kühmoos – Schwörstadt,380,0.703,3396.206,2,0,3,0.0236
-Kabelanfang PSP Wehr – Netzknoten Kühmoos,380,0.7005,1698.103,1,0,1,0.0471
-Kabelanfang PSP Wehr – Netzknoten Kühmoos,380,0.7005,1698.103,1,0,1,0.0471
-Conneforde/Ost – Unterweser,220,0.7,491.556,1,0,1,0.1626
-Güstrow – Parchim Süd,220,0.6963,491.556,1,0,1,0.1617
-Güstrow – Parchim Süd,220,0.6963,491.556,1,0,1,0.1617
-Ratsbusch – Wambel,220,0.6844,491.556,1,0,1,0.1589
-Ratsbusch – Wambel,220,0.6844,491.556,1,0,1,0.1589
-KW Weiher – Uchtelfangen,220,0.681,983.112,1,0,1,0.0791
-Herbertingen – Tiengen,220,0.6802,491.556,1,0,1,0.158
-Dellmensingen,220,0.6715,491.556,1,0,1,0.1559
-202A – Brokdorf,220,0.6592,983.112,1,0,1,0.0765
-Weinheim,220,0.654,491.556,1,0,1,0.1519
-"BZW-WDL/MEZ , NET-RTW , MEZ-NET – Metzingen",380,0.6513,1698.103,1,0,1,0.0438
-Niederrhein – Spellen – Walsum,220,0.6488,491.556,1,0,7,0.1507
-Wahle – und Betriebszentrum Lehrte,220,0.6476,491.556,1,0,2,0.1504
-Leupolz – Vöhringen Amprion,220,0.6471,491.556,1,0,1,0.1503
-Ltg 293 und 294 – Ltg 294,220,0.6407,491.556,1,0,1,0.1488
-Neufinsing – Ottenhofen,220,0.6272,983.112,1,0,1,0.0728
-Herdecke Nord+Süd,220,0.6258,983.112,1,0,1,0.0727
-Ibbenbüren – Lüstringen – Westerkappeln,220,0.6253,983.112,1,0,3,0.0726
-DAXLA-NEURO – Wiesloch,220,0.6154,491.556,1,0,1,0.1429
-UA Mutterstadt,220,0.6124,491.556,1,0,1,0.1422
-Gütersloh – Hesseln,380,0.6108,3396.205,1,0,1,0.0205
-Dellmensingen – Vöhringen Amprion,220,0.6052,491.556,1,0,1,0.1406
-Mündelheim – Ürdingen West,220,0.6016,1474.668,1,0,5,0.0466
-Stockach – Tiengen,220,0.5946,491.556,1,0,1,0.1381
-Eiberg – Hattingen,220,0.592,983.112,1,0,1,0.0687
-Gellep – Osterath,220,0.578,983.112,1,0,1,0.0671
-Gellep – Mündelheim,220,0.5763,491.556,1,0,1,0.1338
-Hattingen – Weitmar West,380,0.5748,1698.103,1,0,1,0.0386
-Marbach – Transnet BW Hoheneck,220,0.5689,491.556,1,0,1,0.1321
-Dauersberg – Eiserfeld,380,0.5671,3396.205,1,0,3,0.0191
-Bürstadt – Gasturbinenkraftwerk,220,0.5626,491.556,1,0,1,0.1306
-Veltheim,220,0.556,983.112,2,0,2,0.0646
-Heidelberg-Süd – Neurott,220,0.5538,983.112,1,0,1,0.0643
-Büscherhof – Hamborn,220,0.5479,491.556,1,0,1,0.1272
-Büscherhof – Hamborn,220,0.5479,491.556,1,0,1,0.1272
-Itzehoe/West – Kernkraftwerk Brunsbüttel,220,0.5459,491.556,1,0,1,0.1268
-Frankfurt Südwest – Ltg 3011 sowie Bahnstrom Höchst-Friedberg und Höchst-Rödelheim und 15kV Sp,380,0.5419,3396.205,1,0,1,0.0182
-Vieselbach,380,0.5378,3396.205,1,0,3,0.0181
-Büscherhof – Karnap,380,0.5377,3396.205,1,0,1,0.0181
-Heidelberg-Süd – Neurott,220,0.5362,983.112,1,0,1,0.0623
-Beuren – Tiengen,220,0.5352,491.556,1,0,1,0.1243
-Polsum,380,0.5266,6792.41,2,0,2,0.0089
-Pulgar – Umspannstation Lippendorf Block R,380,0.5245,3396.205,1,0,1,0.0176
-Marienberg – Neufinsing,220,0.5205,983.112,1,0,1,0.0604
-"LFBSS , ENGST-KUHMO-VILLI – Villingen",380,0.5192,1698.103,1,0,1,0.0349
-East Frisia/Ems Coast,220,0.5161,491.556,1,0,1,0.1199
-Nordring Berlin – Wustermark,220,0.5118,983.112,1,0,1,0.0594
-Niederrhein – Pfalzdorf,220,0.5073,491.556,1,0,3,0.1178
-Utfort – Ürdingen West,220,0.4967,491.556,1,0,1,0.1154
-Gohrpunkt – Sankt Peter,220,0.4946,491.556,1,0,1,0.1149
-Cloppenburg – Conneforde/Ost,220,0.4885,983.112,1,0,1,0.0567
-Raitersaich,220,0.479,491.556,1,0,2,0.1113
-Bechterdissen – Veltheim,220,0.4783,491.556,1,0,1,0.1111
-Godenau – und Betriebszentrum Lehrte,220,0.4722,983.112,1,0,1,0.0548
-Graustein,380,0.4706,3396.206,2,0,2,0.0158
-Kabelübergabestation Diestegge – Kabelübergabestation Löchte,380,0.4698,6792.41,1,0,1,0.0079
-Ltg 293 und 294 – Neuenhagen,220,0.454,491.556,1,0,1,0.1054
-East Westphalia,220,0.4514,491.556,1,0,1,0.1048
-Lechhausen – Oberottmarshausen,380,0.4468,1698.103,1,0,1,0.03
-Weißenthurm,220,0.4432,491.556,1,0,1,0.1029
-Reisholz – Sankt Peter,220,0.4367,983.112,1,0,1,0.0507
-Güstrow – Lüdershagen,220,0.4304,491.556,1,0,1,0.1
-Bentwisch HGÜ – Güstrow,380,0.43,1698.103,1,0,1,0.0289
-Bentwisch HGÜ – Güstrow,380,0.43,1698.103,1,0,1,0.0289
-Niederrhein – Sterkrade Nord,220,0.4286,491.556,1,0,1,0.0995
-Kabelübergabestation Diestegge – Kabelübergabestation Marbeck,380,0.4229,3396.205,1,0,1,0.0142
-Ibbenbüren – Westerkappeln,380,0.4141,3396.205,1,0,2,0.0139
-Braunschweig Nord – Wahle,220,0.3995,491.556,1,0,1,0.0928
-Braunschweig Nord – Wahle,220,0.3995,491.556,1,0,1,0.0928
-Audorf Süd – Kiel West,220,0.3875,491.556,1,0,1,0.09
-Anlage 342 – Transnet BW Hoheneck,220,0.3828,491.556,1,0,1,0.0889
-Audorf Süd – Kiel-Süd,220,0.3817,491.556,1,0,1,0.0887
-Kusenhorst – Nordlicht,380,0.3759,3396.205,1,0,1,0.0126
-Hannover/West – Landesbergen,220,0.3628,491.556,1,0,1,0.0842
-Hannover/West – Landesbergen,220,0.3628,491.556,1,0,1,0.0842
-Gohrpunkt – Norf,220,0.3549,491.556,1,0,1,0.0824
-Elverlingsen – Garenfeld,220,0.3549,491.556,1,0,1,0.0824
-Elverlingsen – Garenfeld,220,0.3549,491.556,1,0,1,0.0824
-Kelsterbach – Trebur Süd,380,0.3515,1698.103,1,0,1,0.0236
-Kelsterbach – Trebur Süd,380,0.3515,1698.103,1,0,1,0.0236
-Mündelheim – Rheinhausen,220,0.3471,491.556,1,0,1,0.0806
-Lüstringen – Westerkappeln,380,0.3256,1698.103,1,0,1,0.0219
-Eula – Wolkramshausen,220,0.325,491.556,1,0,1,0.0755
-Eula – Wolkramshausen,220,0.325,491.556,1,0,1,0.0755
-Schwanheim Ost + West – Urberach,220,0.3218,491.556,1,0,1,0.0747
-Eiberg – Gelsenberg,220,0.3211,491.556,1,0,1,0.0746
-Schwanheim Ost + West – Urberach,220,0.3203,491.556,1,0,1,0.0744
-Cappenberg Süd+Elmenhorst Süd – Elmenhorst,220,0.3159,983.112,1,0,1,0.0367
-Kiel-Süd,220,0.3116,491.556,1,0,1,0.0724
-Pulverdingen – Transnet BW Hoheneck,220,0.309,491.556,1,0,1,0.0718
-HUEFF-WIESL-NEURO – Wiesloch,380,0.3086,1698.103,1,0,1,0.0207
-Meißen – Veltheim,220,0.3073,491.556,1,0,1,0.0714
-Meißen – Veltheim,220,0.3073,491.556,1,0,1,0.0714
-Wehrendorf – Westerkappeln,220,0.3006,491.556,1,0,1,0.0698
-Herlasgrün – Weida,220,0.2999,491.556,1,0,1,0.0697
-Herlasgrün – Weida,220,0.2999,491.556,1,0,1,0.0697
-Thyrow – Wustermark,220,0.2999,491.556,1,0,1,0.0696
-Lubmin – Lüdershagen,220,0.2979,491.556,1,0,1,0.0692
-Lubmin – Lüdershagen,220,0.2979,491.556,1,0,1,0.0692
-Hennigsdorf – Nordring Berlin,220,0.2968,983.112,1,0,1,0.0345
-Ltg 293 und 294 sowie 517 und 518 – Ltg 294,220,0.2934,491.556,1,0,1,0.0681
-KW Heyden – Ovenstädt,380,0.286,1698.103,1,0,1,0.0192
-Hallendorf – Walzwerk (UWWW),220,0.2795,983.112,1,0,2,0.0325
-Crossen – Röhrsdorf,220,0.2786,491.556,1,0,1,0.0647
-Crossen – Röhrsdorf,220,0.2786,491.556,1,0,1,0.0647
-Inhausen – Voslapp,220,0.2776,983.112,1,0,1,0.0322
-Bentwisch HGÜ,380,0.2732,1698.103,1,0,1,0.0184
-Erzhausen – Godenau,220,0.2677,983.112,1,0,1,0.0311
-ENGST-TRSNG 1x – Trossingen,380,0.2648,1698.103,1,0,1,0.0178
-ENGST-TRSNG 1x – Trossingen,380,0.2635,1698.103,1,0,1,0.0177
-Mehrum-Nord – und Betriebszentrum Lehrte,220,0.2599,491.556,1,0,1,0.0604
-Quint,220,0.2521,491.556,1,0,1,0.0585
-Vieselbach – Wolkramshausen,220,0.2493,491.556,1,0,1,0.0579
-Vieselbach – Wolkramshausen,220,0.2493,491.556,1,0,1,0.0579
-Ltg 383 – Stahlwerk Thüringen,220,0.2486,491.556,1,0,1,0.0577
-Kötz,380,0.2425,3396.205,1,0,1,0.0082
-Hambach – Oberzier,380,0.2395,5094.308,1,0,1,0.0054
-Niederwiesa – Röhrsdorf,220,0.2276,491.556,1,0,1,0.0529
-Niederwiesa – Röhrsdorf,220,0.2276,491.556,1,0,1,0.0529
-Ltg 383 – Remptendorf,220,0.2249,983.112,1,0,1,0.0261
-Ltg 383 – Remptendorf,220,0.2239,983.112,1,0,1,0.026
-BASF – Bürstadt,220,0.2184,491.556,1,0,1,0.0507
-BASF – Bürstadt,220,0.2184,491.556,1,0,1,0.0507
-Bergkamen A,380,0.2168,1698.103,1,0,1,0.0146
-Hamborn – Niederrhein,220,0.2151,491.556,1,0,1,0.05
-Mechlenreuth,380,0.215,1698.103,1,0,1,0.0145
-Farbwerke Höchst Süd (FWH-S) – Schwanheim Ost + West,220,0.2055,983.112,1,0,1,0.0239
-Netzknoten Kühmoos – Schwörstadt,380,0.2006,1698.103,1,0,1,0.0135
-Brandenburg-West – Wustermark,220,0.1983,491.556,1,0,1,0.0461
-Brandenburg-West – Wustermark,220,0.1983,491.556,1,0,1,0.0461
-Hallendorf,220,0.1935,983.112,1,0,1,0.0225
-Scholven D,220,0.1876,983.112,1,0,1,0.0218
-Büscherhof – Osterfeld West,220,0.1784,491.556,1,0,1,0.0414
-Büscherhof – Osterfeld West,220,0.1767,491.556,1,0,1,0.041
-Frimmersdorf I – Gohrpunkt,220,0.174,983.112,1,0,3,0.0202
-Elmenhorst – Lünen 7,220,0.1736,491.556,1,0,1,0.0403
-Kabelübergabestation Lüningkamp,380,0.1517,3396.205,1,0,1,0.0051
-Lippe,380,0.1469,1698.103,1,0,1,0.0099
-Kiel West – Kiel-Süd,220,0.1391,491.556,1,0,1,0.0323
-Niederstedem,220,0.1369,491.556,1,0,1,0.0318
-Götterswick Süd + Wesel Ost – Ossenberg,220,0.1317,491.556,1,0,1,0.0306
-Ltg 293 und 294 – Ltg 294,220,0.1312,983.112,1,0,1,0.0152
-Bahnstrom-Umrichterwerk Neckarwestheim – Drehstromschaltwerk Neckarwestheim,380,0.1259,1698.103,1,0,1,0.0085
-Chlor West – Farbwerke Höchst Süd (FWH-S),220,0.1088,983.112,1,0,1,0.0126
-Transnet BW Hoheneck,220,0.1049,983.112,1,0,1,0.0122
-Helmstedt,380,0.1008,1698.103,1,0,1,0.0068
-Frimmersdorf I – Gohrpunkt,220,0.0959,491.556,1,0,1,0.0223
-Hattingen – Welper Ost+ANK,220,0.0841,491.556,1,0,1,0.0195
-Bochum – Welper Ost+ANK,220,0.0833,491.556,1,0,1,0.0194
-Ltg 518 – Malchow,380,0.0831,3396.205,1,0,1,0.0028
-Preilack,380,0.0768,10188.618,6,0,6,0.0009
-Kabelübergabestation Lüningkamp – Kabelübergabestation Marbeck,380,0.0674,1698.103,1,0,1,0.0045
-Kabelübergabestation Lüningkamp – Kabelübergabestation Marbeck,380,0.0669,1698.103,1,0,1,0.0045
-Kabelübergabestation Lüningkamp – Kabelübergabestation Marbeck,380,0.0666,1698.103,1,0,1,0.0045
-Kabelübergabestation Lüningkamp – Kabelübergabestation Marbeck,380,0.0662,1698.103,1,0,1,0.0045
-Norf – Sankt Peter,220,0.0508,491.556,1,0,1,0.0118
-Norf – Sankt Peter,220,0.0505,491.556,1,0,1,0.0117
-Norf – Sankt Peter,220,0.0505,491.556,1,0,1,0.0117
-Eiserfeld,220,0.0431,491.556,1,0,1,0.01
-Kraftwerk Wilhelmshaven – Maade,220,0.0377,491.556,1,0,1,0.0088
-Lubmin,220,0.0367,491.556,1,0,2,0.0085
-Hochspannungsleitung MN – Schaltwerk Bärwalde,380,0.0226,1698.103,1,0,1,0.0015
-Hochspannungsleitung MN – Schaltwerk Bärwalde,380,0.0226,1698.103,1,0,1,0.0015
-Beuren – Stockach,220,0.0215,491.556,1,0,1,0.005
-Konverter Fedderwarden,380,0.0211,1698.103,1,0,1,0.0014
-Hochspannungsleitung MN – Schaltwerk Bärwalde,380,0.0119,1698.103,1,0,1,0.0008
-Hochspannungsleitung MN – Schaltwerk Bärwalde,380,0.0119,1698.103,1,0,1,0.0008
-Bellendorf – Scholven D,220,0.0065,491.556,1,0,1,0.0015
-Büscherhof – LMG,220,0.0023,491.556,1,0,1,0.0005
-Büscherhof – LMG,220,0.0023,491.556,1,0,1,0.0005
-Welper – Welper Ost+ANK,220,0.0,491.556,1,0,1,0.0
+Dollern – Krempermarsch – Kummerfeld – Sottrum – Stade-West,380,19.3101,6792.41,1,1836,8,0.3245
+Brokdorf – Krempermarsch – Wilster,380,15.6106,6792.41,1,1702,3,0.2624
+Hamburg Nord – Hamburg/Ost,380,15.5421,6792.0,1,774,1,0.2612
+Hanekenfähr – Meppen,380,14.2388,3396.205,1,4060,4,0.4786
+Meppen – Niederlangen,380,13.9618,3396.205,1,2418,1,0.4693
+Niederlangen – Rhede,380,13.7095,3396.205,1,2278,4,0.4608
+Landesbergen – Ohlensehlen – Ovenstädt – Sottrum,380,12.4235,3396.205,1,3611,7,0.4176
+Borken – Gießen Nord,380,10.1127,3396.205,1,260,1,0.3399
+Roxel – Uentrop Nord+ANK – Öchtel,380,9.973,5094.308,1,2336,7,0.2235
+Hanekenfähr – Öchtel,380,9.9227,3396.205,1,733,1,0.3335
+Ensdorf – Uchtelfangen,380,9.4844,3396.205,1,0,1,0.3188
+Audorf Süd – Hamburg Nord,380,9.4309,3396.205,1,9,1,0.317
+Gronau – Kottigerhook,380,9.2856,3396.205,1,671,1,0.3121
+Mittelbexbach – Uchtelfangen,380,9.0794,3396.205,1,29,1,0.3052
+Hamburg Nord – Kernkraftwerk Brunsbüttel,380,8.9423,3396.205,1,821,1,0.3006
+Pfungstadt – Umspannstation Bischofsheim – Urberach,380,8.7923,3396.205,1,612,4,0.2955
+Kottigerhook – Kusenhorst,380,8.526,3396.205,1,3813,2,0.2866
+Amprion Rheinau – Transnet BW Hoheneck,380,8.4139,3396.205,1,0,1,0.2828
+Knapsack – Oberzier – Paffendorf – Sechtem,380,8.265,3396.205,1,45,5,0.2778
+Ließem – Sechtem – Weißenthurm,380,8.2645,3396.205,1,0,3,0.2778
+Gasturbinenkraftwerk – Pfungstadt,380,8.1984,5094.308,1,33,1,0.1837
+Mittelbexbach – Otterbach,380,8.1249,3396.205,1,21,1,0.2731
+Conneforde/Ost – Rhede,380,8.0822,3396.205,1,1150,2,0.2717
+Dollern – Sottrum,380,8.0181,3396.206,2,149,7,0.2695
+Gronau – Hanekenfähr,380,8.0049,3396.205,1,662,1,0.2691
+Sandershausen/Ost – Vörden,380,7.9688,3396.205,1,142,2,0.2679
+Bürstadt – Gasturbinenkraftwerk,380,7.7272,5094.308,1,6,1,0.1732
+Kusenhorst – Polsum,380,7.727,6792.41,1,0,1,0.1299
+Aßlar – Dauersberg – Dillenburg – Limburg,380,7.7069,6792.41,2,22,8,0.1295
+Brauweiler – Rommerskirchen,220,7.6983,1966.224,1,0,3,0.4469
+Elsfleth/West – Ganderkesee – Niedervieland,380,7.6875,2917.0,1,2406,3,0.3008
+KÜA Klein Henstedter Heide – Sankt Hülfe,380,7.6011,3396.205,1,1651,2,0.2555
+Ganderkesee – KÜA Havekost,380,7.5977,3396.205,1,1623,1,0.2554
+KÜA Havekost – KÜA Klein Henstedter Heide,380,7.5977,3396.205,1,1623,1,0.2554
+Grohnde – Vörden,380,7.5627,3396.205,1,75,1,0.2542
+Ohlensehlen – Sankt Hülfe – Wehrendorf,380,7.5336,3396.205,1,1657,3,0.2532
+Lambsheim – Otterbach,380,7.517,3396.205,1,23,1,0.2527
+Bacharach – Waldlaubersheim,380,7.285,3396.205,1,99,1,0.2449
+Bacharach – Koblenz – Weißenthurm,380,7.2816,3396.205,1,89,3,0.2448
+Borken – Twistetal – Waldeck,380,7.2578,3396.205,1,1,3,0.244
+Friedrichshain – Marzahn,380,7.1143,5094.308,1,0,1,0.1594
+Audorf Süd – Schuby/West,380,7.0925,3396.205,1,9,1,0.2384
+Audorf Süd – Handewitt,380,7.0225,3396.205,1,9,1,0.236
+Bürstadt – Waldlaubersheim,380,6.963,3396.205,1,99,1,0.234
+Karlsruhe-Daxlanden – Netzknoten Kühmoos,380,6.9587,5094.308,1,258,3,0.1559
+Elsen – Nehden – Twistetal,380,6.9575,6792.41,1,0,5,0.1169
+Dellmensingen – Donau Ost;Donau West,380,6.8159,3396.205,1,0,1,0.2291
+Kernkraftwerk Brunsbüttel – Wilster,380,6.7679,3396.206,2,1194,4,0.2275
+Ottenhofen – Raitersaich,380,6.6732,1698.103,1,488,2,0.4486
+Remptendorf – Röhrsdorf – Weida,380,6.6229,3396.205,1,4,3,0.2226
+Bergshausen – Sandershausen/Ost,380,6.5421,3396.205,1,106,1,0.2199
+Anlage 315,380,6.4957,3396.205,1,0,1,0.2183
+"Laichingen – RWE-Donauleitung , – Wendlingen",380,6.4957,3396.205,1,0,3,0.2183
+"Anlage 315 – RWE-Donauleitung ,",380,6.4952,1698.103,1,2671,1,0.4366
+Handewitt,380,6.2451,3396.205,1,0,1,0.2099
+Bergshausen – Borken,380,6.2356,3396.205,1,94,1,0.2096
+Anlage 315 – Transnet BW Hoheneck,380,6.2304,3396.205,1,0,1,0.2094
+Hamburg/Ost – Schaltwerk Krümmel (50 Hertz),380,5.9971,2369.0,1,1143,1,0.289
+Hamburg/Ost – Schaltwerk Krümmel (50 Hertz),380,5.9971,2369.0,1,1143,1,0.289
+Mechlenreuth – Redwitz,380,5.9926,1698.103,1,460,4,0.4029
+Perleberg – Stendal West – Umspannstation Putlitz,380,5.9279,3396.205,1,0,4,0.1993
+Dellmensingen – Laichingen,380,5.8539,3396.205,1,0,1,0.1968
+Hessen Ost+Nassau Ltg – Trebur Süd,380,5.8145,1698.103,1,1121,1,0.3909
+Lambsheim – Weingarten,380,5.765,3396.205,1,19,2,0.1938
+Bruchsal-Kändelweg – Gleichstrom-Philippsburg – Pulverdingen,380,5.7116,3396.205,1,0,8,0.192
+Etzenricht – Mechlenreuth,380,5.7004,1698.103,1,415,1,0.3832
+Amprion Rheinau – Bürstadt,380,5.7,1698.103,1,1857,1,0.3832
+Amprion Rheinau – Bürstadt,380,5.7,1698.103,1,1857,1,0.3832
+Gersteinwerk – Uentrop Nord+ANK,380,5.6949,3396.205,1,293,1,0.1914
+Friedrichshain – Mitte,380,5.5356,3396.205,1,0,1,0.1861
+Schaltwerk Bärwalde – Schmölln,380,5.4964,1698.103,1,550,1,0.3695
+Schaltwerk Bärwalde – Schmölln,380,5.4964,1698.103,1,550,1,0.3695
+Eickum – Ovenstädt,380,5.4759,1698.103,1,2076,1,0.3681
+Eickum – Ovenstädt,380,5.4759,1698.103,1,2076,1,0.3681
+Brauweiler – Sechtem,380,5.4559,3396.205,1,18,2,0.1834
+Redwitz – Remptendorf,380,5.4308,1698.103,1,854,1,0.3651
+Redwitz – Remptendorf,380,5.4308,1698.103,1,854,1,0.3651
+Kabelübergangsanlage Nord – Lamspringe,380,5.4229,3396.205,1,64,3,0.1823
+Kabelübergangsanlage Nord – Wahle,380,5.4229,3396.205,1,0,1,0.1823
+Ltg 517 und 520 – Neuenhagen – Vierraden,380,5.4205,6792.411,3,119,8,0.0911
+Halfeshof – Opladen,380,5.4118,3396.205,1,0,1,0.1819
+Gransee – Ltg 293 und 294 sowie 517 und 518,380,5.3977,3396.205,1,0,1,0.1814
+Grafenrheinfeld – Großkrotzenburg,380,5.3847,6792.412,4,7,7,0.0905
+Altentreptow Süd – Gransee,380,5.3106,3396.205,1,0,1,0.1785
+Garenfeld – Kruckel,380,5.3004,3396.206,2,0,4,0.1782
+Großschwabhausen – Remptendorf – Vieselbach,380,5.2792,3396.205,1,0,3,0.1774
+Eiberg – Mettmann,380,5.1613,3396.205,1,3,2,0.1735
+Altbach 1 – Anlage 302;Hohck-Wdlng,380,5.0429,1698.103,1,2253,2,0.339
+Anlage 302;Hohck-Wdlng – Drehstromschaltwerk Neckarwestheim – Mühlhausen – Transnet BW Hoheneck,380,5.0415,3396.205,1,1246,5,0.1695
+Altentreptow Nord – Altentreptow Süd,380,5.0321,3396.205,1,0,1,0.1691
+Hardegsen – Lamspringe,380,5.0013,3396.205,1,0,2,0.1681
+Bechterdissen – Eickum,380,4.9571,1698.103,1,2410,1,0.3332
+Bechterdissen – Eickum,380,4.9571,1698.103,1,2410,1,0.3332
+Datteln West – Lippe,380,4.9543,1698.103,1,1702,1,0.3331
+Hamburg Nord – Kummerfeld,380,4.9197,3396.205,1,341,1,0.1654
+Audorf Süd – Wilster,380,4.9132,3396.205,1,7,1,0.1651
+Lauchstädt – Vieselbach,380,4.8509,1698.103,1,779,1,0.3261
+Lauchstädt – Vieselbach,380,4.8509,1698.103,1,779,1,0.3261
+Sechtem – Siegburg,380,4.8505,1698.103,1,4,2,0.3261
+Stadorf – Wahle,380,4.8291,1698.103,1,607,1,0.3246
+Stadorf – Wahle,380,4.8291,1698.103,1,607,1,0.3246
+Brauweiler – Rommerskirchen,380,4.7643,1698.103,1,549,1,0.3203
+Altenfeld – Redwitz,380,4.7521,1698.103,1,371,1,0.3195
+Altenfeld – Redwitz,380,4.7521,1698.103,1,371,1,0.3195
+Mettmann – Ohligs,380,4.7046,3396.205,1,1,1,0.1581
+Lüneburg – Schaltwerk Krümmel (50 Hertz),380,4.7016,1698.103,1,1104,1,0.3161
+Lüneburg – Schaltwerk Krümmel (50 Hertz),380,4.7016,1698.103,1,1104,1,0.3161
+Lüneburg – Stadorf,380,4.6334,1698.103,1,1269,1,0.3115
+Lüneburg – Stadorf,380,4.6334,1698.103,1,1269,1,0.3115
+Hessen Ost+Nassau Ltg – Limburg,380,4.6297,3396.205,1,0,1,0.1556
+Kruckel – Umspannungsanlage Uentrop – Unna,380,4.5714,3396.205,1,1687,5,0.1537
+Weingarten,380,4.5493,3396.206,2,1,2,0.1529
+Altentreptow Nord – Lubmin,380,4.5429,1698.103,1,43,1,0.3054
+2x ; 1x – Pulverdingen,380,4.5069,3396.205,1,0,1,0.1515
+2x ; 1x – Oberjettingen,380,4.5067,3396.0,1,0,1,0.1515
+Dauersberg – Siegburg,380,4.4795,3396.205,1,0,1,0.1506
+Ltg 293 und 294 sowie 517 und 518 – Ltg 518,380,4.4785,1698.103,1,2,1,0.3011
+Gießen Nord – Karben,380,4.472,1698.103,1,225,1,0.3006
+Gießen Nord – Karben,380,4.472,1698.103,1,225,1,0.3006
+Meckenheim – Sechtem,380,4.4038,1698.103,1,79,1,0.296
+Hardegsen – Sandershausen/Ost,380,4.3522,1698.103,1,1046,1,0.2926
+Osterath – Rommerskirchen – Sankt Peter,380,4.3453,6792.41,2,0,11,0.073
+Bergkamen A – Gersteinwerk,380,4.3364,3396.205,1,45,1,0.1458
+Eisenhüttenstadt – Heinersdorf – Preilack,380,4.3164,3396.205,1,0,3,0.1451
+Ohligs – Opladen – Sankt Peter,380,4.3026,3396.205,1,0,3,0.1446
+Bürstadt – Lambsheim,380,4.3008,3396.205,1,98,1,0.1446
+Hamburg Nord – Hamburg/Nord,220,4.2825,983.112,1,353,1,0.4973
+Emscherbruch – Mengede,380,4.2729,3396.205,1,0,1,0.1436
+Datteln West,380,4.2676,3396.205,1,0,1,0.1434
+Conneforde/Ost,380,4.2592,3396.206,2,0,2,0.1432
+Datteln West – Mengede,380,4.2589,1698.103,1,696,1,0.2863
+Datteln West – Mengede,380,4.2589,1698.103,1,696,1,0.2863
+Dipperz – Mecklar,380,4.1963,1698.103,1,526,1,0.2821
+Dipperz – Mecklar,380,4.1963,1698.103,1,526,1,0.2821
+Emscherbruch – Hüllen,380,4.1785,1698.103,1,433,1,0.2809
+Großgartach TransnetBW – Hüffenhardt,380,4.1718,1698.103,1,180,1,0.2805
+Bergkamen A – Lippe,380,4.1516,3396.205,1,1553,2,0.1395
+Dipperz – Großkrotzenburg,380,4.1173,1698.103,1,319,1,0.2768
+Dipperz – Großkrotzenburg,380,4.1173,1698.103,1,319,1,0.2768
+Goldshöfe – Rotensohl,380,4.1118,3396.205,1,0,1,0.1382
+Niederstedem – Rommersheim,380,4.108,3396.205,1,1,1,0.1381
+Niederstotzingen – Rotensohl,380,4.0823,3396.205,1,0,1,0.1372
+Heide-West – Husum Nord,380,4.0569,3396.205,1,0,1,0.1364
+Altenfeld – Vieselbach,380,4.0443,1698.103,1,90,1,0.2719
+Altenfeld – Vieselbach,380,4.0443,1698.103,1,90,1,0.2719
+Heinersdorf – Neuenhagen,380,4.0333,3396.205,1,0,1,0.1356
+Eiberg – Hüllen – Weitmar West,380,4.0158,3396.205,1,314,3,0.135
+Redwitz – Würgau,380,4.0064,1698.103,1,59,1,0.2693
+Halfeshof – Linde,380,3.9821,3396.205,1,0,1,0.1338
+Altlußheim – Elsenz – Neurott – Weinheim,220,3.9805,983.112,1,145,4,0.4622
+Ltg 517 und 520 – Ltg 518,380,3.9789,1698.103,1,0,1,0.2675
+Dellmensingen – Niederstotzingen,380,3.8975,3396.205,1,0,1,0.131
+Oberzier – Rommersheim,380,3.8909,3396.205,1,0,1,0.1308
+Dünnwald – Opladen,220,3.8807,983.112,1,0,1,0.4506
+Lauchstädt,380,3.8646,3396.206,2,0,2,0.1299
+Goldshöfe – Kupferzell,380,3.8538,1698.103,1,4,1,0.2591
+Donau Ost;Donau West – Kötz,380,3.8415,1698.103,1,28,2,0.2582
+Kupferzell – Stalldorf,380,3.8243,1698.103,1,5,1,0.2571
+Karben – Ltg 3011 sowie Bahnstrom Höchst-Friedberg und Höchst-Rödelheim und 15kV Sp,380,3.8226,3396.205,1,0,1,0.1285
+Kusenhorst – Polsum,380,3.8034,3396.205,1,0,1,0.1278
+Remptendorf – Weida,380,3.8032,3396.205,1,1,1,0.1278
+Altbach 1 – Wendlingen,380,3.7897,3396.205,1,0,1,0.1274
+Kriegenbrunn – Redwitz,380,3.7634,1698.103,1,34,1,0.253
+Utfort – Walsum,380,3.7374,1698.103,1,527,1,0.2512
+Fühlingen – Rommerskirchen,220,3.726,1966.224,1,0,3,0.2163
+Grafenrheinfeld – Stalldorf,380,3.7203,1698.103,1,5,1,0.2501
+Drehstromschaltwerk Neckarwestheim – Großgartach TransnetBW,380,3.7122,1698.103,1,25,1,0.2496
+Gundelfingen – Kötz,380,3.6909,3396.205,1,0,1,0.1241
+Röhrsdorf – Streumen,380,3.6831,1698.103,1,0,1,0.2476
+Röhrsdorf – Streumen,380,3.6831,1698.103,1,0,1,0.2476
+Kernkraftwerk Brunsbüttel – Süderdonn,380,3.6748,1698.103,1,1147,1,0.247
+Kernkraftwerk Brunsbüttel – Süderdonn,380,3.6748,1698.103,1,1147,1,0.247
+Großgartach TransnetBW – Pulverdingen,380,3.6588,3396.205,1,0,4,0.123
+Gundelfingen – Meitingen,380,3.6566,3396.205,1,0,1,0.1229
+Paffendorf – Rommerskirchen,380,3.6555,1698.103,1,578,1,0.2457
+Klein Ilsede – Wahle,380,3.6512,1698.103,1,226,1,0.2455
+Klein Ilsede – Mehrum-Nord,380,3.6387,3396.205,1,0,1,0.1223
+Dollern – Farge,380,3.6192,3396.205,1,0,2,0.1216
+Oberhaid – Redwitz,380,3.5862,1698.103,1,87,1,0.2411
+Raitersaich – Würgau,380,3.577,1698.103,1,34,1,0.2405
+Aßlar – Gießen Nord,380,3.5723,1698.103,1,214,1,0.2402
+Elsfleth/West – Farge,380,3.5525,3396.205,1,0,1,0.1194
+"BZW-WDL/MEZ , TRS-WDL , MEZ-WEN – Wendlingen",380,3.5495,3396.205,1,0,1,0.1193
+"BZW-WDL/MEZ , NET-RTW , MEZ-NET – BZW-WDL/MEZ , TRS-WDL , MEZ-WEN",380,3.5495,3396.205,1,0,1,0.1193
+Marzahn – Neuenhagen,380,3.5411,1698.103,1,0,1,0.2381
+Marzahn – Neuenhagen,380,3.5411,1698.103,1,0,1,0.2381
+Bechterdissen – Gütersloh,380,3.5129,1698.103,1,930,1,0.2362
+Rommerskirchen – Sechtem,380,3.4884,1698.103,1,0,1,0.2345
+Karlsruhe-Daxlanden – Karlsruhe-West,220,3.4438,983.112,1,0,1,0.3999
+Fühlingen – Opladen,220,3.4296,1966.224,1,0,4,0.1991
+Isar – Ottenhofen,380,3.3959,5094.308,1,0,1,0.0761
+Grafenrheinfeld – Redwitz,380,3.3896,1698.103,1,75,2,0.2279
+Meckenheim – Weißenthurm,380,3.3541,1698.103,1,13,2,0.2255
+Ensdorf – Saarwellingen – Uchtelfangen,220,3.3527,983.112,1,0,4,0.3893
+Handewitt – Jardelund,380,3.3362,1698.103,1,0,1,0.2243
+Handewitt – Jardelund,380,3.3362,1698.103,1,0,1,0.2243
+Putlitz Süd ( ) – Umspannstation Putlitz,380,3.332,3396.205,1,0,1,0.112
+Pulverdingen – Transnet BW Hoheneck,380,3.3312,3396.205,1,0,1,0.112
+Conneforde/Ost – Unterweser,380,3.3299,1698.103,1,3120,1,0.2239
+Ludersheim – Raitersaich,220,3.3206,983.112,1,0,1,0.3856
+Engstlatt – Oberjettingen,380,3.3192,3396.205,1,0,1,0.1116
+Kriftel – Ltg 3011 sowie Bahnstrom Höchst-Friedberg und Höchst-Rödelheim und 15kV Sp,380,3.3142,1698.103,1,395,1,0.2228
+Niederstedem – Osburg,380,3.2962,1698.103,1,771,5,0.2216
+Höpfingen – Hüffenhardt,380,3.2892,1698.103,1,132,1,0.2211
+Etzenricht – Plattling,380,3.2843,3396.205,1,0,4,0.1104
+Handewitt – Schuby/West,380,3.2704,1698.103,1,2,1,0.2199
+Handewitt – Schuby/West,380,3.2704,1698.103,1,2,1,0.2199
+Kraftwerk Herrenwyk – Siems,380,3.2704,1698.103,1,0,1,0.2199
+Grohnde – Landesbergen,380,3.2577,1698.103,1,0,1,0.219
+Grohnde – Landesbergen,380,3.2577,1698.103,1,0,1,0.219
+Eisenach – Vieselbach,380,3.2188,1698.103,1,21,1,0.2164
+Hattorf – Helmstedt,380,3.2186,1698.103,1,416,1,0.2164
+Hattorf – Helmstedt,380,3.2186,1698.103,1,416,1,0.2164
+Hattorf – Wahle,380,3.2181,1698.103,1,354,1,0.2163
+Hattorf – Wahle,380,3.2181,1698.103,1,354,1,0.2163
+Helmstedt – Wolmirstedt,380,3.2145,1698.103,1,283,1,0.2161
+Helmstedt – Wolmirstedt,380,3.2145,1698.103,1,283,1,0.2161
+Grafenrheinfeld – Oberhaid,380,3.1975,1698.103,1,63,1,0.215
+Bühl – Karlsruhe-Daxlanden – Tiengen,220,3.1969,983.112,1,0,6,0.3712
+Enniger – Uentrop Nord+ANK,380,3.1961,3396.205,1,0,1,0.1074
+Mecklar – Vieselbach,380,3.1952,1698.103,1,23,1,0.2148
+Eisenach – Mecklar,380,3.1794,1698.103,1,19,1,0.2137
+GKM B – UA Mutterstadt,220,3.1636,983.112,1,0,1,0.3673
+GKM B – UA Mutterstadt,220,3.1636,983.112,1,0,1,0.3673
+Enniger – Gütersloh,380,3.1453,3396.205,1,0,1,0.1057
+Grafenrheinfeld – Höpfingen,380,3.1179,1698.103,1,114,1,0.2096
+Heide-West – Süderdonn,380,3.1167,1698.103,1,668,1,0.2095
+Heide-West – Süderdonn,380,3.1167,1698.103,1,668,1,0.2095
+Oberzier – Siersdorf,380,3.0808,3396.205,1,0,2,0.1036
+Landesbergen – Wechold,220,3.0802,983.112,1,1,1,0.3577
+Charlottenburg – Reuter,380,3.0452,3396.205,1,0,2,0.1024
+Meitingen – Oberbachern,380,3.0383,3396.205,1,0,1,0.1021
+Bixterheide Nord – Garenfeld,220,3.0257,983.112,1,46,1,0.3513
+Graustein – Schaltwerk Bärwalde,380,3.019,1698.103,1,19,1,0.203
+Graustein – Schaltwerk Bärwalde,380,3.019,1698.103,1,19,1,0.203
+Isar – Pleinting,380,3.015,3396.205,1,0,1,0.1013
+Dettingen – Großkrotzenburg,380,2.9862,1698.103,1,183,1,0.2007
+Algermissen – Mehrum-Nord,380,2.9662,3396.205,1,0,1,0.0997
+Karnap – Kusenhorst,380,2.9607,3396.205,1,0,1,0.0995
+Blockland – Conneforde/Ost – Huntorf – Sottrum,220,2.936,983.112,1,69,5,0.3409
+Niederrhein – Polsum,380,2.9117,1698.103,1,207,2,0.1957
+Pulgar – Vieselbach,380,2.9055,1698.103,1,0,1,0.1953
+Pulgar – Vieselbach,380,2.9055,1698.103,1,0,1,0.1953
+"BZW-WDL/MEZ , NET-RTW , MEZ-NET – Herbertingen",380,2.8792,1698.103,1,0,1,0.1936
+Algermissen – Grohnde,380,2.8543,3396.205,1,10,3,0.0959
+Opladen – Rommerskirchen,380,2.7951,3396.205,1,0,1,0.0939
+Mecklar – Sandershausen/Ost,380,2.7879,1698.103,1,73,1,0.1874
+Mecklar – Sandershausen/Ost,380,2.7879,1698.103,1,73,1,0.1874
+Teufelsbruch – Wolmirstedt – Wustermark,380,2.7816,3396.205,1,0,3,0.0935
+Altlußheim – DAXLA-NEURO,220,2.7652,983.112,1,24,1,0.3211
+Kabelübergabestation Löchte – Niederrhein,380,2.7548,3396.205,1,0,4,0.0926
+Großkrotzenburg – Karben,380,2.7546,1698.103,1,0,1,0.1852
+Großkrotzenburg – Karben,380,2.7546,1698.103,1,0,1,0.1852
+Dörnigheim – Großkrotzenburg,220,2.7423,1474.668,1,0,1,0.2123
+Osterath – Rath – Selbeck – Utfort,380,2.7396,3396.205,1,135,9,0.0921
+Vöhringen Amprion – Woringen,380,2.7125,1698.103,1,0,1,0.1824
+Großkrotzenburg – Urberach,380,2.7047,1698.103,1,192,1,0.1818
+Konverter Fedderwarden – Sande,380,2.7023,3396.205,1,0,1,0.0908
+Conneforde/Ost – Sande,380,2.7023,3396.205,1,0,7,0.0908
+Kriegenbrunn – Raitersaich,380,2.7002,1698.103,1,0,1,0.1815
+Dauersberg – Linde,380,2.6989,1698.103,1,0,1,0.1814
+Hagenwerder – Schmölln,380,2.6689,1698.103,1,0,1,0.1794
+Hagenwerder – Schmölln,380,2.6689,1698.103,1,0,1,0.1794
+Sottrum – Wechold,220,2.6573,983.112,1,0,1,0.3086
+Görries – Schaltwerk Krümmel (50 Hertz),380,2.6388,1698.103,1,2,1,0.1774
+Schaltwerk Krümmel (50 Hertz) – Wessin,380,2.6383,1698.103,1,2,1,0.1774
+Netzknoten Kühmoos,380,2.5957,5094.308,2,0,2,0.0582
+BASF – Bürstadt – Homburg – UA Mutterstadt,220,2.592,983.112,1,3,5,0.301
+Ragow – Thyrow,380,2.5895,3396.205,1,0,1,0.087
+Trebur Süd – Umspannstation Bischofsheim,380,2.5889,1698.103,1,63,1,0.174
+Trebur Süd – Umspannstation Bischofsheim,380,2.5889,1698.103,1,63,1,0.174
+Farbwerke Höchst Süd (FWH-S) – Kriftel – Trebur Süd,380,2.578,3396.206,2,0,5,0.0867
+Oberbachern – Ottenhofen,380,2.5552,1698.103,1,0,1,0.1718
+Oberbachern – Ottenhofen,380,2.5537,1698.103,1,0,1,0.1717
+Stendal West – Wolmirstedt,380,2.544,1698.103,1,0,1,0.171
+Stendal West – Wolmirstedt,380,2.544,1698.103,1,0,1,0.171
+Elmenhorst Süd+ANK – Pöppinghausen – Ruhrzink,220,2.541,983.112,1,0,3,0.295
+Stendal West – Wolmirstedt,380,2.5379,1698.103,1,0,1,0.1706
+Dellmensingen – Obermooweiler,380,2.5327,1698.103,1,0,1,0.1703
+Großgartach TransnetBW – Heilbronn,380,2.5307,1698.103,1,0,1,0.1701
+Homburg – Mittelbexbach,220,2.5081,983.112,1,0,1,0.2912
+Kruckel – Mengede,380,2.5059,1698.103,1,0,1,0.1685
+Osburg – Uchtelfangen,380,2.5027,1698.103,1,257,1,0.1682
+Knapsack – Sechtem,220,2.4981,983.112,1,0,2,0.2901
+-Grünkraut – Herbertingen,380,2.4901,1698.103,1,0,1,0.1674
+Dresden Süd – Schmölln,380,2.4891,1698.103,1,0,1,0.1673
+Dresden Süd – Schmölln,380,2.4891,1698.103,1,0,1,0.1673
+Koblenz – Weißenthurm,380,2.4763,1698.103,1,6,1,0.1665
+Dollern – Hamburg/Süd,380,2.4717,3396.205,1,658,1,0.0831
+Bollenacker – Brauweiler – Sechtem,220,2.4639,491.556,1,61,4,0.5722
+Dettingen – Urberach,380,2.4622,1698.103,1,112,1,0.1655
+Görries – Güstrow,380,2.4559,1698.103,1,0,1,0.1651
+Karlsruhe-Daxlanden – Oberwald,220,2.4124,491.556,1,13,1,0.5602
+Güstrow – Wessin,380,2.4106,1698.103,1,0,1,0.1621
+Herbertingen – Tiengen,380,2.4083,1698.103,1,0,1,0.1619
+Güstrow – Putlitz Süd ( ) – Siedenbrünzow,380,2.4005,1698.103,1,0,3,0.1614
+ENGST-TRSNG 1x – Engstlatt,380,2.3816,3396.205,1,0,1,0.0801
+Reuter – Teufelsbruch,380,2.3803,3396.205,1,0,1,0.08
+Bechterdissen – Elsen,380,2.3662,1698.103,1,0,1,0.1591
+Bechterdissen – Elsen,380,2.3662,1698.103,1,0,1,0.1591
+Datteln 4 – Datteln West,380,2.3623,1698.103,1,0,1,0.1588
+Datteln 4 – Datteln West,380,2.3623,1698.103,1,0,1,0.1588
+Mittelbexbach – Uchtelfangen,220,2.3486,983.112,1,0,1,0.2727
+Preilack – Ragow,380,2.3,1698.103,1,0,1,0.1546
+Preilack – Ragow,380,2.3,1698.103,1,0,1,0.1546
+Bergmannsglück – Scholven D,220,2.2979,1966.224,1,0,1,0.1334
+Borken – Mecklar,380,2.2969,1698.103,1,0,1,0.1544
+Borken – Mecklar,380,2.2969,1698.103,1,0,1,0.1544
+Plattling – Pleinting,380,2.2859,1698.103,1,0,1,0.1537
+Gleichstrom-Philippsburg,380,2.2849,1698.103,1,0,1,0.1536
+Klostermansfeld – Lauchstädt,380,2.2824,1698.103,1,25,1,0.1534
+Klostermansfeld – Lauchstädt,380,2.2824,1698.103,1,25,1,0.1534
+HUEFF-WIESL-NEURO – Hüffenhardt,380,2.2676,1698.103,1,0,1,0.1524
+Gleichstrom-Philippsburg – Karlsruhe-Daxlanden,380,2.2673,1698.103,1,0,1,0.1524
+Gleichstrom-Philippsburg – Karlsruhe-Daxlanden,380,2.2673,1698.103,1,0,1,0.1524
+Donau Ost;Donau West – Vöhringen Amprion,380,2.2595,3396.205,1,0,1,0.0759
+Bertikow – Vierraden,380,2.2441,1698.103,1,0,1,0.1509
+Bertikow – Vierraden,380,2.2441,1698.103,1,0,1,0.1509
+Graustein – Preilack,380,2.2324,1698.103,1,0,1,0.1501
+Graustein – Preilack,380,2.2324,1698.103,1,0,1,0.1501
+Brauweiler – Knapsack,380,2.1931,1698.103,1,0,1,0.1474
+Pasewalk – Umspannstation Windpark Iven,220,2.162,983.112,1,0,1,0.251
+Röhrsdorf – Weida,220,2.1532,983.112,1,0,2,0.25
+Klostermansfeld – Wolmirstedt,380,2.1399,1698.103,1,0,1,0.1439
+Klostermansfeld – Wolmirstedt,380,2.1399,1698.103,1,0,1,0.1439
+HUEFF-WIESL-NEURO – HUEFF-WIESL-NEURO;WIESL-NEURO,380,2.1322,1698.103,1,0,1,0.1433
+Niederrhein – Walsum,380,2.1306,3396.205,1,4,6,0.0716
+Datteln West,380,2.1254,1698.103,1,0,1,0.1429
+Datteln West,380,2.1254,1698.103,1,0,1,0.1429
+Elsfleth/West – Unterweser,380,2.0267,1698.103,1,646,1,0.1362
+Elsfleth/West – Unterweser,380,2.0267,1698.103,1,646,1,0.1362
+Geithe – Umspannungsanlage Uentrop,380,2.0235,3396.205,1,0,1,0.068
+Altdöbern – Streumen,380,2.0173,1698.103,1,0,1,0.1356
+Leupolz – Woringen,380,2.0153,1698.103,1,0,1,0.1355
+Hanekenfähr – Wehrendorf,380,2.0118,1698.103,1,714,1,0.1352
+Gohrpunkt – Rommerskirchen,220,2.0008,983.112,1,0,1,0.2323
+Uentrop Nord+ANK – Umspannungsanlage Uentrop,380,1.9866,3396.205,1,0,1,0.0668
+Uentrop Nord+ANK – Umspannungsanlage Uentrop,380,1.9859,3396.205,1,0,1,0.0668
+Elsenz – Hoheneck West,220,1.9826,983.112,1,0,1,0.2302
+"ENGST-TRSNG 1x – LFBSS , ENGST-KUHMO-VILLI",380,1.9673,3396.205,1,0,1,0.0661
+202A – Hamburg/Nord,220,1.9311,983.112,1,0,1,0.2242
+Bergmannsglück – Büscherhof – Gelsenberg,220,1.9261,1474.668,2,0,5,0.1491
+Ragow – Streumen,380,1.9125,1698.103,1,0,1,0.1286
+Ragow – Streumen,380,1.9125,1698.103,1,0,1,0.1286
+Neufinsing,220,1.9104,491.556,1,5,2,0.4437
+Pleinting – Sittling,220,1.9101,1966.224,1,0,8,0.1109
+Altenkleusheim – Bixterheide Nord,220,1.8894,983.112,1,0,1,0.2194
+Hanekenfähr – Kusenhorst,220,1.8882,491.556,1,758,2,0.4385
+Husum Nord – Klixbüll-Süd,380,1.8713,3396.205,1,0,1,0.0629
+Amelsbüren – Hanekenfähr – Ibbenbüren,220,1.8652,491.556,1,529,3,0.4332
+Bentwisch – Güstrow,220,1.8591,491.556,1,223,1,0.4317
+Mengede – Witten,380,1.8481,1698.103,1,0,1,0.1242
+Schaltwerk Bärwalde – Streumen,380,1.8261,1698.103,1,0,1,0.1228
+Schaltwerk Bärwalde – Streumen,380,1.8261,1698.103,1,0,1,0.1228
+Bocklemünd – Brauweiler,220,1.8244,983.112,1,0,1,0.2118
+Güstrow – Umspannstation Windpark Iven,220,1.8223,983.112,1,0,1,0.2116
+-Grünkraut – Obermooweiler,380,1.8109,1698.103,1,0,1,0.1217
+Förderstedt – Jessen Nord (Schweinitz),380,1.8074,1698.103,1,0,1,0.1215
+Oberzier – Verlautenheide – Zukunft,380,1.7955,3396.206,2,0,4,0.0604
+Edelstahl Krefeld – Osterath,220,1.7866,983.112,1,0,1,0.2074
+Raitersaich – Sittling,220,1.7127,983.112,1,0,2,0.1989
+Lechhausen – Meitingen,380,1.7106,1698.103,1,0,1,0.115
+Dünnwald – Gremberghoven,220,1.7097,983.112,1,0,1,0.1985
+Grafenrheinfeld – Raitersaich,380,1.6982,1698.103,1,0,1,0.1142
+Grafenrheinfeld – Raitersaich,380,1.6982,1698.103,1,0,1,0.1142
+Preilack – Streumen,380,1.6827,1698.103,1,0,1,0.1131
+DAXLA-NEURO – Neurott,220,1.6771,491.556,1,70,1,0.3895
+Jessen Nord (Schweinitz) – Lauchstädt,380,1.6551,1698.103,1,0,1,0.1113
+Eula – Streumen,380,1.6479,1698.103,1,0,1,0.1108
+Eula – Streumen,380,1.6479,1698.103,1,0,1,0.1108
+Bochum – Eiberg – Emscherbruch – Hochlarmark Ost+West,220,1.6351,983.112,1,0,4,0.1899
+Oberbrunn,220,1.6338,983.112,1,6,1,0.1897
+Krün,220,1.6338,983.112,1,6,1,0.1897
+Hamburg/Nord – Lübeck West,220,1.6232,491.556,1,0,1,0.377
+Hamburg/Nord – Lübeck West,220,1.6232,491.556,1,0,1,0.377
+Hessen Ost+Nassau Ltg – Koblenz,380,1.6077,1698.103,1,0,1,0.1081
+Beeck – Ruhrort,220,1.6005,983.112,1,0,1,0.1858
+Hattingen – Herdecke Nord+Süd,220,1.5942,1966.224,1,0,1,0.0926
+Dresden Süd – Freiberg Nord,380,1.5934,1698.103,1,0,1,0.1071
+Amelsbüren – Gersteinwerk,220,1.5693,491.556,1,407,1,0.3644
+Dörnigheim – Frankfurt Nord,220,1.5622,1474.668,1,0,1,0.1209
+Markersbach – Röhrsdorf – Zwönitz,380,1.5587,3396.205,1,0,3,0.0524
+Hattingen – Witten,380,1.5567,1698.103,1,0,2,0.1046
+Konverter Fedderwarden – Maade,220,1.5531,983.112,1,0,1,0.1803
+Bertikow – Pasewalk,380,1.5454,1698.103,1,0,1,0.1039
+Bertikow – Pasewalk,380,1.5454,1698.103,1,0,1,0.1039
+Hamburg/Ost – Hamburg/Süd,380,1.53,1698.103,1,1002,1,0.1029
+Hamburg/Ost – Hamburg/Süd,380,1.53,1698.103,1,1002,1,0.1029
+Dresden Süd – Röhrsdorf,380,1.5127,1698.103,1,0,1,0.1017
+Emscherbruch – Kusenhorst,380,1.4961,3396.205,1,0,1,0.0503
+Eiberg – Eller – Hattingen – Opladen – Reisholz,220,1.4899,983.112,1,92,7,0.173
+"BZW-WDL/MEZ , NET-RTW , MEZ-NET – Metzingen",380,1.4841,1698.103,1,0,1,0.0998
+Förderstedt – Ragow,380,1.4784,1698.103,1,0,1,0.0994
+Quint – Saarwellingen,220,1.474,983.112,1,15,5,0.1712
+Bechterdissen – Lage – Veltheim,220,1.4717,983.112,1,0,3,0.1709
+Hauptumspannwerk Menzing – Oberbachern,380,1.4653,1698.103,1,0,1,0.0985
+Hauptumspannwerk Menzing – Oberbachern,380,1.4653,1698.103,1,0,1,0.0985
+Wehrendorf – Westerkappeln,380,1.4431,1698.103,1,0,1,0.097
+Freiberg Nord – Röhrsdorf,380,1.4399,1698.103,1,0,1,0.0968
+Kusenhorst – Scholven D,220,1.426,983.112,1,0,1,0.1656
+DAXLA-NEURO – Karlsruhe-Daxlanden,220,1.4248,983.112,1,0,2,0.1654
+Förderstedt – Wolmirstedt,380,1.4184,1698.103,1,0,1,0.0954
+Förderstedt – Wolmirstedt,380,1.4184,1698.103,1,0,1,0.0954
+Hauptumspannwerk Föhring – Ottenhofen,380,1.4123,1698.103,1,0,1,0.0949
+Hauptumspannwerk Föhring – Ottenhofen,380,1.4123,1698.103,1,0,1,0.0949
+Sandershausen,220,1.3932,983.112,1,0,1,0.1618
+Maade – Voslapp,220,1.3803,983.112,1,0,1,0.1603
+Dülken – Fichtenhain Ost+Utfort West,220,1.3697,983.112,1,0,1,0.159
+Nehden – Umspannungsanlage Uentrop,380,1.3684,1698.103,1,0,1,0.092
+Arpe – Umspannungsanlage Uentrop,380,1.3545,1698.103,1,0,1,0.0911
+Thyrow – Wustermark,380,1.3497,1698.103,1,0,1,0.0907
+Karlsruhe-Daxlanden – Oberwald,220,1.3469,491.556,1,0,2,0.3128
+Karnap – Rosenblumendelle,380,1.3455,3396.205,1,0,1,0.0452
+Parchim Süd – Wustermark,220,1.328,983.112,1,0,6,0.1542
+Beeck – Walsum,220,1.3227,1474.668,1,0,1,0.1024
+Charlottenburg – Mitte,380,1.3132,1698.103,1,0,1,0.0883
+Arpe – Nehden,380,1.3032,1698.103,1,0,1,0.0876
+Altdöbern – Preilack,380,1.2972,1698.103,1,0,1,0.0872
+Altenkleusheim – Setzer Wiese,220,1.2951,983.112,1,0,3,0.1504
+Ltg 436 Perleberg – Perleberg,380,1.2891,1698.103,1,0,1,0.0867
+Hanekenfähr – Westerkappeln,380,1.2889,1698.103,1,1,1,0.0866
+Lüstringen – Wehrendorf,220,1.2889,983.112,1,0,1,0.1497
+Eula – Pulgar,380,1.2727,1698.103,1,0,1,0.0856
+Eula – Pulgar,380,1.2727,1698.103,1,0,1,0.0856
+Gersteinwerk – Wambel,220,1.2718,491.556,1,0,1,0.2954
+Gersteinwerk – Wambel,220,1.2718,491.556,1,0,1,0.2954
+Gremberghoven – Stockem,220,1.2608,983.112,1,0,1,0.1464
+Lauchstädt – Marke,380,1.2404,1698.103,1,0,1,0.0834
+Gleidingen – Wahle,220,1.2281,983.112,1,0,1,0.1426
+202A – Itzehoe/West,220,1.2187,983.112,1,0,1,0.1415
+Dauersberg – Siegburg,220,1.2146,983.112,1,0,1,0.141
+Großkrotzenburg – Raitersaich,220,1.2071,983.112,1,0,3,0.1402
+Meitingen – Oberottmarshausen,380,1.1907,1698.103,1,0,1,0.08
+Karlsruhe Ost – Oberwald,220,1.1894,491.556,1,0,1,0.2762
+Bixterheide – Bixterheide Nord,220,1.1612,983.112,1,0,1,0.1348
+Lahe – Mehrum-Nord,220,1.1502,491.556,1,0,1,0.2671
+Bidingen – Leupolz,380,1.1458,1698.103,1,0,1,0.077
+Sechtem – Weißenthurm,220,1.1443,491.556,1,0,2,0.2657
+Opladen,380,1.1282,1698.103,1,0,1,0.0758
+Ludersheim – Sittling,220,1.1269,983.112,1,0,1,0.1308
+KW Weiher – Uchtelfangen,220,1.1219,983.112,1,0,1,0.1303
+Hochlarmark Ost+West – Pöppinghausen,220,1.1186,983.112,1,0,1,0.1299
+Donau Ost;Donau West – Vöhringen Amprion,380,1.0997,1698.103,1,0,1,0.0739
+Niederstedem – SA Bauler,220,1.0983,983.112,1,0,1,0.1275
+Fichtenhain Ost+Utfort West – Ürdingen West,220,1.0976,491.556,1,0,1,0.2549
+Ludersheim – Pleinting,220,1.0915,491.556,1,0,3,0.2535
+Gellep – Mündelheim,220,1.0843,491.556,1,0,1,0.2518
+Sandershausen,220,1.081,983.112,1,0,1,0.1255
+Brauweiler – Knapsack,220,1.0809,491.556,1,0,1,0.251
+Hoheneck West – Hüffenhardt,220,1.0561,491.556,1,0,5,0.2453
+East Frisia/Ems Coast,220,1.0452,491.556,1,133,1,0.2427
+Ragow – Schönewalde,380,1.0444,1698.103,1,0,1,0.0702
+Hamborn – Walsum,220,1.0358,983.112,1,0,1,0.1203
+Jessen Nord (Schweinitz) – Schönewalde,380,1.0347,1698.103,1,0,1,0.0696
+Kruckel – Witten,380,1.0338,1698.103,1,0,1,0.0695
+Utfort – Ürdingen West,220,1.0239,983.112,1,0,1,0.1189
+Jessen Nord (Schweinitz) – Marke,380,1.0229,1698.103,1,0,1,0.0688
+Conneforde/Ost – Konverter Fedderwarden,220,1.0199,983.112,1,0,1,0.1184
+Eiberg – Karnap,380,1.011,1698.103,1,0,1,0.068
+Cappenberg Süd+Elmenhorst Süd – Elmenhorst Süd+ANK,220,1.0066,491.556,1,0,1,0.2338
+Jessen Nord (Schweinitz) – Ragow,380,1.0059,1698.103,1,0,1,0.0676
+Kelsterbach – Trebur Süd,380,1.0031,1698.103,1,0,1,0.0674
+Kelsterbach – Trebur Süd,380,1.0031,1698.103,1,0,1,0.0674
+DAXLA-NEURO,220,1.0016,491.556,1,0,1,0.2326
+Götterswick Süd + Wesel Ost – Niederrhein,220,0.9852,491.556,1,0,1,0.2288
+Cappenberg Süd+Elmenhorst Süd – Elmenhorst Süd+ANK – Gersteinwerk,220,0.981,983.112,1,0,5,0.1139
+Gohrpunkt – Osterath,220,0.9787,983.112,1,0,1,0.1136
+Büscherhof – Karnap,380,0.9692,3396.205,1,0,1,0.0326
+Herdecke Nord+Süd – Pöppinghausen,220,0.9586,983.112,1,0,3,0.1113
+Bidingen – Oberottmarshausen,380,0.9546,1698.103,1,0,1,0.0642
+Beeck – Walsum,220,0.9469,983.112,1,0,1,0.1099
+Jessen Nord (Schweinitz) – Ragow,380,0.9464,1698.103,1,0,1,0.0636
+Gleidingen – Hallendorf – Mehrum-Nord,220,0.9438,983.112,1,0,4,0.1096
+Hoheneck West – Hüffenhardt,220,0.9418,491.556,1,0,1,0.2187
+Sechtem – Siegburg,220,0.9412,491.556,1,0,1,0.2186
+Sechtem – Siegburg,220,0.9412,491.556,1,0,1,0.2186
+Lubmin – Siedenbrünzow,380,0.9394,1698.103,1,0,1,0.0632
+Lubmin – Siedenbrünzow,380,0.9394,1698.103,1,0,1,0.0632
+HUEFF-WIESL-NEURO;WIESL-NEURO – Neurott,380,0.9289,3396.205,1,0,1,0.0312
+Ahlten – Mehrum-Nord,220,0.9283,491.556,1,0,1,0.2156
+Landesbergen – und Betriebszentrum Lehrte,220,0.9259,491.556,1,0,1,0.215
+Welper – Welper Ost+ANK,220,0.921,491.556,1,0,1,0.2139
+Mündelheim – Ürdingen West,220,0.9101,1474.668,1,0,5,0.0705
+Dauersberg – Eiserfeld,380,0.897,3396.205,1,0,3,0.0301
+Rommerskirchen,220,0.8901,1966.224,2,0,2,0.0517
+Netze BW Bünzwangen – Wendlingen,380,0.8841,3396.205,1,0,1,0.0297
+Altenfeld – Remptendorf,380,0.8789,1698.103,1,0,1,0.0591
+Altenfeld – Remptendorf,380,0.8789,1698.103,1,0,1,0.0591
+Oberbachern – Oberbrunn,220,0.8754,762.0,1,0,1,0.1311
+Oberbachern – Oberbrunn,220,0.8754,762.0,1,0,1,0.1311
+Amelsbüren – Münster,220,0.8628,491.556,1,0,1,0.2004
+Ltg 293 und 294,220,0.8594,983.112,1,0,1,0.0998
+Ltg 293 und 294 sowie 517 und 518 – Nordring Berlin,220,0.858,983.112,1,0,1,0.0996
+Niederrhein – Spellen – Walsum,220,0.8533,491.556,1,0,7,0.1982
+Weißenthurm,220,0.8515,491.556,1,0,1,0.1977
+Dauersberg – Setzer Wiese,220,0.846,983.0,1,0,4,0.0982
+Bixterheide Nord – Opladen,220,0.8447,983.112,1,0,1,0.0981
+Kusenhorst – Nordlicht,380,0.8409,3396.205,1,0,1,0.0283
+Siegburg – Stockem,220,0.8302,983.112,1,0,1,0.0964
+Thyrow – Wuhlheide,220,0.8287,983.112,1,0,1,0.0962
+Niederrhein – Scholven D,220,0.8283,983.112,1,0,2,0.0962
+Frankfurt Südwest – Ltg 3011 sowie Bahnstrom Höchst-Friedberg und Höchst-Rödelheim und 15kV Sp,380,0.7915,3396.205,1,0,1,0.0266
+202A – Brokdorf,220,0.7874,983.112,1,0,1,0.0914
+Kabelanfang PSP Wehr – Netzknoten Kühmoos,380,0.7872,1698.103,1,0,1,0.0529
+Kabelanfang PSP Wehr – Netzknoten Kühmoos,380,0.7872,1698.103,1,0,1,0.0529
+Rommerskirchen,380,0.7807,3396.205,1,0,1,0.0262
+Güstrow – Parchim Süd,220,0.7662,491.556,1,0,1,0.1779
+Güstrow – Parchim Süd,220,0.7662,491.556,1,0,1,0.1779
+"LFBSS , ENGST-KUHMO-VILLI – Villingen",380,0.7645,1698.103,1,0,1,0.0514
+Ibbenbüren – Lüstringen – Westerkappeln,220,0.7634,983.112,1,0,3,0.0886
+Bentwisch – Lüdershagen,220,0.7559,491.556,1,0,1,0.1755
+Eula – Taucha,220,0.7534,491.556,1,0,1,0.175
+Eula – Taucha,220,0.7534,491.556,1,0,1,0.175
+Marzahn – Wuhlheide,220,0.752,983.112,1,0,1,0.0873
+Götterswick Süd + Wesel Ost – Utfort,220,0.7499,491.556,1,0,1,0.1741
+Weißenthurm,220,0.742,983.112,1,0,3,0.0862
+Conneforde/Ost – Unterweser,220,0.7304,491.556,1,0,1,0.1696
+Altenfeld – Pumpspeicherwerk Goldisthal,380,0.7302,1698.103,1,0,1,0.0491
+Altenfeld – Pumpspeicherwerk Goldisthal,380,0.7302,1698.103,1,0,1,0.0491
+Neufinsing – Ottenhofen,220,0.7194,983.112,1,0,1,0.0835
+Netzknoten Kühmoos – Schwörstadt,380,0.7157,3396.206,2,0,3,0.0241
+Ltg 293 und 294 – Ltg 294,220,0.7048,491.556,1,0,1,0.1637
+Marbach – Transnet BW Hoheneck,220,0.7047,491.556,1,0,1,0.1637
+Ratsbusch – Wambel,220,0.7032,491.556,1,0,1,0.1633
+Ratsbusch – Wambel,220,0.7032,491.556,1,0,1,0.1633
+Neufinsing – Oberbachern,220,0.7016,491.556,1,0,1,0.1629
+Neufinsing – Oberbachern,220,0.7016,491.556,1,0,1,0.1629
+DAXLA-NEURO – Wiesloch,220,0.692,491.556,1,0,1,0.1607
+Pulgar – Umspannstation Lippendorf Block R,380,0.6891,3396.205,1,0,1,0.0232
+Dellmensingen – Vöhringen Amprion,220,0.6769,491.556,1,0,1,0.1572
+Herbertingen – Tiengen,220,0.6734,491.556,1,0,1,0.1564
+Stockach – Tiengen,220,0.6717,491.556,1,0,1,0.156
+Hochlarmark Ost+West – Kusenhorst,220,0.6687,983.112,1,0,1,0.0776
+Herdecke Nord+Süd,220,0.6655,983.112,1,0,1,0.0773
+Leupolz – Vöhringen Amprion,220,0.6613,491.556,1,0,1,0.1536
+Wahle – und Betriebszentrum Lehrte,220,0.6574,491.556,1,0,2,0.1527
+Gütersloh – Hesseln,380,0.6564,3396.205,1,0,1,0.0221
+Itzehoe/West – Kernkraftwerk Brunsbüttel,220,0.6503,491.556,1,0,1,0.151
+Elverlingsen – Garenfeld,220,0.648,491.556,1,0,1,0.1505
+Elverlingsen – Garenfeld,220,0.648,491.556,1,0,1,0.1505
+Dellmensingen,220,0.643,491.556,1,0,1,0.1493
+Hattingen – Weitmar West,380,0.6269,1698.103,1,0,1,0.0421
+Eiberg – Hattingen,220,0.6264,983.112,1,0,1,0.0727
+Büscherhof – Hamborn,220,0.624,491.556,1,0,1,0.1449
+Büscherhof – Hamborn,220,0.624,491.556,1,0,1,0.1449
+Anlage 315 – Mühlhausen,380,0.6233,1698.103,1,0,2,0.0419
+Bürstadt – Gasturbinenkraftwerk,220,0.6224,491.556,1,0,1,0.1445
+Netzknoten Kühmoos,220,0.6195,1966.224,1,0,1,0.036
+Marienberg – Neufinsing,220,0.5999,983.112,1,0,1,0.0697
+Beuren – Tiengen,220,0.5998,491.556,1,0,1,0.1393
+Cloppenburg – Conneforde/Ost,220,0.5985,983.112,1,0,1,0.0695
+UA Mutterstadt,220,0.5981,491.556,1,0,1,0.1389
+Nordring Berlin – Wustermark,220,0.5692,983.112,1,0,1,0.0661
+Ibbenbüren – Westerkappeln,380,0.5661,1698.103,1,0,2,0.0381
+Polsum,380,0.5646,6792.41,2,0,2,0.0095
+Niederrhein – Pfalzdorf,220,0.5571,491.556,1,0,3,0.1294
+Hattingen – Welper Ost+ANK,220,0.5505,491.556,1,0,1,0.1278
+Edelstahl Krefeld – Fichtenhain Ost+Utfort West,220,0.538,983.112,1,0,1,0.0625
+Raitersaich,220,0.5296,491.556,1,0,2,0.123
+Inhausen – Voslapp,220,0.5295,983.112,1,0,1,0.0615
+Hennigsdorf – Nordring Berlin,220,0.5246,983.112,1,0,1,0.0609
+Heidelberg-Süd – Neurott,220,0.518,983.112,1,0,1,0.0601
+Utfort – Ürdingen West,220,0.5107,491.556,1,0,1,0.1186
+Bentwisch HGÜ – Güstrow,380,0.5104,1698.103,1,0,1,0.0343
+Bentwisch HGÜ – Güstrow,380,0.5104,1698.103,1,0,1,0.0343
+Gellep – Osterath,220,0.5019,983.112,1,0,1,0.0583
+Heidelberg-Süd – Neurott,220,0.5012,983.112,1,0,1,0.0582
+Hallendorf – Walzwerk (UWWW),220,0.4926,983.112,1,0,2,0.0572
+Godenau – und Betriebszentrum Lehrte,220,0.4905,983.112,1,0,1,0.057
+Reisholz – Sankt Peter,220,0.4862,983.112,1,0,1,0.0565
+Graustein,380,0.4291,3396.206,2,0,2,0.0144
+Anlage 342 – Transnet BW Hoheneck,220,0.4275,491.556,1,0,1,0.0993
+Güstrow – Lüdershagen,220,0.4271,491.556,1,0,1,0.0992
+Büscherhof – LMG,220,0.4268,491.556,1,0,1,0.0991
+Büscherhof – LMG,220,0.4268,491.556,1,0,1,0.0991
+Hambach – Oberzier,380,0.4179,5094.308,1,0,1,0.0094
+Braunschweig Nord – Wahle,220,0.4157,491.556,1,0,1,0.0965
+Braunschweig Nord – Wahle,220,0.4157,491.556,1,0,1,0.0965
+Lechhausen – Oberottmarshausen,380,0.4096,1698.103,1,0,1,0.0275
+Elsenz – Heidelberg-Süd,220,0.4021,491.556,1,0,1,0.0934
+Pulverdingen – Transnet BW Hoheneck,220,0.4009,491.556,1,0,1,0.0931
+Ltg 293 und 294 – Neuenhagen,220,0.4007,491.556,1,0,1,0.093
+Gohrpunkt – Sankt Peter,220,0.3947,491.556,1,0,1,0.0917
+ENGST-TRSNG 1x – Trossingen,380,0.3936,1698.103,1,0,1,0.0265
+KW Heyden – Ovenstädt,380,0.3935,1698.103,1,0,1,0.0265
+ENGST-TRSNG 1x – Trossingen,380,0.3919,1698.103,1,0,1,0.0263
+Bergkamen A,380,0.3891,1698.103,1,0,1,0.0262
+Audorf Süd – Kiel West,220,0.3848,491.556,1,0,1,0.0894
+Mündelheim – Rheinhausen,220,0.3838,491.556,1,0,1,0.0891
+Hannover/West – Landesbergen,220,0.3759,491.556,1,0,1,0.0873
+Hannover/West – Landesbergen,220,0.3759,491.556,1,0,1,0.0873
+Bochum – Welper Ost+ANK,220,0.37,491.556,1,0,1,0.0859
+Götterswick Süd + Wesel Ost – Ossenberg,220,0.3566,491.556,1,0,1,0.0828
+Lüstringen – Westerkappeln,380,0.3527,1698.103,1,0,1,0.0237
+Crossen – Röhrsdorf,220,0.3481,491.556,1,0,1,0.0808
+Crossen – Röhrsdorf,220,0.3481,491.556,1,0,1,0.0808
+Bechterdissen – Veltheim,220,0.3453,491.556,1,0,1,0.0802
+Scholven D,220,0.3429,983.112,1,0,1,0.0398
+Eula – Wolkramshausen,220,0.3409,491.556,1,0,1,0.0792
+Eula – Wolkramshausen,220,0.3409,491.556,1,0,1,0.0792
+Herlasgrün – Weida,220,0.3325,491.556,1,0,1,0.0772
+Herlasgrün – Weida,220,0.3325,491.556,1,0,1,0.0772
+Schwanheim Ost + West – Urberach,220,0.3271,491.556,1,0,1,0.076
+Schwanheim Ost + West – Urberach,220,0.3256,491.556,1,0,1,0.0756
+Ltg 293 und 294 sowie 517 und 518 – Ltg 294,220,0.3249,491.556,1,0,1,0.0754
+Meißen – Veltheim,220,0.3234,491.556,1,0,1,0.0751
+Meißen – Veltheim,220,0.3234,491.556,1,0,1,0.0751
+Wehrendorf – Westerkappeln,220,0.3188,491.556,1,0,1,0.074
+Thyrow – Wustermark,220,0.3164,491.556,1,0,1,0.0735
+Niederwiesa – Röhrsdorf,220,0.3158,491.556,1,0,1,0.0733
+Niederwiesa – Röhrsdorf,220,0.3158,491.556,1,0,1,0.0733
+Eiberg – Gelsenberg,220,0.3087,491.556,1,0,1,0.0717
+Mehrum-Nord – und Betriebszentrum Lehrte,220,0.3059,491.556,1,0,1,0.0711
+Quint,220,0.3053,491.556,1,0,1,0.0709
+Ltg 383 – Stahlwerk Thüringen,220,0.3034,491.556,1,0,1,0.0705
+Audorf Süd – Kiel-Süd,220,0.2974,491.556,1,0,1,0.0691
+Lubmin – Lüdershagen,220,0.2951,491.556,1,0,1,0.0685
+Lubmin – Lüdershagen,220,0.2951,491.556,1,0,1,0.0685
+Erzhausen – Godenau,220,0.2908,983.112,1,0,1,0.0338
+Vieselbach – Wolkramshausen,220,0.2861,491.556,1,0,1,0.0664
+Vieselbach – Wolkramshausen,220,0.2861,491.556,1,0,1,0.0664
+Gohrpunkt – Norf,220,0.2808,491.556,1,0,1,0.0652
+Hamborn – Niederrhein,220,0.2601,491.556,1,0,1,0.0604
+Cappenberg Süd+Elmenhorst Süd – Elmenhorst,220,0.2536,983.112,1,0,1,0.0295
+Frimmersdorf I – Gohrpunkt,220,0.2442,983.112,1,0,3,0.0284
+BASF – Bürstadt,220,0.2426,491.556,1,0,1,0.0564
+BASF – Bürstadt,220,0.2426,491.556,1,0,1,0.0564
+HUEFF-WIESL-NEURO – Wiesloch,380,0.2412,1698.103,1,0,1,0.0162
+Ltg 518 – Malchow,380,0.2341,3396.205,1,0,1,0.0079
+Lippe,380,0.233,1698.103,1,0,1,0.0157
+Netzknoten Kühmoos – Schwörstadt,380,0.23,1698.103,1,0,1,0.0155
+Ltg 383 – Remptendorf,220,0.2235,983.112,1,0,1,0.0259
+Ltg 383 – Remptendorf,220,0.2223,983.112,1,0,1,0.0258
+Brandenburg-West – Wustermark,220,0.2075,491.556,1,0,1,0.0482
+Brandenburg-West – Wustermark,220,0.2075,491.556,1,0,1,0.0482
+Eiserfeld,220,0.2037,491.556,1,0,1,0.0473
+Farbwerke Höchst Süd (FWH-S) – Schwanheim Ost + West,220,0.1885,983.112,1,0,1,0.0219
+Bentwisch HGÜ,380,0.1484,1698.103,1,0,1,0.01
+Bellendorf – Scholven D,220,0.1296,491.556,1,0,1,0.0301
+Ltg 293 und 294 – Ltg 294,220,0.1118,983.112,1,0,1,0.013
+Kraftwerk Wilhelmshaven – Maade,220,0.1059,491.556,1,0,1,0.0246
+Frimmersdorf I – Gohrpunkt,220,0.0885,491.556,1,0,1,0.0206
+Norf – Sankt Peter,220,0.0651,491.556,1,0,1,0.0151
+Norf – Sankt Peter,220,0.0648,491.556,1,0,1,0.0151
+Norf – Sankt Peter,220,0.0648,491.556,1,0,1,0.0151
+Konverter Fedderwarden,380,0.0624,1698.103,1,0,1,0.0042
+Beuren – Stockach,220,0.0454,491.556,1,0,1,0.0105
+Ostfalen-Achse – UW-Liedingen,380,0.0238,3396.205,1,0,1,0.0008
+Kiel West – Kiel-Süd,220,0.0204,491.556,1,0,1,0.0047
+Kötz,380,0.0,3396.205,1,0,1,0.0
+Lubmin,220,0.0,491.556,1,0,2,0.0
+Vieselbach,380,0.0,3396.205,1,0,3,0.0
+Hamburg/Süd,380,0.0,3396.205,1,0,1,0.0
+Chlor West – Farbwerke Höchst Süd (FWH-S),220,0.0,983.112,1,0,1,0.0
+Niederstedem,220,0.0,491.556,1,0,1,0.0
+Transnet BW Hoheneck,220,0.0,983.112,1,0,1,0.0
+Weinheim,220,0.0,491.556,1,0,1,0.0
+Veltheim,220,0.0,983.112,2,0,2,0.0
 Hochspannungsleitung 261 Ostwind 1 – Lubmin,220,0.0,1474.668,1,0,1,0.0
-Ostfalen-Achse – UW-Liedingen,380,0.0,3396.205,1,0,1,0.0
+Preilack,380,0.0,10188.618,6,0,6,0.0
+East Westphalia,220,0.0,491.556,1,0,1,0.0
+Hallendorf,220,0.0,983.112,1,0,1,0.0
+Kabelübergabestation Lüningkamp,380,0.0,3396.205,1,0,1,0.0
+Kabelübergabestation Lüningkamp – Kabelübergabestation Marbeck,380,0.0,1698.103,1,0,1,0.0
+Mechlenreuth,380,0.0,1698.103,1,0,1,0.0
+Kabelübergabestation Lüningkamp – Kabelübergabestation Marbeck,380,0.0,1698.103,1,0,1,0.0
+Büscherhof – Osterfeld West,220,0.0,491.556,1,0,1,0.0
+Büscherhof – Osterfeld West,220,0.0,491.556,1,0,1,0.0
+Klixbüll-Süd,380,0.0,3396.205,1,0,1,0.0
+Niederrhein – Sterkrade Nord,220,0.0,491.556,1,0,1,0.0
+Kabelübergabestation Lüningkamp – Kabelübergabestation Marbeck,380,0.0,1698.103,1,0,1,0.0
+Kabelübergabestation Diestegge – Kabelübergabestation Löchte,380,0.0,6792.41,1,0,1,0.0
+Kabelübergabestation Diestegge – Kabelübergabestation Marbeck,380,0.0,3396.205,1,0,1,0.0
+Elmenhorst – Lünen 7,220,0.0,491.556,1,0,1,0.0
+Bahnstrom-Umrichterwerk Neckarwestheim – Drehstromschaltwerk Neckarwestheim,380,0.0,1698.103,1,0,1,0.0
+Hochspannungsleitung MN – Schaltwerk Bärwalde,380,0.0,1698.103,1,0,1,0.0
+Kabelübergabestation Lüningkamp – Kabelübergabestation Marbeck,380,0.0,1698.103,1,0,1,0.0
+Hochspannungsleitung MN – Schaltwerk Bärwalde,380,0.0,1698.103,1,0,1,0.0
+Hochspannungsleitung MN – Schaltwerk Bärwalde,380,0.0,1698.103,1,0,1,0.0
+Hochspannungsleitung MN – Schaltwerk Bärwalde,380,0.0,1698.103,1,0,1,0.0
+Kiel-Süd,220,0.0,491.556,1,0,1,0.0
+Helmstedt,380,0.0,1698.103,1,0,1,0.0

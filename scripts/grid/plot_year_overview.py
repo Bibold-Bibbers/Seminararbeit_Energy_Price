@@ -105,7 +105,7 @@ def main() -> None:
     areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
     clusters = pd.read_csv(GRID / "clusters.csv")
     nodes = gpd.GeoDataFrame(clusters, geometry=gpd.points_from_xy(clusters["lon"], clusters["lat"]), crs=4326).to_crs(CRS)
-    pieces = pd.read_csv(GRID / "n1_plant_pieces_2025.csv")
+    pieces = pd.read_csv(GRID / f"n1_plant_pieces_2025{SFX}.csv")  # the run's own table (2026-11-05)
     plants = dict(np.load(GRID / f"n1_redispatch_plants_2025{sfx}.npz"))
     cost = costs_by_cluster(plants, pieces)
     cost.round(4).to_csv(GRID / f"grid_year_overview_2025_{setup}.csv")

@@ -152,7 +152,7 @@ def main() -> None:
                  for a, b, v, s in zip(lines["bus0"], lines["bus1"], lines["voltage"], lines["s_nom"])]
 
     # plant items: market and reserve pieces, then curtailment sites (substation × technology)
-    pieces = pd.read_csv(GRID / "n1_plant_pieces_2025.csv")
+    pieces = pd.read_csv(GRID / f"n1_plant_pieces_2025{SFX}.csv")  # the run's own table (2026-11-05)
     items, key = [], {}
     for i, r in pieces.iterrows():
         units = r["units"] if isinstance(r["units"], str) and r["units"] else f"small units, {REGIONS[r['cluster']]}"
