@@ -15,7 +15,7 @@ Year projection: sample mean per week × 52.14 against BNetzA 2025 (Knowledge no
 2025", as in validate_bnetza.py: up incl. countertrading ~11.0 TWh, conventional down ~6.2, curtailment from
 transmission congestion ~6.1 TWh).
 
-Run (any env with pandas):  python pypsa_twin/twin_vs_real.py [--suffix resmarkup_thesis_nbmeasured_nlsplit]  (curves: resmarkup_thesis)
+Run (any env with pandas):  python pypsa_twin/twin_vs_real.py [--suffix resmarkup_thesis_nbmeasLU_splitNL]  (curves: resmarkup_thesis)
 """
 import argparse
 from pathlib import Path
@@ -39,7 +39,7 @@ def real_week(d: pd.DataFrame, start: str, end: str) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--suffix", default="resmarkup_thesis_nbmeasured_nlsplit")
+    ap.add_argument("--suffix", default="resmarkup_thesis_nbmeasLU_splitNL")
     args = ap.parse_args()
     d = pd.read_csv(NTP, sep=";", decimal=",")
     d = d[d["GRUND_DER_MASSNAHME"].str.startswith(("Strombedingter", "Strom- und Spannungsbedingter"))].copy()

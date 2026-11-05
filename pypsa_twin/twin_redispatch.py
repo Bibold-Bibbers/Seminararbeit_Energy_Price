@@ -357,8 +357,8 @@ def main() -> None:
         print(f"[placement] {len(mv)} fixed series moved: " + ", ".join(mv["note"].astype(str)))
     tag = f"{args.start}_{args.end}_res{args.reserve_rank}" + ("" if args.monitoring == "all" else f"_{args.monitoring}") + ("_keepoff" if args.keep_off else "") \
         + (f"_{Path(args.unit_bus).stem}" if args.unit_bus else "") + (f"_{Path(args.line_fix).stem}" if args.line_fix else "") \
-        + ("_jao" if args.jao_ratings else "") + ("" if args.neighbours == "curve" else f"_nb{args.neighbours}") \
-        + (f"_{Path(args.move_fixed).stem}" if args.move_fixed else "") + ("_nlsplit" if args.nb_split and Path(args.nb_split).stem == "neighbour_split" else
+        + ("_jao" if args.jao_ratings else "") + ("" if args.neighbours == "curve" else "_nbmeasLU" if args.neighbours == "measured" else f"_nb{args.neighbours}") \
+        + (f"_{Path(args.move_fixed).stem}" if args.move_fixed else "") + ("_split" + "".join(sorted(twin_network.NB_SPLIT)) if args.nb_split and Path(args.nb_split).stem == "neighbour_split" else
            f"_{Path(args.nb_split).stem}" if args.nb_split else "")
 
     t0 = time.time()

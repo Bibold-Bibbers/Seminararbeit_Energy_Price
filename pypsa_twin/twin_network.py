@@ -287,12 +287,15 @@ def add_neighbours(n: pypsa.Network, base: pypsa.Network, bus_list: list[str], c
 
     # Luxembourg: measured flow, split over its lines by capacity (as full_grid_flows.injections)
     flows = pd.read_csv(THESIS_GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=True)
+    # measured mode (Lukas 2026-11-05, option A): LU gets its own node like every neighbour (physical split over its
+    # ties); the capacity split put ¼ of the LU export on the Quint – Heisdorf line (Trier), a redispatch driver
     lu = ic[ic["zone"] == "LU"]
-    for bus, cap in lu.groupby("de_bus")["capacity_MW"].sum().items():
-        n.add("Load", f"{bus} border LU", bus=bus,
-              p_set=-flows["LU"].reindex(snaps).values * cap / lu["capacity_MW"].sum())
+    if steps:
+        for bus, cap in lu.groupby("de_bus")["capacity_MW"].sum().items():
+            n.add("Load", f"{bus} border LU", bus=bus,
+                  p_set=-flows["LU"].reindex(snaps).values * cap / lu["capacity_MW"].sum())
 
-    for zone, g in ic[ic["zone"] != "LU"].groupby("zone"):
+    for zone, g in ic[(ic["zone"] != "LU") | (not steps)].groupby("zone"):
         node = f"NB {zone}"
         ac = base.lines.loc[g.loc[g["kind"] == "AC", "id"]]
         foreign = [b1 if base.buses.at[b0, "country"] == "DE" else b0 for b0, b1 in zip(ac["bus0"], ac["bus1"])]
