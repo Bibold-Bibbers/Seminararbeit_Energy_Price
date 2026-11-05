@@ -65,7 +65,7 @@ def ols(y: np.ndarray, X: np.ndarray) -> tuple[np.ndarray, float, np.ndarray]:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--sfx", default="_flat70")  # main case since 2026-11-02; n-1: _n1v380
+    parser.add_argument("--sfx", default="_n1lim120_n1v380")  # main case since 2026-11-02; n-1: _n1v380
     args = parser.parse_args()
 
     sites = pd.read_csv(RAW / "ntp_plant_map.csv")

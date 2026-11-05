@@ -56,8 +56,8 @@ RUNS = {"5 nodes, 70 %": "", "34 cl., 70 %, no min. output": "_no_minstable_clus
         "34 cl., critical real lines, 70 %": "_margin70_clusters_critical",
         "34 cl., critical real lines, 80 % (default)": "_clusters_critical",
         "34 cl., critical real lines, 90 %": "_margin90_clusters_critical"}
-RUNS_N1 = {"full grid, flat 70 % (main)": "_flat70",  # main since 2026-11-02 (Lukas)
-           "n-1 substations, 380 kV n-1 (comparison)": "_n1v380", "n-1, +120 % after outage": "_n1lim120_n1v380",
+RUNS_N1 = {"n-1, 120 % after outage (main)": "_n1lim120_n1v380",  # main since 2026-11-05 (Lukas)
+           "n-1 strict, 380 kV (comparison)": "_n1v380", "full grid, flat 70 % (comparison)": "_flat70",
            "n-1, DLR (TSO practice)": "_n1v380_dlr", "n-1, DLR (JAO only)": "_n1v380_dlrjao"}
 FUEL = {"lignite": ["Lignite"], "hard_coal": ["Coal"], "gas": ["CCGT", "OCGT"]}
 

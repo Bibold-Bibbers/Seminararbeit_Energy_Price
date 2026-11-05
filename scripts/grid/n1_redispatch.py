@@ -333,11 +333,14 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
 
     zonal = None
     if zones:  # zonal day-ahead market (zonal_fb.py); the redispatch then starts from its dispatch
+        assert n1_voltages == (380,), "zone runs use the CNECs of the one-zone n-1 run on 380 kV"
         t1 = time.time()
         zm = ZonalMarket(n, zones, dict(dispatch=dispatch, h=h, mon=mon, outages=outages, m=m, branches=branches,
                                         cluster_of=cluster_of, pb=pb, pj=pj, ps=ps, f0=f0, p0=p0, rating_t=rating_t,
                                         block_p_nom=market_blocks["p_nom_MW"].values, b0=branches["bus0"].map(bi).values,
-                                        b1=branches["bus1"].map(bi).values, re_bus=curt.mean(axis=0).sum(axis=1)),
+                                        b1=branches["bus1"].map(bi).values, re_bus=curt.mean(axis=0).sum(axis=1),
+                                        n1_limit=n1_lim, cnec_source=GRID / ("n1_redispatch_constraints_2025" + (
+                                            "" if n1_limit == 1.0 else f"_n1lim{n1_limit * 100:.0f}") + "_n1v380.npz")),
                          gsk=gsk, cnec=cnec, curtail_bid=market_curtail_bid)
         zparts = [zm.solve_day(d) for d in days]
         disp_z = dispatch.copy()
@@ -390,7 +393,7 @@ def init_worker(ctx: dict) -> None:
 class DayLP:
     """Redispatch LP of one day: column blocks per hour, rows = KCL per substation + flow definition per branch."""
 
-    def __init__(self, hours: np.ndarray, curtail_cost: float):
+    def __init__(self, hours: np.ndarray, curtail_cost: float, prev: np.ndarray | None = None):
         c = CTX
         self.hours = hours
         nT, nJ, nL = len(hours), len(c["bus_list"]), len(c["x"])
@@ -485,6 +488,12 @@ class DayLP:
             self.lp.add_rows(np.zeros(n), np.zeros(n), np.arange(n) * 6, cols.ravel(),
                              np.tile([1.0, -1.0, -1.0, 1.0, -1.0, 1.0], n))
             self.n_extra_cols, self.n_extra_rows = 2 * n, n
+        if ccost > 0 and prev is not None:  # link to the previous day: r_0 − r_prev − increase + decrease = 0
+            first = self.lp.add_cols(2 * nP, np.full(2 * nP, ccost), np.zeros(2 * nP), np.full(2 * nP, np.inf))
+            cols = np.stack([o["up"] + P, o["down"] + P, first + P, first + nP + P], axis=1)
+            self.lp.add_rows(prev, prev, np.arange(nP) * 4, cols.ravel(), np.tile([1.0, -1.0, -1.0, 1.0], nP))
+            self.n_extra_cols += 2 * nP
+            self.n_extra_rows += nP
         self.cons: list[tuple] = []  # (hour index, line, outage or -1), in the order of their rows and slacks
 
     def add(self, cons: list[tuple]) -> None:
@@ -542,12 +551,38 @@ def violations(f: np.ndarray, known: set, hours: np.ndarray) -> list[tuple]:
     return out
 
 
+def solve_block(args: tuple) -> list[dict]:
+    """Days of one contiguous block in order, each linked to the previous day's last hour by the change cost
+    (2026-11-05: before, every day started free, so plants took turns at midnight). warm: days solved only to start
+    the link (the previous block's last day), their results are dropped."""
+    days, curtail_cost, warm = args
+    out, prev, last = [], None, None
+    for d in days:
+        part = solve_day((d, curtail_cost, prev if last == d - 1 else None))
+        prev, last = part.pop("r_last"), d
+        if d not in warm:
+            out.append(part)
+    return out
+
+
+def blocks_of(days: list, n_blocks: int) -> list[tuple]:
+    """Split days into contiguous blocks; each block after the first starts with its previous day as warm-up when
+    that day is in the run (consecutive days only, so samples such as every 4th day stay unlinked)."""
+    chunks = [list(a) for a in np.array_split(days, min(n_blocks, len(days))) if len(a)]
+    out = []
+    for ch in chunks:
+        warm = [ch[0] - 1] if ch[0] - 1 in days else []
+        out.append((warm + ch, set(warm)))
+    return out
+
+
 def solve_day(args: tuple) -> dict:
-    day, curtail_cost = args
+    day, curtail_cost = args[:2]
+    prev = args[2] if len(args) > 2 else None
     c = CTX
     t0 = time.time()
     hours = np.arange(day * HOURS, min((day + 1) * HOURS, len(c["times"])))
-    lp = DayLP(hours, curtail_cost)
+    lp = DayLP(hours, curtail_cost, prev)
     f_market = c["f0"][hours]
     first = violations(f_market, set(), hours)
     market_n0 = int(sum(1 for _, _, k in first if k < 0))
@@ -613,7 +648,8 @@ def solve_day(args: tuple) -> dict:
     return dict(hours=hours, up=up, down=down, res=res, bus=bus, cons=np.column_stack([cons[:, 0] + hours[0],
                 cons[:, 1:]]) if len(cons) else cons, dual=dual, slack=slack, f_after=f_after, rounds=rounds,
                 market_cons=len(first), plant=plant,
-                price=lmp @ c["load_m"].T, price_clean=lmp_clean @ c["load_m"].T, lmp_resid=resid)
+                price=lmp @ c["load_m"].T, price_clean=lmp_clean @ c["load_m"].T, lmp_resid=resid,
+                r_last=xs[-1, o["up"]:o["up"] + lp.nP] - xs[-1, o["down"]:o["down"] + lp.nP])
 
 
 def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
@@ -892,13 +928,15 @@ def main() -> None:
                         unit_commitment=args.unit_commitment, n1_lines=n1_lines, n1_strict=n1_strict)
     assert len(ctx["times"]) // HOURS == n_days
     ctx["change_cost"] = args.change_cost
-    jobs = [(d, args.curtail_cost) for d in days]
+    # contiguous blocks of days, solved in order (change cost linked across midnight); 4 blocks per worker
+    jobs = [(blk, args.curtail_cost, warm) for blk, warm in blocks_of(days, 4 * args.workers)]
     if args.workers > 1:
         with mp.get_context("spawn").Pool(args.workers, initializer=init_worker, initargs=(ctx,)) as pool:
-            parts = pool.map(solve_day, jobs, chunksize=1)
+            parts = [p for out in pool.map(solve_block, jobs, chunksize=1) for p in out]
     else:
         init_worker(ctx)
-        parts = [solve_day(j) for j in jobs]
+        parts = [p for j in jobs for p in solve_block(j)]
+    assert [int(p["hours"][0]) // HOURS for p in parts] == list(days), "days lost or doubled in the blocks"
     report(ctx, parts, args.curtail_cost, sfx)
     print(f"done after {time.time() - t0:.0f} s")
 

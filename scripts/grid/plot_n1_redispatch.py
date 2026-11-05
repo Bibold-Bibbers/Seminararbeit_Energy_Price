@@ -24,6 +24,11 @@ from n1_screening import plot  # noqa: E402
 from network import GRID  # noqa: E402
 
 SETUPS = {  # suffix -> figure name, title, rule in the note
+    "_n1lim120_n1v380": ("grid_n1lim120_vs_bnetza",
+                "Main model 2025 (n-1, 120 % after an outage), market before redispatch: hours in which\na line "
+                "exceeds 100 % of its rating, or 120 % after the worst outage (380 kV)",
+                "temporary overload of 120 % after an outage until curative measures act; 220 kV lines n-0 only. "
+                "Hours per line = the larger of n-0 and n-1 overload hours"),
     "_flat70": ("grid_flat70_vs_bnetza",
                 "Flat 70 % model 2025, market before redispatch: hours in which\na line exceeds 70 % of its rating",
                 "every monitored line limited to 70 % of its rating (no n-1)"),
@@ -36,7 +41,7 @@ SETUPS = {  # suffix -> figure name, title, rule in the note
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--sfx", default="_flat70", choices=list(SETUPS), help="run suffix (default: main case)")
+    parser.add_argument("--sfx", default="_n1lim120_n1v380", choices=list(SETUPS), help="run suffix (default: main case)")
     sfx = parser.parse_args().sfx
     name, title, rule = SETUPS[sfx]
     b = buses()

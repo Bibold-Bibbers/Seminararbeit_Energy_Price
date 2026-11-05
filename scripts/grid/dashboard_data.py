@@ -41,7 +41,7 @@ from city_zones import CONFIGS, REGIONS, STATES  # noqa: E402
 from network import GRID, ROOT, read_inputs  # noqa: E402
 
 OUT = ROOT / "dashboard" / "data"
-SFX = "_n1v380"  # main case: n-1 on 380 kV
+SFX = "_n1lim120_n1v380"  # main case since 2026-11-05: n-1 on 380 kV, 120 % after an outage (before: _n1v380)
 SETUPS = {"z1": "1 zone (today)", "nodal": "Nodal (one price per node)", "z2": "2 zones (ENTSO-E DE2)",
           "z3_entsoe": "3 zones (ENTSO-E DE3)", "z3_tso": "3 zones (TSO areas)", "z4_entsoe": "4 zones (ENTSO-E DE4)",
           "z4_tso": "4 zones (TSO areas)"}

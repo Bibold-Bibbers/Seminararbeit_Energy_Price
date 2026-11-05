@@ -53,9 +53,9 @@ def cluster_zones(config: str) -> pd.Series:
     return out
 
 
-def cnecs(branches: pd.DataFrame) -> np.ndarray:
-    """(line, outage) pairs enforced in the one-zone n-1 redispatch; outage −1 = n-0."""
-    d = np.load(CNEC_SOURCE)
+def cnecs(branches: pd.DataFrame, source=CNEC_SOURCE) -> np.ndarray:
+    """(line, outage) pairs enforced in the one-zone n-1 redispatch with the same line rule; outage −1 = n-0."""
+    d = np.load(source)
     assert (d["line_id"] == np.asarray(branches["line_id"], dtype=str)).all(), "branch order changed since the run"
     return np.unique(np.column_stack([d["line"], d["outage"]]), axis=0)
 
@@ -110,7 +110,7 @@ class ZonalMarket:
         gsk = np.zeros((len(bus_zone), self.nZ))
         gsk[np.arange(len(bus_zone)), bus_zone] = cap
         gsk /= gsk.sum(axis=0, keepdims=True)
-        pairs = cnecs(branches)
+        pairs = cnecs(branches, g.get("cnec_source", CNEC_SOURCE))
         mi, ki = {l: i for i, l in enumerate(mon)}, {k: i for i, k in enumerate(outages)}
         rows, lodf = [], []
         for l, o in pairs:
@@ -129,7 +129,10 @@ class ZonalMarket:
         np_sq = np.zeros((len(f0), self.nZ))
         np.add.at(np_sq.T, bus_zone, g["p0"].T)  # one-zone net positions per zone
         f_no_ex = f_ref - np_sq @ self.zptdf.T
-        lim = g["rating_t"][:, l]
+        # limit of the CNEC: rating in normal operation, n-1 limit × rating after an outage (main model since
+        # 2026-11-05: 120 %; strict n-1: 100 %)
+        n1_lim = g.get("n1_limit", np.ones(g["rating_t"].shape[1]))
+        lim = g["rating_t"][:, l] * np.where(o >= 0, n1_lim[l], 1.0)
         self.ram_pos = np.maximum(lim - f_no_ex, MIN_RAM * lim)
         self.ram_neg = np.maximum(lim + f_no_ex, MIN_RAM * lim)
         print(f"zonal market {config}: {self.nZ} zones, {keep.sum()} of {len(pairs)} CNECs with a zone-to-zone "

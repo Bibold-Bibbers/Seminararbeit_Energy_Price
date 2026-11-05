@@ -11,10 +11,11 @@ Metrics (transitions t-1 -> t inside a day and at midnight 23 -> 0 UTC shown sep
   > ACTIVE_MW; mean run length of active spells [h]; turnover = Σ|x_t − x_{t−1}| / Σ x_t (0 = constant, 2 = on/off
   every hour)
 - lines (model only, no hourly real data): stay and mean spell for "overloaded in the market" (flow above the limit
-  before redispatch) and "at the limit after redispatch" (within 1 %-point of the n-0 limit FLAT % or n-1 at 100 %)
+  before redispatch) and "at the limit after redispatch" (within 1 %-point of the run's n-0 or n-1 limit)
 
 Output: data/processed/grid/redispatch_persistence_2025{sfx}.csv
-Run:  .venv/bin/python scripts/grid/redispatch_persistence.py [--sfx _flat70] [--limit 70]   (~1 min)
+Run:  .venv/bin/python scripts/grid/redispatch_persistence.py [--sfx _n1lim120_n1v380] [--limit 100 --n1-limit 120]  (flat: --sfx _flat70 --limit 70
+      --n1-limit 100)   (~1 min)
 """
 import argparse
 
@@ -53,8 +54,9 @@ def stats(x: np.ndarray, hours: np.ndarray, active_mw: float | None = None) -> d
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--sfx", default="_flat70")
-    parser.add_argument("--limit", type=float, default=70.0, help="n-0 limit of the run in %% of the rating")
+    parser.add_argument("--sfx", default="_n1lim120_n1v380")
+    parser.add_argument("--limit", type=float, default=100.0, help="n-0 limit of the run in %% of the rating")
+    parser.add_argument("--n1-limit", type=float, default=120.0, help="limit after an outage in %% (main model 120)")
     args = parser.parse_args()
     hours = np.flatnonzero(cnr.model_hours(args.sfx))
     rows = []
@@ -89,8 +91,8 @@ def main() -> None:
     # lines (model only)
     ll = np.load(GRID / f"n1_line_loading_2025{args.sfx}.npz")
     sel = np.isin(ll["hour"], hours)
-    mk = (ll["market_n0"][sel] > args.limit) | (ll["market_n1"][sel] > 100)
-    at = (ll["after_n0"][sel] >= args.limit - 1) | (ll["after_n1"][sel] >= 99)
+    mk = (ll["market_n0"][sel] > args.limit) | (ll["market_n1"][sel] > args.n1_limit)
+    at = (ll["after_n0"][sel] >= args.limit - 1) | (ll["after_n1"][sel] >= args.n1_limit - 1)
     for name, a in (("overloaded in the market", mk), ("at the limit after redispatch", at)):
         rows.append(dict(level="lines", direction=name, source="model", entities=int(a.any(axis=0).sum()),
                          **stats(a, ll["hour"][sel])))
