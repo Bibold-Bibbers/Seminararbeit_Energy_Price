@@ -132,6 +132,11 @@ FLAT_LIMIT = 0.7  # default model since 2026-11-02 (Lukas): every monitored line
 # the model's redispatch persistence matches the real TSO measures (every 4th day: up spell 8.1 vs. 9.5 h, turnover
 # 0.21 vs. 0.17; down 7.0 vs. 7.0 h, 0.26 vs. 0.26; tested 0 / 5 / 20 / 50, change_cost_test_2025_every4.csv)
 CHANGE_COST = 20.0
+# main model since 2026-11-05 (Lukas): n-1 on 380 kV, lines ≤ 100 % in normal operation and ≤ 120 % after an outage
+# (temporary overload until curative measures act). Full year: up 12.0 TWh (BNetzA ~11.0), best precision of the
+# bottlenecks (28 % lines / 36 % hours on BNetzA elements), recall 57 % (strict n-1: 87 %, 19.3 TWh)
+N1_LIMIT = 1.2
+N1_VOLTAGES = "380"
 DLR_TSOS = ["TenneT", "TransnetBW"]  # TSOs that apply dynamic line rating on many lines (JAO handbook, Annex 1)
 DLR_WIND_Q = 0.99  # wind proxy = feed-in / this quantile of the TSO area's onshore wind, capped at 1
 MAX_ROUNDS = 20
@@ -788,8 +793,10 @@ def main() -> None:
     parser.add_argument("--days", default=None, help="comma-separated day numbers (0 = 1 Jan), for tests")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--curtail-cost", type=float, default=CURTAIL_COST)
-    parser.add_argument("--n1-limit", type=float, default=1.0, help="share of the rating allowed after an outage")
-    parser.add_argument("--n1-voltages", default=None, help="comma-separated voltages checked n-1, e.g. 380")
+    parser.add_argument("--n1-limit", type=float, default=None, help="share of the rating allowed after an outage "
+                        f"(default {N1_LIMIT:g}, main model since 2026-11-05; 1.0 = strict n-1, suffix without _n1lim)")
+    parser.add_argument("--n1-voltages", default=None, help=f"comma-separated voltages checked n-1 (default "
+                        f"{N1_VOLTAGES}; 'all' = every voltage)")
     parser.add_argument("--dlr", action="store_true", help="dynamic line rating (see docstring)")
     parser.add_argument("--dlr-jao-only", action="store_true", help="dynamic line rating from JAO values only")
     parser.add_argument("--zones", default=None, help="zone configuration of zone_configs.csv, e.g. z2, z4_entsoe "
@@ -811,10 +818,10 @@ def main() -> None:
     parser.add_argument("--unit-commitment", action="store_true", help="market with unit commitment (2026-11-02): "
                         "lignite per plant, coal / CCGT blocks with on/off, min up/down time, start-up cost "
                         "(data/raw/grid/unit_commitment_params.csv), CHP floor as a sum rule; suffix _uc")
-    parser.add_argument("--flat-limit", type=float, default=None, help="default model since 2026-11-02: no n-1, every "
-                        f"monitored line ≤ this share of its rating (default {FLAT_LIMIT}, as in PyPSA-DE); suffix _flat70")
-    parser.add_argument("--n1", action="store_true", help="n-1 model instead of the flat limit (main case until "
-                        "2026-11-02: add --n1-voltages 380, suffix _n1v380); implied by --zones, --n1-voltages, --n1-limit")
+    parser.add_argument("--flat-limit", type=float, default=None, help="flat model (main 2026-11-02 to 11-05): no n-1, "
+                        f"every monitored line ≤ this share of its rating (e.g. {FLAT_LIMIT}, as in PyPSA-DE); _flat70")
+    parser.add_argument("--n1", action="store_true", help="no effect since 2026-11-05 (n-1 is the default); kept so "
+                        "old commands still run")
     parser.add_argument("--n1-corridors", type=int, default=None, metavar="H", help="test 2026-11-05: flat limit, but "
                         "n-1 (n-0 at 100 %%) on the lines whose outage constraint binds ≥ H h in the full n-1 run "
                         "(n1_redispatch_constraints_2025_n1v380.npz); suffix _n1c<H>")
@@ -840,8 +847,18 @@ def main() -> None:
     elif args.n1_corridors is not None:
         n1_lines = outage_driven_lines(args.n1_corridors)
     n1_strict = outage_driven_lines(args.n1_strict_corridors) if args.n1_strict_corridors is not None else None
-    voltages = tuple(int(v) for v in args.n1_voltages.split(",")) if args.n1_voltages else None
-    dlr = "jao" if args.dlr_jao_only else "tso" if args.dlr else None
+    # main model since 2026-11-05 (Lukas): n-1 on 380 kV with N1_LIMIT = 120 % after an outage (no flags); strict n-1
+    # with --n1-limit 1.0 (_n1v380); flat model with --flat-limit 0.7 (_flat70), also implied by --n1-corridors
+    flat_mode = args.flat_limit is not None or args.n1_corridors is not None
+    if flat_mode:
+        assert args.n1_limit is None and args.n1_voltages is None and not args.zones and n1_strict is None, \
+            "the flat model has no n-1 options"
+        n1_limit, voltages = 1.0, None
+    else:
+        n1_limit = N1_LIMIT if args.n1_limit is None else args.n1_limit
+        nv = args.n1_voltages or N1_VOLTAGES
+        voltages = None if nv == "all" else tuple(int(v) for v in nv.split(","))
+    dlr ="jao" if args.dlr_jao_only else "tso" if args.dlr else None
     n_days = 365
     if args.days:
         days = [int(d) for d in args.days.split(",")]
@@ -850,8 +867,8 @@ def main() -> None:
         days = list(range(0, n_days, args.every))
         sfx = "" if args.every == 1 else f"_every{args.every}"
     sfx += "" if args.curtail_cost == CURTAIL_COST else f"_curtail{args.curtail_cost:.0f}"
-    sfx += "" if args.n1_limit == 1.0 else f"_n1lim{args.n1_limit * 100:.0f}"
-    assert n1_strict is None or args.n1_limit != 1.0, "--n1-strict-corridors needs --n1-limit above 1"
+    sfx += "" if n1_limit == 1.0 else f"_n1lim{n1_limit * 100:.0f}"
+    assert n1_strict is None or n1_limit != 1.0, "--n1-strict-corridors needs an n-1 limit above 1"
     sfx += f"_strict{args.n1_strict_corridors}" if n1_strict is not None else ""
     sfx += "" if not voltages else "_n1v" + "-".join(str(v) for v in voltages)
     sfx += {"jao": "_dlrjao", "tso": "_dlr", None: ""}[dlr]
@@ -861,10 +878,7 @@ def main() -> None:
     sfx += "_firm" if args.zones and args.firm else ""
     sfx += f"_bid{args.market_curtail_bid:.0f}" if args.zones and args.market_curtail_bid != 0.0 else ""
     sfx += "_allbuses" if args.all_buses else ""
-    # default since 2026-11-02 (Lukas): flat 70 %; n-1 with --n1 or any n-1 option (zones keep their n-1 CNECs)
-    n1_mode = args.n1 or bool(args.zones or voltages or args.n1_limit != 1.0)
-    assert not (n1_mode and args.flat_limit is not None), "--flat-limit replaces n-1; no --n1/zones/n-1 options"
-    flat_limit = None if n1_mode else (FLAT_LIMIT if args.flat_limit is None else args.flat_limit)
+    flat_limit = (FLAT_LIMIT if args.flat_limit is None else args.flat_limit) if flat_mode else None
     if flat_limit is not None:
         sfx += f"_flat{flat_limit * 100:.0f}"
     assert n1_lines is None or flat_limit is not None, "--n1-corridors adds n-1 to the flat model; no --n1 options"
@@ -872,7 +886,7 @@ def main() -> None:
     sfx += "_ligfix" if args.lignite_fixed else ""
     sfx += "_uc" if args.unit_commitment else ""
     sfx += f"_cc{args.change_cost:g}" if args.change_cost != CHANGE_COST else ""
-    ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
+    ctx = build_context(MIN_STABLE, n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
                         not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=flat_limit,
                         lignite_cap="fixed" if args.lignite_fixed else "monthly",
                         unit_commitment=args.unit_commitment, n1_lines=n1_lines, n1_strict=n1_strict)
