@@ -64,6 +64,7 @@ import logging
 import numpy as np
 import pandas as pd
 import xarray as xr
+from lp_solver import PYPSA_KW
 from market_run import share_equal_cost, solve
 from network import (FIXED, GRID, MARGIN, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices,
                      read_inputs)
@@ -263,7 +264,7 @@ def solve_months(n, crit: "CriticalLines | None") -> None:
     """Solve month by month; with critical lines, add line-hours above the limit and solve again until none."""
     for _, month in n.snapshots.to_series().groupby(n.snapshots.month):
         for it in range(8):
-            status, condition = n.optimize(snapshots=month.index, solver_name="highs", log_to_console=False,
+            status, condition = n.optimize(snapshots=month.index, **PYPSA_KW,
                                            assign_all_duals=True,
                                            extra_functionality=crit.constraints if crit else None)
             assert status == "ok", f"month {month.index[0]:%Y-%m}: {status} {condition}"

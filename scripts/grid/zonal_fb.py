@@ -30,7 +30,7 @@ market then ignores the bottlenecks inside the zones and the redispatch doubles 
 With one zone all net positions are 0, so the dispatch equals the one-zone market (checked in the test).
 """
 
-import highspy
+from lp_solver import LP
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
@@ -164,25 +164,10 @@ class ZonalMarket:
             b = -self.net_fixed[t]
             rlo.append(np.concatenate([b, [0.0], -self.ram_neg[t]]))
             rhi.append(np.concatenate([b, [0.0], self.ram_pos[t]]))
-        lp = highspy.HighsLp()
-        lp.num_col_, lp.num_row_ = a.shape[1], a.shape[0]
-        lp.col_cost_ = np.concatenate(cost)
-        lp.col_lower_, lp.col_upper_ = np.concatenate(lo), np.concatenate(hi)
-        lp.row_lower_, lp.row_upper_ = np.concatenate(rlo), np.concatenate(rhi)
-        lp.a_matrix_.format_ = highspy.MatrixFormat.kColwise
-        lp.a_matrix_.start_, lp.a_matrix_.index_, lp.a_matrix_.value_ = a.indptr, a.indices, a.data
-        hs = highspy.Highs()
-        hs.setOptionValue("output_flag", False)
-        hs.passModel(lp)
-        hs.run()
-        if hs.getModelStatus() != highspy.HighsModelStatus.kOptimal:
-            hs.clearSolver()
-            hs.setOptionValue("solver", "ipm")
-            hs.run()
-        assert hs.getModelStatus() == highspy.HighsModelStatus.kOptimal, f"zonal market day {day}"
-        sol = hs.getSolution()
-        x = np.array(sol.col_value).reshape(len(hours), nc)
-        dual = np.array(sol.row_dual).reshape(len(hours), nr)
+        lp = LP(a, np.concatenate(cost), np.concatenate(lo), np.concatenate(hi), np.concatenate(rlo),
+                np.concatenate(rhi))  # Gurobi, or HiGHS without a licence (lp_solver.py)
+        x = lp.solve(f"zonal market day {day}").reshape(len(hours), nc)
+        dual = lp.row_dual().reshape(len(hours), nr)
         g = x[:, og:oc]
         for idx in self.groups:  # ties: share pro rata to free capacity
             pmin, pmax = self.p_min[hours][:, idx], np.maximum(self.p_max[hours][:, idx], self.p_min[hours][:, idx])

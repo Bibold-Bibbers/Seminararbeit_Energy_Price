@@ -35,6 +35,7 @@ import logging
 
 import numpy as np
 import pandas as pd
+from lp_solver import PYPSA_KW
 from network import CONVENTIONAL, FIXED, GRID, MUSTRUN_WINDOW, ROOT, build_network, read_inputs
 
 # EWI plant type → SMARD series, to compare the model with SMARD's generation per control area
@@ -66,7 +67,7 @@ def solve(n, months: list | None = None) -> None:
         if months is not None and m not in months:
             continue
         t0 = time.time()
-        status, condition = n.optimize(snapshots=month.index, solver_name="highs", log_to_console=False,
+        status, condition = n.optimize(snapshots=month.index, **PYPSA_KW,
                                        extra_functionality=chp_floor_rules if uc else None)
         assert status == "ok", f"month {month.index[0]:%Y-%m}: {status} {condition}"
         if uc:

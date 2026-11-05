@@ -44,6 +44,13 @@ rating; "overloaded" in the line table and the BNetzA comparison means above F �
 The n-1 model (main case until 2026-11-02, now the comparison) runs with --n1 --n1-voltages 380 (suffix _n1v380);
 --zones, --n1-voltages and --n1-limit imply --n1, so the zone runs and n-1 sensitivities keep their n-1 rule and names.
 Run:  .venv/bin/python scripts/grid/n1_redispatch.py --every 1 --workers 4   (default 70 %, full year ~7 min)
+n-1 only on critical corridors, --n1-corridors H (test 2026-11-05, Lukas): flat 70 % on every line, except the
+corridor lines, which get the n-1 rule (≤ 100 % n-0 and after the outages in their row). Selection from model output
+only (not the BNetzA list it is validated against), so run --n1 --n1-voltages 380 and the flat run first:
+--n1-corridor-rule market (default, suffix _flat70_n1m<H>): market flow above the rating after an outage in ≥ H h of
+the n-1 run but < 100 h above 70 % in the flat run (outage-driven lines); bind (suffix _flat70_n1c<H>): outage
+constraint binding ≥ H h after redispatch in the n-1 run (full year with H = 100: 28 lines, up 22.0 TWh, BNetzA hours
+found 69 % as flat 70 %, so no gain). Solver: Gurobi on the Mac, HiGHS without a licence (lp_solver.py).
 
 Dynamic line rating --dlr (2026-10-27, decided by Lukas, option 2 "DLR by TSO practice"): the German TSOs hardly use
 seasonal ratings but dynamic line rating (JAO handbook, Annex 1: TenneT "DLR is applied instead on many lines",
@@ -101,7 +108,7 @@ import time
 from pathlib import Path
 
 import geopandas as gpd
-import highspy
+from lp_solver import LP, SOLVER
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
@@ -208,7 +215,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
                   dlr: str | None = None, zones: str | None = None, days: list | None = None, gsk: str = "all",
                   cnec: str = "all", countertrade: bool = True, market_curtail_bid: float = 0.0,
                   all_buses: bool = False, flat_limit: float | None = None, lignite_cap: str = "monthly",
-                  unit_commitment: bool = False) -> dict:
+                  unit_commitment: bool = False, n1_lines: set | None = None) -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     n = build_network(level="clusters", lignite_cap=lignite_cap, unit_commitment=unit_commitment)
@@ -258,8 +265,14 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     mon, outages, m = contingencies(branches, bus_list, h, loop_lines())
     if n1_voltages:  # n-1 only on these voltages: the other lines keep their n-0 flow after any outage
         m[~np.isin(branches["voltage"].values[mon], n1_voltages)] = 0.0
+    n0_limit = np.full(len(branches), 1.0 if flat_limit is None else flat_limit)
     if flat_limit is not None:  # flat rule instead of n-1: no outage moves flow, every line ≤ flat_limit × rating
-        m[:] = 0.0
+        keep = np.isin(branches["line_id"].values[mon], list(n1_lines or ()))
+        m[~keep] = 0.0  # --n1-corridors: the corridor lines keep their n-1 rows and the n-1 rule (n-0 at 100 %)
+        n0_limit[mon[keep]] = 1.0
+        if n1_lines:
+            print(f"n-1 corridors: {keep.sum()} of {len(n1_lines)} lines found among the monitored lines")
+            assert keep.sum() == len(n1_lines), "corridor line not monitored"
 
     curt = np.stack([series[t].reindex(columns=clusters, fill_value=0).values.clip(min=0)
                      @ to_matrix(weights[t], load_w, clusters, bus_list) for t in CURTAILABLE], axis=2)
@@ -308,7 +321,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
           f"outages; context ready after {time.time() - t0:.0f} s")
     return dict(
         times=times, bus_list=bus_list, b=b, merged=merged, n1_limit=n1_limit,
-        n0_limit=1.0 if flat_limit is None else flat_limit,
+        n0_limit=n0_limit,  # per branch
         branches=branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]],
         x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
         f0=f0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
@@ -404,16 +417,8 @@ class DayLP:
                 cc[o["shed"]:o["theta"]] -= pz
             lo.append(col_lo), hi.append(col_hi), cost.append(cc)
 
-        lp = highspy.HighsLp()
-        lp.num_col_, lp.num_row_ = a.shape[1], a.shape[0]
-        lp.col_cost_ = np.concatenate(cost)
-        lp.col_lower_, lp.col_upper_ = np.concatenate(lo), np.concatenate(hi)
-        lp.row_lower_ = lp.row_upper_ = np.zeros(a.shape[0])
-        lp.a_matrix_.format_ = highspy.MatrixFormat.kColwise
-        lp.a_matrix_.start_, lp.a_matrix_.index_, lp.a_matrix_.value_ = a.indptr, a.indices, a.data
-        self.h = highspy.Highs()
-        self.h.setOptionValue("output_flag", False)
-        self.h.passModel(lp)
+        self.lp = LP(a, np.concatenate(cost), np.concatenate(lo), np.concatenate(hi), np.zeros(a.shape[0]),
+                     np.zeros(a.shape[0]))  # Gurobi, or HiGHS without a licence (lp_solver.py)
         self.n_base_cols, self.n_base_rows = a.shape[1], a.shape[0]
         self.cons: list[tuple] = []  # (hour index, line, outage or -1), in the order of their rows and slacks
 
@@ -421,9 +426,7 @@ class DayLP:
         """Add constraints (hour index, monitored line, outage or -1): |f0 + Δf_l + LODF Δf_k| ≤ rating + slack."""
         c, o = CTX, self.off
         n = len(cons)
-        first_slack = self.h.getNumCol()
-        self.h.addCols(n, np.full(n, SHED_COST), np.zeros(n), np.full(n, np.inf), 0, np.array([], dtype=np.int32),
-                       np.array([], dtype=np.int32), np.array([], dtype=np.float64))
+        first_slack = self.lp.add_cols(n, np.full(n, SHED_COST), np.zeros(n), np.full(n, np.inf))
         lo, hi, starts, idx, val = [], [], [], [], []
         mi = {l: i for i, l in enumerate(c["mon"])}
         ki = {k: i for i, k in enumerate(c["outages"])}
@@ -436,14 +439,13 @@ class DayLP:
                 lodf = float(c["m"][mi[l], ki[k]])
                 const += lodf * c["f0"][t, k]
                 cols.append(base + k), vals.append(lodf)
-            r = float(c["rating_t"][t, l]) * (c["n1_limit"] if k >= 0 else c["n0_limit"])
+            r = float(c["rating_t"][t, l]) * (c["n1_limit"] if k >= 0 else c["n0_limit"][l])
             for sign in (1.0, -1.0):  # sign × flow − slack ≤ rating − sign × const
                 starts.append(len(idx))
                 idx += cols + [first_slack + q]
                 val += [sign * x for x in vals] + [-1.0]
                 lo.append(-np.inf), hi.append(r - sign * const)
-        self.h.addRows(2 * n, np.array(lo), np.array(hi), len(idx), np.array(starts, dtype=np.int32),
-                       np.array(idx, dtype=np.int32), np.array(val))
+        self.lp.add_rows(lo, hi, starts, idx, val)
         self.cons += cons
 
     def flows(self, x: np.ndarray) -> np.ndarray:
@@ -452,18 +454,8 @@ class DayLP:
         return CTX["f0"][self.hours] + df
 
     def solve(self) -> np.ndarray:
-        self.h.run()
-        status = self.h.getModelStatus()
-        if status != highspy.HighsModelStatus.kOptimal:  # numerical trouble of the warm start: solve again from scratch
-            print(f"  day starting {CTX['times'][self.hours[0]]}: {status}, solving again with the interior point "
-                  "method", flush=True)
-            self.h.clearSolver()
-            self.h.setOptionValue("solver", "ipm")
-            self.h.run()
-            self.h.setOptionValue("solver", "choose")
-            status = self.h.getModelStatus()
-        assert status == highspy.HighsModelStatus.kOptimal, f"day starting {CTX['times'][self.hours[0]]}: {status}"
-        return np.array(self.h.getSolution().col_value)
+        # warm start from the previous basis; on numerical trouble solved again from scratch (lp_solver.py)
+        return self.lp.solve(f"day starting {CTX['times'][self.hours[0]]}")
 
 
 def violations(f: np.ndarray, known: set, hours: np.ndarray) -> list[tuple]:
@@ -472,7 +464,7 @@ def violations(f: np.ndarray, known: set, hours: np.ndarray) -> list[tuple]:
     mon = c["mon"]
     rating = c["rating_t"][hours][:, mon]
     out = []
-    n0 = np.abs(f[:, mon]) > c["n0_limit"] * rating + TOL
+    n0 = np.abs(f[:, mon]) > c["n0_limit"][mon] * rating + TOL
     for ti, j in zip(*np.nonzero(n0)):
         if (ti, mon[j], -1) not in known:
             out.append((ti, int(mon[j]), -1))
@@ -507,8 +499,8 @@ def solve_day(args: tuple) -> dict:
         lp.add(new)
     o, nT, nc = lp.off, lp.nT, lp.nc
     xs = x[:nT * nc].reshape(nT, nc)
-    sol = lp.h.getSolution()
-    row_dual = np.array(sol.row_dual)[lp.n_base_rows:]
+    all_dual = lp.lp.row_dual()
+    row_dual = all_dual[lp.n_base_rows:]
     slack = x[nT * nc:]
     cons = np.array(lp.cons, dtype=np.int64).reshape(-1, 3) if lp.cons else np.zeros((0, 3), dtype=np.int64)
     dual = row_dual[0::2] - row_dual[1::2] if len(row_dual) else row_dual  # upper minus lower direction
@@ -516,7 +508,7 @@ def solve_day(args: tuple) -> dict:
     # nodal prices: dual of the KCL row of every substation (= marginal cost of 1 MW more load there); then the same
     # without the shadow prices of line-hours held over their limit by the slack (lines no dispatch can relieve;
     # their penalty would enter the prices as spikes of ±1,000 €/MWh, e.g. Munich)
-    base = np.array(sol.row_dual)[:lp.n_base_rows].reshape(nT, -1)
+    base = all_dual[:lp.n_base_rows].reshape(nT, -1)
     lmp = -base[:, :lp.nJ]
     mi, ki = {l: i for i, l in enumerate(c["mon"])}, {k: i for i, k in enumerate(c["outages"])}
     sens = np.zeros((len(cons), lp.nJ))  # constraint × substation: change of the constrained flow per MW injected
@@ -684,7 +676,7 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
     lines = br.iloc[mon][["line_id", "bus0", "bus1", "voltage", "s_nom"]].reset_index(drop=True)
     lines["cluster0"] = lines["bus0"].map(dict(zip(c["bus_list"], c["cluster_of"])))
     lines["cluster1"] = lines["bus1"].map(dict(zip(c["bus_list"], c["cluster_of"])))
-    lim, lim0 = c["n1_limit"], c["n0_limit"]  # lim0 < 1 only with --flat-limit
+    lim, lim0 = c["n1_limit"], c["n0_limit"][mon]  # per line; < 1 only with --flat-limit (not on n-1 corridors)
     lines["market_n0_h"] = (np.abs(f_market[:, mon]) > lim0 * rating + TOL).sum(axis=0)
     market_over = (np.abs(f_market[:, mon]) > lim0 * rating + TOL) | (m_load * rating > lim * rating + TOL)
     lines["market_n1_h"] = (m_load * rating > lim * rating + TOL).sum(axis=0)
@@ -763,8 +755,26 @@ def main() -> None:
                         f"monitored line ≤ this share of its rating (default {FLAT_LIMIT}, as in PyPSA-DE); suffix _flat70")
     parser.add_argument("--n1", action="store_true", help="n-1 model instead of the flat limit (main case until "
                         "2026-11-02: add --n1-voltages 380, suffix _n1v380); implied by --zones, --n1-voltages, --n1-limit")
+    parser.add_argument("--n1-corridors", type=int, default=None, metavar="H", help="test 2026-11-05: flat limit, but "
+                        "n-1 (n-0 at 100 %%) on the lines whose outage constraint binds ≥ H h in the full n-1 run "
+                        "(n1_redispatch_constraints_2025_n1v380.npz); suffix _n1c<H>")
+    parser.add_argument("--n1-corridor-rule", default="market", choices=["bind", "market"], help="corridor lines: "
+                        "'bind' = outage constraint binds ≥ H h after redispatch in the n-1 run (suffix _n1c<H>, "
+                        "tested 2026-11-05: no gain); 'market' = market flows above the rating after an outage ≥ H h "
+                        "in the n-1 run but < 100 h above 70 %% in the flat run (outage-driven lines, suffix _n1m<H>)")
     args = parser.parse_args()
     t0 = time.time()
+    print(f"LP solver: {SOLVER}")
+    n1_lines = None
+    if args.n1_corridors is not None and args.n1_corridor_rule == "bind":
+        z = np.load(GRID / "n1_redispatch_constraints_2025_n1v380.npz", allow_pickle=True)
+        bind = (z["outage"] >= 0) & (np.abs(z["dual"]) > 1e-6)
+        hrs = pd.DataFrame({"line": z["line"][bind], "hour": z["hour"][bind]}).groupby("line")["hour"].nunique()
+        n1_lines = set(z["line_id"][hrs.index[hrs >= args.n1_corridors]])
+    elif args.n1_corridors is not None:  # "market": outage-driven lines, overloaded n-1 in the market, not at flat 70 %
+        n1 = pd.read_csv(GRID / "n1_redispatch_lines_2025_n1v380.csv").set_index("line_id")["market_n1_h"]
+        fl = pd.read_csv(GRID / "n1_redispatch_lines_2025_flat70.csv").set_index("line_id")["market_n0_h"]
+        n1_lines = set(n1.index[(n1 >= args.n1_corridors) & (fl.reindex(n1.index) < 100)])
     voltages = tuple(int(v) for v in args.n1_voltages.split(",")) if args.n1_voltages else None
     dlr = "jao" if args.dlr_jao_only else "tso" if args.dlr else None
     n_days = 365
@@ -790,12 +800,14 @@ def main() -> None:
     flat_limit = None if n1_mode else (FLAT_LIMIT if args.flat_limit is None else args.flat_limit)
     if flat_limit is not None:
         sfx += f"_flat{flat_limit * 100:.0f}"
+    assert n1_lines is None or flat_limit is not None, "--n1-corridors adds n-1 to the flat model; no --n1 options"
+    sfx += f"_n1{'c' if args.n1_corridor_rule == 'bind' else 'm'}{args.n1_corridors}" if n1_lines is not None else ""
     sfx += "_ligfix" if args.lignite_fixed else ""
     sfx += "_uc" if args.unit_commitment else ""
     ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
                         not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=flat_limit,
                         lignite_cap="fixed" if args.lignite_fixed else "monthly",
-                        unit_commitment=args.unit_commitment)
+                        unit_commitment=args.unit_commitment, n1_lines=n1_lines)
     assert len(ctx["times"]) // HOURS == n_days
     jobs = [(d, args.curtail_cost) for d in days]
     if args.workers > 1:
