@@ -8,6 +8,10 @@ for 2025 with storage, unit commitment and linked hours; zone configurations Z1,
 
 - Base PyPSA-Eur v2026.09.0 (reasons: `PRIOR_WORK.md`); solver Gurobi
 - Neighbours: one node each, priced at its real day-ahead price (option B), limited by border capacity
+  - since 2026-11-05 (Lukas): default `--neighbours measured` in `twin_redispatch.py`: each neighbour node injects the
+    measured flow (physical split over its lines, cross-border lines unlimited), NL split into north (Diele) and south
+    (`neighbour_split.csv`; one NL node was a bypass past Emsland); countertrading at the neighbour nodes. Other modes:
+    `curve` (old default), `fixed` (thesis rule, capacity split), `price`. `twin_zones.py` still uses the curves
 - Onshore wind: own ERA5 profile per bus, scaled to the SMARD total per TSO area and hour; PV stays per TSO area
 - Dashboard shows every line, not only bottlenecks
 
