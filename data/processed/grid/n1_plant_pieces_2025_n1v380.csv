@@ -141,7 +141,7 @@ block,bus,role,cluster,type,p_nom_MW,units,lon,lat,piece
 50Hertz_2 Other 316.52,way/517421342-220,market,50Hertz_2,Other,0.3,,11.89951,53.40689,139
 50Hertz_2 Other 316.52,way/59707532-380,market,50Hertz_2,Other,0.32,,11.85243,53.08682,140
 50Hertz_2 Other 316.52,way/851299584-380,market,50Hertz_2,Other,0.29,,12.10909,53.25082,141
-50Hertz_2 Waste 1.0,virtual_relation/1636750:0-380,market,50Hertz_2,Waste,15.73,EBS-HKW Rostock,12.13048,54.14086,142
+50Hertz_2 Waste 1.0,virtual_relation/1636750:0-380,market,50Hertz_2,Waste,15.72,EBS-HKW Rostock,12.13048,54.14086,142
 50Hertz_2 Waste 1.0,way/1094015892-220,market,50Hertz_2,Waste,0.18,,12.18537,53.81474,143
 50Hertz_2 Waste 1.0,way/1094015892-380,market,50Hertz_2,Waste,0.18,,12.1857,53.81492,144
 50Hertz_2 Waste 1.0,way/11285720-380,market,50Hertz_2,Waste,12.29,MVR Rugenberger Damm Müll,9.90891,53.48829,145

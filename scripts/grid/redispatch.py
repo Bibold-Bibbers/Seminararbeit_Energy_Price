@@ -214,6 +214,11 @@ def block_bounds(n, dispatch: pd.DataFrame, min_stable: dict[str, float] | None 
         p_min[uc] = p_min[uc].where(on, 0.0)
         off_out = dispatch[uc].where(~on, 0.0).abs().max().max()
         assert off_out < 1.0, f"unit commitment: a block that is off produces {off_out:.1f} MW in the market"
+        # part-load costs: a block that is on moves at its marginal cost; one started by the redispatch pays the full
+        # average cost (marginal + stand-by cost per MW), else the LP would start off blocks too cheaply
+        if not n.generators_t.stand_by_cost.empty:
+            sb = n.generators_t.stand_by_cost.reindex(index=cost.index, columns=uc).fillna(0.0)
+            cost[uc] = cost[uc].where(on.reindex(cost.index, fill_value=False), cost[uc] + sb / p_nom[uc])
     p_set = dispatch.clip(lower=p_min)  # guard against solver tolerances below the must-run floor
     for kind, share in (min_stable or {}).items():  # running units only down to their minimum stable output
         cols = conv[(gen.loc[conv, "carrier"] == kind).values].difference(uc)  # UC blocks: their own minimum load

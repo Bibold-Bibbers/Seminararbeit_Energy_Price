@@ -13,11 +13,12 @@ from conftest import GRID, ROOT, read
 MAIN = "_flat70"  # main case since 2026-11-02 (Lukas): every monitored line ≤ 70 % of its rating, no n-1
 N1 = "_n1v380"  # the n-1 model, main case 2026-10-27 to 2026-11-02, now the comparison
 REFERENCE = {  # full year 2025, with the real RE curtailment added back
-    MAIN: {"up_TWh": (18.0, 0.2), "down_TWh": (9.9, 0.2), "curtail_TWh": (8.1, 0.2), "bnetza_found": (0.69, 0.02)},
+    # since 2026-11-05: change cost 20 €/MW in the redispatch (before: 18.0 / 9.9 / 8.1 / 0.69; n-1 20.3 / 9.3 / 11.0)
+    MAIN: {"up_TWh": (17.3, 0.2), "down_TWh": (9.1, 0.2), "curtail_TWh": (8.3, 0.2), "bnetza_found": (0.69, 0.02)},
     # since 2026-11-04: + 5 JAO circuit-gap line corrections and Niederaußem K on 380 kV (before: 19.6 / 11.5 / 8.2 / 0.69)
     # since 2026-10-28 (before: 17.8 / 10.5 / 7.4 / 0.69)
     # n-1 rerun 2026-11-05 with the 2026-11-04 data fixes (before: 20.3 / 9.3 / 11.1 / 0.80)
-    N1: {"up_TWh": (20.3, 0.2), "down_TWh": (9.3, 0.2), "curtail_TWh": (11.0, 0.2), "bnetza_found": (0.87, 0.02)},
+    N1: {"up_TWh": (19.3, 0.2), "down_TWh": (8.2, 0.2), "curtail_TWh": (11.2, 0.2), "bnetza_found": (0.87, 0.02)},
 }
 MAX_SLACK_LINES = {MAIN: 20, N1: 10}  # unrelievable lines: 70 % binds more 220 kV lines (15 vs. 7 in 2025)
 SENSITIVITIES = ["_n1lim120_n1v380", "_n1v380_dlr", "_n1v380_dlrjao"]  # all must need less redispatch than N1

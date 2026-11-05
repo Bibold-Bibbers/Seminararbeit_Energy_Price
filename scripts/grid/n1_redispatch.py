@@ -101,6 +101,7 @@ Run:  .venv/bin/python scripts/grid/n1_redispatch.py [--every 4] [--days 0,1] [-
 """
 
 import argparse
+import hashlib
 import logging
 import multiprocessing as mp
 import sys
@@ -127,6 +128,10 @@ from redispatch import (CURTAIL_COST, CURTAILABLE, EPS, MIN_STABLE, RESERVE_MARK
 
 TOL = 1.0  # MW above the limit before a line-hour counts as violated
 FLAT_LIMIT = 0.7  # default model since 2026-11-02 (Lukas): every monitored line ≤ 70 % of its rating, no n-1
+# default since 2026-11-05 (Lukas): €/MW per hour-to-hour change of a plant piece's redispatch; calibrated so that
+# the model's redispatch persistence matches the real TSO measures (every 4th day: up spell 8.1 vs. 9.5 h, turnover
+# 0.21 vs. 0.17; down 7.0 vs. 7.0 h, 0.26 vs. 0.26; tested 0 / 5 / 20 / 50, change_cost_test_2025_every4.csv)
+CHANGE_COST = 20.0
 DLR_TSOS = ["TenneT", "TransnetBW"]  # TSOs that apply dynamic line rating on many lines (JAO handbook, Annex 1)
 DLR_WIND_Q = 0.99  # wind proxy = feed-in / this quantile of the TSO area's onshore wind, capped at 1
 MAX_ROUNDS = 20
@@ -211,6 +216,29 @@ def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.
     return (1 + uplift[None, :] * proxy).astype(np.float32)
 
 
+def uc_market(n) -> pd.DataFrame:
+    """Market with unit commitment (MILP, ~15 min per year with Gurobi), cached with its on/off status in
+    data/processed/grid/market_uc_2025.npz (git-ignored). The cache key hashes the UC parameters, the plant table and
+    the market code (network.py, market_run.py); delete the file to force a new solve."""
+    src = [GRID.parents[2] / "data" / "raw" / "grid" / "unit_commitment_params.csv", GRID / "plants_clusters_2025.csv",
+           Path(__file__).with_name("network.py"), Path(__file__).with_name("market_run.py")]
+    key = hashlib.sha1(b"".join(p.read_bytes() for p in src)).hexdigest()
+    path = GRID / "market_uc_2025.npz"
+    if path.exists():
+        z = np.load(path, allow_pickle=True)
+        if str(z["key"]) == key:
+            dispatch = pd.DataFrame(z["p"], index=n.snapshots, columns=z["blocks"])
+            n.generators_t.status = pd.DataFrame(z["status"], index=n.snapshots, columns=z["uc"])
+            print(f"unit-commitment market read from {path.name}")
+            return dispatch
+        print(f"{path.name} is out of date (inputs changed): solving again")
+    dispatch, _ = market(n)
+    status = n.generators_t.status
+    np.savez_compressed(path, key=key, p=dispatch.values, blocks=dispatch.columns.values, status=status.values,
+                        uc=status.columns.values)
+    return dispatch
+
+
 def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
                   dlr: str | None = None, zones: str | None = None, days: list | None = None, gsk: str = "all",
                   cnec: str = "all", countertrade: bool = True, market_curtail_bid: float = 0.0,
@@ -219,7 +247,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     n = build_network(level="clusters", lignite_cap=lignite_cap, unit_commitment=unit_commitment)
-    dispatch, _ = market(n)
+    dispatch = uc_market(n) if unit_commitment else market(n)[0]
     p_set, p_min, p_max, cost = block_bounds(n, dispatch, min_stable)
     print(f"market run done after {time.time() - t0:.0f} s")
 
@@ -774,8 +802,9 @@ def main() -> None:
     parser.add_argument("--n1-corridors", type=int, default=None, metavar="H", help="test 2026-11-05: flat limit, but "
                         "n-1 (n-0 at 100 %%) on the lines whose outage constraint binds ≥ H h in the full n-1 run "
                         "(n1_redispatch_constraints_2025_n1v380.npz); suffix _n1c<H>")
-    parser.add_argument("--change-cost", type=float, default=0.0, help="test 2026-11-05: €/MW per hour-to-hour "
-                        "change of a plant piece's redispatch (against flicker; solver penalty only); suffix _cc<c>")
+    parser.add_argument("--change-cost", type=float, default=CHANGE_COST, help="€/MW per hour-to-hour change of a "
+                        f"plant piece's redispatch (against flicker; solver penalty only; default {CHANGE_COST:g}, "
+                        "decided 2026-11-05); suffix _cc<c> when not the default (_cc0 = without)")
     parser.add_argument("--n1-corridor-rule", default="market", choices=["bind", "market"], help="corridor lines: "
                         "'bind' = outage constraint binds ≥ H h after redispatch in the n-1 run (suffix _n1c<H>, "
                         "tested 2026-11-05: no gain); 'market' = market flows above the rating after an outage ≥ H h "
@@ -822,7 +851,7 @@ def main() -> None:
     sfx += f"_n1{'c' if args.n1_corridor_rule == 'bind' else 'm'}{args.n1_corridors}" if n1_lines is not None else ""
     sfx += "_ligfix" if args.lignite_fixed else ""
     sfx += "_uc" if args.unit_commitment else ""
-    sfx += f"_cc{args.change_cost:g}" if args.change_cost > 0 else ""
+    sfx += f"_cc{args.change_cost:g}" if args.change_cost != CHANGE_COST else ""
     ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
                         not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=flat_limit,
                         lignite_cap="fixed" if args.lignite_fixed else "monthly",

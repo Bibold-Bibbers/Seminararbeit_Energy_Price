@@ -306,6 +306,15 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
         n.generators_t.marginal_cost[blocks.index] = cost.loc[n.snapshots.month].values
     else:
         assert fuel_prices == "ewi", fuel_prices
+    if unit_commitment:
+        # part-load costs (Lukas 2026-11-05: "less output -> each MWh dearer, near full load cheaper"): a share s of
+        # the full-load fuel + CO2 cost is a stand-by cost per hour while on (no-load fuel), the rest the marginal
+        # cost. Full load costs the same as before; at minimum load the cost per MWh is higher by s / min load − s.
+        assert fuel_prices == "monthly", "part-load costs need the monthly marginal costs (series)"
+        s = uc["type"].map(par["no_load_share"]).values
+        full = n.generators_t.marginal_cost[uc.index]
+        n.generators_t.stand_by_cost[uc.index] = full * (s * uc["p_nom_MW"].values)  # €/h while on
+        n.generators_t.marginal_cost[uc.index] = full * (1 - s)  # €/MWh
 
     for fuel in (mustrun_fuels if mustrun_window else ()):
         # floor per TSO node from its SMARD series, shared over the node's buses by market capacity of that fuel

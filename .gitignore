@@ -47,3 +47,5 @@ data/raw/grid/entsoe_units/
 
 # Digital twin: generated inputs (regenerate with pypsa_twin/export_thesis_inputs.py) and ERA5 cutouts
 pypsa_twin/data/
+# unit-commitment market cache (n1_redispatch.uc_market; regenerate with --unit-commitment)
+data/processed/grid/market_uc_*.npz
