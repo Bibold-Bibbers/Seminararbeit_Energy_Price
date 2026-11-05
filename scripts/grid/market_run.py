@@ -35,7 +35,9 @@ import logging
 
 import numpy as np
 import pandas as pd
-from lp_solver import PYPSA_KW
+from lp_solver import PYPSA_KW, SOLVER
+
+MIP_GAP = 0.01  # relative optimality gap of the unit-commitment market (MILP)
 from network import CONVENTIONAL, FIXED, GRID, MUSTRUN_WINDOW, ROOT, build_network, read_inputs
 
 # EWI plant type → SMARD series, to compare the model with SMARD's generation per control area
@@ -67,7 +69,9 @@ def solve(n, months: list | None = None) -> None:
         if months is not None and m not in months:
             continue
         t0 = time.time()
-        status, condition = n.optimize(snapshots=month.index, **PYPSA_KW,
+        # unit commitment: stop at 1 % optimality gap (Lukas 2026-11-05; at the default 0.01 % one month took 12-35 min)
+        gap = ({"MIPGap": MIP_GAP} if SOLVER == "gurobi" else {"mip_rel_gap": MIP_GAP}) if uc else {}
+        status, condition = n.optimize(snapshots=month.index, **PYPSA_KW, **gap,
                                        extra_functionality=chp_floor_rules if uc else None)
         assert status == "ok", f"month {month.index[0]:%Y-%m}: {status} {condition}"
         if uc:
