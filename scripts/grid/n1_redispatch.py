@@ -216,6 +216,14 @@ def dlr_factor(branches: pd.DataFrame, b: pd.DataFrame, merged: dict, times: pd.
     return (1 + uplift[None, :] * proxy).astype(np.float32)
 
 
+def outage_driven_lines(h: int) -> set:
+    """Corridor lines, rule "market" (2026-11-05): market flow above the rating after an outage in ≥ h hours of the
+    n-1 run (_n1v380) but < 100 h above 70 % in the flat run (_flat70); model output only, not the BNetzA list."""
+    n1 = pd.read_csv(GRID / "n1_redispatch_lines_2025_n1v380.csv").set_index("line_id")["market_n1_h"]
+    fl = pd.read_csv(GRID / "n1_redispatch_lines_2025_flat70.csv").set_index("line_id")["market_n0_h"]
+    return set(n1.index[(n1 >= h) & (fl.reindex(n1.index) < 100)])
+
+
 def uc_market(n) -> pd.DataFrame:
     """Market with unit commitment (MILP, ~15 min per year with Gurobi), cached with its on/off status in
     data/processed/grid/market_uc_2025.npz (git-ignored). The cache key hashes the UC parameters, the plant table and
@@ -243,7 +251,8 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
                   dlr: str | None = None, zones: str | None = None, days: list | None = None, gsk: str = "all",
                   cnec: str = "all", countertrade: bool = True, market_curtail_bid: float = 0.0,
                   all_buses: bool = False, flat_limit: float | None = None, lignite_cap: str = "monthly",
-                  unit_commitment: bool = False, n1_lines: set | None = None) -> dict:
+                  unit_commitment: bool = False, n1_lines: set | None = None,
+                  n1_strict: set | None = None) -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     n = build_network(level="clusters", lignite_cap=lignite_cap, unit_commitment=unit_commitment)
@@ -301,6 +310,13 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         if n1_lines:
             print(f"n-1 corridors: {keep.sum()} of {len(n1_lines)} lines found among the monitored lines")
             assert keep.sum() == len(n1_lines), "corridor line not monitored"
+    n1_lim = np.full(len(branches), n1_limit)  # after an outage, per branch
+    if n1_strict:  # --n1-strict-corridors: these lines strict (100 %) after an outage, the others at n1_limit
+        strict = np.isin(branches["line_id"].values, list(n1_strict))
+        n1_lim[strict] = 1.0
+        print(f"strict n-1 corridors: {strict.sum()} of {len(n1_strict)} lines at 100 % after an outage, the rest at "
+              f"{n1_limit:.0%}")
+        assert strict.sum() == len(n1_strict), "strict corridor line not in the grid"
 
     curt = np.stack([series[t].reindex(columns=clusters, fill_value=0).values.clip(min=0)
                      @ to_matrix(weights[t], load_w, clusters, bus_list) for t in CURTAILABLE], axis=2)
@@ -348,7 +364,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
           f"{len(bus_list)} substations, {len(branches)} branches, {len(mon)} monitored lines, {len(outages)} "
           f"outages; context ready after {time.time() - t0:.0f} s")
     return dict(
-        times=times, bus_list=bus_list, b=b, merged=merged, n1_limit=n1_limit,
+        times=times, bus_list=bus_list, b=b, merged=merged, n1_limit=n1_lim,  # per branch
         n0_limit=n0_limit,  # per branch
         branches=branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]],
         x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
@@ -483,7 +499,7 @@ class DayLP:
                 lodf = float(c["m"][mi[l], ki[k]])
                 const += lodf * c["f0"][t, k]
                 cols.append(base + k), vals.append(lodf)
-            r = float(c["rating_t"][t, l]) * (c["n1_limit"] if k >= 0 else c["n0_limit"][l])
+            r = float(c["rating_t"][t, l]) * (c["n1_limit"][l] if k >= 0 else c["n0_limit"][l])
             for sign in (1.0, -1.0):  # sign × flow − slack ≤ rating − sign × const
                 starts.append(len(idx))
                 idx += cols + [first_slack + q]
@@ -514,7 +530,7 @@ def violations(f: np.ndarray, known: set, hours: np.ndarray) -> list[tuple]:
             out.append((ti, int(mon[j]), -1))
     post, worst = screen(f[:, mon].astype(np.float32), f[:, c["outages"]].astype(np.float32),
                          np.ones(len(mon), dtype=np.float32), c["m"])  # flow after the worst outage [MW]
-    for ti, j in zip(*np.nonzero(post > c["n1_limit"] * rating + TOL)):
+    for ti, j in zip(*np.nonzero(post > c["n1_limit"][mon] * rating + TOL)):
         key = (ti, int(mon[j]), int(c["outages"][worst[ti, j]]))
         if key not in known and not n0[ti, j]:
             out.append(key)
@@ -720,7 +736,7 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
     lines = br.iloc[mon][["line_id", "bus0", "bus1", "voltage", "s_nom"]].reset_index(drop=True)
     lines["cluster0"] = lines["bus0"].map(dict(zip(c["bus_list"], c["cluster_of"])))
     lines["cluster1"] = lines["bus1"].map(dict(zip(c["bus_list"], c["cluster_of"])))
-    lim, lim0 = c["n1_limit"], c["n0_limit"][mon]  # per line; < 1 only with --flat-limit (not on n-1 corridors)
+    lim, lim0 = c["n1_limit"][mon], c["n0_limit"][mon]  # per line (n-1: strict corridors; n-0: flat limit)
     lines["market_n0_h"] = (np.abs(f_market[:, mon]) > lim0 * rating + TOL).sum(axis=0)
     market_over = (np.abs(f_market[:, mon]) > lim0 * rating + TOL) | (m_load * rating > lim * rating + TOL)
     lines["market_n1_h"] = (m_load * rating > lim * rating + TOL).sum(axis=0)
@@ -805,6 +821,9 @@ def main() -> None:
     parser.add_argument("--change-cost", type=float, default=CHANGE_COST, help="€/MW per hour-to-hour change of a "
                         f"plant piece's redispatch (against flicker; solver penalty only; default {CHANGE_COST:g}, "
                         "decided 2026-11-05); suffix _cc<c> when not the default (_cc0 = without)")
+    parser.add_argument("--n1-strict-corridors", type=int, default=None, metavar="H", help="test 2026-11-05 (Lukas): "
+                        "with --n1-limit L, the outage-driven corridor lines (rule market, threshold H) stay strict "
+                        "(100 %% after an outage), all others L (curative measures); suffix _strict<H>")
     parser.add_argument("--n1-corridor-rule", default="market", choices=["bind", "market"], help="corridor lines: "
                         "'bind' = outage constraint binds ≥ H h after redispatch in the n-1 run (suffix _n1c<H>, "
                         "tested 2026-11-05: no gain); 'market' = market flows above the rating after an outage ≥ H h "
@@ -818,10 +837,9 @@ def main() -> None:
         bind = (z["outage"] >= 0) & (np.abs(z["dual"]) > 1e-6)
         hrs = pd.DataFrame({"line": z["line"][bind], "hour": z["hour"][bind]}).groupby("line")["hour"].nunique()
         n1_lines = set(z["line_id"][hrs.index[hrs >= args.n1_corridors]])
-    elif args.n1_corridors is not None:  # "market": outage-driven lines, overloaded n-1 in the market, not at flat 70 %
-        n1 = pd.read_csv(GRID / "n1_redispatch_lines_2025_n1v380.csv").set_index("line_id")["market_n1_h"]
-        fl = pd.read_csv(GRID / "n1_redispatch_lines_2025_flat70.csv").set_index("line_id")["market_n0_h"]
-        n1_lines = set(n1.index[(n1 >= args.n1_corridors) & (fl.reindex(n1.index) < 100)])
+    elif args.n1_corridors is not None:
+        n1_lines = outage_driven_lines(args.n1_corridors)
+    n1_strict = outage_driven_lines(args.n1_strict_corridors) if args.n1_strict_corridors is not None else None
     voltages = tuple(int(v) for v in args.n1_voltages.split(",")) if args.n1_voltages else None
     dlr = "jao" if args.dlr_jao_only else "tso" if args.dlr else None
     n_days = 365
@@ -833,6 +851,8 @@ def main() -> None:
         sfx = "" if args.every == 1 else f"_every{args.every}"
     sfx += "" if args.curtail_cost == CURTAIL_COST else f"_curtail{args.curtail_cost:.0f}"
     sfx += "" if args.n1_limit == 1.0 else f"_n1lim{args.n1_limit * 100:.0f}"
+    assert n1_strict is None or args.n1_limit != 1.0, "--n1-strict-corridors needs --n1-limit above 1"
+    sfx += f"_strict{args.n1_strict_corridors}" if n1_strict is not None else ""
     sfx += "" if not voltages else "_n1v" + "-".join(str(v) for v in voltages)
     sfx += {"jao": "_dlrjao", "tso": "_dlr", None: ""}[dlr]
     sfx += f"_{args.zones}" if args.zones else ""
@@ -855,7 +875,7 @@ def main() -> None:
     ctx = build_context(MIN_STABLE, args.n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
                         not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=flat_limit,
                         lignite_cap="fixed" if args.lignite_fixed else "monthly",
-                        unit_commitment=args.unit_commitment, n1_lines=n1_lines)
+                        unit_commitment=args.unit_commitment, n1_lines=n1_lines, n1_strict=n1_strict)
     assert len(ctx["times"]) // HOURS == n_days
     ctx["change_cost"] = args.change_cost
     jobs = [(d, args.curtail_cost) for d in days]
