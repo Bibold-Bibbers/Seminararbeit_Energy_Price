@@ -1,7 +1,8 @@
 """Unit-commitment market (market_run.py --level clusters --unit-commitment [--months M]): solved one day at a time
 with look-ahead, wind/solar may stop at -1 €/MWh, price by fix-and-resolve. Checks every run found on disk (full year
 first, else the test months): start/stop rules hold also across midnight, the market balances in every hour, the
-price sits at the wind/solar bid exactly when wind/solar is curtailed, curtailment never exceeds the feed-in.
+price sits at the wind/solar bid exactly when wind/solar is curtailed, curtailment never exceeds the offer, the extra
+offer (what stopped in reality) appears only at real prices <= 0.
 
 Run:  .venv/bin/python -m pytest tests/test_market_uc.py
 """
@@ -58,13 +59,21 @@ def test_plants_respect_on_off_status(run):
 
 
 def test_balance_every_hour(run):
-    """Same inputs as the market without unit commitment, so conventional output = that market's conventional output
-    + what the unit-commitment market curtailed of wind/solar (each curtailed MWh has to be made up by a plant).
+    """Same inputs as the market without unit commitment except the extra wind/solar offer, so conventional output =
+    that market's conventional output - the extra offer + what the unit-commitment market curtailed of wind/solar.
     Not the SMARD conventional output: the cluster inputs add the TSOs' real wind/solar curtailment back."""
     h, _ = run
     base = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv", index_col=0, parse_dates=True).loc[h.index]
-    gap = h["conventional_model_MW"] - h["market_curtailment_MW"] - base["conventional_model_MW"]
+    gap = (h["conventional_model_MW"] + h["offer_extra_MW"] - h["market_curtailment_MW"]
+           - base["conventional_model_MW"])
     assert gap.abs().max() < 1, gap.abs().idxmax()
+
+
+def test_extra_offer_only_at_low_real_prices(run):
+    """Wind/solar that stopped in reality is added only in hours with a real price <= 0 (network.OFFER_PRICE_MAX)."""
+    h, _ = run
+    assert (h["offer_extra_MW"] >= 0).all()
+    assert (h.loc[h["offer_extra_MW"] > 0, "price_actual"] <= 0).all()
 
 
 def test_curtailment_within_feed_in(run):

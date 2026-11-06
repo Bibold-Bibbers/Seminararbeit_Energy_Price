@@ -121,7 +121,7 @@ from full_grid_flows import Placer, bus_weights, grid, injections, ptdf, to_matr
 from n1_screening import FOUND_H, compare, contingencies, loop_lines, screen  # noqa: E402
 from jao_lines import jao_circuits  # noqa: E402
 from network import (GRID, block_label, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices,  # noqa: E402
-                     read_inputs)
+                     re_offer_extra, read_inputs)
 from zonal_fb import ZonalMarket, cluster_zones  # noqa: E402
 from redispatch import (CURTAIL_COST, CURTAILABLE, EPS, MIN_STABLE, RESERVE_MARKUP, SHED_COST, block_bounds,  # noqa: E402
                         market)
@@ -236,6 +236,7 @@ def uc_market(n) -> tuple[pd.DataFrame, pd.Series, pd.Series]:
     data/processed/grid/market_uc_2025.npz (git-ignored). The cache key hashes the UC parameters, the plant table and
     the market code (network.py, market_run.py); delete the file to force a new solve."""
     src = [GRID.parents[2] / "data" / "raw" / "grid" / "unit_commitment_params.csv", GRID / "plants_clusters_2025.csv",
+           GRID / "entsoe_re_forecast_2025.csv", GRID.parents[2] / "data" / "raw" / "wholesale_DE-LU.csv",
            Path(__file__).with_name("network.py"), Path(__file__).with_name("market_run.py")]
     key = hashlib.sha1(b"".join(p.read_bytes() for p in src)).hexdigest()
     path = GRID / "market_uc_2025.npz"
@@ -305,16 +306,23 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     # wind/solar the market curtailed (unit commitment: stopped at the bid), per cluster and technology; one total per
     # hour from the copper-plate market, shared out in proportion to the feed-in (all bid the same, so the solver's
     # choice of place is arbitrary). It leaves the injections, and the redispatch cannot switch it back on
+    # unit commitment: wind/solar offer = feed-in + what stopped in reality at low prices (network.re_offer_extra);
+    # the market curtailment is taken from the offer
     curt_mkt = np.zeros((len(times), len(clusters), len(CURTAILABLE)))
+    extra = np.zeros_like(curt_mkt)
     if uc_curt is not None:
+        ex = re_offer_extra(series)
+        extra = np.stack([ex[t].reindex(columns=clusters, fill_value=0).values for t in CURTAILABLE], axis=2)
         feed = np.stack([series[t].reindex(columns=clusters, fill_value=0).values.clip(min=0) for t in CURTAILABLE],
-                        axis=2)
+                        axis=2) + extra
         tot = feed.sum(axis=(1, 2))[:, None, None]
         curt_mkt = feed * np.divide(uc_curt.values[:, None, None], tot, out=np.zeros_like(tot), where=tot > 0)
-        assert np.allclose(curt_mkt.sum(axis=(1, 2)), uc_curt.values, atol=1e-3), "market curtailment above feed-in"
-        print(f"market curtailment (unit commitment): {curt_mkt.sum() / 1e6:.2f} TWh in {(uc_curt > 1).sum()} hours")
+        assert np.allclose(curt_mkt.sum(axis=(1, 2)), uc_curt.values, atol=1e-3), "market curtailment above the offer"
+        print(f"unit commitment: wind/solar offered beyond the feed-in {extra.sum() / 1e6:.2f} TWh, market curtailment "
+              f"{curt_mkt.sum() / 1e6:.2f} TWh in {(uc_curt > 1).sum()} hours")
+    extra_bus = [extra[:, :, k] @ to_matrix(weights[t], load_w, clusters, bus_list) for k, t in enumerate(CURTAILABLE)]
     curt_bus = [curt_mkt[:, :, k] @ to_matrix(weights[t], load_w, clusters, bus_list) for k, t in enumerate(CURTAILABLE)]
-    p_fixed = p_fixed - sum(curt_bus)
+    p_fixed = p_fixed + sum(extra_bus) - sum(curt_bus)
 
     # market dispatch on the substations and its flows (as n1_screening.py)
     W = sp.csr_matrix((ps, (pb, pj)), shape=(len(conv), len(bus_list)))
@@ -343,7 +351,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         assert strict.sum() == len(n1_strict), "strict corridor line not in the grid"
 
     curt = np.stack([series[t].reindex(columns=clusters, fill_value=0).values.clip(min=0)
-                     @ to_matrix(weights[t], load_w, clusters, bus_list) - curt_bus[k]
+                     @ to_matrix(weights[t], load_w, clusters, bus_list) + extra_bus[k] - curt_bus[k]
                      for k, t in enumerate(CURTAILABLE)], axis=2).clip(min=0)
     shed = load.values @ to_matrix(load_w, load_w, clusters, bus_list)
     rating_t = (branches["s_nom"].values[None, :] * (dlr_factor(branches, b, merged, times, dlr == "jao") if dlr

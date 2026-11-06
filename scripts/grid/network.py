@@ -69,6 +69,14 @@ CURTAILABLE = ["wind_onshore", "wind_offshore", "solar"]  # curtailable in the r
 # also in the market, where they stop on their own at UC_CURTAIL_BID (Lukas 2026-11-06: "wind and solar should stop
 # on their own in the market at -1 euro"; real 2025: 576 negative hours, only 43 below -40 €/MWh)
 UC_CURTAIL_BID = -1.0  # €/MWh
+# Extra wind/solar offer of the unit-commitment market (Lukas 2026-11-06: "when I only have what was fed in I don't
+# have what was bid"): SMARD is what the market accepted; in hours with negative prices part of the offer stopped on
+# its own. Estimated from the TSOs' day-ahead forecast (fetch_entsoe_forecast.py), calibrated per TSO area, month and
+# technology in hours with real price > OFFER_CALIB_PRICE, and added only in hours with real price <= OFFER_PRICE_MAX
+# (Lukas chose this rule: precise, but the low prices are then partly built into the input, so the price check is
+# not independent there; at normal prices the forecast is only noise, ±2 GW)
+OFFER_PRICE_MAX = 0.0  # €/MWh
+OFFER_CALIB_PRICE = 20.0  # €/MWh
 
 # EWI Merit-Order Tool 2025 defaults (documentation tables 1-6, as in plot_merit_order.py), per EWI plant type
 EWI_EUA = 69.35  # €/t CO2
@@ -212,6 +220,46 @@ def conventional_blocks(plants: pd.DataFrame, role: str, load_share: pd.Series,
     return blocks.drop(columns="label")
 
 
+def real_day_ahead(snapshots: pd.DatetimeIndex) -> pd.Series:
+    """Real day-ahead price DE-LU 2025 [€/MWh] per hour (UTC; 15-min products since Oct 2025 averaged to hours)."""
+    s = pd.read_csv(ROOT / "data" / "raw" / "wholesale_DE-LU.csv", index_col=0).iloc[:, 0]
+    s.index = pd.to_datetime(s.index, utc=True).tz_localize(None)
+    return s.resample("h").mean().reindex(snapshots)
+
+
+def tso_of(buses: pd.Index) -> pd.Series:
+    """TSO control area of a node or cluster name (TenneT_North_3 -> TenneT, Amprion_4 -> Amprion)."""
+    return pd.Series(buses.str.replace(r"_(North|South)", "", regex=True).str.split("_").str[0], index=buses)
+
+
+def re_offer_extra(series: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """Wind/solar offered but not fed in, MW per hour and bus, per technology (see OFFER_PRICE_MAX): per TSO area,
+    max(0, calibrated day-ahead forecast - feed-in) in hours with real price <= OFFER_PRICE_MAX, else 0. Feed-in =
+    the model's input (SMARD + the TSOs' grid curtailment added back), so nothing is counted twice. Shared over the
+    area's buses in proportion to their feed-in in that hour (their yearly feed-in where the hour has none)."""
+    fc = pd.read_csv(GRID / "entsoe_re_forecast_2025.csv", index_col=0, parse_dates=True).reindex(series.index)
+    price = real_day_ahead(series.index)
+    calib, offer = (price > OFFER_CALIB_PRICE).values, (price <= OFFER_PRICE_MAX).values
+    month = series.index.month
+    out = {}
+    for tech in CURTAILABLE:
+        feed = series[tech].clip(lower=0)
+        area = tso_of(feed.columns)
+        extra = pd.DataFrame(0.0, index=series.index, columns=feed.columns)
+        for a, cols in feed.columns.groupby(area).items():
+            if f"{a} {tech}" not in fc:
+                continue
+            f, v = fc[f"{a} {tech}"], feed[cols].sum(axis=1)
+            ok = calib & (f > 0).values
+            ratio = (v[ok].groupby(month[ok]).sum() / f[ok].groupby(month[ok]).sum()).reindex(range(1, 13)).fillna(1.0)
+            gap = (f * ratio.loc[month].values - v).clip(lower=0).where(offer, 0.0)
+            share = feed[cols].div(v.where(v > 1), axis=0)
+            share = share.fillna(feed[cols].sum() / max(feed[cols].sum().sum(), 1.0))
+            extra[cols] = share.mul(gap, axis=0).values
+        out[tech] = extra
+    return out
+
+
 def uc_params() -> pd.DataFrame:
     """Unit-commitment parameters per plant type (data/raw/grid/unit_commitment_params.csv): minimum load, minimum up
     and down times and start-up cost from PyPSA-Eur's data/unit_commitment.csv (sources DIW Discussion Paper 1540,
@@ -316,6 +364,14 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
         re = g.index[g["carrier"].isin(CURTAILABLE)]
         n.generators_t.p_min_pu[re] = n.generators_t.p_min_pu[re].clip(upper=0.0)
         g.loc[re, "marginal_cost"] = UC_CURTAIL_BID
+        # offer = feed-in + what stopped at low prices (re_offer_extra): the market may produce up to the offer
+        extra = re_offer_extra(series)
+        offer = {name: series[tech][bus].clip(lower=0) + extra[tech][bus]
+                 for name, bus, tech in zip(re, g.loc[re, "bus"], g.loc[re, "carrier"])}
+        offer = pd.DataFrame(offer)
+        g.loc[re, "p_nom"] = offer.max().clip(lower=1.0).values
+        n.generators_t.p_max_pu[re] = offer / g.loc[re, "p_nom"]
+        n.meta["re_offer_extra"] = sum(e.sum(axis=1) for e in extra.values())  # MW per hour, Germany
     if fuel_prices == "monthly":
         cost = monthly_costs(blocks, monthly_fuel_prices())
         n.generators_t.marginal_cost[blocks.index] = cost.loc[n.snapshots.month].values

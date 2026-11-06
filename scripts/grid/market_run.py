@@ -29,12 +29,15 @@ the first 24 h are kept, and the next day starts from their on/off history (PyPS
 already solved). A MILP has no prices, so the price comes from fix-and-resolve (Lukas 2026-11-03): with every plant's
 on/off status fixed, the same market is solved again as an LP and its duals are the price; start-up and stand-by
 costs shape the on/off decisions but are not in the price. In a surplus hour the plants that are on sit at minimum
-load and wind/solar are curtailed, so the price is their bid (-1 €/MWh). --months M [M ...] solves only these months
+load and wind/solar are curtailed, so the price is their bid (-1 €/MWh). Wind/solar offer what was fed in plus, in
+hours with a real price <= 0, what stopped on its own in reality (network.re_offer_extra, from the TSOs' day-ahead
+forecast; Lukas 2026-11-06), because SMARD shows only what the market accepted. --months M [M ...] solves only these months
 (test runs; suffix _m<M>).
 
 Outputs (times in UTC)
 - data/processed/grid/market_run_hourly_2025.csv     model vs. actual day-ahead price and conventional generation
-                                                     (unit commitment: also wind/solar feed-in and market curtailment)
+                                                     (unit commitment: also the wind/solar offer, the part of
+                                                     it that stopped in reality, and the market curtailment)
 - data/processed/grid/market_uc_run_2025{suffix}.npz unit commitment only (git-ignored): on/off status, output,
                                                      minimum up/down times per plant, for tests/test_market_uc.py
 - data/processed/grid/market_run_dispatch_2025.csv   model dispatch per node × plant type, hourly, long format
@@ -52,7 +55,7 @@ import numpy as np
 import pandas as pd
 from lp_solver import PYPSA_KW, SOLVER
 
-from network import CONVENTIONAL, CURTAILABLE, FIXED, GRID, MUSTRUN_WINDOW, ROOT, build_network, read_inputs
+from network import CONVENTIONAL, CURTAILABLE, FIXED, GRID, MUSTRUN_WINDOW, build_network, read_inputs, real_day_ahead
 
 MIP_GAP = 0.01  # relative optimality gap of the unit-commitment market (MILP)
 LOOKAHEAD = 24  # h; unit commitment: each day is solved with the next day as look-ahead (Lukas 2026-11-06)
@@ -63,9 +66,7 @@ TYPE_TO_SMARD = {"Lignite": "lignite", "Coal": "hard_coal", "CCGT": "gas", "OCGT
 
 
 def day_ahead_2025(snapshots: pd.DatetimeIndex) -> pd.Series:
-    s = pd.read_csv(ROOT / "data" / "raw" / "wholesale_DE-LU.csv", index_col=0).iloc[:, 0]
-    s.index = pd.to_datetime(s.index, utc=True).tz_localize(None)
-    return s.resample("h").mean().reindex(snapshots)  # 15-min products since Oct 2025
+    return real_day_ahead(snapshots)  # 15-min products since Oct 2025 averaged to hours
 
 
 def chp_floor_rules(n, snapshots) -> None:
@@ -142,8 +143,11 @@ def market_curtailment(n) -> pd.DataFrame:
     g = n.generators
     re = g.index[g["carrier"].isin(CURTAILABLE)]
     avail = n.get_switchable_as_dense("Generator", "p_max_pu")[re] * g.loc[re, "p_nom"]
-    return pd.DataFrame({"wind_solar_MW": avail.sum(axis=1),
-                         "market_curtailment_MW": (avail - n.generators_t.p[re]).sum(axis=1).clip(lower=0.0)})
+    out = pd.DataFrame({"wind_solar_MW": avail.sum(axis=1),
+                        "market_curtailment_MW": (avail - n.generators_t.p[re]).sum(axis=1).clip(lower=0.0)})
+    # of the offer: what stopped on its own in reality (estimated, network.re_offer_extra); 0 without it
+    out["offer_extra_MW"] = n.meta.get("re_offer_extra", pd.Series(0.0, index=n.snapshots)).reindex(out.index)
+    return out
 
 
 def share_equal_cost(n, conv: pd.Index, region: pd.Series | None = None) -> pd.DataFrame:
