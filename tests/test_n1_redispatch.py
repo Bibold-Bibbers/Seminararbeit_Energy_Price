@@ -14,7 +14,8 @@ MAIN = "_n1lim120_n1v380"  # main case since 2026-11-05 (Lukas): n-1 on 380 kV, 
 N1 = "_n1v380"  # strict n-1, main case 2026-10-27 to 2026-11-02, now a comparison
 FLAT = "_flat70"  # flat 70 %, no n-1: main case 2026-11-02 to 2026-11-05, now a comparison
 REFERENCE = {  # full year 2025, with the real RE curtailment added back
-    MAIN: {"up_TWh": (12.0, 0.2), "down_TWh": (5.2, 0.2), "curtail_TWh": (6.8, 0.2), "bnetza_found": (0.57, 0.02)},
+    MAIN: {"up_TWh": (14.8, 0.2), "down_TWh": (5.5, 0.2), "curtail_TWh": (9.2, 0.2), "bnetza_found": (0.59, 0.02)},
+    # since 2026-11-06: wind/solar split over the clusters from ERA5 (before: 11.8 / 5.1 / 6.8 / 0.57)
     # since 2026-11-05: change cost 20 €/MW in the redispatch (before: 18.0 / 9.9 / 8.1 / 0.69; n-1 20.3 / 9.3 / 11.0)
     FLAT: {"up_TWh": (17.3, 0.2), "down_TWh": (9.1, 0.2), "curtail_TWh": (8.3, 0.2), "bnetza_found": (0.69, 0.02)},
     # since 2026-11-04: + 5 JAO circuit-gap line corrections and Niederaußem K on 380 kV (before: 19.6 / 11.5 / 8.2 / 0.69)
