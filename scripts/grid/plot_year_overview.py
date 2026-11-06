@@ -30,8 +30,8 @@ from border_capacities import CRS  # noqa: E402
 from check_bottlenecks import FIG, INK, MUTED  # noqa: E402
 from city_zones import REGIONS, STATES  # noqa: E402
 from dashboard_data import GROUPS, SFX, generation_mix  # noqa: E402
-from network import GRID, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices, read_inputs  # noqa: E402
-from redispatch import CURTAIL_COST  # noqa: E402
+from network import GRID, read_inputs  # noqa: E402
+from redispatch_costs import moves  # noqa: E402
 
 RAMP = ["#f19a8f", "#ea6b5f", "#d93f3a", "#a92a28", "#6e1a19"]  # ordinal red, validated (light end ≥ 2:1)
 BINS = [1, 50, 200, 500, 1000]  # hours above 100 %
@@ -48,29 +48,15 @@ def tail(setup: str) -> str:
 
 
 def costs_by_cluster(plants: dict, pieces: pd.DataFrame) -> pd.DataFrame:
-    """Volumes [TWh] and costs [m€] per cluster: up, down (saving), grid reserve, curtailment."""
-    n = build_network(level="clusters")
-    m = pieces[pieces["role"] == "market"].set_index("piece")
-    mc = n.get_switchable_as_dense("Generator", "marginal_cost")[m["block"].unique()]
-    blk = m.loc[plants["piece"], "block"].values
-    cost = mc.values[plants["hour"], mc.columns.get_indexer(blk)]
-    series, units, _ = read_inputs("clusters")
-    load = series["load"].sum()
-    reserve = conventional_blocks(units, "grid_reserve", load / load.sum())
-    r_month = monthly_costs(reserve, monthly_fuel_prices())
-    r = pieces[pieces["role"] == "grid_reserve"].set_index("piece")
-    months = n.snapshots.month.values
-    r_cost = r_month.loc[months[plants["r_hour"]]].values[np.arange(len(plants["r_hour"])),
-                                                         r_month.columns.get_indexer(r.loc[plants["r_piece"], "block"])]
-    cluster_of = pd.read_csv(GRID / "buses_clusters.csv").set_index("bus_id")["cluster"]
-    rows = [pd.DataFrame({"cluster": m.loc[plants["piece"], "cluster"].values, "up_TWh": plants["up"] / 1e6,
-                          "down_TWh": plants["down"] / 1e6, "up_mEUR": plants["up"] * cost / 1e6,
-                          "down_saving_mEUR": plants["down"] * cost / 1e6}),
-            pd.DataFrame({"cluster": r.loc[plants["r_piece"], "cluster"].values, "reserve_TWh": plants["r_mw"] / 1e6,
-                          "reserve_mEUR": plants["r_mw"] * r_cost / 1e6}),
-            pd.DataFrame({"cluster": [cluster_of[str(plants["bus"][b])] for b in plants["c_bus"]],
-                          "curtail_TWh": plants["c_mw"] / 1e6, "curtail_mEUR": plants["c_mw"] * CURTAIL_COST / 1e6})]
-    out = pd.concat(rows).groupby("cluster").sum().fillna(0)
+    """Volumes [TWh] and costs [m€] per cluster: up, down (saving), grid reserve, curtailment. The cost per plant move
+    comes from redispatch_costs.moves (one definition for this figure and the cost analysis)."""
+    mv = moves(plants, pieces)
+    vol = mv.pivot_table(index="cluster", columns="kind", values="MWh", aggfunc="sum") / 1e6
+    eur = mv.pivot_table(index="cluster", columns="kind", values="EUR", aggfunc="sum") / 1e6
+    out = pd.DataFrame({"up_TWh": vol.get("up"), "down_TWh": vol.get("down"), "up_mEUR": eur.get("up"),
+                        "down_saving_mEUR": eur.get("down"), "reserve_TWh": vol.get("reserve"),
+                        "reserve_mEUR": eur.get("reserve"), "curtail_TWh": vol.get("curtail"),
+                        "curtail_mEUR": eur.get("curtail")}).fillna(0)
     out["net_mEUR"] = out["up_mEUR"] + out["reserve_mEUR"] + out["curtail_mEUR"] - out["down_saving_mEUR"]
     out.insert(0, "region", out.index.map(REGIONS))
     return out

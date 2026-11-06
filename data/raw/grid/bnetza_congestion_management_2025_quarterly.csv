@@ -1,0 +1,53 @@
+period,metric,unit,original,revised,source_original,source_revised,note
+Q1,cost_total,EUR_m,855,882,smard_217642,smard_221272,"original ""rund 855"""
+Q1,cost_conventional_redispatch,EUR_m,370,423,smard_217642,smard_221272,
+Q1,cost_re_compensation,EUR_m,70,71,smard_217642,smard_221272,"original ""rund 70"""
+Q1,cost_grid_reserve_fixed,EUR_m,197,219,smard_217642,smard_221272,
+Q1,cost_grid_reserve_calloff,EUR_m,124,136,smard_217642,smard_221272,"original ""rund 124"""
+Q1,cost_countertrading,EUR_m,33,33,smard_217642,smard_221272,
+Q1,total_volume,GWh,8997,9035,smard_217642,smard_221272,
+Q1,down_renewables,GWh,2115,2153,smard_217642,smard_221272,
+Q1,down_conventional,GWh,2029,,smard_217642,,negative conventional redispatch incl. market trades
+Q1,up_market,GWh,2590,2590,smard_217642,smard_221272,
+Q1,up_grid_reserve,GWh,687,687,smard_217642,smard_221272,incl. test starts
+Q1,countertrading,GWh,1575,1575,smard_217642,smard_221272,"original ""rund 1.575"""
+Q2,cost_total,EUR_m,623,659,smard_218106,smard_221652,"original ""around 623"""
+Q2,cost_conventional_redispatch,EUR_m,179,179,smard_218106,smard_221652,
+Q2,cost_re_compensation,EUR_m,158,159,smard_218106,smard_221652,"original ""around 158"""
+Q2,cost_grid_reserve_fixed,EUR_m,191,219,smard_218106,smard_221652,
+Q2,cost_grid_reserve_calloff,EUR_m,77,82,smard_218106,smard_221652,"original ""about 77"""
+Q2,cost_countertrading,EUR_m,19,19,smard_218106,smard_221652,net
+Q2,total_volume,GWh,5856,5878,smard_218106,smard_221652,
+Q2,down_renewables,GWh,2298,2325,smard_218106,smard_221652,
+Q2,up_market,GWh,1306,1306,smard_218106,smard_221652,
+Q2,up_grid_reserve,GWh,344,338,smard_218106,smard_221652,revised: 252 call-offs + 86 test starts and test runs
+Q2,countertrading,GWh,937,937,smard_218106,smard_221652,"original ""around 937"""
+Q3,cost_total,EUR_m,667,,smard_219200,,"""rund 667""; no revision published yet"
+Q3,cost_conventional_redispatch,EUR_m,207,,smard_219200,,
+Q3,cost_re_compensation,EUR_m,127,,smard_219200,,"""rund 127"""
+Q3,cost_grid_reserve_fixed,EUR_m,239,,smard_219200,,
+Q3,cost_grid_reserve_calloff,EUR_m,78,,smard_219200,,"""rund 78"""
+Q3,cost_countertrading,EUR_m,17,,smard_219200,,net (gross rund 37 minus revenues rund 20)
+Q3,total_volume,GWh,5650,,smard_219200,,
+Q3,down_renewables,GWh,2411,,smard_219200,,
+Q3,up_market,GWh,1183,,smard_219200,,
+Q3,up_grid_reserve,GWh,261,,smard_219200,,
+Q3,countertrading,GWh,909,,smard_219200,,"""rund 909"""
+Q4,cost_total,EUR_m,885,,smard_220534,,"""about 885""; no split by category published"
+Q4,total_volume,GWh,9531,,smard_220534,,
+Q4,down_renewables,GWh,2552,,smard_220534,,
+Q4,down_conventional,GWh,2002,,smard_220534,,
+Q4,up_market,GWh,2653,,smard_220534,,
+Q4,up_grid_reserve,GWh,532,,smard_220534,,reserve plant volume
+FY,cost_total,EUR_m,3071,,smard_220534,,"""around 3,071""; published before the Q1/Q2 revisions"
+FY,cost_conventional_redispatch,EUR_m,1176,,smard_220534,,
+FY,cost_re_compensation,EUR_m,433,,smard_220534,,"""around 433"""
+FY,cost_grid_reserve_fixed,EUR_m,952,,smard_220534,,
+FY,cost_grid_reserve_calloff,EUR_m,407,,smard_220534,,"""about 407"""
+FY,cost_countertrading,EUR_m,102,,smard_220534,,"""about 102"""
+FY,total_volume,GWh,30319,,smard_220534,,
+FY,down_renewables,GWh,9379,,smard_220534,,
+FY,down_conventional,GWh,6170,,smard_220534,,
+FY,up_market,GWh,7732,,smard_220534,,
+FY,up_grid_reserve,GWh,1302,,smard_220534,,without 523 GWh of test starts and test runs
+FY,countertrading,GWh,5211,,smard_220534,,"""around 5,211"""
