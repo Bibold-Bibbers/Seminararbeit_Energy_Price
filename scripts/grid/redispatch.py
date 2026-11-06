@@ -192,9 +192,12 @@ def market(n) -> tuple[pd.DataFrame, pd.DataFrame]:
     return share_equal_cost(n, conv), n.lines_t.p0.copy()
 
 
-def block_bounds(n, dispatch: pd.DataFrame, min_stable: dict[str, float] | None = None) -> tuple:
+def block_bounds(n, dispatch: pd.DataFrame, min_stable: dict[str, float] | None = None, uc_starts: str = "free"
+                 ) -> tuple:
     """Per conventional block and hour [MW]: market output, lowest output redispatch may go down to (must-run floor,
-    minimum stable output), available capacity (e.g. monthly lignite availability), and the marginal cost."""
+    minimum stable output), available capacity (e.g. monthly lignite availability), and the marginal cost.
+    uc_starts (unit commitment only): "free" = blocks off in the market may start (2026-11-05), "none" = they may not
+    (test A, 2026-11-06), "cost" = they may, with a start cost in the redispatch LP (test B, n1_redispatch.DayLP)."""
     gen = n.generators
     conv = dispatch.columns
     p_nom = gen.loc[conv, "p_nom"]
@@ -211,6 +214,8 @@ def block_bounds(n, dispatch: pd.DataFrame, min_stable: dict[str, float] | None 
         assert status.notna().all().all(), "unit commitment: market status missing for some blocks or hours"
         on = status > 0.5
         p_min[uc] = p_min[uc].where(on, 0.0)
+        if uc_starts == "none":  # test A (Lukas 2026-11-06): a block the market kept off stays off in the redispatch
+            p_max[uc] = p_max[uc].where(on.values, 0.0)
         off_out = dispatch[uc].where(~on, 0.0).abs().max().max()
         assert off_out < 1.0, f"unit commitment: a block that is off produces {off_out:.1f} MW in the market"
         # part-load costs: a block that is on moves at its marginal cost; one started by the redispatch pays the full

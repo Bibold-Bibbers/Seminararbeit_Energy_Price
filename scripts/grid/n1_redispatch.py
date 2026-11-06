@@ -121,7 +121,7 @@ from full_grid_flows import Placer, bus_weights, grid, injections, ptdf, to_matr
 from n1_screening import FOUND_H, compare, contingencies, loop_lines, screen  # noqa: E402
 from jao_lines import jao_circuits  # noqa: E402
 from network import (GRID, block_label, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices,  # noqa: E402
-                     re_offer_extra, read_inputs)
+                     re_offer_extra, read_inputs, uc_params)
 from zonal_fb import ZonalMarket, cluster_zones  # noqa: E402
 from redispatch import (CURTAIL_COST, CURTAILABLE, EPS, MIN_STABLE, RESERVE_MARKUP, SHED_COST, block_bounds,  # noqa: E402
                         market)
@@ -262,14 +262,21 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
                   cnec: str = "all", countertrade: bool = True, market_curtail_bid: float = 0.0,
                   all_buses: bool = False, flat_limit: float | None = None, lignite_cap: str = "monthly",
                   unit_commitment: bool = False, n1_lines: set | None = None,
-                  n1_strict: set | None = None) -> dict:
+                  n1_strict: set | None = None, uc_starts: str = "free") -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     assert not (zones and unit_commitment), "zone runs solve their own market; unit commitment is one-zone only"
     n = build_network(level="clusters", lignite_cap=lignite_cap, unit_commitment=unit_commitment)
     dispatch, uc_curt, _ = uc_market(n) if unit_commitment else (market(n)[0], None, None)
-    p_set, p_min, p_max, cost = block_bounds(n, dispatch, min_stable)
+    p_set, p_min, p_max, cost = block_bounds(n, dispatch, min_stable, uc_starts)
     print(f"market run done after {time.time() - t0:.0f} s")
+    start_cost = None
+    if unit_commitment and uc_starts == "cost":
+        # test B (Lukas 2026-11-06): a block the market kept off pays its start-up cost per MW started (PyPSA-Eur values,
+        # unit_commitment_params.csv) on every increase of its redispatch, on top of the change cost
+        on = n.generators_t.status.reindex(index=dispatch.index, columns=dispatch.columns).fillna(1.0) > 0.5
+        per_mw = n.generators.loc[dispatch.columns, "carrier"].map(uc_params()["start_up_cost_EUR_per_MW"]).fillna(0.0)
+        start_cost = (~on).values * per_mw.values[None, :]
 
     series, plants, _ = read_inputs("clusters")
     clusters = sorted(series["load"].columns)
@@ -405,7 +412,8 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         branches=branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]],
         x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
         f0=f0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
-        rating_t=rating_t, zonal=zonal, curt_mkt=curt_mkt, h=h.astype(np.float32), market_p=p_set.values.astype(np.float32),
+        rating_t=rating_t, zonal=zonal, curt_mkt=curt_mkt, start_cost=start_cost, h=h.astype(np.float32),
+        market_p=p_set.values.astype(np.float32),
         load_m=to_matrix(load_w, load_w, clusters, bus_list), clusters=clusters,
         blocks=market_blocks[["node", "type", "p_nom_MW"]], pb=pb, pj=pj, ps=ps,
         up_room=(p_max - p_set).clip(lower=0).values, down_room=(p_set - p_min).clip(lower=0).values,
@@ -468,6 +476,9 @@ class DayLP:
                             shape=(nJ + nL + nZ, self.nc))
         a = sp.block_diag([one] * nT, format="csc")
 
+        # test B: start cost per MW of blocks off in the market; in the first hour of a day without a previous day it
+        # sits on the up column (no change variable there), else on the change variables below
+        sc0 = c["start_cost"][hours[0], c["pb"]] if c.get("start_cost") is not None else np.zeros(nP)
         lo, hi, cost = [], [], []
         for i, t in enumerate(hours):
             col_lo = np.zeros(self.nc)
@@ -481,7 +492,7 @@ class DayLP:
             col_lo[o["theta"]:] = -np.inf
             col_hi[o["theta"]:] = np.inf
             col_lo[o["theta"]] = col_hi[o["theta"]] = 0.0  # reference angle (PTDF slack bus)
-            cc[o["up"]:o["up"] + nP] = c["cost"][t, c["pb"]] + EPS
+            cc[o["up"]:o["up"] + nP] = c["cost"][t, c["pb"]] + EPS + (sc0 if i == 0 and prev is None else 0.0)
             cc[o["down"]:o["down"] + nP] = -(c["cost"][t, c["pb"]] - EPS)
             cc[o["res"]:o["res"] + nR] = c["r_cost"][t, c["rb"]] + RESERVE_MARKUP
             cc[o["curt"]:o["shed"]] = curtail_cost + EPS
@@ -505,10 +516,15 @@ class DayLP:
         # not part of the reported redispatch cost. Columns and rows sit between the base model and the line rows.
         self.n_extra_cols = self.n_extra_rows = 0
         ccost = c.get("change_cost", 0.0)
+        assert ccost > 0 or c.get("start_cost") is None, "the start cost (test B) sits on the change-cost variables"
         if ccost > 0 and nT > 1:
             n = (nT - 1) * nP
-            first = self.lp.add_cols(2 * n, np.full(2 * n, ccost), np.zeros(2 * n), np.full(2 * n, np.inf))
             t, i, q = np.repeat(np.arange(1, nT), nP), np.tile(P, nT - 1), np.arange(n)
+            inc = np.full(n, ccost)  # test B: + start cost per MW on increases of blocks off in the market
+            if c.get("start_cost") is not None:
+                inc = inc + c["start_cost"][hours[t], c["pb"][i]]
+            first = self.lp.add_cols(2 * n, np.concatenate([inc, np.full(n, ccost)]), np.zeros(2 * n),
+                                     np.full(2 * n, np.inf))
             nc = self.nc
             cols = np.stack([t * nc + o["up"] + i, t * nc + o["down"] + i, (t - 1) * nc + o["up"] + i,
                              (t - 1) * nc + o["down"] + i, first + q, first + n + q], axis=1)
@@ -517,7 +533,8 @@ class DayLP:
                              np.tile([1.0, -1.0, -1.0, 1.0, -1.0, 1.0], n))
             self.n_extra_cols, self.n_extra_rows = 2 * n, n
         if ccost > 0 and prev is not None:  # link to the previous day: r_0 − r_prev − increase + decrease = 0
-            first = self.lp.add_cols(2 * nP, np.full(2 * nP, ccost), np.zeros(2 * nP), np.full(2 * nP, np.inf))
+            first = self.lp.add_cols(2 * nP, np.concatenate([ccost + sc0, np.full(nP, ccost)]), np.zeros(2 * nP),
+                                     np.full(2 * nP, np.inf))
             cols = np.stack([o["up"] + P, o["down"] + P, first + P, first + nP + P], axis=1)
             self.lp.add_rows(prev, prev, np.arange(nP) * 4, cols.ravel(), np.tile([1.0, -1.0, -1.0, 1.0], nP))
             self.n_extra_cols += 2 * nP
@@ -881,6 +898,10 @@ def main() -> None:
     parser.add_argument("--unit-commitment", action="store_true", help="market with unit commitment (2026-11-02): "
                         "lignite per plant, coal / CCGT blocks with on/off, min up/down time, start-up cost "
                         "(data/raw/grid/unit_commitment_params.csv), CHP floor as a sum rule; suffix _uc")
+    parser.add_argument("--uc-starts", default="free", choices=["free", "none", "cost"],
+                        help="unit commitment: blocks off in the market may start in the redispatch (free), may not "
+                             "(none, test A 2026-11-06; suffix _nostart), or pay their start-up cost per MW (cost, "
+                             "test B; suffix _startcost)")
     parser.add_argument("--flat-limit", type=float, default=None, help="flat model (main 2026-11-02 to 11-05): no n-1, "
                         f"every monitored line ≤ this share of its rating (e.g. {FLAT_LIMIT}, as in PyPSA-DE); _flat70")
     parser.add_argument("--n1", action="store_true", help="no effect since 2026-11-05 (n-1 is the default); kept so "
@@ -948,11 +969,13 @@ def main() -> None:
     sfx += f"_n1{'c' if args.n1_corridor_rule == 'bind' else 'm'}{args.n1_corridors}" if n1_lines is not None else ""
     sfx += "_ligfix" if args.lignite_fixed else ""
     sfx += "_uc" if args.unit_commitment else ""
+    sfx += {"free": "", "none": "_nostart", "cost": "_startcost"}[args.uc_starts] if args.unit_commitment else ""
     sfx += f"_cc{args.change_cost:g}" if args.change_cost != CHANGE_COST else ""
     ctx = build_context(MIN_STABLE, n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
                         not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=flat_limit,
                         lignite_cap="fixed" if args.lignite_fixed else "monthly",
-                        unit_commitment=args.unit_commitment, n1_lines=n1_lines, n1_strict=n1_strict)
+                        unit_commitment=args.unit_commitment, n1_lines=n1_lines, n1_strict=n1_strict,
+                        uc_starts=args.uc_starts)
     assert len(ctx["times"]) // HOURS == n_days
     ctx["change_cost"] = args.change_cost
     # contiguous blocks of days, solved in order (change cost linked across midnight); 4 blocks per worker
