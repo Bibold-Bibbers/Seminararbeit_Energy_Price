@@ -300,6 +300,24 @@ def to_matrix(w: pd.DataFrame, fallback: pd.DataFrame, clusters: list[str], bus_
     return m
 
 
+def interconnector_buses(b: pd.DataFrame, merged: dict, bus_list: list[str]) -> pd.DataFrame:
+    """The interconnectors (interconnectors_DE.csv) with the model bus that takes their flow ("bus": the German
+    substation after merging; DC converters, which are no AC substations, on the nearest AC substation of the same
+    node) and their share of the country's measured flow ("share", by capacity). Used by injections() and the
+    dashboard (dashboard_data.py), so both place the flows the same way."""
+    bi = set(bus_list)
+    ic = pd.read_csv(GRID / "interconnectors_DE.csv")
+    ic["bus"] = ic["de_bus"].map(lambda x: merged.get(x, x))
+    if not ic["bus"].isin(bi).all():
+        bb = b.set_index("bus_id")
+        for i in ic.index[~ic["bus"].isin(bi)]:
+            cand = b[b["node"] == ic.at[i, "node"]]
+            ref = bb.loc[ic.at[i, "de_bus"]] if ic.at[i, "de_bus"] in bb.index else cand.iloc[0]
+            ic.at[i, "bus"] = cand.iloc[np.argmin(np.hypot(cand["x"] - ref["x"], cand["y"] - ref["y"]))]["bus_id"]
+    ic["share"] = ic["capacity_MW"] / ic.groupby("country")["capacity_MW"].transform("sum")
+    return ic
+
+
 def injections(weights, bus_list, b, merged) -> tuple[np.ndarray, np.ndarray, pd.DatetimeIndex]:
     """Hourly net injection per substation [MW]: the fixed part (− load, renewables and pumped storage at their actual
     feed-in, cross-border flows) and the market dispatch of the conventional plants."""
@@ -320,15 +338,7 @@ def injections(weights, bus_list, b, merged) -> tuple[np.ndarray, np.ndarray, pd
     # cross-border flows at the interconnectors' German substations, residual by load within the TSO node
     bi = {bus: i for i, bus in enumerate(bus_list)}
     flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
-    ic = pd.read_csv(GRID / "interconnectors_DE.csv")
-    ic["bus"] = ic["de_bus"].map(lambda x: merged.get(x, x))
-    if not ic["bus"].isin(bi).all():  # DC converters are not AC substations: nearest AC substation of the same node
-        bb = b.set_index("bus_id")
-        for i in ic.index[~ic["bus"].isin(bi)]:
-            cand = b[b["node"] == ic.at[i, "node"]]
-            ref = bb.loc[ic.at[i, "de_bus"]] if ic.at[i, "de_bus"] in bb.index else cand.iloc[0]
-            ic.at[i, "bus"] = cand.iloc[np.argmin(np.hypot(cand["x"] - ref["x"], cand["y"] - ref["y"]))]["bus_id"]
-    ic["share"] = ic["capacity_MW"] / ic.groupby("country")["capacity_MW"].transform("sum")
+    ic = interconnector_buses(b, merged, bus_list)
     for _, r in ic.iterrows():
         p[:, bi[r["bus"]]] += flows[r["country"]].values * r["share"]
     res = pd.read_csv(GRID / "border_flows_nodes_hourly_2025.csv", parse_dates=["time"])

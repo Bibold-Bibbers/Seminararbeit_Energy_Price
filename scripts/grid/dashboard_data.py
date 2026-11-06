@@ -27,6 +27,16 @@ Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
 - borders_<MM>.json            measured cross-border flows per country (+ = import), the same in every setup
 - actual_<MM>.json             real day-ahead price DE-LU per hour [€/MWh] (data/raw/wholesale_DE-LU.csv, SMARD /
                                Energy-Charts; 15-min products since Oct 2025 averaged to hours), the same in every setup
+- meta.json "ic"               the interconnectors (cross-border lines) as the model places the measured flows
+                               (full_grid_flows.interconnector_buses): country, German substation, kV, AC/DC, capacity,
+                               share of the country's flow, route (neighbour -> German substation), model bus position and
+                               the monitored German lines that continue from it. Flow per line and hour = measured country
+                               flow × share (computed in the browser); only the country total is measured
+
+Times: CET = UTC+1 all year, no summer time (Lukas 2026-11-06). The model runs in UTC; these files are in CET order:
+CET hour j of 2025 = UTC hour j − 1, and <MM> is the CET month. CET 1 Jan 00:00 (= 31 Dec 2024 23:00 UTC) lies before
+the model year and is an empty placeholder (hour record with "x": 1, prices null, loadings 0); the last UTC hour
+(31 Dec 23:00 UTC = 1 Jan 2026 00:00 CET) is dropped.
 
 Run:  .venv/bin/python scripts/grid/dashboard_data.py   (~1 min, after the n-1 runs of all setups)
 """
@@ -41,10 +51,15 @@ import pandas as pd
 from shapely.geometry import MultiPolygon, Polygon
 from shapely.geometry.polygon import orient
 
+from shapely import wkt
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from border_capacities import CRS  # noqa: E402
+from border_capacities import CRS, read_net  # noqa: E402
+from check_bottlenecks import buses as model_buses  # noqa: E402
 from city_zones import CONFIGS, REGIONS, STATES  # noqa: E402
+from full_grid_flows import grid, interconnector_buses  # noqa: E402
 from network import GRID, ROOT, read_inputs  # noqa: E402
+from plant_connections import model_substations  # noqa: E402
 
 OUT = ROOT / "dashboard" / "data"
 SFX = "_n1lim120_n1v380"  # main case since 2026-11-05: n-1 on 380 kV, 120 % after an outage (before: _n1v380)
@@ -62,6 +77,62 @@ SIMPLIFY_M = 1500  # map geometry tolerance
 COUNTRIES = {"DK": (9.4, 55.25), "NL": (5.6, 52.4), "BE": (5.3, 50.55), "LU": (5.7, 49.55), "FR": (6.9, 48.5),
              "CH": (8.2, 47.35), "AT": (12.6, 47.4), "CZ": (13.6, 49.9), "PL": (15.5, 52.3), "SE": (13.6, 55.15),
              "NO": (7.2, 55.4)}  # label positions just outside the border
+CET = pd.date_range("2025-01-01 00:00", periods=8760, freq="h")  # display time (UTC+1), see the docstring
+SRC = np.clip(np.arange(8760) - 1, 0, None)  # CET hour j -> UTC hour j - 1 (j = 0: placeholder, overwritten)
+
+
+def interconnectors(lines: pd.DataFrame) -> list:
+    """meta "ic": one entry per cross-border line, placed as in the model (full_grid_flows.interconnector_buses):
+    [country, German substation, kV, "AC"/"DC", capacity MW, share of the country's flow, route [[lon, lat], ...]
+    from the neighbour to Germany, [lon, lat] of the model bus, indices of the monitored German lines that continue
+    from it (at the bus, else up to 3 steps over transformers / unmonitored branches)]."""
+    b = model_buses()
+    branches, bus_list, merged = grid(b)
+    ic = interconnector_buses(b, merged, bus_list)
+    bb = b.set_index("bus_id")
+    net = pd.concat([read_net("lines.csv").rename(columns={"line_id": "id"})[["id", "voltage", "geometry"]],
+                     read_net("links.csv").rename(columns={"link_id": "id"})[["id", "voltage", "geometry"]]]).set_index("id")
+    subs = model_substations()
+    real = subs[subs["osm_name"].notna() & ~subs["bus_id"].str.startswith("virtual")]
+    name_of = subs.set_index("bus_id")["osm_name"]
+
+    def name(bus):  # OSM name, else the nearest named substation (virtual border points, junctions)
+        n = name_of.get(bus)
+        if isinstance(n, str) and not bus.startswith("virtual"):
+            return n
+        d = np.hypot(real["x"] - bb.at[bus, "x"], real["y"] - bb.at[bus, "y"])
+        return f"near {real['osm_name'].iloc[int(np.argmin(d.values))]}"
+
+    monitored = {}
+    for i, (a, c) in enumerate(zip(lines["bus0"], lines["bus1"])):
+        monitored.setdefault(a, []).append(i)
+        monitored.setdefault(c, []).append(i)
+    adj = {}
+    for a, c in zip(branches["bus0"], branches["bus1"]):
+        adj.setdefault(a, set()).add(c)
+        adj.setdefault(c, set()).add(a)
+
+    def continuing(bus):
+        seen, front = {bus}, [bus]
+        for _ in range(4):
+            hit = sorted({i for x in front for i in monitored.get(x, [])})
+            if hit:
+                return hit
+            front = [y for x in front for y in adj.get(x, ()) if y not in seen]
+            seen.update(front)
+        return []
+
+    out = []
+    for _, r in ic.iterrows():
+        geom = wkt.loads(net.at[r["id"], "geometry"]).simplify(0.003)
+        pts = list(geom.coords) if geom.geom_type == "LineString" else [p for g in geom.geoms for p in g.coords]
+        x, y = bb.at[r["bus"], "x"], bb.at[r["bus"], "y"]
+        if np.hypot(pts[0][0] - x, pts[0][1] - y) < np.hypot(pts[-1][0] - x, pts[-1][1] - y):
+            pts = pts[::-1]  # neighbour first, German substation last
+        out.append([r["country"], name(r["bus"]), int(net.at[r["id"], "voltage"]),
+                    r["kind"], round(float(r["capacity_MW"])), round(float(r["share"]), 4),
+                    [[round(p[0], 3), round(p[1], 3)] for p in pts], [round(x, 4), round(y, 4)], continuing(r["bus"])])
+    return out
 
 
 def orient_cw(geom):
@@ -178,8 +249,8 @@ def main() -> None:
                               round(buses.at[bus, "x"], 4), round(buses.at[bus, "y"], 4), cl])
 
     times = pd.DatetimeIndex(pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv", usecols=["time_utc"])["time_utc"])
-    assert len(times) == 8760
-    month = times.month.values
+    assert len(times) == 8760 and times[0] == pd.Timestamp("2025-01-01 00:00") and times[-1] == pd.Timestamp("2025-12-31 23:00")
+    month = CET.month.values  # files per CET month
 
     # map geometry
     states = gpd.read_file(STATES / "vg250_lan.gpkg")
@@ -196,45 +267,50 @@ def main() -> None:
         nodes=[[c, REGIONS[c], round(x, 4), round(y, 4)] for c, x, y in
                zip(clusters["cluster"], clusters["lon"], clusters["lat"])],
         lines=line_meta, line_id=lines["line_id"].tolist(), items=items,
-        countries={k: list(v) for k, v in COUNTRIES.items()},
-        start=str(times[0]), hours=len(times), months=[int((month == m).sum()) for m in range(1, 13)],
+        countries={k: list(v) for k, v in COUNTRIES.items()}, ic=interconnectors(lines),
+        start="2025-01-01 00:00 CET", tz="CET (UTC+1, no summer time)", missing=[0],
+        hours=len(CET), months=[int((month == m).sum()) for m in range(1, 13)],
         geo=round_geo(dict(states=geo(states, "state"), zones=zone_geo, nodes=geo(areas, "cluster"))),
         min_mw=MIN_MW, groups=GROUPS)
     (OUT / "meta.json").write_text(json.dumps(meta, separators=(",", ":")))
 
     # prices
-    one_zone = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv")["price_model"].values
+    # every hourly series below is reordered from UTC to CET with [SRC]; CET hour 0 is the placeholder
+    one_zone = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv")["price_model"].values[SRC]
     nodal = pd.read_csv(GRID / f"n1_nodal_prices_2025{SFX}.csv").pivot(
-        index="time_utc", columns="cluster", values="price_no_slack_EUR_MWh")[clusters["cluster"]].values
+        index="time_utc", columns="cluster", values="price_no_slack_EUR_MWh")[clusters["cluster"]].values[SRC]
     zonal = {s: pd.read_csv(GRID / f"zonal_fb_market_2025{SFX}_{s}.csv") for s in CONFIGS if s != "z1"}
 
     series = read_inputs("clusters")[0]
     load = series["load"][clusters["cluster"]].values  # hours × nodes [MW]
     assert load.shape == (8760, len(clusters))
-    actual = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv")["price_actual"].values  # = day_ahead_2025()
-    borders = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv")
+    load = load[SRC]
+    actual = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv")["price_actual"].values[SRC]  # = day_ahead_2025()
+    borders = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv").iloc[SRC]
     nb_file = ROOT / "pypsa_twin" / "data" / "neighbour_prices_2025.csv"
     nb = pd.read_csv(nb_file) if nb_file.exists() else None
     if nb is not None:
         assert len(nb) == 8760, "neighbour prices: one row per hour of 2025"
-        nb = nb.rename(columns={"DK1": "DK", "NO2": "NO", "SE4": "SE", "DE_LU": "LU"})
+        nb = nb.rename(columns={"DK1": "DK", "NO2": "NO", "SE4": "SE", "DE_LU": "LU"}).iloc[SRC]
     else:
         print(f"note: {nb_file} missing (run pypsa_twin/fetch_neighbour_prices.py): no neighbour prices")
+    first = lambda vals, hs: [None if j == 0 else v for j, v in zip(hs, vals)]  # placeholder hour -> null
     for m in range(1, 13):
         hs = np.where(month == m)[0]
         b = borders.iloc[hs]
-        (OUT / f"actual_{m:02d}.json").write_text(json.dumps(np.round(actual[hs], 2).tolist()))
+        (OUT / f"actual_{m:02d}.json").write_text(json.dumps(first(np.round(actual[hs], 2).tolist(), hs)))
         if nb is not None:
             (OUT / f"neighbours_{m:02d}.json").write_text(json.dumps(
-                {c: nb[c].iloc[hs].round(1).tolist() for c in COUNTRIES}, separators=(",", ":")))
+                {c: first(nb[c].iloc[hs].round(1).tolist(), hs) for c in COUNTRIES}, separators=(",", ":")))
         (OUT / f"borders_{m:02d}.json").write_text(json.dumps(
-            {c: b[c].round(0).astype(int).tolist() for c in COUNTRIES}, separators=(",", ":")))
+            {c: first(b[c].round(0).astype(int).tolist(), hs) for c in COUNTRIES}, separators=(",", ":")))
 
     for s in SETUPS:
         lf = np.load(run_file(s, "n1_line_loading_2025").with_suffix(".npz"))
-        before = np.maximum(np.abs(lf["market_n0"]), lf["market_n1"])
-        after = np.maximum(np.abs(lf["after_n0"]), lf["after_n1"])
-        dir_b, dir_a = lf["market_n0"] >= 0, lf["after_n0"] >= 0  # flow direction bus0 -> bus1
+        before = np.maximum(np.abs(lf["market_n0"]), lf["market_n1"])[SRC]
+        after = np.maximum(np.abs(lf["after_n0"]), lf["after_n1"])[SRC]
+        dir_b, dir_a = (lf["market_n0"] >= 0)[SRC], (lf["after_n0"] >= 0)[SRC]  # flow direction bus0 -> bus1
+        before[0], after[0], dir_b[0], dir_a[0] = 0, 0, False, False  # placeholder hour
         if s == "nodal":  # the nodal market already respects the grid: no redispatch afterwards
             before, dir_b = after, dir_a
         d = plants["z1" if s == "nodal" else s]
@@ -246,6 +322,8 @@ def main() -> None:
                                                        for b, t in zip(d["c_bus"], d["c_tech"])], "mw": -d["c_mw"]})]
         mv = pd.concat(moves).groupby(["h", "i"], as_index=False)["mw"].sum()
         mv = mv[mv["mw"].abs() >= MIN_MW]
+        mv = mv.assign(h=mv["h"] + 1)  # UTC hour -> CET hour
+        mv = mv[mv["h"] < 8760]  # the last UTC hour is 1 Jan 2026 in CET
         by_hour = {h: g for h, g in mv.groupby("h")}
         if s == "z1":
             price = one_zone[:, None]
@@ -253,9 +331,9 @@ def main() -> None:
             price = nodal
         else:
             z = zonal[s]
-            price = z.pivot(index="time_utc", columns="zone", values="price_EUR_MWh").values
-            netpos = z.pivot(index="time_utc", columns="zone", values="net_position_MW").values
-        mix = generation_mix(s, series, clusters["cluster"].tolist(), zc, pieces, d, cluster_of)
+            price = z.pivot(index="time_utc", columns="zone", values="price_EUR_MWh").values[SRC]
+            netpos = z.pivot(index="time_utc", columns="zone", values="net_position_MW").values[SRC]
+        mix = generation_mix(s, series, clusters["cluster"].tolist(), zc, pieces, d, cluster_of)[:, SRC]
         for m in range(1, 13):
             hs = np.where(month == m)[0]
             arr = np.stack([before[hs], after[hs]], axis=1).clip(0, 255).astype(np.uint8)
@@ -264,6 +342,13 @@ def main() -> None:
             (OUT / f"flow_{s}_{m:02d}.bin").write_bytes(bits.tobytes())
             hours = []
             for h in hs:
+                if h == 0:  # CET 1 Jan 00:00 = 31 Dec 2024 23:00 UTC: before the model year
+                    rec = {"x": 1, "p": [None] * price.shape[1], "l": [0] * load.shape[1], "m": [],
+                           "g": np.zeros_like(mix[:, 0]).astype(int).tolist()}
+                    if s not in ("z1", "nodal"):
+                        rec["n"] = [0] * netpos.shape[1]
+                    hours.append(rec)
+                    continue
                 g = by_hour.get(h)
                 rec = {"p": np.round(price[h], 1).tolist(), "l": np.round(load[h]).astype(int).tolist(),
                        "m": [] if g is None else [[int(i), int(round(w))] for i, w in zip(g["i"], g["mw"])]}

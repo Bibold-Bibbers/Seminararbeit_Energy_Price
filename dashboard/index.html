@@ -23,7 +23,7 @@
   --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #7a7974; --hair: #e1e0d9; --axis: #c3c2b7; --wash: rgba(11, 11, 11, .045);
   --line-380: #8f8e86; --line-220: #b3b2aa; --flow-hot: #ffffff; --flow-quiet: #3c3b38;
   --heat-1: #f2a33a; --heat-2: #e0602c; --heat-3: #b0401a; --heat-4: #6e2309;
-  --up: #e34948; --down: #2a78d6; --real: #1baf7a;
+  --up: #e34948; --down: #2a78d6; --real: #1baf7a; --imp: #008300; --exp: #e87ba4;
   --price-0: #ada1ee; --price-1: #9688e7; --price-2: #7b6bdf; --price-3: #6250d6; --price-4: #3e2f9e;
   --zone-alpha: .30; --nb-alpha: .14; --hl: #0b0b0b; --halo: #ffffff;
   --mix-1: #2a78d6; --mix-2: #eb6834; --mix-3: #1baf7a; --mix-4: #eda100; --mix-5: #e87ba4; --mix-6: #008300;
@@ -38,7 +38,7 @@
     --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e88; --hair: #2c2c2a; --axis: #383835; --wash: rgba(255, 255, 255, .05);
     --line-380: #8a8982; --line-220: #62615b; --flow-hot: #ffffff; --flow-quiet: #e8e7e3;
     --heat-1: #a8441c; --heat-2: #e0682e; --heat-3: #f5a065; --heat-4: #ffd3b0;
-    --up: #e66767; --down: #3987e5; --real: #199e70;
+    --up: #e66767; --down: #3987e5; --real: #199e70; --imp: #008300; --exp: #d55181;
     --price-0: #4a3ba6; --price-1: #6f60d8; --price-2: #9085e9; --price-3: #ada2f1; --price-4: #cfc8fa;
     --zone-alpha: .26; --nb-alpha: .20; --hl: #ffffff; --halo: #0e0e0e;
     --mix-1: #3987e5; --mix-2: #d95926; --mix-3: #199e70; --mix-4: #c98500; --mix-5: #d55181; --mix-6: #008300;
@@ -52,7 +52,7 @@
   --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e88; --hair: #2c2c2a; --axis: #383835; --wash: rgba(255, 255, 255, .05);
   --line-380: #8a8982; --line-220: #62615b; --flow-hot: #ffffff; --flow-quiet: #e8e7e3;
   --heat-1: #a8441c; --heat-2: #e0682e; --heat-3: #f5a065; --heat-4: #ffd3b0;
-  --up: #e66767; --down: #3987e5; --real: #199e70;
+  --up: #e66767; --down: #3987e5; --real: #199e70; --imp: #008300; --exp: #d55181;
   --price-0: #4a3ba6; --price-1: #6f60d8; --price-2: #9085e9; --price-3: #ada2f1; --price-4: #cfc8fa;
   --zone-alpha: .26; --nb-alpha: .20; --hl: #ffffff; --halo: #0e0e0e;
   --mix-1: #3987e5; --mix-2: #d95926; --mix-3: #199e70; --mix-4: #c98500; --mix-5: #d55181; --mix-6: #008300;
@@ -180,7 +180,7 @@ button { cursor: pointer; }
 .dock .legend-row { margin: 0 0 0 auto; }
 #tl { flex: 1; width: 100%; min-height: 0; display: block; margin-top: 6px; touch-action: none; cursor: crosshair; }
 
-.legendcard { position: absolute; left: 16px; top: 112px; width: 214px; padding: 12px 14px; z-index: 2; font-size: 12px; color: var(--ink-2); }
+.legendcard { position: absolute; left: 16px; top: 112px; width: 214px; padding: 12px 14px; z-index: 2; font-size: 12px; color: var(--ink-2); overflow-y: auto; }
 .legendcard h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); font-weight: 650; }
 .legendcard .grp + .grp { margin-top: 10px; }
 .legendcard .it { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
@@ -258,6 +258,7 @@ button { cursor: pointer; }
         <button data-v="after" aria-pressed="false" title="Line loading after the redispatch (key A)">After<span class="long"> redispatch</span></button>
       </div>
       <label class="switch"><input type="checkbox" id="group"> Plants per node</label>
+      <label class="switch" title="Cross-border lines: where imports enter and exports leave"><input type="checkbox" id="icShow" checked> Border lines</label>
       <button class="iconbtn" id="theme" aria-label="Switch light / dark theme" title="Theme (key T)"></button>
       <div class="busy" id="busy"></div>
     </nav>
@@ -313,10 +314,12 @@ const mm = m => String(m + 1).padStart(2, "0");
 const hh = h => String(h).padStart(2, "0") + ":00";
 const cls = x => x >= 120 ? 3 : x > 100 ? 2 : x >= 90 ? 1 : x >= 70 ? 0 : -1;  // 100 % = at the limit, not over it
 const sign = x => (x >= 0 ? "+" : "−");
+const ok = v => v !== null && v !== undefined && Number.isFinite(v);
 const sym = (s, fill, size = 64, w = 14) => `<svg class="sym" width="${w}" height="${w}" viewBox="${-w / 2} ${-w / 2} ${w} ${w}"><path d="${d3.symbol(s, size)()}" fill="${fill}"/></svg>`;
 const isDark = () => css("color-scheme") === "dark";
 
-const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, playing: null, sel: null, hover: null, prev: {} };
+const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, ic: true, playing: null, sel: null, hover: null, prev: {} };
+const TZ = "CET";  // display time: UTC+1 all year, no summer time (the data files are in CET order, see dashboard_data.py)
 const cache = new Map();
 let M, L, monthStart, lineRegion = [], nodeIdx = new Map(), NBGEO = null, map = null, mapReady = false, moves = [];
 
@@ -368,12 +371,14 @@ async function load(setup, day, hour) {
   const over = d3.range(24).map(k => { let c = 0; const o = (hm0 + k) * 2 * n; for (let i = 0; i < n; i++) if (all[o + i] > 100) c++; return c; });
   return { b: u.subarray(0, n), a: u.subarray(n, 2 * n), rec: hours[hm], dirOf, loadAt, over,
     border: Object.fromEntries(Object.entries(borders).map(([k, v]) => [k, v[hm]])),
+    borderDay: Object.fromEntries(Object.entries(borders).map(([k, v]) => [k, v.slice(hm0, hm0 + 24)])),
     nbPrice: nbp ? Object.fromEntries(Object.entries(nbp).map(([k, v]) => [k, v[hm]])) : null,
     day: hours.slice(hm0, hm0 + 24), actual: actual[hm], actualDay: actual.slice(hm0, hm0 + 24) };
 }
 let seq = 0;
 async function render() {
   const my = ++seq;
+  if (S.day === 0 && S.hour === 0) S.hour = 1;  // 1 Jan 00:00 CET = 31 Dec 2024 23:00 UTC, before the model year
   busy(true);
   let next;
   try { next = await load(S.setup, S.day, S.hour); }
@@ -396,10 +401,12 @@ function draw() { moves = plantMoves(); drawMap(); drawClock(); drawDock(); draw
 // ---------------------------------------------------------------------------------------------------------------
 // map (MapLibre GL)
 function mapPadding() {
-  if (innerWidth <= 900) return { top: 30, bottom: 30, left: 30, right: 30 };
+  const leg = document.getElementById("legend");
+  if (innerWidth <= 900) { leg.style.maxHeight = ""; return { top: 30, bottom: 30, left: 30, right: 30 }; }
   const r = id => document.querySelector(id).getBoundingClientRect();
   const top = Math.max(r(".brand").bottom, r(".toolbar").bottom);
-  document.getElementById("legend").style.top = `${top + 12}px`;
+  leg.style.top = `${top + 12}px`;
+  leg.style.maxHeight = `${Math.max(120, r(".dock").top - top - 24)}px`;  // never under the day timeline (scrolls instead)
   const lg = r("#legend");
   return { top: top + 24, left: (lg.width ? lg.right : 16) + 24, right: innerWidth - r("#side").left + 56, bottom: innerHeight - r(".dock").top + 24 };
 }
@@ -443,7 +450,7 @@ function addLayers() {
   }
   if (!map.hasImage("arrow")) map.addImage("arrow", arrowIcon(css("--ink-2"), ring), { pixelRatio: 2 });
   const firstLabel = map.getStyle().layers.find(l => l.type === "symbol")?.id;
-  for (const s of ["nb", "zones", "lines", "plants", "loads", "arrows", "labels", "hlp"])
+  for (const s of ["nb", "zones", "lines", "plants", "loads", "arrows", "labels", "hlp", "ic", "icsub", "iclab"])
     if (!map.getSource(s)) map.addSource(s, { type: "geojson", data: EMPTY });
   const zw = (base) => ["interpolate", ["exponential", 1.6], ["zoom"], 4, ["*", base, .6], 6, base, 9, ["*", base, 3], 12, ["*", base, 7]];
   const add = (layer, before) => { if (!map.getLayer(layer.id)) map.addLayer(layer, before); };
@@ -463,6 +470,16 @@ function addLayers() {
   add({ id: "hl-line", type: "line", source: "lines", filter: ["in", ["get", "i"], ["literal", []]], layout: { "line-cap": "round" },
     paint: { "line-color": css("--hl"), "line-width": zw(9), "line-opacity": .45, "line-blur": 2 } }, firstLabel);
   add({ id: "lines-hit", type: "line", source: "lines", paint: { "line-color": "#000", "line-opacity": .001, "line-width": 14 } }, firstLabel);
+  // cross-border lines: colour = import / export, width ∝ MW, dashes run in the flow direction (geometry oriented)
+  add({ id: "ic-casing", type: "line", source: "ic", layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": css("--halo"), "line-width": zw(["+", ["get", "w"], 2.4]), "line-opacity": .85 } }, firstLabel);
+  add({ id: "ic-line", type: "line", source: "ic", layout: { "line-cap": "round", "line-join": "round", "line-sort-key": ["get", "w"] },
+    paint: { "line-color": ["get", "col"], "line-width": zw(["get", "w"]) } }, firstLabel);
+  add({ id: "ic-flow", type: "line", source: "ic", filter: [">=", ["get", "mw"], 20], layout: { "line-cap": "butt" },
+    paint: { "line-color": css("--flow-hot"), "line-opacity": .9, "line-width": zw(["*", ["get", "w"], .5]), "line-dasharray": DASH[0] } }, firstLabel);
+  add({ id: "hl-ic", type: "line", source: "ic", filter: ["in", ["get", "i"], ["literal", []]], layout: { "line-cap": "round" },
+    paint: { "line-color": css("--hl"), "line-width": zw(["+", ["get", "w"], 7]), "line-opacity": .4, "line-blur": 2 } }, firstLabel);
+  add({ id: "ic-hit", type: "line", source: "ic", paint: { "line-color": "#000", "line-opacity": .001, "line-width": 16 } }, firstLabel);
   // on top of the basemap labels
   add({ id: "loads", type: "circle", source: "loads", paint: { "circle-radius": ["get", "r"], "circle-color": css("--ink"),
     "circle-opacity": .05, "circle-stroke-color": css("--ink-2"), "circle-stroke-width": 1, "circle-stroke-opacity": .6 } });
@@ -474,6 +491,11 @@ function addLayers() {
     "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-sort-key": ["get", "k"] } });
   add({ id: "hl-plant", type: "circle", source: "hlp", paint: { "circle-radius": 16, "circle-color": "rgba(0,0,0,0)",
     "circle-stroke-width": 2.2, "circle-stroke-color": css("--hl") } });
+  add({ id: "ic-sub", type: "circle", source: "icsub", paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 4, 2.5, 7, 4.5, 10, 6],
+    "circle-color": css("--land"), "circle-stroke-color": ["get", "col"], "circle-stroke-width": 2 } });
+  add({ id: "ic-lab", type: "symbol", source: "iclab", minzoom: 6.2, layout: { "text-field": ["get", "t"], "text-font": FONT_R,
+    "text-size": 11, "text-offset": [0, 1.1], "text-anchor": "top", "text-padding": 2, "symbol-sort-key": ["get", "k"] },
+    paint: { "text-color": css("--ink"), "text-halo-color": css("--land"), "text-halo-width": 1.6 } });
   add({ id: "arrows", type: "symbol", source: "arrows", layout: { "icon-image": "arrow", "icon-size": ["get", "s"],
     "icon-rotate": ["get", "rot"], "icon-rotation-alignment": "map", "icon-allow-overlap": true, "icon-ignore-placement": true } });
   add({ id: "labels", type: "symbol", source: "labels", layout: { "text-field": ["get", "t"], "text-font": FONT_B,
@@ -512,8 +534,18 @@ function drawMap() {
   const rl = d3.scaleSqrt().domain([0, 6000]).range([0, 26]);
   map.getSource("loads").setData({ type: "FeatureCollection", features: nodal ? M.nodes.map((n, i) => ({ type: "Feature",
     geometry: { type: "Point", coordinates: [n[2], n[3]] }, properties: { i, r: rl(L.rec.l[i]) } })) : [] });
-  // cross-border flows: arrow at the border, towards Germany for imports
-  map.getSource("arrows").setData({ type: "FeatureCollection", features: Object.entries(M.countries).filter(([c]) => Math.abs(L.border[c]) >= 50)
+  // cross-border lines: measured country flow split by capacity share (as in the model), + = import
+  const ic = S.ic ? icNow() : [], icCol = mw => css(mw >= 0 ? "--imp" : "--exp");
+  map.getSource("ic").setData({ type: "FeatureCollection", features: ic.map(d => ({ type: "Feature",
+    geometry: { type: "LineString", coordinates: d.mw >= 0 ? d.route : [...d.route].reverse() },
+    properties: { i: d.i, mw: Math.abs(d.mw), w: 1.2 + 4.2 * Math.sqrt(Math.min(1, Math.abs(d.mw) / 1500)), col: icCol(d.mw) } })) });
+  const subs = icSubstations(ic);
+  map.getSource("icsub").setData({ type: "FeatureCollection", features: subs.map(d => ({ type: "Feature",
+    geometry: { type: "Point", coordinates: d.ll }, properties: { col: icCol(d.mw) } })) });
+  map.getSource("iclab").setData({ type: "FeatureCollection", features: subs.filter(d => Math.abs(d.mw) >= 20).map(d => ({ type: "Feature",
+    geometry: { type: "Point", coordinates: d.ll }, properties: { t: `${fmt(Math.abs(d.mw))} MW ${d.mw >= 0 ? "in" : "out"}`, k: -Math.abs(d.mw) } })) });
+  // country arrows only when the border lines are hidden (else they repeat the same flow)
+  map.getSource("arrows").setData({ type: "FeatureCollection", features: Object.entries(M.countries).filter(([c]) => !S.ic && Math.abs(L.border[c]) >= 50)
     .map(([c, p]) => { const mw = L.border[c], dx = (DE_CENTER[0] - p[0]) * Math.cos(p[1] * Math.PI / 180), dy = DE_CENTER[1] - p[1];
       const rot = Math.atan2(dx, dy) * 180 / Math.PI + (mw >= 0 ? 0 : 180);
       return { type: "Feature", geometry: { type: "Point", coordinates: p }, properties: { rot, s: .45 + Math.min(.7, Math.abs(mw) / 4000) } }; }) });
@@ -535,6 +567,16 @@ function drawMap() {
   drawHighlight();
 }
 
+// cross-border lines this hour: M.ic = [country, German substation, kV, AC/DC, capacity, share, route, bus [lon, lat], continuing lines]
+function icNow() {
+  return M.ic.map((e, i) => ({ i, c: e[0], sub: e[1], kv: e[2], kind: e[3], cap: e[4], share: e[5], route: e[6], ll: e[7], cont: e[8],
+    mw: (L.border[e[0]] ?? 0) * e[5] }));
+}
+function icSubstations(ic) {  // one mark per German substation and country (several circuits end at the same place)
+  return Array.from(d3.rollup(ic, v => ({ c: v[0].c, sub: v[0].sub, ll: v[0].ll, mw: d3.sum(v, d => d.mw) }), d => `${d.c}|${d.sub}`).values());
+}
+const icDay = i => { const e = M.ic[i], v = L.borderDay[e[0]]; return v ? v.map(x => x === null ? null : x * e[5]) : d3.range(24).map(() => null); };
+
 function plantMoves() {
   let mv = L.rec.m.map(([i, mw]) => ({ i, it: M.items[i], mw, ll: [M.items[i][2], M.items[i][3]] }));
   if (S.group) {
@@ -555,7 +597,7 @@ function plantMoves() {
 // flow animation: one dash step per layer, faster for more loaded lines; halo pulse for large plants
 const STEP = [0, 130, 80, 45];
 const stepNow = [0, -1, -1, -1];
-let lastHalo = 0;
+let lastHalo = 0, stepIc = -1;
 function animate(t) {
   requestAnimationFrame(animate);
   if (!mapReady || reduced || document.hidden) return;
@@ -563,6 +605,8 @@ function animate(t) {
     const s = Math.floor(t / STEP[k]) % DASH.length;
     if (s !== stepNow[k] && map.getLayer(`flow-${k}`)) { stepNow[k] = s; map.setPaintProperty(`flow-${k}`, "line-dasharray", DASH[s]); }
   }
+  const si = Math.floor(t / 70) % DASH.length;  // cross-border lines
+  if (si !== stepIc && map.getLayer("ic-flow")) { stepIc = si; map.setPaintProperty("ic-flow", "line-dasharray", DASH[si]); }
   if (t - lastHalo > 50 && map.getLayer("plant-halo")) {
     lastHalo = t; const ph = (t % 2200) / 2200;
     map.setPaintProperty("plant-halo", "circle-radius", ["*", ["get", "hr"], 1 + 1.2 * ph]);
@@ -571,7 +615,7 @@ function animate(t) {
 }
 
 // hover and click on the map: plants, lines, nodes, zones, neighbours (first hit wins)
-const PICK = ["plants", "lines-hit", "loads", "zones-fill", "nb-fill"];
+const PICK = ["plants", "ic-hit", "lines-hit", "loads", "zones-fill", "nb-fill"];
 function pick(e) {
   const layers = PICK.filter(l => map.getLayer(l));
   return map.queryRenderedFeatures([[e.point.x - 3, e.point.y - 3], [e.point.x + 3, e.point.y + 3]], { layers })
@@ -580,10 +624,11 @@ function pick(e) {
 function onMove(e) {
   if (!L) return;
   const f = pick(e), ev = e.originalEvent;
-  map.getCanvas().style.cursor = f && ["plants", "lines-hit"].includes(f.layer.id) ? "pointer" : "";
+  map.getCanvas().style.cursor = f && ["plants", "lines-hit", "ic-hit"].includes(f.layer.id) ? "pointer" : "";
   if (!f) { hideTip(); setHover(null); return; }
   const id = f.layer.id, p = f.properties, su = setup();
   if (id === "plants") { const d = moves[p.j]; setHover(d && d.i !== null ? { type: "item", i: d.i } : null); if (d) plantTip(ev, d); }
+  else if (id === "ic-hit") { setHover({ type: "ic", i: p.i }); icTip(ev, p.i); }
   else if (id === "lines-hit") lineTip(ev, p.i);
   else if (id === "loads") { setHover(null); const n = M.nodes[p.i];
     showTip(ev, `<b>${n[1]}</b>` + kv([["Load", `${fmt(L.rec.l[p.i])} MW`], ["Price", `${fmt1(L.rec.p[su.zones.indexOf(n[0])])} €/MWh`]])); }
@@ -601,6 +646,7 @@ function onClick(e) {
   const f = pick(e);
   if (!f) return;
   if (f.layer.id === "lines-hit") select({ type: "line", i: f.properties.i });
+  else if (f.layer.id === "ic-hit") select({ type: "ic", i: f.properties.i });
   else if (f.layer.id === "plants") { const d = moves[f.properties.j]; if (d && d.i !== null) select({ type: "item", i: d.i }); }
 }
 function lineTip(ev, i) {
@@ -616,6 +662,14 @@ function plantTip(ev, d) {
     kv([["Redispatch", `${sign(d.mw)}${fmt(Math.abs(d.mw))} MW ${dir}`]]) +
     (S.setup === "nodal" ? `<div class="m">difference of the nodal to the one-zone market dispatch</div>` : "") +
     (d.grouped ? "" : `<div class="m" style="margin-top:4px">Click for the day.</div>`));
+}
+const icHead = (e, mw) => mw >= 0 ? `${NB[e[0]][1]} → Germany` : `Germany → ${NB[e[0]][1]}`;
+function icTip(ev, i) {
+  const e = M.ic[i], mw = (L.border[e[0]] ?? 0) * e[5];
+  showTip(ev, `<b>${icHead(e, mw)}</b><div class="m">${e[2]} kV ${e[3]} line · German end: ${e[1]}</div>` +
+    kv([["This hour", `${fmt(Math.abs(mw))} MW ${mw >= 0 ? "import" : "export"}`], [`Share of the ${NB[e[0]][1]} flow`, pct(e[5])],
+      ["Capacity", `${fmt(e[4])} MW`], [`${NB[e[0]][1]} total (measured)`, `${fmt1(Math.abs(L.border[e[0]] ?? 0) / 1e3)} GW`]]) +
+    `<div class="m" style="margin-top:4px">Only the country total is measured; the split over the lines is the model's (by capacity). Click for the day and the German lines it feeds.</div>`);
 }
 function nbTip(ev, c) {
   const [, name, , zone] = NB[c], p = L.nbPrice ? L.nbPrice[c] : null, mw = L.border[c] ?? 0, de = meanPrice(L.rec);
@@ -636,9 +690,12 @@ function setHover(h) {
 function drawHighlight() {
   if (!mapReady) return;
   const marks = [S.sel, S.hover].filter(Boolean);
-  map.setFilter("hl-line", ["in", ["get", "i"], ["literal", marks.filter(d => d.type === "line").map(d => d.i)]]);
+  const ics = marks.filter(d => d.type === "ic").map(d => d.i);  // a border line: also the German lines it feeds
+  map.setFilter("hl-line", ["in", ["get", "i"], ["literal", [...marks.filter(d => d.type === "line").map(d => d.i), ...ics.flatMap(i => M.ic[i][8])]]]);
   const nb = marks.find(d => d.type === "nb");
   map.setFilter("nb-hl", ["==", ["get", "code"], nb ? nb.c : ""]);
+  const nbIc = nb ? M.ic.map((e, i) => e[0] === nb.c ? i : -1).filter(i => i >= 0) : [];
+  if (map.getLayer("hl-ic")) map.setFilter("hl-ic", ["in", ["get", "i"], ["literal", [...ics, ...nbIc]]]);
   map.getSource("hlp").setData({ type: "FeatureCollection", features: marks.filter(d => d.type === "item").map(d => ({ type: "Feature",
     geometry: { type: "Point", coordinates: [M.items[d.i][2], M.items[d.i][3]] }, properties: {} })) });
 }
@@ -652,7 +709,7 @@ function select(sel) {
 // clock and day timeline
 function drawClock() {
   d3.select("#clockH").text(`${hh(S.hour)}`);
-  d3.select("#clockD").text(`${dayFmt(new Date(Date.UTC(2025, 0, 1 + S.day)))} · UTC`);
+  d3.select("#clockD").text(`${dayFmt(new Date(Date.UTC(2025, 0, 1 + S.day)))} · ${TZ}`);
   d3.select("#day").property("value", iso(new Date(Date.UTC(2025, 0, 1 + S.day))));
 }
 function zoneLoadAt(rec, zone) {
@@ -668,7 +725,7 @@ function meanPrice(rec) {  // load-weighted over zones or nodes
 }
 function dayStats() {
   return L.day.map((rec, k) => ({ k, up: d3.sum(rec.m, ([, mw]) => Math.max(mw, 0)), down: -d3.sum(rec.m, ([, mw]) => Math.min(mw, 0)),
-    p: meanPrice(rec), lo: d3.min(rec.p), hi: d3.max(rec.p), real: L.actualDay[k], over: L.over[k] }));
+    p: meanPrice(rec), lo: d3.min(rec.p), hi: d3.max(rec.p), real: L.actualDay[k], over: L.over[k], none: !!rec.x }));
 }
 
 const tl = d3.select("#tl");
@@ -708,9 +765,9 @@ function drawDock() {
   const cx = d => x(d.k) + x.bandwidth() / 2;
   if (setup().zones.length > 1)
     tl.append("path").datum(days).attr("fill", "var(--price-2)").attr("fill-opacity", .22)
-      .attr("d", d3.area().x(cx).y0(d => yp(d.lo)).y1(d => yp(d.hi)).curve(d3.curveMonotoneX));
-  tl.append("path").datum(days).attr("fill", "none").attr("stroke", "var(--real)").attr("stroke-width", 2).attr("d", d3.line().x(cx).y(d => yp(d.real)).curve(d3.curveMonotoneX));
-  tl.append("path").datum(days).attr("fill", "none").attr("stroke", "var(--ink)").attr("stroke-width", 2).attr("d", d3.line().x(cx).y(d => yp(d.p)).curve(d3.curveMonotoneX));
+      .attr("d", d3.area().defined(d => ok(d.lo) && ok(d.hi)).x(cx).y0(d => yp(d.lo)).y1(d => yp(d.hi)).curve(d3.curveMonotoneX));
+  tl.append("path").datum(days).attr("fill", "none").attr("stroke", "var(--real)").attr("stroke-width", 2).attr("d", d3.line().defined(d => ok(d.real)).x(cx).y(d => yp(d.real)).curve(d3.curveMonotoneX));
+  tl.append("path").datum(days).attr("fill", "none").attr("stroke", "var(--ink)").attr("stroke-width", 2).attr("d", d3.line().defined(d => ok(d.p)).x(cx).y(d => yp(d.p)).curve(d3.curveMonotoneX));
   tl.append("circle").attr("cx", cx(days[S.hour])).attr("cy", yp(days[S.hour].p)).attr("r", 4.5).attr("fill", "var(--ink)").attr("stroke", "var(--glass-solid)").attr("stroke-width", 2);
   tl.append("circle").attr("cx", cx(days[S.hour])).attr("cy", yp(days[S.hour].real)).attr("r", 4.5).attr("fill", "var(--real)").attr("stroke", "var(--glass-solid)").attr("stroke-width", 2);
   tl.append("g").selectAll("text").data(d3.range(0, 24, innerWidth < 600 ? 6 : 3)).join("text").attr("x", k => x(k) + x.bandwidth() / 2)
@@ -726,7 +783,8 @@ function drawDock() {
       const k = hourAt(ev), d = days[k];
       cross.style("display", null).attr("x1", cx(d)).attr("x2", cx(d));
       if (dragging && k !== S.hour) goHour(k);
-      showTip(ev, `<b>${hh(k)} UTC</b>` + kv([["Lines over 100 % (market)", d.over], ["Redispatch up", `${fmt1(d.up / 1e3)} GW`],
+      if (d.none) { showTip(ev, `<b>${hh(k)} ${TZ}</b><div class="m">No data: 31 Dec 2024 23:00 UTC, before the model year.</div>`); return; }
+      showTip(ev, `<b>${hh(k)} ${TZ}</b>` + kv([["Lines over 100 % (market)", d.over], ["Redispatch up", `${fmt1(d.up / 1e3)} GW`],
         ["Down / curtailed", `${fmt1(d.down / 1e3)} GW`], [setup().zones.length > 1 ? "Model price (load-weighted)" : "Model price", `${fmt1(d.p)} €/MWh`],
         ["Real price DE-LU", `${fmt1(d.real)} €/MWh`]]));
     })
@@ -766,9 +824,9 @@ function plantRow(d, vmax) {
 function spark(vals, opt) {
   const W = 320, H = 100, m = { l: 40, r: 16, t: 12, b: 16 };
   const x = d3.scaleLinear().domain([0, 23]).range([m.l, W - m.r]);
-  const all = vals.flatMap(s => s.vals);
+  const all = vals.flatMap(s => s.vals).filter(ok);
   const y = d3.scaleLinear().domain(opt.domain || [Math.min(0, d3.min(all)), Math.max(1, d3.max(all))]).nice(3).range([H - m.b, m.t]);
-  const line = d3.line().x((v, k) => x(k)).y(v => y(v)).curve(d3.curveMonotoneX);
+  const line = d3.line().defined(ok).x((v, k) => x(k)).y(v => y(v)).curve(d3.curveMonotoneX);
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:10px">
     ${y.ticks(3).map(t => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--hair)"/>
       <text x="${m.l - 6}" y="${y(t) + 3}" text-anchor="end" font-size="10" fill="var(--ink-3)">${t}${opt.unit || ""}</text>`).join("")}
@@ -794,6 +852,19 @@ function inspector() {
       ${spark([{ vals: b, color: "var(--heat-2)" }, { vals: a, color: "var(--ink)" }], { unit: "%", domain: [0, Math.max(130, d3.max(b), d3.max(a))], refs: [[100, "rating"], [120, "after an outage"]] })}
       <div class="legend-row" style="margin-top:4px"><span><svg width="16" height="8"><path d="M1 4h14" stroke="var(--heat-2)" stroke-width="2"/></svg>market</span>
         <span><svg width="16" height="8"><path d="M1 4h14" stroke="var(--ink)" stroke-width="2"/></svg>after redispatch</span></div></div></div>`;
+  }
+  if (S.sel.type === "ic") {
+    const e = M.ic[S.sel.i], day = icDay(S.sel.i), now = day[S.hour] ?? 0, v = loadsNow();
+    const imp = d3.sum(day, x => Math.max(x ?? 0, 0)) / 1e3, exp = -d3.sum(day, x => Math.min(x ?? 0, 0)) / 1e3;
+    const lim = Math.max(100, d3.max(day.filter(ok), Math.abs) || 0);
+    return `<div class="sec"><div class="insp">${close}<h3>${NB[e[0]][1]} – ${e[1]}</h3>
+      <div class="s">${e[2]} kV ${e[3]} cross-border line · capacity ${fmt(e[4])} MW · ${pct(e[5])} of the ${NB[e[0]][1]} flow</div>
+      <div class="chips"><span class="chip">this hour <b>${fmt(Math.abs(now))} MW ${now >= 0 ? "import" : "export"}</b></span>
+        <span class="chip">today import <b>${fmt1(imp)} GWh</b></span><span class="chip">export <b>${fmt1(exp)} GWh</b></span></div>
+      ${spark([{ vals: day, color: "var(--ink)" }], { unit: "", domain: [-lim, lim], refs: [[0, ""]] })}
+      <p class="note" style="margin-top:4px">MW per hour, above 0 = import, below 0 = export. Measured ${NB[e[0]][1]} total × this line's capacity share (the model's split; per-line flows are not measured).</p>
+      <h4 style="margin:12px 0 2px">Continues into ${e[8].length} German line${e[8].length === 1 ? "" : "s"} <small style="color:var(--ink-3);font-weight:400">${S.view === "before" ? "market" : "after redispatch"}</small></h4>
+      ${e[8].map(i => lineRow(i, v[i], Math.max(120, d3.max(e[8], j => v[j])))).join("")}</div></div>`;
   }
   const i = S.sel.i, it = M.items[i];
   const mw = L.day.map(rec => { const e = rec.m.find(([j]) => j === i); return e ? e[1] : 0; });
@@ -844,9 +915,13 @@ function drawSide() {
   const nbRows = Object.entries(NB).map(([c, [, name, , zone]]) => ({ c, name, zone, p: L.nbPrice ? L.nbPrice[c] : null, mw: L.border[c] ?? 0 }))
     .sort((a, b) => Math.abs(b.mw) - Math.abs(a.mw));
   const fmax = Math.max(1000, d3.max(nbRows, d => Math.abs(d.mw)));
-  const nbHtml = nbRows.map(d => { const w = Math.abs(d.mw) / fmax * 50;
+  const subsBy = d3.group(icSubstations(icNow()), d => d.c);  // German substations per country, largest first
+  const subsTxt = c => (subsBy.get(c) || []).filter(d => Math.abs(d.mw) >= 5).sort((a, b) => Math.abs(b.mw) - Math.abs(a.mw))
+    .map(d => `${d.sub.replace(/(220-kV-Umspannwerk|Umspannwerk|Umspannanlage|Station|Netzknoten) /g, "")} ${fmt(Math.abs(d.mw))}`).join(" · ");
+  const nbHtml = nbRows.map(d => { const w = Math.abs(d.mw) / fmax * 50, st = subsTxt(d.c);
     return `<div class="row" data-nb="${d.c}"><div class="t"><div><i class="sw" style="background:${d.p === null || d.p === undefined ? "var(--axis)" : price(d.p)};margin-right:7px;border-radius:3px"></i>${d.name} <span class="s">${d.zone}</span></div>
       <div class="s">${Math.abs(d.mw) < 50 ? "no flow" : d.mw >= 0 ? `imports to DE ${fmt1(d.mw / 1e3)} GW` : `exports from DE ${fmt1(-d.mw / 1e3)} GW`}</div>
+      ${st && Math.abs(d.mw) >= 50 ? `<div class="s" style="font-size:11px">${d.mw >= 0 ? "enters at" : "leaves from"} (MW): ${st}</div>` : ""}
       <div class="track"><i style="background:var(--ink-3);left:${d.mw >= 0 ? 50 - w : 50}%;width:${w}%"></i><i style="left:calc(50% - 1px);width:2px;background:var(--axis)"></i></div></div>
       <div class="n">${d.p === null || d.p === undefined ? "–" : `${fmt1(d.p)} €`}</div></div>`; }).join("");
   const zonesMix = su.zones.length > 1 && !nodal ? su.zones : ["Germany"];
@@ -862,7 +937,7 @@ function drawSide() {
 
   d3.select("#side").html(`
     ${inspector()}
-    <div class="sec"><h2>This hour <small>${hh(S.hour)} UTC · ${S.view === "before" ? "market" : "after redispatch"}</small></h2>
+    <div class="sec"><h2>This hour <small>${hh(S.hour)} ${TZ} · ${S.view === "before" ? "market" : "after redispatch"}</small></h2>
       <div class="kpis">
         ${kpi("up", up / 1e3, ",.1f", "GW", "up", "var(--up)", up / gmaxDay)}
         ${kpi("down", down / 1e3, ",.1f", "GW", "down / curtailed", "var(--down)", down / gmaxDay)}
@@ -889,8 +964,8 @@ function drawSide() {
       : su.zones.length > 1 ? "Zonal markets: flow-based exchange between zones, redispatch on the real grid afterwards; shifts between zones as countertrading at the zone prices."
       : "One zone, as today: merit order without grid limits, then redispatch on the real grid."}
       Lines: the larger of normal operation and after the worst outage, in % of the rating (n-1 on 380 kV allows 120 % after an outage).
-      Neighbours: flows fixed at the measured 2025 values; their prices are the real day-ahead prices (ENTSO-E), on the same colour scale as the German zones.
-      Plant moves ≥ ${M.min_mw} MW. Times in UTC. Map © OpenStreetMap contributors, © CARTO.</p>
+      Neighbours: flows fixed at the measured 2025 values (one total per country); on the map that total is split over the border lines by capacity, as in the model (the split is not measured). Their prices are the real day-ahead prices (ENTSO-E), on the same colour scale as the German zones.
+      Plant moves ≥ ${M.min_mw} MW. Times in CET (UTC+1 all year, no summer time). Map © OpenStreetMap contributors, © CARTO.</p>
       <p class="kbd" style="margin-top:10px"><kbd>←</kbd> <kbd>→</kbd> hour · <kbd>⇧</kbd>+<kbd>←</kbd> <kbd>→</kbd> day · <kbd>space</kbd> play · <kbd>B</kbd>/<kbd>A</kbd> market / after · <kbd>T</kbd> theme · <kbd>Esc</kbd> close</p></div>`);
   countUps();
 }
@@ -914,7 +989,12 @@ function drawLegend() {
     <div class="grp"><h4>Price €/MWh</h4><div class="ramp" style="background:linear-gradient(90deg,${d3.range(5).map(k => css(`--price-${k}`)).join(",")})"></div>
       <div class="rampax"><span>≤ 40</span><span>70</span><span>100</span><span>130</span><span>160+</span></div>
       <div class="note" style="margin-top:4px">German zones: model · neighbours: real day-ahead</div></div>
-    <div class="grp"><h4>Cross-border</h4><div class="it"><svg width="14" height="14" viewBox="0 0 48 48"><path d="M24 4 L40 26 L30 26 L30 44 L18 44 L18 26 L8 26 Z" fill="var(--ink-2)"/></svg>measured flow, size ∝ GW</div></div>
+    <div class="grp"><h4>Cross-border</h4>${S.ic ? `
+      <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--imp)" stroke-width="3.2" stroke-linecap="round"/></svg>import into Germany</div>
+      <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--exp)" stroke-width="3.2" stroke-linecap="round"/></svg>export from Germany</div>
+      <div class="it"><svg width="14" height="14"><circle cx="7" cy="7" r="4.2" fill="var(--land)" stroke="var(--ink-2)" stroke-width="2"/></svg>German substation</div>
+      <div class="note" style="margin-top:4px">width ∝ MW, dashes = direction; country total measured, split over the lines by capacity (model)</div>`
+      : `<div class="it"><svg width="14" height="14" viewBox="0 0 48 48"><path d="M24 4 L40 26 L30 26 L30 44 L18 44 L18 26 L8 26 Z" fill="var(--ink-2)"/></svg>measured flow, size ∝ GW</div>`}</div>
     </div>`);
   d3.select("#legToggle").on("click", function () {
     const c = d3.select("#legend").classed("collapsed"); d3.select("#legend").classed("collapsed", !c);
@@ -963,6 +1043,7 @@ function bind() {
   d3.select("#dPrev").on("click", () => goDay(S.day - 1));
   d3.select("#dNext").on("click", () => goDay(S.day + 1));
   d3.select("#group").on("change", e => { S.group = e.target.checked; if (L) draw(); });
+  d3.select("#icShow").on("change", e => { S.ic = e.target.checked; drawLegend(); if (L) drawMap(); });
   d3.select("#play").html(PLAY).on("click", togglePlay);
   d3.select("#theme").on("click", () => setTheme(isDark() ? "light" : "dark"));
   d3.select("#zIn").on("click", () => map && map.zoomIn());
