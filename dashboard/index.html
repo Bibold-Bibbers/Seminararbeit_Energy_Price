@@ -259,6 +259,7 @@ button { cursor: pointer; }
       </div>
       <label class="switch"><input type="checkbox" id="group"> Plants per node</label>
       <label class="switch" title="Cross-border lines: where imports enter and exports leave"><input type="checkbox" id="icShow" checked> Border lines</label>
+      <label class="switch" title="ERA5 wind at 100 m height; the arrows point downwind"><input type="checkbox" id="windShow" checked> Wind</label>
       <button class="iconbtn" id="theme" aria-label="Switch light / dark theme" title="Theme (key T)"></button>
       <div class="busy" id="busy"></div>
     </nav>
@@ -318,7 +319,7 @@ const ok = v => v !== null && v !== undefined && Number.isFinite(v);
 const sym = (s, fill, size = 64, w = 14) => `<svg class="sym" width="${w}" height="${w}" viewBox="${-w / 2} ${-w / 2} ${w} ${w}"><path d="${d3.symbol(s, size)()}" fill="${fill}"/></svg>`;
 const isDark = () => css("color-scheme") === "dark";
 
-const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, ic: true, playing: null, sel: null, hover: null, prev: {} };
+const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, ic: true, wind: true, playing: null, sel: null, hover: null, prev: {} };
 const TZ = "CET";  // display time: UTC+1 all year, no summer time (the data files are in CET order, see dashboard_data.py)
 const cache = new Map();
 let M, L, monthStart, lineRegion = [], nodeIdx = new Map(), NBGEO = null, map = null, mapReady = false, moves = [];
@@ -361,9 +362,11 @@ const kv = rows => `<div class="kv">${rows.map(([k, v]) => `<span>${k}</span><sp
 // data
 async function load(setup, day, hour) {
   const h = day * 24 + hour, m = d3.bisectRight(monthStart, h) - 1, hm = h - monthStart[m], n = M.lines.length;
-  const [bin, flow, hours, borders, actual, nbp] = await Promise.all([get(`data/lines_${setup}_${mm(m)}.bin`, true),
+  const [bin, flow, hours, borders, actual, nbp, wb] = await Promise.all([get(`data/lines_${setup}_${mm(m)}.bin`, true),
     get(`data/flow_${setup}_${mm(m)}.bin`, true, true), get(`data/hour_${setup}_${mm(m)}.json`),
-    get(`data/borders_${mm(m)}.json`), get(`data/actual_${mm(m)}.json`), get(`data/neighbours_${mm(m)}.json`, false, true)]);
+    get(`data/borders_${mm(m)}.json`), get(`data/actual_${mm(m)}.json`), get(`data/neighbours_${mm(m)}.json`, false, true),
+    M.wind ? get(`data/wind_${mm(m)}.bin`, true, true) : null]);
+  const nw = M.wind ? M.wind.nx * M.wind.ny : 0;
   const u = new Uint8Array(bin, hm * 2 * n, 2 * n), hm0 = hm - hour, nb = Math.ceil(n / 8);
   const fb = flow ? new Uint8Array(flow, hm * 2 * nb, 2 * nb) : null, all = new Uint8Array(bin);
   const dirOf = (i, after) => fb ? (fb[(after ? nb : 0) + (i >> 3)] >> (7 - (i & 7))) & 1 : 1;
@@ -373,7 +376,8 @@ async function load(setup, day, hour) {
     border: Object.fromEntries(Object.entries(borders).map(([k, v]) => [k, v[hm]])),
     borderDay: Object.fromEntries(Object.entries(borders).map(([k, v]) => [k, v.slice(hm0, hm0 + 24)])),
     nbPrice: nbp ? Object.fromEntries(Object.entries(nbp).map(([k, v]) => [k, v[hm]])) : null,
-    day: hours.slice(hm0, hm0 + 24), actual: actual[hm], actualDay: actual.slice(hm0, hm0 + 24) };
+    day: hours.slice(hm0, hm0 + 24), actual: actual[hm], actualDay: actual.slice(hm0, hm0 + 24),
+    wind: wb ? new Uint8Array(wb, hm * 2 * nw, 2 * nw) : null };  // [speed 0.1 m/s × cells, direction to × cells]
 }
 let seq = 0;
 async function render() {
@@ -442,6 +446,24 @@ function arrowIcon(color, ring) {  // pointing up (north); rotated per feature
   g.lineJoin = "round"; g.lineWidth = 5; g.strokeStyle = ring; g.stroke(p); g.fillStyle = color; g.fill(p);
   return g.getImageData(0, 0, px, px);
 }
+function windIcon(color) {  // slim arrow pointing up (north); rotated to where the wind blows
+  const px = 48, c = document.createElement("canvas"); c.width = c.height = px;
+  const g = c.getContext("2d");
+  g.fillStyle = color; g.fill(new Path2D("M24 5 L33 19 L26.4 19 L26.4 43 L21.6 43 L21.6 19 L15 19 Z"));
+  return g.getImageData(0, 0, px, px);
+}
+let windGrid = null;  // ERA5 cell centres [lon, lat] and whether a cell is on the coarse grid
+const windCells = () => windGrid || (windGrid = d3.range(M.wind.ny).flatMap(iy => d3.range(M.wind.nx).map(ix =>
+  ({ ll: [M.wind.x0 + ix * M.wind.dx, M.wind.y0 + iy * M.wind.dy], k: ix % 2 === 0 && iy % 2 === 0 ? 1 : 0 }))));
+const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+function windAt(ll) {  // [label, value] of the ERA5 cell under the cursor, or null
+  const W = M.wind;
+  if (!S.wind || !L || !L.wind || !W) return null;
+  const ix = Math.round((ll.lng - W.x0) / W.dx), iy = Math.round((ll.lat - W.y0) / W.dy);
+  if (ix < 0 || iy < 0 || ix >= W.nx || iy >= W.ny) return null;
+  const c = iy * W.nx + ix, from = (L.wind[W.nx * W.ny + c] * 360 / 256 + 180) % 360;
+  return ["Wind at 100 m", `${fmt1(L.wind[c] / 10)} m/s from ${COMPASS[Math.round(from / 45) % 8]}`];
+}
 function addLayers() {
   const ring = css("--halo");
   for (const [t, [shape]] of Object.entries(TYPES)) for (const dir of ["up", "down"]) {
@@ -449,8 +471,9 @@ function addLayers() {
     if (!map.hasImage(id)) map.addImage(id, icon(shape, css(dir === "up" ? "--up" : "--down"), ring), { pixelRatio: 2 });
   }
   if (!map.hasImage("arrow")) map.addImage("arrow", arrowIcon(css("--ink-2"), ring), { pixelRatio: 2 });
+  if (!map.hasImage("wind-arrow")) map.addImage("wind-arrow", windIcon(css("--ink-3")), { pixelRatio: 2 });
   const firstLabel = map.getStyle().layers.find(l => l.type === "symbol")?.id;
-  for (const s of ["nb", "zones", "lines", "plants", "loads", "arrows", "labels", "hlp", "ic", "icsub", "iclab"])
+  for (const s of ["nb", "zones", "lines", "plants", "loads", "arrows", "labels", "hlp", "ic", "icsub", "iclab", "wind"])
     if (!map.getSource(s)) map.addSource(s, { type: "geojson", data: EMPTY });
   const zw = (base) => ["interpolate", ["exponential", 1.6], ["zoom"], 4, ["*", base, .6], 6, base, 9, ["*", base, 3], 12, ["*", base, 7]];
   const add = (layer, before) => { if (!map.getLayer(layer.id)) map.addLayer(layer, before); };
@@ -462,6 +485,13 @@ function addLayers() {
     paint: { "line-color": css("--ink"), "line-opacity": .55, "line-width": 2 } }, firstLabel);
   add({ id: "lines-glow", type: "line", source: "lines", filter: [">=", ["get", "c"], 2], layout: { "line-cap": "round" },
     paint: { "line-color": ["get", "col"], "line-width": zw(["*", ["get", "w"], 3.2]), "line-blur": zw(4), "line-opacity": .55 } }, firstLabel);
+  // wind (ERA5, 100 m): light arrows in the background, under the lines; every 2nd cell when zoomed out
+  const windLayer = (id, extra) => add({ id, type: "symbol", source: "wind", ...extra, layout: { "icon-image": "wind-arrow",
+    "icon-size": ["interpolate", ["linear"], ["zoom"], 4, ["*", ["get", "s"], .7], 6, ["get", "s"], 9, ["*", ["get", "s"], 1.6]],
+    "icon-rotate": ["get", "rot"], "icon-rotation-alignment": "map", "icon-allow-overlap": true, "icon-ignore-placement": true },
+    paint: { "icon-opacity": ["get", "o"] } }, "lines-glow");
+  windLayer("wind-coarse", { maxzoom: 6.3, filter: ["==", ["get", "k"], 1] });
+  windLayer("wind-fine", { minzoom: 6.3 });
   add({ id: "lines", type: "line", source: "lines", layout: { "line-cap": "round", "line-join": "round", "line-sort-key": ["get", "c"] },
     paint: { "line-color": ["get", "col"], "line-width": zw(["get", "w"]) } }, firstLabel);
   for (const k of [1, 2, 3]) add({ id: `flow-${k}`, type: "line", source: "lines", filter: ["==", ["get", "band"], k],
@@ -549,6 +579,12 @@ function drawMap() {
     .map(([c, p]) => { const mw = L.border[c], dx = (DE_CENTER[0] - p[0]) * Math.cos(p[1] * Math.PI / 180), dy = DE_CENTER[1] - p[1];
       const rot = Math.atan2(dx, dy) * 180 / Math.PI + (mw >= 0 ? 0 : 180);
       return { type: "Feature", geometry: { type: "Point", coordinates: p }, properties: { rot, s: .45 + Math.min(.7, Math.abs(mw) / 4000) } }; }) });
+  // wind: arrow length and opacity grow with the speed (full at 15 m/s)
+  const W = M.wind, nw = W ? W.nx * W.ny : 0;
+  map.getSource("wind").setData({ type: "FeatureCollection", features: S.wind && L.wind ? windCells().map((d, c) => {
+    const x = Math.min(L.wind[c] / 10, 15) / 15;
+    return { type: "Feature", geometry: { type: "Point", coordinates: d.ll },
+      properties: { rot: L.wind[nw + c] * 360 / 256, s: .3 + .5 * x, o: .12 + .4 * x, k: d.k } }; }) : [] });
   // labels: zones and neighbours
   const lab = [];
   if (!nodal) for (const f of M.geo.zones[S.setup].features) {
@@ -625,7 +661,8 @@ function onMove(e) {
   if (!L) return;
   const f = pick(e), ev = e.originalEvent;
   map.getCanvas().style.cursor = f && ["plants", "lines-hit", "ic-hit"].includes(f.layer.id) ? "pointer" : "";
-  if (!f) { hideTip(); setHover(null); return; }
+  const wind = windAt(e.lngLat);
+  if (!f) { setHover(null); if (wind) showTip(ev, kv([wind])); else hideTip(); return; }
   const id = f.layer.id, p = f.properties, su = setup();
   if (id === "plants") { const d = moves[p.j]; setHover(d && d.i !== null ? { type: "item", i: d.i } : null); if (d) plantTip(ev, d); }
   else if (id === "ic-hit") { setHover({ type: "ic", i: p.i }); icTip(ev, p.i); }
@@ -639,8 +676,9 @@ function onMove(e) {
     if (nodal) rows.push(["Load", `${fmt(L.rec.l[nodeIdx.get(k)])} MW`]);
     else { if (L.rec.n) rows.push([L.rec.n[zi] >= 0 ? "Net export" : "Net import", `${fmt1(Math.abs(L.rec.n[zi]) / 1e3)} GW`]);
       rows.push(["Load", `${fmt1(zoneLoad(su.zones.length > 1 ? k : null) / 1e3)} GW`]); }
+    if (wind) rows.push(wind);
     showTip(ev, `<b>${name}</b>` + kv(rows)); }
-  else if (id === "nb-fill") { setHover({ type: "nb", c: p.code }); nbTip(ev, p.code); }
+  else if (id === "nb-fill") { setHover({ type: "nb", c: p.code }); nbTip(ev, p.code, wind); }
 }
 function onClick(e) {
   const f = pick(e);
@@ -671,12 +709,13 @@ function icTip(ev, i) {
       ["Capacity", `${fmt(e[4])} MW`], [`${NB[e[0]][1]} total (measured)`, `${fmt1(Math.abs(L.border[e[0]] ?? 0) / 1e3)} GW`]]) +
     `<div class="m" style="margin-top:4px">Only the country total is measured; the split over the lines is the model's (by capacity). Click for the day and the German lines it feeds.</div>`);
 }
-function nbTip(ev, c) {
+function nbTip(ev, c, wind) {
   const [, name, , zone] = NB[c], p = L.nbPrice ? L.nbPrice[c] : null, mw = L.border[c] ?? 0, de = meanPrice(L.rec);
   showTip(ev, `<b>${name}</b><div class="m">price zone ${zone} · real day-ahead price</div>` +
     kv([["Price", p === null || p === undefined ? "–" : `${fmt1(p)} €/MWh`],
       [mw >= 0 ? "Flow to Germany" : "Flow from Germany", `${fmt1(Math.abs(mw) / 1e3)} GW`],
-      ["Germany (model)", `${fmt1(de)} €/MWh`]]) + `<div class="m" style="margin-top:4px">Flows fixed at the measured 2025 values.</div>`);
+      ["Germany (model)", `${fmt1(de)} €/MWh`], ...(wind ? [wind] : [])]) +
+    `<div class="m" style="margin-top:4px">Flows fixed at the measured 2025 values.</div>`);
 }
 
 function setHover(h) {
@@ -995,6 +1034,10 @@ function drawLegend() {
       <div class="it"><svg width="14" height="14"><circle cx="7" cy="7" r="4.2" fill="var(--land)" stroke="var(--ink-2)" stroke-width="2"/></svg>German substation</div>
       <div class="note" style="margin-top:4px">width ∝ MW, dashes = direction; country total measured, split over the lines by capacity (model)</div>`
       : `<div class="it"><svg width="14" height="14" viewBox="0 0 48 48"><path d="M24 4 L40 26 L30 26 L30 44 L18 44 L18 26 L8 26 Z" fill="var(--ink-2)"/></svg>measured flow, size ∝ GW</div>`}</div>
+    ${S.wind && M.wind ? `<div class="grp"><h4>Wind at 100 m (ERA5)</h4>
+      <div class="it"><svg width="14" height="14" viewBox="0 0 48 48"><path d="M24 5 L33 19 L26.4 19 L26.4 43 L21.6 43 L21.6 19 L15 19 Z" fill="var(--ink-3)" opacity=".35"/></svg>
+        <svg width="18" height="18" viewBox="0 0 48 48"><path d="M24 5 L33 19 L26.4 19 L26.4 43 L21.6 43 L21.6 19 L15 19 Z" fill="var(--ink-3)" opacity=".6"/></svg>points downwind</div>
+      <div class="note" style="margin-top:4px">longer and darker = stronger (full at 15 m/s); hover for m/s</div></div>` : ""}
     </div>`);
   d3.select("#legToggle").on("click", function () {
     const c = d3.select("#legend").classed("collapsed"); d3.select("#legend").classed("collapsed", !c);
@@ -1044,6 +1087,7 @@ function bind() {
   d3.select("#dNext").on("click", () => goDay(S.day + 1));
   d3.select("#group").on("change", e => { S.group = e.target.checked; if (L) draw(); });
   d3.select("#icShow").on("change", e => { S.ic = e.target.checked; drawLegend(); if (L) drawMap(); });
+  d3.select("#windShow").on("change", e => { S.wind = e.target.checked; drawLegend(); if (L) drawMap(); });
   d3.select("#play").html(PLAY).on("click", togglePlay);
   d3.select("#theme").on("click", () => setTheme(isDark() ? "light" : "dark"));
   d3.select("#zIn").on("click", () => map && map.zoomIn());
@@ -1091,6 +1135,7 @@ async function init() {
   bind();
   drawLegend();
   d3.select("#group").property("checked", S.group);
+  if (!M.wind) { S.wind = false; d3.select("#windShow").property("checked", false).property("disabled", true); }
   segThumb(document.getElementById("setupSeg")); segThumb(document.getElementById("viewSeg"));
   initMap();
   get("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json", false, true).then(w => {  // neighbour outlines

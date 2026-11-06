@@ -27,6 +27,10 @@ Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
 - borders_<MM>.json            measured cross-border flows per country (+ = import), the same in every setup
 - actual_<MM>.json             real day-ahead price DE-LU per hour [€/MWh] (data/raw/wholesale_DE-LU.csv, SMARD /
                                Energy-Charts; 15-min products since Oct 2025 averaged to hours), the same in every setup
+- wind_<MM>.bin                ERA5 wind at 100 m for the light background arrows (Lukas 2026-11-06), Uint8
+                               [hour of month][speed, direction][cell]: speed in 0.1 m/s, direction the wind blows to
+                               (0 = north, clockwise, 256 steps = 360°); cells of the ERA5 cutout row by row from the
+                               south-west (meta.json "wind": x0, dx, nx, y0, dy, ny); skipped when the cutout is missing
 - meta.json "ic"               the interconnectors (cross-border lines) as the model places the measured flows
                                (full_grid_flows.interconnector_buses): country, German substation, kV, AC/DC, capacity,
                                share of the country's flow, route (neighbour -> German substation), model bus position and
@@ -213,6 +217,34 @@ def run_file(setup: str, kind: str) -> Path:
     return GRID / f"{kind}{SFX}{'' if base == 'z1' else '_' + base}"
 
 
+ERA5_WIND = [ROOT / "data" / "raw" / "grid" / "era5" / "de-2025-wind.nc",  # re_era5_profiles.py input
+             ROOT / "pypsa_twin" / "data" / "era5" / "de-2025-wind.nc"]  # the same cutout, made for the twin
+
+
+def wind_files(month: np.ndarray) -> dict | None:
+    """ERA5 100 m wind speed and direction per cell and CET hour (wind_<MM>.bin) and the grid for meta.json."""
+    path = next((f for f in ERA5_WIND if f.exists()), None)
+    if path is None:
+        print("note: ERA5 wind cutout missing (data/raw/grid/era5/de-2025-wind.nc): no wind background")
+        return None
+    import xarray as xr
+    ds = xr.open_dataset(path)
+    t = pd.DatetimeIndex(ds["time"].values)
+    assert len(t) == 8760 and t[0] == pd.Timestamp("2025-01-01 00:00"), "ERA5 wind: one value per UTC hour of 2025"
+    x, y = ds["x"].values, ds["y"].values
+    assert (np.diff(x) > 0).all() and (np.diff(y) > 0).all(), "ERA5 grid must run west->east and south->north"
+    speed = ds["wnd100m"].transpose("time", "y", "x").values.reshape(8760, -1)[SRC]
+    to = ds["wnd_azimuth"].transpose("time", "y", "x").values.reshape(8760, -1)[SRC]  # atlite: 0 = north, clockwise
+    sp_b = np.clip(np.round(speed * 10), 0, 255).astype(np.uint8)
+    dir_b = (np.round(to / (2 * np.pi) * 256) % 256).astype(np.uint8)
+    sp_b[0], dir_b[0] = 0, 0  # CET placeholder hour
+    for m in range(1, 13):
+        hs = np.where(month == m)[0]
+        (OUT / f"wind_{m:02d}.bin").write_bytes(np.stack([sp_b[hs], dir_b[hs]], axis=1).tobytes())
+    return dict(x0=round(float(x[0]), 4), dx=round(float(x[1] - x[0]), 4), nx=len(x),
+                y0=round(float(y[0]), 4), dy=round(float(y[1] - y[0]), 4), ny=len(y))
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     clusters = pd.read_csv(GRID / "clusters.csv")
@@ -271,7 +303,7 @@ def main() -> None:
         start="2025-01-01 00:00 CET", tz="CET (UTC+1, no summer time)", missing=[0],
         hours=len(CET), months=[int((month == m).sum()) for m in range(1, 13)],
         geo=round_geo(dict(states=geo(states, "state"), zones=zone_geo, nodes=geo(areas, "cluster"))),
-        min_mw=MIN_MW, groups=GROUPS)
+        min_mw=MIN_MW, groups=GROUPS, wind=wind_files(month))
     (OUT / "meta.json").write_text(json.dumps(meta, separators=(",", ":")))
 
     # prices
