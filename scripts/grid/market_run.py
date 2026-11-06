@@ -21,12 +21,27 @@ proportion to capacity after solving; prices and total cost are unchanged.
 
 The year is solved month by month (no storage or ramping links the hours, so this gives the same result).
 
+Unit commitment (--unit-commitment, network.build_network(unit_commitment=True); decided by Lukas 2026-11-06): lignite
+plants and coal / CCGT blocks switch on and off (minimum load, minimum up/down times, start-up cost; PyPSA-Eur's
+literature values), wind and solar may stop in the market at -1 €/MWh, the CHP floor stays as a sum rule. Solved like
+the day-ahead market, one day at a time: each day is a MILP over that day plus the next day as look-ahead (48 h), only
+the first 24 h are kept, and the next day starts from their on/off history (PyPSA reads the status of the hours
+already solved). A MILP has no prices, so the price comes from fix-and-resolve (Lukas 2026-11-03): with every plant's
+on/off status fixed, the same market is solved again as an LP and its duals are the price; start-up and stand-by
+costs shape the on/off decisions but are not in the price. In a surplus hour the plants that are on sit at minimum
+load and wind/solar are curtailed, so the price is their bid (-1 €/MWh). --months M [M ...] solves only these months
+(test runs; suffix _m<M>).
+
 Outputs (times in UTC)
 - data/processed/grid/market_run_hourly_2025.csv     model vs. actual day-ahead price and conventional generation
+                                                     (unit commitment: also wind/solar feed-in and market curtailment)
+- data/processed/grid/market_uc_run_2025{suffix}.npz unit commitment only (git-ignored): on/off status, output,
+                                                     minimum up/down times per plant, for tests/test_market_uc.py
 - data/processed/grid/market_run_dispatch_2025.csv   model dispatch per node × plant type, hourly, long format
 - data/processed/grid/market_run_node_check_2025.csv model vs. SMARD generation per node × fuel, TWh
 
 Run:  .venv/bin/python scripts/grid/market_run.py [--no-mustrun]   (after the step-1 scripts, ~30 s)
+      .venv/bin/python scripts/grid/market_run.py --level clusters --unit-commitment [--months 5]   (Gurobi, Mac)
 """
 
 import argparse
@@ -37,8 +52,10 @@ import numpy as np
 import pandas as pd
 from lp_solver import PYPSA_KW, SOLVER
 
+from network import CONVENTIONAL, CURTAILABLE, FIXED, GRID, MUSTRUN_WINDOW, ROOT, build_network, read_inputs
+
 MIP_GAP = 0.01  # relative optimality gap of the unit-commitment market (MILP)
-from network import CONVENTIONAL, FIXED, GRID, MUSTRUN_WINDOW, ROOT, build_network, read_inputs
+LOOKAHEAD = 24  # h; unit commitment: each day is solved with the next day as look-ahead (Lukas 2026-11-06)
 
 # EWI plant type → SMARD series, to compare the model with SMARD's generation per control area
 TYPE_TO_SMARD = {"Lignite": "lignite", "Coal": "hard_coal", "CCGT": "gas", "OCGT": "gas",
@@ -61,21 +78,72 @@ def chp_floor_rules(n, snapshots) -> None:
 
 
 def solve(n, months: list | None = None) -> None:
-    """One-zone market, month by month. months: only these months (unit-commitment tests); the other hours stay empty.
-    With unit commitment (committable generators) each month is a MILP: no duals, so no market price from the solve."""
+    """One-zone market, month by month; with unit commitment day by day (solve_uc). months: only these months (tests);
+    the other hours stay empty."""
     n.lines["s_nom"] = 1e6  # one bidding zone: no internal grid limits
-    uc = bool(n.generators["committable"].any())
+    if n.generators["committable"].any():
+        solve_uc(n, months)
+        return
     for m, month in n.snapshots.to_series().groupby(n.snapshots.month):
         if months is not None and m not in months:
             continue
-        t0 = time.time()
-        # unit commitment: stop at 1 % optimality gap (Lukas 2026-11-05; at the default 0.01 % one month took 12-35 min)
-        gap = ({"MIPGap": MIP_GAP} if SOLVER == "gurobi" else {"mip_rel_gap": MIP_GAP}) if uc else {}
-        status, condition = n.optimize(snapshots=month.index, **PYPSA_KW, **gap,
-                                       extra_functionality=chp_floor_rules if uc else None)
+        status, condition = n.optimize(snapshots=month.index, **PYPSA_KW)
         assert status == "ok", f"month {month.index[0]:%Y-%m}: {status} {condition}"
-        if uc:
-            print(f"  market month {m}: unit commitment solved in {time.time() - t0:.0f} s", flush=True)
+
+
+def solve_uc(n, months: list | None = None) -> None:
+    """Unit commitment, one day at a time (see the module docstring): MILP over the day + LOOKAHEAD hours, keep the
+    day; then the price by fix-and-resolve."""
+    sns = n.snapshots
+    days = [d for d in range(len(sns) // 24) if months is None or sns[24 * d].month in months]
+    # stop at 1 % optimality gap (Lukas 2026-11-05; at the default 0.01 % one month took 12-35 min)
+    gap = {"MIPGap": MIP_GAP} if SOLVER == "gurobi" else {"mip_rel_gap": MIP_GAP}
+    t0 = time.time()
+    for i, d in enumerate(days):
+        window = sns[24 * d: 24 * (d + 1) + LOOKAHEAD]
+        status, condition = n.optimize(snapshots=window, **PYPSA_KW, **gap, extra_functionality=chp_floor_rules)
+        assert status == "ok", f"day {window[0]:%Y-%m-%d}: {status} {condition}"
+        if (i + 1) % 30 == 0 or i + 1 == len(days):
+            print(f"  unit commitment: {i + 1} of {len(days)} days solved after {time.time() - t0:.0f} s", flush=True)
+    kept = sns[np.concatenate([np.arange(24 * d, 24 * (d + 1)) for d in days])]
+    fix_and_resolve(n, kept)
+
+
+def fix_and_resolve(n, hours: pd.DatetimeIndex) -> None:
+    """Market price under unit commitment (Lukas 2026-11-03): fix each plant's on/off status from the MILP (on: between
+    minimum load and available capacity, off: 0) and solve the market again as an LP, month by month; its duals are the
+    price and its dispatch replaces the MILP's (the same up to ties). With the status fixed nothing links the hours,
+    and start-up and stand-by costs are constants. The network's unit-commitment settings are restored afterwards."""
+    g = n.generators
+    uc = g.index[g["committable"].astype(bool)]
+    status = n.generators_t.status.loc[hours, uc].round()
+    saved = {a: n.generators_t[a].copy() for a in ("p_min_pu", "p_max_pu", "status")}
+    min_load = g.loc[uc, "p_min_pu"].copy()
+    p_max = n.get_switchable_as_dense("Generator", "p_max_pu", hours)[uc]
+    g.loc[uc, "committable"] = False
+    for a, fixed in (("p_min_pu", status.mul(min_load, axis=1)), ("p_max_pu", status * p_max)):
+        full = pd.DataFrame(0.0, index=n.snapshots, columns=uc)
+        full.loc[hours] = fixed
+        n.generators_t[a] = pd.concat([saved[a].drop(columns=uc, errors="ignore"), full], axis=1)
+    t0 = time.time()
+    try:
+        for _, month in hours.to_series().groupby(hours.month):
+            res, condition = n.optimize(snapshots=month.index, **PYPSA_KW, extra_functionality=chp_floor_rules)
+            assert res == "ok", f"fix-and-resolve {month.index[0]:%Y-%m}: {res} {condition}"
+    finally:
+        g.loc[uc, "committable"] = True
+        for a, df in saved.items():
+            n.generators_t[a] = df
+    print(f"  fix-and-resolve (price with the on/off status fixed) solved in {time.time() - t0:.0f} s", flush=True)
+
+
+def market_curtailment(n) -> pd.DataFrame:
+    """Wind/solar feed-in and what the market curtailed of it, MW per hour (Germany; unit commitment only)."""
+    g = n.generators
+    re = g.index[g["carrier"].isin(CURTAILABLE)]
+    avail = n.get_switchable_as_dense("Generator", "p_max_pu")[re] * g.loc[re, "p_nom"]
+    return pd.DataFrame({"wind_solar_MW": avail.sum(axis=1),
+                         "market_curtailment_MW": (avail - n.generators_t.p[re]).sum(axis=1).clip(lower=0.0)})
 
 
 def share_equal_cost(n, conv: pd.Index, region: pd.Series | None = None) -> pd.DataFrame:
@@ -116,34 +184,55 @@ def main() -> None:
     parser.add_argument("--mustrun-window", type=int, default=MUSTRUN_WINDOW, help="hours of the rolling minimum")
     parser.add_argument("--no-coal-mustrun", action="store_true", help="CHP floor for gas only")
     parser.add_argument("--no-lignite-cap", action="store_true", help="no monthly lignite availability")
+    parser.add_argument("--unit-commitment", action="store_true",
+                        help="on/off decisions for lignite, coal and CCGT, day by day with look-ahead (Gurobi; suffix _uc)")
+    parser.add_argument("--months", type=int, nargs="+", help="only these months (tests; suffix _m<M>)")
     args = parser.parse_args()
     suffix = (("_no_mustrun" if args.no_mustrun else "") + ("_ewi_prices" if args.ewi_prices else "")
               + ("" if args.mustrun_window == MUSTRUN_WINDOW else f"_mr{args.mustrun_window}")
               + ("_nocoalmr" if args.no_coal_mustrun else "") + ("_noligcap" if args.no_lignite_cap else "")
-              + ("_clusters" if args.level == "clusters" else ""))
+              + ("_uc" if args.unit_commitment else "")
+              + ("_clusters" if args.level == "clusters" else "")
+              + ("_m" + "-".join(str(m) for m in sorted(args.months)) if args.months else ""))
     n = build_network(mustrun_window=None if args.no_mustrun else args.mustrun_window,
                       fuel_prices="ewi" if args.ewi_prices else "monthly", level=args.level,
                       mustrun_fuels=("gas",) if args.no_coal_mustrun else ("gas", "hard_coal"),
-                      lignite_cap=None if args.no_lignite_cap or args.no_mustrun else "monthly")
-    solve(n)
+                      lignite_cap=None if args.no_lignite_cap or args.no_mustrun else "monthly",
+                      unit_commitment=args.unit_commitment)
+    t0 = time.time()
+    solve(n, args.months)
+    print(f"market solved in {time.time() - t0:.0f} s")
+    solved = n.snapshots if not args.months else n.snapshots[n.snapshots.month.isin(args.months)]
 
     gen = n.generators
     conv = gen.index[~gen.carrier.isin(FIXED + ["net_import"])]
-    dispatch = share_equal_cost(n, conv)
+    dispatch = share_equal_cost(n, conv).loc[solved]
     assert (dispatch.le(gen.loc[conv, "p_nom"] + 1e-3)).all().all(), "redistributed dispatch above capacity"
-    p_min = n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * gen.loc[conv, "p_nom"]
+    p_min = (n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * gen.loc[conv, "p_nom"]).loc[solved]
+    uc = conv[gen.loc[conv, "committable"].astype(bool).values]
+    if len(uc):  # unit commitment: the minimum load holds only while a plant is on
+        status = n.generators_t.status.loc[solved, uc].round()
+        p_min[uc] = p_min[uc] * status
+        assert (dispatch[uc].where(status == 0, 0.0).abs() < 1e-3).all().all(), "a plant that is off produces"
     assert (dispatch.ge(p_min - 1e-3)).all().all(), "redistributed dispatch below must-run"
 
-    price = n.buses_t.marginal_price
+    price = n.buses_t.marginal_price.loc[solved]
     assert price.sub(price.iloc[:, 0], axis=0).abs().max().max() < 1e-6, "one zone must have one price"
     series, _, _ = read_inputs(args.level)
     hourly = pd.DataFrame({
         "price_model": price.iloc[:, 0],
-        "price_actual": day_ahead_2025(n.snapshots),
+        "price_actual": day_ahead_2025(n.snapshots).loc[solved],
         "conventional_model_MW": dispatch.sum(axis=1),
-        "conventional_actual_MW": series[CONVENTIONAL].sum(axis=1),
-        "load_MW": series["load"].sum(axis=1),
+        "conventional_actual_MW": series[CONVENTIONAL].sum(axis=1).loc[solved],
+        "load_MW": series["load"].sum(axis=1).loc[solved],
     })
+    if len(uc):
+        hourly = hourly.join(market_curtailment(n).loc[solved])
+        np.savez_compressed(GRID / f"market_uc_run_2025{suffix}.npz", hour=n.snapshots.get_indexer(solved),
+                            status=status.values.astype(np.int8), p=dispatch[uc].values.astype(np.float32),
+                            p_nom=gen.loc[uc, "p_nom"].values, min_load=gen.loc[uc, "p_min_pu"].values,
+                            min_up=gen.loc[uc, "min_up_time"].values, min_down=gen.loc[uc, "min_down_time"].values,
+                            name=np.asarray(uc, dtype=str), type=np.asarray(gen.loc[uc, "carrier"], dtype=str))
     hourly.index.name = "time_utc"
     hourly.round(3).to_csv(GRID / f"market_run_hourly_2025{suffix}.csv")
 
@@ -153,18 +242,26 @@ def main() -> None:
     long.round(1).to_csv(GRID / f"market_run_dispatch_2025{suffix}.csv", index=False)
 
     model_twh = long.assign(series=long["type"].map(TYPE_TO_SMARD)).groupby(["node", "series"])["MW"].sum() / 1e6
-    smard_twh = series[CONVENTIONAL].sum().rename_axis(["series", "node"]).swaplevel() / 1e6
+    smard_twh = series[CONVENTIONAL].loc[solved].sum().rename_axis(["series", "node"]).swaplevel() / 1e6
     check = pd.DataFrame({"model_TWh": model_twh, "smard_TWh": smard_twh}).fillna(0)
     check.round(2).to_csv(GRID / f"market_run_node_check_2025{suffix}.csv")
 
     # Backtest
     m, a = hourly["price_model"], hourly["price_actual"]
     ok = a.notna()
-    print(f"hours {len(hourly)} (with day-ahead price {ok.sum()}), objective {n.objective / 1e9:.2f} bn €")
-    print(f"mean price  model {m.mean():.1f}  actual {a.mean():.1f} €/MWh  (target 89.3, EWI curve backtest 90.1)")
-    print(f"correlation {np.corrcoef(m[ok], a[ok])[0, 1]:.2f}, mean absolute error {(m - a).abs().mean():.1f} €/MWh")
+    print(f"hours {len(hourly)} (with day-ahead price {ok.sum()})")
+    print(f"mean price  model {m.mean():.1f}  actual {a.mean():.1f} €/MWh  (year: target 89.3, EWI curve backtest 90.1)")
+    print(f"correlation {np.corrcoef(m[ok], a[ok])[0, 1]:.2f}, mean absolute error {(m - a).abs().mean():.1f} €/MWh, "
+          f"std model {m.std():.1f} actual {a.std():.1f} €/MWh")
     neg = a < 0
     print(f"hours with a negative actual price: {neg.sum()}, model mean there {m[neg].mean():.1f} €/MWh")
+    print(f"hours at or below 0 €/MWh: model {(m <= 0).sum()}, actual {(a <= 0).sum()}")
+    if len(uc):
+        c = hourly["market_curtailment_MW"]
+        print(f"market curtailment of wind/solar: {c.sum() / 1e6:.2f} TWh in {(c > 1).sum()} hours "
+              f"({c.sum() / hourly['wind_solar_MW'].sum():.1%} of the feed-in); starts: "
+              + ", ".join(f"{t} {int((status[uc[gen.loc[uc, 'carrier'] == t]].diff() > 0.5).sum().sum())}"
+                          for t in gen.loc[uc, "carrier"].unique()))
     monthly = hourly[["price_model", "price_actual"]].groupby(hourly.index.month).mean().round(1)
     print("\nmonthly mean price (€/MWh)\n", monthly.T.to_string())
     print("\nconventional generation per node and fuel, model vs. SMARD (TWh)")

@@ -1,4 +1,4 @@
 type,min_load_pu,min_up_h,min_down_h,start_up_cost_EUR_per_MW,no_load_share,source
-Lignite,0.40,8,6,60,0.10,PLACEHOLDER (2026-11-02; no_load_share 2026-11-05) - replace with literature values (Lukas)
-Coal,0.35,6,4,50,0.12,PLACEHOLDER (2026-11-02; no_load_share 2026-11-05) - replace with literature values (Lukas)
-CCGT,0.40,4,2,40,0.15,PLACEHOLDER (2026-11-02; no_load_share 2026-11-05) - replace with literature values (Lukas)
+Lignite,0.50,8,8,49,0.10,"PyPSA-Eur data/unit_commitment.csv (lignite; DIW DP 1540, IRENA 2019, Agora 2017), 2026-11-06; no_load_share PLACEHOLDER (2026-11-05)"
+Coal,0.38,8,8,49,0.12,"PyPSA-Eur data/unit_commitment.csv (coal; DIW DP 1540, IRENA 2019, Agora 2017), 2026-11-06; no_load_share PLACEHOLDER (2026-11-05)"
+CCGT,0.45,4,2,60,0.15,"PyPSA-Eur data/unit_commitment.csv (CCGT; DIW DP 1540, IRENA 2019, Agora 2017), 2026-11-06; no_load_share PLACEHOLDER (2026-11-05)"

@@ -66,11 +66,10 @@ import pandas as pd
 import xarray as xr
 from lp_solver import PYPSA_KW
 from market_run import share_equal_cost, solve
-from network import (FIXED, GRID, MARGIN, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices,
-                     read_inputs)
+from network import (CURTAILABLE, FIXED, GRID, MARGIN, build_network, conventional_blocks, monthly_costs,  # noqa: F401
+                     monthly_fuel_prices, read_inputs)
 
 CURTAIL_COST = 46.0  # €/MWh, compensation for curtailed RE 2025 (BNetzA 433 m€ / 9,379 GWh)
-CURTAILABLE = ["wind_onshore", "wind_offshore", "solar"]
 SHED_COST = 10_000.0  # €/MWh
 EPS = 0.01  # €/MWh on every change
 RESERVE_MARKUP = 200.0  # €/MWh, objective only: grid reserve is used after market plants

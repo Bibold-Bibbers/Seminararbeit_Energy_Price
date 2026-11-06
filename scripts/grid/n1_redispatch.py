@@ -125,6 +125,7 @@ from network import (GRID, block_label, build_network, conventional_blocks, mont
 from zonal_fb import ZonalMarket, cluster_zones  # noqa: E402
 from redispatch import (CURTAIL_COST, CURTAILABLE, EPS, MIN_STABLE, RESERVE_MARKUP, SHED_COST, block_bounds,  # noqa: E402
                         market)
+from market_run import market_curtailment  # noqa: E402
 
 TOL = 1.0  # MW above the limit before a line-hour counts as violated
 FLAT_LIMIT = 0.7  # default model since 2026-11-02 (Lukas): every monitored line ≤ 70 % of its rating, no n-1
@@ -229,8 +230,9 @@ def outage_driven_lines(h: int) -> set:
     return set(n1.index[(n1 >= h) & (fl.reindex(n1.index) < 100)])
 
 
-def uc_market(n) -> pd.DataFrame:
-    """Market with unit commitment (MILP, ~15 min per year with Gurobi), cached with its on/off status in
+def uc_market(n) -> tuple[pd.DataFrame, pd.Series, pd.Series]:
+    """Market with unit commitment (market_run.solve_uc: one day at a time with look-ahead, Gurobi), cached with its
+    on/off status, the wind/solar it curtailed (MW per hour, Germany) and its price (fix-and-resolve) in
     data/processed/grid/market_uc_2025.npz (git-ignored). The cache key hashes the UC parameters, the plant table and
     the market code (network.py, market_run.py); delete the file to force a new solve."""
     src = [GRID.parents[2] / "data" / "raw" / "grid" / "unit_commitment_params.csv", GRID / "plants_clusters_2025.csv",
@@ -243,13 +245,15 @@ def uc_market(n) -> pd.DataFrame:
             dispatch = pd.DataFrame(z["p"], index=n.snapshots, columns=z["blocks"])
             n.generators_t.status = pd.DataFrame(z["status"], index=n.snapshots, columns=z["uc"])
             print(f"unit-commitment market read from {path.name}")
-            return dispatch
+            return dispatch, pd.Series(z["curt"], index=n.snapshots), pd.Series(z["price"], index=n.snapshots)
         print(f"{path.name} is out of date (inputs changed): solving again")
     dispatch, _ = market(n)
     status = n.generators_t.status
+    curt = market_curtailment(n)["market_curtailment_MW"]
+    price = n.buses_t.marginal_price.iloc[:, 0]
     np.savez_compressed(path, key=key, p=dispatch.values, blocks=dispatch.columns.values, status=status.values,
-                        uc=status.columns.values)
-    return dispatch
+                        uc=status.columns.values, curt=curt.values, price=price.values)
+    return dispatch, curt, price
 
 
 def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
@@ -260,8 +264,9 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
                   n1_strict: set | None = None) -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
+    assert not (zones and unit_commitment), "zone runs solve their own market; unit commitment is one-zone only"
     n = build_network(level="clusters", lignite_cap=lignite_cap, unit_commitment=unit_commitment)
-    dispatch = uc_market(n) if unit_commitment else market(n)[0]
+    dispatch, uc_curt, _ = uc_market(n) if unit_commitment else (market(n)[0], None, None)
     p_set, p_min, p_max, cost = block_bounds(n, dispatch, min_stable)
     print(f"market run done after {time.time() - t0:.0f} s")
 
@@ -297,6 +302,20 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     rb, rj, rs = piece_matrix(reserve, "grid_reserve")
     r_cost = monthly_costs(reserve, monthly_fuel_prices()).loc[times.month].values  # hours × reserve blocks
 
+    # wind/solar the market curtailed (unit commitment: stopped at the bid), per cluster and technology; one total per
+    # hour from the copper-plate market, shared out in proportion to the feed-in (all bid the same, so the solver's
+    # choice of place is arbitrary). It leaves the injections, and the redispatch cannot switch it back on
+    curt_mkt = np.zeros((len(times), len(clusters), len(CURTAILABLE)))
+    if uc_curt is not None:
+        feed = np.stack([series[t].reindex(columns=clusters, fill_value=0).values.clip(min=0) for t in CURTAILABLE],
+                        axis=2)
+        tot = feed.sum(axis=(1, 2))[:, None, None]
+        curt_mkt = feed * np.divide(uc_curt.values[:, None, None], tot, out=np.zeros_like(tot), where=tot > 0)
+        assert np.allclose(curt_mkt.sum(axis=(1, 2)), uc_curt.values, atol=1e-3), "market curtailment above feed-in"
+        print(f"market curtailment (unit commitment): {curt_mkt.sum() / 1e6:.2f} TWh in {(uc_curt > 1).sum()} hours")
+    curt_bus = [curt_mkt[:, :, k] @ to_matrix(weights[t], load_w, clusters, bus_list) for k, t in enumerate(CURTAILABLE)]
+    p_fixed = p_fixed - sum(curt_bus)
+
     # market dispatch on the substations and its flows (as n1_screening.py)
     W = sp.csr_matrix((ps, (pb, pj)), shape=(len(conv), len(bus_list)))
     p0 = p_fixed + (W.T @ p_set.values.T).T
@@ -324,7 +343,8 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         assert strict.sum() == len(n1_strict), "strict corridor line not in the grid"
 
     curt = np.stack([series[t].reindex(columns=clusters, fill_value=0).values.clip(min=0)
-                     @ to_matrix(weights[t], load_w, clusters, bus_list) for t in CURTAILABLE], axis=2)
+                     @ to_matrix(weights[t], load_w, clusters, bus_list) - curt_bus[k]
+                     for k, t in enumerate(CURTAILABLE)], axis=2).clip(min=0)
     shed = load.values @ to_matrix(load_w, load_w, clusters, bus_list)
     rating_t = (branches["s_nom"].values[None, :] * (dlr_factor(branches, b, merged, times, dlr == "jao") if dlr
                                                       else 1.0)).astype(np.float32) * np.ones((len(times), 1), dtype=np.float32)
@@ -377,7 +397,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         branches=branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]],
         x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
         f0=f0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
-        rating_t=rating_t, zonal=zonal, h=h.astype(np.float32), market_p=p_set.values.astype(np.float32),
+        rating_t=rating_t, zonal=zonal, curt_mkt=curt_mkt, h=h.astype(np.float32), market_p=p_set.values.astype(np.float32),
         load_m=to_matrix(load_w, load_w, clusters, bus_list), clusters=clusters,
         blocks=market_blocks[["node", "type", "p_nom_MW"]], pb=pb, pj=pj, ps=ps,
         up_room=(p_max - p_set).clip(lower=0).values, down_room=(p_set - p_min).clip(lower=0).values,
@@ -730,8 +750,7 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
                         p=c["market_p"][hours], block=np.asarray(blocks.index, dtype=str),
                         block_node=np.asarray(blocks["node"].values, dtype=str),
                         block_type=np.asarray(blocks["type"].values, dtype=str),
-                        curt=(c["zonal"]["curt_mkt"][hours] if c.get("zonal") else
-                              np.zeros((len(hours), len(c["clusters"]), len(CURTAILABLE)))).astype(np.float32),
+                        curt=c["curt_mkt"][hours].astype(np.float32),
                         clusters=np.asarray(c["clusters"], dtype=str), tech=np.asarray(CURTAILABLE, dtype=str))
 
     # per plant and hour, for the dashboard

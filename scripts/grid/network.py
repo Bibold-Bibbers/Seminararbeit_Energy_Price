@@ -65,6 +65,10 @@ MUSTRUN_WINDOW = 24  # hours; CHP must-run floor = rolling minimum of actual gen
 GAS_TYPES = ["CCGT", "OCGT"]
 MUSTRUN_TYPES = {"gas": GAS_TYPES, "hard_coal": ["Coal"]}  # SMARD series -> EWI plant types with a CHP floor
 UC_TYPES = ["Lignite", "Coal", "CCGT"]  # unit commitment (2026-11-02, Lukas): OCGT and oil stay flexible
+CURTAILABLE = ["wind_onshore", "wind_offshore", "solar"]  # curtailable in the redispatch; under unit commitment
+# also in the market, where they stop on their own at UC_CURTAIL_BID (Lukas 2026-11-06: "wind and solar should stop
+# on their own in the market at -1 euro"; real 2025: 576 negative hours, only 43 below -40 €/MWh)
+UC_CURTAIL_BID = -1.0  # €/MWh
 
 # EWI Merit-Order Tool 2025 defaults (documentation tables 1-6, as in plot_merit_order.py), per EWI plant type
 EWI_EUA = 69.35  # €/t CO2
@@ -209,8 +213,10 @@ def conventional_blocks(plants: pd.DataFrame, role: str, load_share: pd.Series,
 
 
 def uc_params() -> pd.DataFrame:
-    """Unit-commitment parameters per plant type (data/raw/grid/unit_commitment_params.csv; placeholders until Lukas
-    adds literature values)."""
+    """Unit-commitment parameters per plant type (data/raw/grid/unit_commitment_params.csv): minimum load, minimum up
+    and down times and start-up cost from PyPSA-Eur's data/unit_commitment.csv (sources DIW Discussion Paper 1540,
+    IRENA 2019, Agora Energiewende 2017; Lukas 2026-11-06: per type from the literature for now); the part-load share
+    is still a placeholder."""
     return pd.read_csv(ROOT / "data" / "raw" / "grid" / "unit_commitment_params.csv", index_col="type")
 
 
@@ -288,8 +294,9 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
           marginal_cost=blocks["marginal_cost_EUR_MWh"])
     if unit_commitment:
         # full unit commitment (MILP, decided by Lukas 2026-11-02) for lignite plants and coal / CCGT blocks: on/off
-        # status, minimum load when on, minimum up and down times, start-up cost. Each month is solved on its own
-        # (market_run.solve), so every plant starts a month free (off long enough, may start at once)
+        # status, minimum load when on, minimum up and down times, start-up cost. Solved day by day with the next day
+        # as look-ahead (market_run.solve_uc); each plant starts the year (or a test month) free: off long enough,
+        # may start at once; later days carry the on/off history of the days before
         par = uc_params()
         uc = blocks[blocks["type"].isin(UC_TYPES)]
         g = n.generators
@@ -301,6 +308,14 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
         g.loc[uc.index, "up_time_before"] = 0
         g.loc[uc.index, "down_time_before"] = 10_000
         n.meta["chp_floor"] = []  # sum rules, added in market_run.solve
+        # wind and solar may stop in the market at UC_CURTAIL_BID (output between 0 and the measured feed-in, at a
+        # cost of the bid per MWh produced): with plants held at minimum load, a surplus is curtailed and the bid
+        # sets the price. All of them bid the same, so where the solver curtails is arbitrary; n1_redispatch shares
+        # the hourly total out in proportion to the feed-in. SMARD feed-in is already after the real market
+        # curtailment, so the model curtails only on top of it
+        re = g.index[g["carrier"].isin(CURTAILABLE)]
+        n.generators_t.p_min_pu[re] = n.generators_t.p_min_pu[re].clip(upper=0.0)
+        g.loc[re, "marginal_cost"] = UC_CURTAIL_BID
     if fuel_prices == "monthly":
         cost = monthly_costs(blocks, monthly_fuel_prices())
         n.generators_t.marginal_cost[blocks.index] = cost.loc[n.snapshots.month].values
