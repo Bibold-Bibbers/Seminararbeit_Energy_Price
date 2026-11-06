@@ -234,7 +234,9 @@ def tso_of(buses: pd.Index) -> pd.Series:
 
 def re_offer_extra(series: pd.DataFrame) -> dict[str, pd.DataFrame]:
     """Wind/solar offered but not fed in, MW per hour and bus, per technology (see OFFER_PRICE_MAX): per TSO area,
-    max(0, calibrated day-ahead forecast - feed-in) in hours with real price <= OFFER_PRICE_MAX, else 0. Feed-in =
+    max(0, calibrated day-ahead forecast - feed-in) in hours with real price <= OFFER_PRICE_MAX, else 0; clipped per
+    area and technology (Lukas 2026-11-06: less than the feed-in cannot have been offered, more can have been offered
+    and declined; an upper estimate, since upward forecast errors count too: 2.6 TWh in 2025, netted 1.8). Feed-in =
     the model's input (SMARD + the TSOs' grid curtailment added back), so nothing is counted twice. Shared over the
     area's buses in proportion to their feed-in in that hour (their yearly feed-in where the hour has none)."""
     fc = pd.read_csv(GRID / "entsoe_re_forecast_2025.csv", index_col=0, parse_dates=True).reindex(series.index)
