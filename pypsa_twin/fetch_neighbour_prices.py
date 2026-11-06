@@ -50,10 +50,17 @@ def fetch(zone: str, month: int, refresh: bool) -> Path:
 
 def parse(path: Path) -> pd.Series:
     """Hourly price: each resolution in the file averaged to hours; where several cover an hour, the finest wins.
-    (Months around the 15-minute switch, and some NO2 months, mix PT60M and PT15M series.)"""
+    (Months around the 15-minute switch, and some NO2 months, mix PT60M and PT15M series.)
+    Only classification sequence 1 = the SDAC day-ahead auction. DE-LU and AT carry a second auction as sequence 2
+    in every month (15-minute steps, probably EXAA); before the fix of 2026-11-06 the finest-wins rule picked it, so
+    DE-LU was off from SMARD by 7.6 €/MWh per hour on average (sequence 1 alone: identical in all 8,760 hours)."""
     rows = {}
     for ts in ET.parse(path).getroot():
         if local(ts.tag) != "TimeSeries":
+            continue
+        seq = next((e.text for e in ts.iter()
+                    if local(e.tag) == "classificationSequence_AttributeInstanceComponent.position"), "1")
+        if seq.strip() != "1":
             continue
         for period in (e for e in ts if local(e.tag) == "Period"):
             el = {local(e.tag): e for e in period}
