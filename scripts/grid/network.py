@@ -155,14 +155,43 @@ def bus_nodes(level: str = "nodes") -> pd.Series:
 
 
 CURTAILMENT_NTP = GRID / "re_curtailment_ntp_hourly_2025.csv"  # re_curtailment_ntp.py
+# ERA5 output per cluster (re_era5_profiles.py), used for the hourly split of wind/solar within each TSO area
+RE_ERA5 = GRID / "re_era5_clusters_2025.csv"
+RE_ERA5_MIN = 0.01  # an hour uses the ERA5 split only where ERA5 has >= 1 % of the area's capacity, else fixed shares
 
 
-def read_inputs(level: str = "nodes", add_back: bool = True) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def era5_split(clusters: pd.DataFrame, series: pd.DataFrame) -> pd.DataFrame:
+    """Wind/solar per cluster with an hourly split from ERA5 (Lukas 2026-11-06: "more there where they are produced";
+    ERA5 for onshore, offshore and solar, SMARD totals fixed): in every hour and TSO area (TenneT as a whole, so
+    North/South follows the weather too) each cluster gets its share of the area's unscaled ERA5 output times the
+    area's SMARD value. Hours where ERA5 has less than RE_ERA5_MIN of the area's capacity (dawn, dusk, calm) keep the
+    fixed capacity shares. The area totals are unchanged in every hour."""
+    era5 = pd.read_csv(RE_ERA5, index_col=0, parse_dates=True).reindex(clusters.index)
+    cap = pd.read_csv(GRID / "re_capacity_clusters_2025.csv").set_index(["technology", "cluster"])["MW"]
+    out = clusters.copy()
+    for tech in CURTAILABLE:
+        cols = clusters[tech].columns
+        node_area = tso_of(series[tech].columns)
+        for a, cl in cols.groupby(tso_of(cols)).items():
+            total = series[tech][node_area.index[node_area == a]].sum(axis=1)
+            e = era5.reindex(columns=[f"{tech} {c}" for c in cl]).fillna(0.0).set_axis(cl, axis=1)
+            esum = e.sum(axis=1)
+            ok = esum >= RE_ERA5_MIN * cap.reindex([(tech, c) for c in cl]).fillna(0.0).sum()
+            split = e.div(esum.where(ok), axis=0).mul(total, axis=0)
+            fixed = clusters[tech][cl]
+            out[[(tech, c) for c in cl]] = np.where(ok.values[:, None], split.values, fixed.values)
+    return out
+
+
+def read_inputs(level: str = "nodes", add_back: bool = True, era5: bool = True
+                ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Hourly series per bus (columns series, bus), plants with their bus in column node, and the lines.
 
     With level "clusters" and add_back (default since 2026-10-28, decided by Lukas), the real renewable curtailment of
     the TSOs (Netztransparenz, re_curtailment_ntp.py) is added back onto the SMARD wind and solar feed-in, which is
-    after curtailment: the market then sees the feed-in before redispatch."""
+    after curtailment: the market then sees the feed-in before redispatch. With era5 (default since 2026-11-06,
+    decided by Lukas) wind and solar are split over the clusters hour by hour from ERA5 weather (era5_split) instead of
+    one fixed capacity share; the curtailment added back stays on its own clusters."""
     series = node_series()
     if level == "nodes":
         plants = pd.read_csv(GRID / "plants_nodes_2025.csv", dtype={"plz": str})
@@ -176,6 +205,11 @@ def read_inputs(level: str = "nodes", add_back: bool = True) -> tuple[pd.DataFra
     clusters = pd.DataFrame(values, index=series.index,
                             columns=pd.MultiIndex.from_arrays([shares["series"], shares["cluster"]],
                                                               names=["series", "node"]))
+    if era5:
+        if RE_ERA5.exists():
+            clusters = era5_split(clusters, series)
+        else:
+            print(f"WARNING: {RE_ERA5.name} missing (re_era5_profiles.py): wind/solar with fixed cluster shares")
     if add_back and CURTAILMENT_NTP.exists():
         c = pd.read_csv(CURTAILMENT_NTP, parse_dates=["time_utc"]).pivot_table(
             index="time_utc", columns=["tech", "cluster"], values="MW", aggfunc="sum")

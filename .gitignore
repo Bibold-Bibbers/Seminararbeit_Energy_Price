@@ -52,3 +52,4 @@ pypsa_twin/data/
 # unit-commitment market cache (n1_redispatch.uc_market; regenerate with --unit-commitment)
 data/processed/grid/market_uc_*.npz
 data/raw/grid/entsoe_forecast/
+data/raw/grid/era5
