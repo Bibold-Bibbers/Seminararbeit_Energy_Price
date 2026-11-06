@@ -91,3 +91,40 @@ def test_price_at_the_bid_exactly_when_curtailed(run):
     if partly.any():
         assert (price[partly] - BID).abs().max() < 0.01
     assert (c[price < 0] > 0).all()
+
+
+# redispatch runs with the unit-commitment market made before the heat-floor fix of 2026-11-06 (rerun pending)
+BEFORE_FLOOR_FIX = {"_n1lim120_n1v380_uc", "_flat70_uc"}
+N1_RUNS = sorted(p.name.removeprefix("n1_market_dispatch_2025").removesuffix(".npz")
+                 for p in GRID.glob("n1_market_dispatch_2025*_uc*.npz"))
+
+
+@pytest.fixture(scope="module")
+def floors():
+    from network import build_network
+    return build_network(level="clusters", unit_commitment=True).meta["chp_floor"]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("sfx", N1_RUNS or [None])
+def test_redispatch_keeps_the_heat_floor(sfx, floors):
+    """After the redispatch every heat-floor group (CHP sum rule per TSO node and fuel) still produces at least its
+    floor in every hour, as in the market (redispatch.block_bounds, fixed 2026-11-06)."""
+    if sfx is None:
+        pytest.skip("no redispatch run with the unit-commitment market on disk")
+    if sfx in BEFORE_FLOOR_FIX:
+        pytest.skip(f"{sfx}: made before the heat-floor fix, rerun pending")
+    mk = np.load(GRID / f"n1_market_dispatch_2025{sfx}.npz")
+    pl = np.load(GRID / f"n1_redispatch_plants_2025{sfx}.npz")
+    pieces = pd.read_csv(GRID / f"n1_plant_pieces_2025{sfx}.csv")
+    block = pieces.loc[pieces["role"] == "market", "block"].reset_index(drop=True)
+    net = pd.DataFrame({"hour": pl["hour"], "block": block.loc[pl["piece"]].values, "mw": pl["up"] - pl["down"]})\
+        .groupby(["hour", "block"])["mw"].sum().unstack(fill_value=0.0)
+    market = pd.DataFrame(mk["p"], index=mk["hour"], columns=mk["block"].astype(str))
+    hours = market.index
+    worst = 0.0
+    for name, gens, floor in floors:
+        gens = [g for g in gens if g in market.columns]
+        after = market[gens].sum(axis=1) + net.reindex(index=hours, columns=gens, fill_value=0.0).sum(axis=1)
+        worst = max(worst, float((floor.values[hours] - after.values).max()))
+    assert worst < 1.0, f"a heat-floor group ends {worst:.0f} MW below its floor"

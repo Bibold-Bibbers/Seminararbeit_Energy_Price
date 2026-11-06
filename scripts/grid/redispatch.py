@@ -216,6 +216,17 @@ def block_bounds(n, dispatch: pd.DataFrame, min_stable: dict[str, float] | None 
         p_min[uc] = p_min[uc].where(on, 0.0)
         if uc_starts == "none":  # test A (Lukas 2026-11-06): a block the market kept off stays off in the redispatch
             p_max[uc] = p_max[uc].where(on.values, 0.0)
+        # heat floor (fixed 2026-11-06): under unit commitment it is a sum rule per TSO node and fuel that only the
+        # market saw (market_run.chp_floor_rules), so the redispatch turned heat-bound CHP below it (test A: 4.9 TWh a
+        # year). Each block of a floor group keeps its share of the group's floor, in proportion to its market output,
+        # as its lower bound; the shares add up to the floor and never exceed a block's own market output
+        for _, gens, floor in n.meta.get("chp_floor", []):
+            gens = [g for g in gens if g in conv]
+            out = dispatch[gens].clip(lower=0.0)
+            tot = out.sum(axis=1)
+            share = out.div(tot.where(tot > 0), axis=0).fillna(0.0)
+            keep = share.mul(floor.reindex(dispatch.index).clip(upper=tot), axis=0)
+            p_min[gens] = np.maximum(p_min[gens].values, keep.values)
         off_out = dispatch[uc].where(~on, 0.0).abs().max().max()
         assert off_out < 1.0, f"unit commitment: a block that is off produces {off_out:.1f} MW in the market"
         # part-load costs: a block that is on moves at its marginal cost; one started by the redispatch pays the full
