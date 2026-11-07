@@ -93,10 +93,14 @@ def test_price_at_the_bid_exactly_when_curtailed(run):
     assert (c[price < 0] > 0).all()
 
 
-# redispatch runs with the unit-commitment market made before the heat-floor fix of 2026-11-06 (rerun pending)
-BEFORE_FLOOR_FIX = {"_n1lim120_n1v380_uc", "_flat70_uc"}
+def _uc_run(path):
+    """Redispatch run on the unit-commitment market (flag written by n1_redispatch.report since 2026-11-06)."""
+    z = np.load(path)
+    return "unit_commitment" in z.files and bool(z["unit_commitment"])
+
+
 N1_RUNS = sorted(p.name.removeprefix("n1_market_dispatch_2025").removesuffix(".npz")
-                 for p in GRID.glob("n1_market_dispatch_2025*_uc*.npz"))
+                 for p in GRID.glob("n1_market_dispatch_2025*.npz") if _uc_run(p))
 
 
 @pytest.fixture(scope="module")
@@ -106,14 +110,26 @@ def floors():
 
 
 @pytest.mark.slow
+def test_uc_market_keeps_the_heat_floor(floors):
+    """The unit-commitment market that the redispatch starts from (n1_redispatch.uc_market cache) meets every heat-floor
+    group in every hour, also after its equal-cost blocks are shared out (market_run.share_equal_cost, fixed
+    2026-11-06: sharing across TSO nodes had left 50Hertz gas up to 374 MW below its floor)."""
+    path = GRID / "market_uc_2025.npz"
+    if not path.exists():
+        pytest.skip("no unit-commitment market cache on disk")
+    z = np.load(path, allow_pickle=True)
+    p = pd.DataFrame(z["p"], columns=z["blocks"].astype(str))
+    worst = max(float((floor.values - p[gens].sum(axis=1).values).max()) for _, gens, floor in floors)
+    assert worst < 1.0, f"a heat-floor group is {worst:.0f} MW below its floor in the market"
+
+
+@pytest.mark.slow
 @pytest.mark.parametrize("sfx", N1_RUNS or [None])
 def test_redispatch_keeps_the_heat_floor(sfx, floors):
     """After the redispatch every heat-floor group (CHP sum rule per TSO node and fuel) still produces at least its
     floor in every hour, as in the market (redispatch.block_bounds, fixed 2026-11-06)."""
     if sfx is None:
         pytest.skip("no redispatch run with the unit-commitment market on disk")
-    if sfx in BEFORE_FLOOR_FIX:
-        pytest.skip(f"{sfx}: made before the heat-floor fix, rerun pending")
     mk = np.load(GRID / f"n1_market_dispatch_2025{sfx}.npz")
     pl = np.load(GRID / f"n1_redispatch_plants_2025{sfx}.npz")
     pieces = pd.read_csv(GRID / f"n1_plant_pieces_2025{sfx}.csv")

@@ -1,35 +1,35 @@
 cluster,region,up_mEUR,down_saving_mEUR,reserve_mEUR,curtail_mEUR,gross_mEUR,net_mEUR
-Amprion_2,Münsterland/East Ruhr,359.05,0.3,0.0,0.17,359.22,358.92
-Amprion_4,Rhineland (Cologne/Aachen),367.34,11.83,0.0,0.05,367.39,355.56
-Amprion_3,Ruhr/Düsseldorf,209.46,0.44,0.0,0.0,209.46,209.01
-TenneT_North_3,Lower Elbe/Lübeck,0.16,12.88,0.0,152.35,152.51,139.63
-TenneT_South_5,Munich/Upper Bavaria,140.52,1.88,0.01,0.05,140.57,138.69
-TenneT_North_4,East Frisia/Ems Coast,0.57,54.19,0.0,191.23,191.79,137.61
-TransnetBW_2,Württemberg (Stuttgart),71.84,2.01,0.87,0.2,72.91,70.9
-Amprion_1,Emsland/Osnabrück,53.49,20.3,0.0,31.61,85.1,64.8
-Amprion_9,Rhine-Neckar,58.24,4.27,0.07,0.01,58.32,54.05
-Amprion_11,Bavarian Swabia,35.3,0.0,0.03,0.06,35.38,35.38
-Amprion_7,Rhine-Main West (Mainz/Darmstadt),28.37,0.82,0.0,0.0,28.37,27.55
-TransnetBW_1,North Baden (Karlsruhe),27.55,1.15,0.51,0.02,28.09,26.94
-TenneT_North_1,SH West Coast,0.0,0.0,0.0,26.39,26.39,26.39
-TenneT_South_4,Lower Bavaria,17.07,0.23,0.0,0.08,17.15,16.92
-TenneT_South_3,Franconia/Upper Palatinate,11.25,0.25,0.0,0.31,11.56,11.31
-TenneT_North_8,East Westphalia,9.02,0.18,0.0,0.01,9.04,8.86
-TransnetBW_3,South Baden/Lake Constance,6.73,0.0,0.0,0.05,6.79,6.79
-Amprion_10,Saarland/Palatinate,5.3,0.46,0.0,0.04,5.34,4.88
-TenneT_South_2,Frankfurt/Lower Franconia,4.94,0.15,0.0,0.02,4.96,4.81
-TenneT_South_1,North Hesse,3.03,0.38,0.0,0.0,3.03,2.65
-Amprion_6,Middle Rhine (Koblenz),1.19,0.22,0.0,0.0,1.19,0.97
-Amprion_8,Eifel/Trier,0.7,0.15,0.0,0.03,0.73,0.58
-50Hertz_1,Western Pomerania,0.12,0.03,0.0,0.0,0.12,0.1
-TenneT_North_5,Lüneburg Heath,0.09,0.06,0.0,0.05,0.14,0.09
-Amprion_5,Siegerland,0.03,0.0,0.0,0.0,0.03,0.03
-50Hertz_7,Thuringia,1.38,1.62,0.0,0.02,1.39,-0.23
-50Hertz_2,West Mecklenburg,2.82,11.1,0.0,0.35,3.17,-7.93
-TenneT_North_7,Hanover/Brunswick,4.25,14.27,0.0,0.05,4.3,-9.97
-50Hertz_3,Berlin/Brandenburg,0.53,11.54,0.0,0.01,0.53,-11.0
-TenneT_North_2,SH North (Kiel/Flensburg),0.29,14.51,0.0,2.81,3.1,-11.4
-50Hertz_4,Saxony-Anhalt,1.41,24.66,0.0,0.95,2.37,-22.29
-TenneT_North_6,Bremen/Oldenburg,0.7,43.86,0.0,18.42,19.12,-24.73
-50Hertz_6,Leipzig/Chemnitz,5.45,36.24,0.0,0.0,5.45,-30.79
-50Hertz_5,Lusatia/Dresden,8.57,164.09,0.0,0.0,8.57,-155.52
+Amprion_2,Münsterland/East Ruhr,322.81,1.29,0.0,0.5,323.31,322.02
+Amprion_4,Rhineland (Cologne/Aachen),295.61,15.4,0.0,0.24,295.85,280.45
+Amprion_3,Ruhr/Düsseldorf,187.32,3.37,0.0,0.0,187.32,183.96
+TenneT_North_3,Lower Elbe/Lübeck,0.23,7.82,0.0,163.37,163.61,155.78
+TenneT_North_4,East Frisia/Ems Coast,0.49,51.57,0.0,202.53,203.02,151.45
+TenneT_South_5,Munich/Upper Bavaria,131.61,4.75,0.03,0.05,131.69,126.94
+TransnetBW_2,Württemberg (Stuttgart),89.43,1.87,1.0,0.35,90.79,88.92
+Amprion_11,Bavarian Swabia,66.64,0.04,0.03,0.07,66.73,66.69
+Amprion_9,Rhine-Neckar,70.32,4.34,0.13,0.03,70.48,66.13
+Amprion_1,Emsland/Osnabrück,36.59,14.43,0.0,37.75,74.34,59.91
+TenneT_North_1,SH West Coast,0.0,0.0,0.0,27.94,27.94,27.94
+Amprion_7,Rhine-Main West (Mainz/Darmstadt),27.81,0.61,0.0,0.03,27.83,27.22
+TenneT_South_4,Lower Bavaria,20.34,0.34,0.0,0.11,20.45,20.11
+TenneT_South_3,Franconia/Upper Palatinate,17.35,0.12,0.0,0.34,17.69,17.57
+TenneT_North_8,East Westphalia,13.78,0.27,0.0,0.05,13.82,13.55
+TransnetBW_1,North Baden (Karlsruhe),10.38,1.41,0.59,0.03,10.99,9.58
+TenneT_South_2,Frankfurt/Lower Franconia,8.77,0.11,0.0,0.12,8.89,8.78
+TransnetBW_3,South Baden/Lake Constance,6.63,0.0,0.0,0.06,6.68,6.68
+Amprion_10,Saarland/Palatinate,4.6,0.08,0.0,0.05,4.65,4.57
+50Hertz_6,Leipzig/Chemnitz,8.11,5.12,0.0,0.0,8.11,2.99
+TenneT_South_1,North Hesse,2.06,0.04,0.0,0.04,2.1,2.06
+50Hertz_4,Saxony-Anhalt,2.13,2.7,0.0,1.85,3.97,1.28
+Amprion_8,Eifel/Trier,0.24,0.05,0.0,0.11,0.36,0.31
+Amprion_6,Middle Rhine (Koblenz),0.28,0.03,0.0,0.0,0.28,0.25
+TenneT_North_5,Lüneburg Heath,0.33,0.14,0.0,0.05,0.38,0.24
+Amprion_5,Siegerland,0.13,0.0,0.0,0.0,0.13,0.13
+50Hertz_1,Western Pomerania,0.14,0.05,0.0,0.0,0.14,0.09
+50Hertz_7,Thuringia,0.07,0.04,0.0,0.01,0.09,0.05
+50Hertz_3,Berlin/Brandenburg,1.43,3.61,0.0,0.01,1.44,-2.17
+TenneT_North_7,Hanover/Brunswick,4.65,8.76,0.0,0.15,4.8,-3.96
+TenneT_North_2,SH North (Kiel/Flensburg),0.17,8.36,0.0,2.24,2.41,-5.95
+50Hertz_2,West Mecklenburg,2.37,15.11,0.0,2.92,5.29,-9.82
+TenneT_North_6,Bremen/Oldenburg,1.2,42.64,0.0,19.49,20.69,-21.95
+50Hertz_5,Lusatia/Dresden,11.24,55.66,0.0,0.0,11.25,-44.41

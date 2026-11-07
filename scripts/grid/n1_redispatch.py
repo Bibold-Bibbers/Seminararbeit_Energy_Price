@@ -43,7 +43,9 @@ PyPSA-Eur / PyPSA-DE, s_max_pu = 0.7); --flat-limit F sets another share. Loadin
 rating; "overloaded" in the line table and the BNetzA comparison means above F × rating. Suffix _flat<F×100>.
 The n-1 model (main case until 2026-11-02, now the comparison) runs with --n1 --n1-voltages 380 (suffix _n1v380);
 --zones, --n1-voltages and --n1-limit imply --n1, so the zone runs and n-1 sensitivities keep their n-1 rule and names.
-Run:  .venv/bin/python scripts/grid/n1_redispatch.py --every 1 --workers 4   (default 70 %, full year ~7 min)
+Run:  .venv/bin/python scripts/grid/n1_redispatch.py --every 1 --workers 4   (main model, see the constants:
+      n-1 on 380 kV at 120 %, unit-commitment market with start costs since 2026-11-06; the market is read
+      from the market_uc_2025.npz cache, solving it needs Gurobi (Mac, ~30 min); full year ~55 min on KiRegio)
 n-1 only on critical corridors, --n1-corridors H (test 2026-11-05, Lukas): flat 70 % on every line, except the
 corridor lines, which get the n-1 rule (≤ 100 % n-0 and after the outages in their row). Selection from model output
 only (not the BNetzA list it is validated against), so run --n1 --n1-voltages 380 and the flat run first:
@@ -138,6 +140,12 @@ CHANGE_COST = 20.0
 # bottlenecks (28 % lines / 36 % hours on BNetzA elements), recall 57 % (strict n-1: 87 %, 19.3 TWh)
 N1_LIMIT = 1.2
 N1_VOLTAGES = "380"
+# main model since 2026-11-06 (Lukas): market with unit commitment (uc_market) and start costs in the redispatch for
+# blocks the market kept off (test B). Full year: up 13.5 / down 3.5 / curtailment 10.0 TWh vs. LP market 14.8 / 5.5 /
+# 9.2; every 4th day (ERA5, heat-floor and share fixes): B 13.5 / 3.5, free starts 13.9 / 4.0, no starts 12.8 / 2.6
+# with 11 GWh shedding, LP 15.0 / 5.8. --lp-market = old market (suffix _lp);
+# --uc-starts free / none = suffix _ucfree / _ucnostart. Zone runs solve their own LP market.
+UC_STARTS = "cost"
 DLR_TSOS = ["TenneT", "TransnetBW"]  # TSOs that apply dynamic line rating on many lines (JAO handbook, Annex 1)
 DLR_WIND_Q = 0.99  # wind proxy = feed-in / this quantile of the TSO area's onshore wind, capped at 1
 MAX_ROUNDS = 20
@@ -413,6 +421,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
         f0=f0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
         rating_t=rating_t, zonal=zonal, curt_mkt=curt_mkt, start_cost=start_cost, h=h.astype(np.float32),
+        unit_commitment=unit_commitment, uc_starts=uc_starts if unit_commitment else "",
         market_p=p_set.values.astype(np.float32),
         load_m=to_matrix(load_w, load_w, clusters, bus_list), clusters=clusters,
         blocks=market_blocks[["node", "type", "p_nom_MW"]], pb=pb, pj=pj, ps=ps,
@@ -776,7 +785,8 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
                         block_node=np.asarray(blocks["node"].values, dtype=str),
                         block_type=np.asarray(blocks["type"].values, dtype=str),
                         curt=c["curt_mkt"][hours].astype(np.float32),
-                        clusters=np.asarray(c["clusters"], dtype=str), tech=np.asarray(CURTAILABLE, dtype=str))
+                        clusters=np.asarray(c["clusters"], dtype=str), tech=np.asarray(CURTAILABLE, dtype=str),
+                        unit_commitment=c["unit_commitment"], uc_starts=c["uc_starts"])
 
     # per plant and hour, for the dashboard
     pieces = c["pieces"]
@@ -895,13 +905,14 @@ def main() -> None:
     parser.add_argument("--lignite-fixed", action="store_true", help="test 2026-11-02: lignite in the market fixed at "
                         "its measured hourly SMARD output per TSO area (network.build_network lignite_cap='fixed'), "
                         "suffix _ligfix")
-    parser.add_argument("--unit-commitment", action="store_true", help="market with unit commitment (2026-11-02): "
-                        "lignite per plant, coal / CCGT blocks with on/off, min up/down time, start-up cost "
-                        "(data/raw/grid/unit_commitment_params.csv), CHP floor as a sum rule; suffix _uc")
-    parser.add_argument("--uc-starts", default="free", choices=["free", "none", "cost"],
-                        help="unit commitment: blocks off in the market may start in the redispatch (free), may not "
-                             "(none, test A 2026-11-06; suffix _nostart), or pay their start-up cost per MW (cost, "
-                             "test B; suffix _startcost)")
+    parser.add_argument("--lp-market", action="store_true", help="market without unit commitment (main model until "
+                        "2026-11-06): every block continuous between its must-run floor and capacity; suffix _lp. "
+                        "Default: unit-commitment market (lignite per plant, coal / CCGT blocks with on/off, min up/down "
+                        "time, start-up cost from data/raw/grid/unit_commitment_params.csv, CHP floor as a sum rule)")
+    parser.add_argument("--uc-starts", default=UC_STARTS, choices=["free", "none", "cost"],
+                        help="unit commitment: blocks off in the market pay their start-up cost per MW when the "
+                             "redispatch starts them (cost, default since 2026-11-06), start for free (free, suffix "
+                             "_ucfree) or may not start (none, test A, suffix _ucnostart)")
     parser.add_argument("--flat-limit", type=float, default=None, help="flat model (main 2026-11-02 to 11-05): no n-1, "
                         f"every monitored line ≤ this share of its rating (e.g. {FLAT_LIMIT}, as in PyPSA-DE); _flat70")
     parser.add_argument("--n1", action="store_true", help="no effect since 2026-11-05 (n-1 is the default); kept so "
@@ -968,13 +979,14 @@ def main() -> None:
     assert n1_lines is None or flat_limit is not None, "--n1-corridors adds n-1 to the flat model; no --n1 options"
     sfx += f"_n1{'c' if args.n1_corridor_rule == 'bind' else 'm'}{args.n1_corridors}" if n1_lines is not None else ""
     sfx += "_ligfix" if args.lignite_fixed else ""
-    sfx += "_uc" if args.unit_commitment else ""
-    sfx += {"free": "", "none": "_nostart", "cost": "_startcost"}[args.uc_starts] if args.unit_commitment else ""
+    unit_commitment = not (args.lp_market or args.zones)  # zone runs solve their own (LP) market
+    sfx += "_lp" if args.lp_market and not args.zones else ""
+    sfx += {"cost": "", "free": "_ucfree", "none": "_ucnostart"}[args.uc_starts] if unit_commitment else ""
     sfx += f"_cc{args.change_cost:g}" if args.change_cost != CHANGE_COST else ""
     ctx = build_context(MIN_STABLE, n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
                         not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=flat_limit,
                         lignite_cap="fixed" if args.lignite_fixed else "monthly",
-                        unit_commitment=args.unit_commitment, n1_lines=n1_lines, n1_strict=n1_strict,
+                        unit_commitment=unit_commitment, n1_lines=n1_lines, n1_strict=n1_strict,
                         uc_starts=args.uc_starts)
     assert len(ctx["times"]) // HOURS == n_days
     ctx["change_cost"] = args.change_cost

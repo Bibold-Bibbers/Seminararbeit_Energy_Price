@@ -165,6 +165,10 @@ def share_equal_cost(n, conv: pd.Index, region: pd.Series | None = None) -> pd.D
             + n.generators.loc[conv_shared, "marginal_cost"].round(6).astype(str))
     if region is not None:
         cost = cost + " " + n.generators.loc[conv_shared, "bus"].map(region).astype(str)
+    # unit commitment: the CHP floor is a sum rule per TSO node and fuel, so share only within one floor group (fixed
+    # 2026-11-06: sharing OCGT output across nodes left e.g. 50Hertz gas up to 374 MW below its floor in 5,781 hours)
+    group = {g: name for name, gens, _ in n.meta.get("chp_floor", []) for g in gens}
+    cost = cost + " " + pd.Series(conv_shared, index=conv_shared).map(group).fillna("").values
     p_nom = n.generators.loc[conv, "p_nom"]
     p_min = n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * p_nom
     p_max = n.get_switchable_as_dense("Generator", "p_max_pu")[conv] * p_nom

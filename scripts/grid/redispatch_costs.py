@@ -70,9 +70,18 @@ GRIDLINE, QUIET = "#e4e3dd", "#c9c8c2"
 def moves(plants: dict, pieces: pd.DataFrame) -> pd.DataFrame:
     """One row per plant move and curtailment: hour (UTC index), cluster, type, kind (up, down, reserve, curtail),
     MWh and EUR (the cost; for down the saved cost as a positive number). Same definition as n1_redispatch.report."""
-    n = build_network(level="clusters")
+    mk = np.load(GRID / f"n1_market_dispatch_2025{SFX}.npz")  # same network as the run (UC: lignite per unit)
+    uc = "unit_commitment" in mk.files and bool(mk["unit_commitment"])
+    n = build_network(level="clusters", unit_commitment=uc)
     m = pieces[pieces["role"] == "market"].set_index("piece")
     mc = n.get_switchable_as_dense("Generator", "marginal_cost")[m["block"].unique()]
+    if uc:  # as redispatch.block_bounds: a block the market kept off pays its full average cost (+ stand-by per MW);
+        # off = no market output (a block that is on runs at least at its minimum load)
+        sb = n.generators_t.stand_by_cost.reindex(index=mc.index, columns=mc.columns).fillna(0.0).values
+        market = pd.DataFrame(mk["p"], index=mk["hour"], columns=mk["block"].astype(str))\
+            .reindex(index=range(len(mc)), columns=mc.columns)
+        off = (market.abs() < 0.5).values & (sb > 0)
+        mc = mc + np.where(off, sb / n.generators.loc[mc.columns, "p_nom"].values, 0.0)
     blk = m.loc[plants["piece"], "block"].values
     cost = mc.values[plants["hour"], mc.columns.get_indexer(blk)].astype(float)
     series, units, _ = read_inputs("clusters")
