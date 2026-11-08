@@ -46,6 +46,10 @@ The n-1 model (main case until 2026-11-02, now the comparison) runs with --n1 --
 Run:  .venv/bin/python scripts/grid/n1_redispatch.py --every 1 --workers 4   (main model, see the constants:
       n-1 on 380 kV at 120 %, unit-commitment market with start costs since 2026-11-06; the market is read
       from the market_uc_2025.npz cache, solving it needs Gurobi (Mac, ~30 min); full year ~55 min on KiRegio)
+Neighbour price curves, --neighbours curve (Lukas 2026-11-08, first try; tag before-dynamic-borders = fixed flows
+only): the market trades with the neighbours except LU at their real price with a price curve (network.NB_SLOPE);
+the redispatch takes each country's market exchange as fixed, on the interconnector substations by capacity as the
+measured flow before. Own market cache market_uc_nbcurve_2025.npz, suffix _nbcurve. One-zone runs only.
 n-1 only on critical corridors, --n1-corridors H (test 2026-11-05, Lukas): flat 70 % on every line, except the
 corridor lines, which get the n-1 rule (≤ 100 % n-0 and after the outages in their row). Selection from model output
 only (not the BNetzA list it is validated against), so run --n1 --n1-voltages 380 and the flat run first:
@@ -122,8 +126,8 @@ from check_bottlenecks import buses  # noqa: E402
 from full_grid_flows import Placer, bus_weights, grid, injections, ptdf, to_matrix  # noqa: E402
 from n1_screening import FOUND_H, compare, contingencies, loop_lines, screen  # noqa: E402
 from jao_lines import jao_circuits  # noqa: E402
-from network import (GRID, block_label, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices,  # noqa: E402
-                     re_offer_extra, read_inputs, uc_params)
+from network import (GRID, NB_PRICES, block_label, build_network, conventional_blocks, market_exchange,  # noqa: E402
+                     monthly_costs, monthly_fuel_prices, re_offer_extra, read_inputs, uc_params)
 from zonal_fb import ZonalMarket, cluster_zones  # noqa: E402
 from redispatch import (CURTAIL_COST, CURTAILABLE, EPS, MIN_STABLE, RESERVE_MARKUP, SHED_COST, block_bounds,  # noqa: E402
                         market)
@@ -238,31 +242,43 @@ def outage_driven_lines(h: int) -> set:
     return set(n1.index[(n1 >= h) & (fl.reindex(n1.index) < 100)])
 
 
-def uc_market(n) -> tuple[pd.DataFrame, pd.Series, pd.Series]:
+def uc_market(n, neighbours: str = "measured") -> tuple[pd.DataFrame, pd.Series, pd.Series, pd.DataFrame | None]:
     """Market with unit commitment (market_run.solve_uc: one day at a time with look-ahead, Gurobi), cached with its
-    on/off status, the wind/solar it curtailed (MW per hour, Germany) and its price (fix-and-resolve) in
-    data/processed/grid/market_uc_2025.npz (git-ignored). The cache key hashes the UC parameters, the plant table and
-    the market code (network.py, market_run.py); delete the file to force a new solve."""
+    on/off status, the wind/solar it curtailed (MW per hour, Germany), its price (fix-and-resolve) and, with neighbour
+    price curves, the exchange per country (else None) in data/processed/grid/market_uc_2025.npz
+    (market_uc_nbcurve_2025.npz; git-ignored). The cache key hashes the UC parameters, the plant table and the market
+    code (network.py, market_run.py), with curves also the neighbour prices and flows; delete the file to force a new
+    solve."""
     src = [GRID.parents[2] / "data" / "raw" / "grid" / "unit_commitment_params.csv", GRID / "plants_clusters_2025.csv",
            GRID / "entsoe_re_forecast_2025.csv", GRID.parents[2] / "data" / "raw" / "wholesale_DE-LU.csv",
            Path(__file__).with_name("network.py"), Path(__file__).with_name("market_run.py")]
+    if neighbours == "curve":
+        src += [NB_PRICES, GRID / "border_flows_country_hourly_2025.csv", GRID / "interconnectors_clusters.csv"]
     key = hashlib.sha1(b"".join(p.read_bytes() for p in src)).hexdigest()
-    path = GRID / "market_uc_2025.npz"
+    path = GRID / ("market_uc_nbcurve_2025.npz" if neighbours == "curve" else "market_uc_2025.npz")
     if path.exists():
         z = np.load(path, allow_pickle=True)
         if str(z["key"]) == key:
             dispatch = pd.DataFrame(z["p"], index=n.snapshots, columns=z["blocks"])
             n.generators_t.status = pd.DataFrame(z["status"], index=n.snapshots, columns=z["uc"])
+            exchange = (pd.DataFrame(z["exchange"], index=n.snapshots, columns=z["countries"])
+                        if "exchange" in z else None)
             print(f"unit-commitment market read from {path.name}")
-            return dispatch, pd.Series(z["curt"], index=n.snapshots), pd.Series(z["price"], index=n.snapshots)
+            return (dispatch, pd.Series(z["curt"], index=n.snapshots), pd.Series(z["price"], index=n.snapshots),
+                    exchange)
         print(f"{path.name} is out of date (inputs changed): solving again")
     dispatch, _ = market(n)
     status = n.generators_t.status
     curt = market_curtailment(n)["market_curtailment_MW"]
-    price = n.buses_t.marginal_price.iloc[:, 0]
+    price = n.buses_t.marginal_price.iloc[:, 0]  # a German bus (the neighbour buses come last)
+    extra = {}
+    exchange = None
+    if neighbours == "curve":
+        exchange = market_exchange(n)
+        extra = dict(exchange=exchange.values, countries=exchange.columns.values)
     np.savez_compressed(path, key=key, p=dispatch.values, blocks=dispatch.columns.values, status=status.values,
-                        uc=status.columns.values, curt=curt.values, price=price.values)
-    return dispatch, curt, price
+                        uc=status.columns.values, curt=curt.values, price=price.values, **extra)
+    return dispatch, curt, price, exchange
 
 
 def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
@@ -270,12 +286,17 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
                   cnec: str = "all", countertrade: bool = True, market_curtail_bid: float = 0.0,
                   all_buses: bool = False, flat_limit: float | None = None, lignite_cap: str = "monthly",
                   unit_commitment: bool = False, n1_lines: set | None = None,
-                  n1_strict: set | None = None, uc_starts: str = "free") -> dict:
+                  n1_strict: set | None = None, uc_starts: str = "free", neighbours: str = "measured") -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     assert not (zones and unit_commitment), "zone runs solve their own market; unit commitment is one-zone only"
-    n = build_network(level="clusters", lignite_cap=lignite_cap, unit_commitment=unit_commitment)
-    dispatch, uc_curt, _ = uc_market(n) if unit_commitment else (market(n)[0], None, None)
+    assert not (zones and neighbours == "curve"), "neighbour price curves: one-zone runs only (zones keep the measured flows)"
+    n = build_network(level="clusters", lignite_cap=lignite_cap, unit_commitment=unit_commitment, neighbours=neighbours)
+    if unit_commitment:
+        dispatch, uc_curt, _, exchange = uc_market(n, neighbours)
+    else:
+        dispatch, uc_curt = market(n)[0], None
+        exchange = market_exchange(n) if neighbours == "curve" else None
     p_set, p_min, p_max, cost = block_bounds(n, dispatch, min_stable, uc_starts)
     print(f"market run done after {time.time() - t0:.0f} s")
     start_cost = None
@@ -295,7 +316,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     placer = Placer(b, bus_list, merged, all_buses=all_buses)
     areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
     weights = bus_weights(placer, areas, pd.read_csv(GRID / "plants_clusters_2025.csv", dtype={"plz": str}))
-    p_fixed, _, times = injections(weights, bus_list, b, merged)
+    p_fixed, _, times = injections(weights, bus_list, b, merged, flows=exchange)
     assert (times == p_set.index).all()
     load_w = weights["load"]
     bi = {bus: j for j, bus in enumerate(bus_list)}
@@ -926,6 +947,9 @@ def main() -> None:
     parser.add_argument("--n1-strict-corridors", type=int, default=None, metavar="H", help="test 2026-11-05 (Lukas): "
                         "with --n1-limit L, the outage-driven corridor lines (rule market, threshold H) stay strict "
                         "(100 %% after an outage), all others L (curative measures); suffix _strict<H>")
+    parser.add_argument("--neighbours", choices=["measured", "curve"], default="measured", help="curve: the market "
+                        "trades with the neighbours at their real price with a price curve, the redispatch keeps that "
+                        "exchange (2026-11-08, first try; suffix _nbcurve)")
     parser.add_argument("--n1-corridor-rule", default="market", choices=["bind", "market"], help="corridor lines: "
                         "'bind' = outage constraint binds ≥ H h after redispatch in the n-1 run (suffix _n1c<H>, "
                         "tested 2026-11-05: no gain); 'market' = market flows above the rating after an outage ≥ H h "
@@ -983,11 +1007,12 @@ def main() -> None:
     sfx += "_lp" if args.lp_market and not args.zones else ""
     sfx += {"cost": "", "free": "_ucfree", "none": "_ucnostart"}[args.uc_starts] if unit_commitment else ""
     sfx += f"_cc{args.change_cost:g}" if args.change_cost != CHANGE_COST else ""
+    sfx += "_nbcurve" if args.neighbours == "curve" else ""
     ctx = build_context(MIN_STABLE, n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
                         not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=flat_limit,
                         lignite_cap="fixed" if args.lignite_fixed else "monthly",
                         unit_commitment=unit_commitment, n1_lines=n1_lines, n1_strict=n1_strict,
-                        uc_starts=args.uc_starts)
+                        uc_starts=args.uc_starts, neighbours=args.neighbours)
     assert len(ctx["times"]) // HOURS == n_days
     ctx["change_cost"] = args.change_cost
     # contiguous blocks of days, solved in order (change cost linked across midnight); 4 blocks per worker

@@ -4,8 +4,9 @@ Decided by Lukas 2026-11-03: each neighbour is one node that sells imports and b
 price. Since 1 Oct 2025 the day-ahead market clears in 15-minute steps; those are averaged to hours. Curve type A03
 (a position is left out when the price repeats) is filled forward. DE-LU is fetched too, for checks.
 
-Output: pypsa_twin/data/neighbour_prices_2025.csv  (UTC hours × zones, €/MWh); raw XML cached in
-pypsa_twin/data/entsoe_prices/. Runs in the thesis .venv (token and API helper of check_units_entsoe.py).
+Output: pypsa_twin/data/neighbour_prices_2025.csv  (UTC hours × zones, €/MWh), the same table also as
+data/processed/grid/neighbour_prices_2025.csv for the thesis model (neighbour price curves, network.py, since
+2026-11-08); raw XML cached in pypsa_twin/data/entsoe_prices/. Runs in the thesis .venv (token and API helper of check_units_entsoe.py).
 
 Run:  .venv/bin/python pypsa_twin/fetch_neighbour_prices.py [--refresh]   (~1 min)
 """
@@ -96,6 +97,7 @@ def main() -> None:
     gaps = df.isna().sum()
     df = df.interpolate(limit=6).ffill().bfill()
     df.round(2).to_csv(OUT / "neighbour_prices_2025.csv")
+    df.round(2).to_csv(ROOT / "data" / "processed" / "grid" / "neighbour_prices_2025.csv")  # thesis model
     print(pd.DataFrame({"mean": df.mean(), "min": df.min(), "max": df.max(), "missing_h": gaps}).round(1).to_string())
 
 

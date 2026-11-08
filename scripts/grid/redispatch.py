@@ -66,8 +66,8 @@ import pandas as pd
 import xarray as xr
 from lp_solver import PYPSA_KW
 from market_run import share_equal_cost, solve
-from network import (CURTAILABLE, FIXED, GRID, MARGIN, build_network, conventional_blocks, monthly_costs,  # noqa: F401
-                     monthly_fuel_prices, read_inputs)
+from network import (CURTAILABLE, FIXED, GRID, MARGIN, NB_CARRIERS, build_network, conventional_blocks,  # noqa: F401
+                     monthly_costs, monthly_fuel_prices, read_inputs)
 
 CURTAIL_COST = 46.0  # €/MWh, compensation for curtailed RE 2025 (BNetzA 433 m€ / 9,379 GWh)
 SHED_COST = 10_000.0  # €/MWh
@@ -188,7 +188,7 @@ class CriticalLines:
 def market(n) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Market dispatch per conventional block and the physical line flows it causes (lines unlimited)."""
     solve(n)
-    conv = n.generators.index[~n.generators.carrier.isin(FIXED + ["net_import"])]
+    conv = n.generators.index[~n.generators.carrier.isin(FIXED + ["net_import"] + NB_CARRIERS)]
     return share_equal_cost(n, conv), n.lines_t.p0.copy()
 
 

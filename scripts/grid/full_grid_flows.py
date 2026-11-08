@@ -318,9 +318,12 @@ def interconnector_buses(b: pd.DataFrame, merged: dict, bus_list: list[str]) -> 
     return ic
 
 
-def injections(weights, bus_list, b, merged) -> tuple[np.ndarray, np.ndarray, pd.DatetimeIndex]:
+def injections(weights, bus_list, b, merged, flows: pd.DataFrame | None = None
+               ) -> tuple[np.ndarray, np.ndarray, pd.DatetimeIndex]:
     """Hourly net injection per substation [MW]: the fixed part (− load, renewables and pumped storage at their actual
-    feed-in, cross-border flows) and the market dispatch of the conventional plants."""
+    feed-in, cross-border flows) and the market dispatch of the conventional plants. flows: exchange per country
+    [MW, + = import] that replaces the measured flow of these countries (neighbour price curves, 2026-11-08), placed
+    on the same substations with the same capacity shares; the balance check runs on the measured flows first."""
     series, _, _ = read_inputs("clusters")
     clusters = sorted(series["load"].columns)
     load_w = weights["load"]
@@ -337,10 +340,10 @@ def injections(weights, bus_list, b, merged) -> tuple[np.ndarray, np.ndarray, pd
 
     # cross-border flows at the interconnectors' German substations, residual by load within the TSO node
     bi = {bus: i for i, bus in enumerate(bus_list)}
-    flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
+    measured = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
     ic = interconnector_buses(b, merged, bus_list)
     for _, r in ic.iterrows():
-        p[:, bi[r["bus"]]] += flows[r["country"]].values * r["share"]
+        p[:, bi[r["bus"]]] += measured[r["country"]].values * r["share"]
     res = pd.read_csv(GRID / "border_flows_nodes_hourly_2025.csv", parse_dates=["time"])
     res = res.pivot_table(index="time", columns="node", values="residual_MW")
     node_of = b.assign(bus=b["bus_id"].map(lambda x: merged.get(x, x))).groupby("bus")["node"].first()
@@ -353,6 +356,11 @@ def injections(weights, bus_list, b, merged) -> tuple[np.ndarray, np.ndarray, pd
     gap = (p + p_disp).sum(axis=1)
     print(f"balance check: |sum of injections| mean {np.abs(gap).mean():.1f} MW, max {np.abs(gap).max():.1f} MW")
     assert np.abs(gap).max() < 50, "injections do not balance"
+    if flows is not None:  # the market's exchange instead of the measured flow (p_disp then no longer balances it)
+        delta = flows.reindex(series.index) - measured[flows.columns].reindex(series.index)
+        assert delta.notna().all().all(), "exchange missing for some hours"
+        for _, r in ic[ic["country"].isin(flows.columns)].iterrows():
+            p[:, bi[r["bus"]]] += delta[r["country"]].values * r["share"]
     return p, p_disp, series.index
 
 

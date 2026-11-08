@@ -34,6 +34,11 @@ hours with a real price <= 0, what stopped on its own in reality (network.re_off
 forecast; Lukas 2026-11-06), because SMARD shows only what the market accepted. --months M [M ...] solves only these months
 (test runs; suffix _m<M>).
 
+Neighbour price curves (--neighbours curve, suffix _nbcurve; Lukas 2026-11-08, first try): the neighbours except LU
+trade at their real day-ahead price with a price curve around the measured flow (network.NB_SLOPE) instead of a fixed
+flow; the exchange per price zone goes to market_run_exchange_2025{suffix}.csv (model vs. measured, MW, + = import;
+measured DK split into DK1 / DK2 by tie rating).
+
 Outputs (times in UTC)
 - data/processed/grid/market_run_hourly_2025.csv     model vs. actual day-ahead price and conventional generation
                                                      (unit commitment: also the wind/solar offer, the part of
@@ -55,7 +60,8 @@ import numpy as np
 import pandas as pd
 from lp_solver import PYPSA_KW, SOLVER
 
-from network import CONVENTIONAL, CURTAILABLE, FIXED, GRID, MUSTRUN_WINDOW, build_network, read_inputs, real_day_ahead
+from network import (CONVENTIONAL, CURTAILABLE, FIXED, GRID, MUSTRUN_WINDOW, NB_CARRIERS, build_network, german_buses,
+                     market_exchange, neighbour_zones, read_inputs, real_day_ahead)
 
 MIP_GAP = 0.01  # relative optimality gap of the unit-commitment market (MILP)
 LOOKAHEAD = 24  # h; unit commitment: each day is solved with the next day as look-ahead (Lukas 2026-11-06)
@@ -195,25 +201,28 @@ def main() -> None:
     parser.add_argument("--unit-commitment", action="store_true",
                         help="on/off decisions for lignite, coal and CCGT, day by day with look-ahead (Gurobi; suffix _uc)")
     parser.add_argument("--months", type=int, nargs="+", help="only these months (tests; suffix _m<M>)")
+    parser.add_argument("--neighbours", choices=["measured", "curve"], default="measured",
+                        help="curve: neighbours trade at their real price with a price curve (suffix _nbcurve)")
     args = parser.parse_args()
     suffix = (("_no_mustrun" if args.no_mustrun else "") + ("_ewi_prices" if args.ewi_prices else "")
               + ("" if args.mustrun_window == MUSTRUN_WINDOW else f"_mr{args.mustrun_window}")
               + ("_nocoalmr" if args.no_coal_mustrun else "") + ("_noligcap" if args.no_lignite_cap else "")
               + ("_uc" if args.unit_commitment else "")
+              + ("_nbcurve" if args.neighbours == "curve" else "")
               + ("_clusters" if args.level == "clusters" else "")
               + ("_m" + "-".join(str(m) for m in sorted(args.months)) if args.months else ""))
     n = build_network(mustrun_window=None if args.no_mustrun else args.mustrun_window,
                       fuel_prices="ewi" if args.ewi_prices else "monthly", level=args.level,
                       mustrun_fuels=("gas",) if args.no_coal_mustrun else ("gas", "hard_coal"),
                       lignite_cap=None if args.no_lignite_cap or args.no_mustrun else "monthly",
-                      unit_commitment=args.unit_commitment)
+                      unit_commitment=args.unit_commitment, neighbours=args.neighbours)
     t0 = time.time()
     solve(n, args.months)
     print(f"market solved in {time.time() - t0:.0f} s")
     solved = n.snapshots if not args.months else n.snapshots[n.snapshots.month.isin(args.months)]
 
     gen = n.generators
-    conv = gen.index[~gen.carrier.isin(FIXED + ["net_import"])]
+    conv = gen.index[~gen.carrier.isin(FIXED + ["net_import"] + NB_CARRIERS)]
     dispatch = share_equal_cost(n, conv).loc[solved]
     assert (dispatch.le(gen.loc[conv, "p_nom"] + 1e-3)).all().all(), "redistributed dispatch above capacity"
     p_min = (n.get_switchable_as_dense("Generator", "p_min_pu")[conv] * gen.loc[conv, "p_nom"]).loc[solved]
@@ -224,7 +233,7 @@ def main() -> None:
         assert (dispatch[uc].where(status == 0, 0.0).abs() < 1e-3).all().all(), "a plant that is off produces"
     assert (dispatch.ge(p_min - 1e-3)).all().all(), "redistributed dispatch below must-run"
 
-    price = n.buses_t.marginal_price.loc[solved]
+    price = n.buses_t.marginal_price.loc[solved, german_buses(n)]
     assert price.sub(price.iloc[:, 0], axis=0).abs().max().max() < 1e-6, "one zone must have one price"
     series, _, _ = read_inputs(args.level)
     hourly = pd.DataFrame({
@@ -243,6 +252,16 @@ def main() -> None:
                             name=np.asarray(uc, dtype=str), type=np.asarray(gen.loc[uc, "carrier"], dtype=str))
     hourly.index.name = "time_utc"
     hourly.round(3).to_csv(GRID / f"market_run_hourly_2025{suffix}.csv")
+    if args.neighbours == "curve":
+        model_x = market_exchange(n, by="zone").loc[solved]
+        zones = neighbour_zones()
+        flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
+        real_x = pd.DataFrame({z: flows.loc[solved, zones.at[z, "country"]] * zones.at[z, "share"]
+                               for z in model_x.columns})
+        ex = pd.concat({"model": model_x, "measured": real_x}, axis=1)
+        ex.columns = [f"{c}_{k}_MW" for k, c in ex.columns]
+        ex.index.name = "time_utc"
+        ex.round(1).to_csv(GRID / f"market_run_exchange_2025{suffix}.csv")
 
     by_type = dispatch.T.groupby([gen.loc[conv, "bus"], gen.loc[conv, "carrier"]]).sum().T
     long = by_type.stack(["bus", "carrier"]).rename("MW").reset_index()
@@ -264,6 +283,11 @@ def main() -> None:
     neg = a < 0
     print(f"hours with a negative actual price: {neg.sum()}, model mean there {m[neg].mean():.1f} €/MWh")
     print(f"hours at or below 0 €/MWh: model {(m <= 0).sum()}, actual {(a <= 0).sum()}")
+    if args.neighbours == "curve":
+        print("\nexchange per price zone (+ = import), model vs. measured")
+        print(pd.DataFrame({"model_TWh": model_x.sum() / 1e6, "measured_TWh": real_x.sum() / 1e6,
+                            "corr": model_x.corrwith(real_x), "mean_abs_diff_MW": (model_x - real_x).abs().mean()})
+              .round(2).to_string())
     if len(uc):
         c = hourly["market_curtailment_MW"]
         print(f"market curtailment of wind/solar: {c.sum() / 1e6:.2f} TWh in {(c > 1).sum()} hours "

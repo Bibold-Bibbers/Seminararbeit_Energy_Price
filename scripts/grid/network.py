@@ -7,6 +7,8 @@ Nodes = the TSO control areas, TenneT split into North and South. Per node and h
 - Net import: load − all actual German generation, every hour, fixed. Measured physical cross-border flows enter at
   the node of their interconnector (border_flows.py, step 3); the rest (losses, unmetered generation, about
   10 TWh) is spread over the nodes by load share. Summed over the nodes it is the same every hour.
+  neighbours="curve" (2026-11-08, clusters only): the measured flows of all neighbours except LU leave the net import;
+  each neighbour price zone instead trades at its real day-ahead price with a price curve (NB_SLOPE)
 - Conventional plants: the EWI market blocks (mean available capacity, EWI marginal cost), one generator per
   node × type × marginal cost (blocks with identical cost at one node are merged, which does not change the LP).
   The six aggregated "< 10 MW" rows have no location and are spread by load share. The model dispatches these to
@@ -77,6 +79,21 @@ UC_CURTAIL_BID = -1.0  # €/MWh
 # not independent there; at normal prices the forecast is only noise, ±2 GW)
 OFFER_PRICE_MAX = 0.0  # €/MWh
 OFFER_CALIB_PRICE = 20.0  # €/MWh
+
+# Neighbour price curves (neighbours="curve", Lukas 2026-11-08, first try; git tag before-dynamic-borders = the model
+# with fixed flows only): every neighbour price zone except LU (same bidding zone as Germany) sells imports and buys
+# exports at its real day-ahead price instead of injecting its measured flow. The curve is anchored at the real hour:
+# at the measured flow the zone's price is its real price; each NB_STEP_MW more import costs NB_SLOPE €/MWh per GW
+# more, each NB_STEP_MW less import (or more export) earns that much less (steps as in the twin,
+# pypsa_twin/twin_network.py). Exchange limit per zone: AC tie rating × NB_AC_LIMIT + HVDC rating, never below the
+# hour's measured flow. The residual (losses, unmetered generation) and LU stay fixed
+NB_PRICES = GRID / "neighbour_prices_2025.csv"  # pypsa_twin/fetch_neighbour_prices.py (ENTSO-E A44, SDAC auction)
+NB_SLOPE = 40.0  # €/MWh per GW, every border (Lukas set it for the twin 2026-11-03; per-country slopes open)
+NB_STEPS, NB_STEP_MW = 12, 500.0  # ±6 GW around the measured flow
+NB_AC_LIMIT = 0.7  # usable share of the AC tie rating (as the grid's 70 %); HVDC links at their full rating
+NB_ZONE_OF = {("DK", "AC"): "DK1", ("DK", "DC"): "DK2", ("NO", "DC"): "NO2", ("SE", "DC"): "SE4"}  # else = country
+NB_FIXED = ["LU"]
+NB_CARRIERS = ["nb_step"]  # generators that are no German plants (left out of the conventional dispatch)
 
 # EWI Merit-Order Tool 2025 defaults (documentation tables 1-6, as in plot_merit_order.py), per EWI plant type
 EWI_EUA = 69.35  # €/t CO2
@@ -313,8 +330,66 @@ def border_reactance() -> pd.Series:
     return 1 / susceptance.groupby([lines["from"], lines["to"]]).sum()
 
 
-def node_imports(series: pd.DataFrame, level: str = "nodes") -> pd.DataFrame:
-    """Net import per bus and hour [MW]: measured border flows where the interconnectors are + residual by load."""
+def neighbour_zones() -> pd.DataFrame:
+    """Per neighbour price zone (neighbours="curve"; index = zone as in NB_PRICES): its country, its share of the
+    country's measured flow (DK1 / DK2 by tie rating), tie rating, exchange limit [MW] and the cluster it is attached
+    to in the market (largest tie rating; the market is a copper plate, so the place does not matter there)."""
+    ic = pd.read_csv(GRID / "interconnectors_clusters.csv")
+    ic = ic[~ic["country"].isin(NB_FIXED)].copy()
+    ic["zone"] = [NB_ZONE_OF.get((c, k), c) for c, k in zip(ic["country"], ic["kind"])]
+    ic["limit"] = ic["capacity_MW"] * np.where(ic["kind"] == "AC", NB_AC_LIMIT, 1.0)
+    z = ic.groupby("zone").agg(country=("country", "first"), capacity_MW=("capacity_MW", "sum"),
+                               limit_MW=("limit", "sum"))
+    z["share"] = z["capacity_MW"] / z.groupby("country")["capacity_MW"].transform("sum")
+    z["cluster"] = ic.groupby(["zone", "cluster"])["capacity_MW"].sum().groupby(level="zone").idxmax().str[1]
+    return z
+
+
+def add_neighbour_curves(n: pypsa.Network) -> None:
+    """neighbours="curve" (see NB_SLOPE): per zone a bus with the measured import injected (a negative load), price
+    steps around it and a link to Germany that carries the exchange (p0 > 0 = import to Germany)."""
+    zones = neighbour_zones()
+    flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
+    flows = flows.reindex(n.snapshots)
+    prices = pd.read_csv(NB_PRICES, index_col="time_utc", parse_dates=["time_utc"]).reindex(n.snapshots)
+    assert flows[zones["country"].unique()].notna().all().all(), "measured flows missing for some hours"
+    assert prices[zones.index].notna().all().all(), "neighbour prices missing for some hours"
+    for zone, z in zones.iterrows():
+        node = f"NB {zone}"
+        measured = flows[z["country"]] * z["share"]  # MW, + = import to Germany
+        n.add("Bus", node, x=n.buses.at[z["cluster"], "x"], y=n.buses.at[z["cluster"], "y"], v_nom=380, carrier="AC")
+        n.add("Load", f"{node} measured", bus=node, carrier="nb_measured", p_set=-measured)
+        limit = np.maximum(z["limit_MW"], measured.abs())  # the real flow always stays possible
+        p_nom = float(limit.max())
+        n.add("Link", f"{node} exchange", bus0=node, bus1=z["cluster"], carrier="nb_exchange", p_nom=p_nom,
+              p_max_pu=limit / p_nom, p_min_pu=-limit / p_nom)
+        for k in range(1, NB_STEPS + 1):
+            d = NB_SLOPE * (k - 0.5) * NB_STEP_MW / 1000  # €/MWh above / below the real price
+            n.add("Generator", f"{node} up{k}", bus=node, carrier="nb_step", p_nom=NB_STEP_MW,
+                  marginal_cost=prices[zone] + d)
+            n.add("Generator", f"{node} down{k}", bus=node, carrier="nb_step", p_nom=NB_STEP_MW, p_min_pu=-1.0,
+                  p_max_pu=0.0, marginal_cost=prices[zone] - d)
+    n.add("Carrier", ["nb_measured", "nb_exchange", "nb_step"])
+
+
+def german_buses(n: pypsa.Network) -> pd.Index:
+    return n.buses.index[~n.buses.index.str.startswith("NB ")]
+
+
+def market_exchange(n: pypsa.Network, by: str = "country") -> pd.DataFrame:
+    """Exchange chosen by the market [MW, + = import to Germany] (neighbours="curve"), per price zone (by="zone") or
+    per country in the columns of border_flows_country_hourly_2025.csv (by="country": DK = DK1 + DK2)."""
+    lk = n.links.index[n.links["carrier"] == "nb_exchange"]
+    x = n.links_t.p0[lk]
+    x.columns = [name[len("NB "):-len(" exchange")] for name in lk]
+    if by == "zone":
+        return x
+    return x.T.groupby(neighbour_zones()["country"].loc[x.columns].values).sum().T
+
+
+def node_imports(series: pd.DataFrame, level: str = "nodes", exclude: tuple = ()) -> pd.DataFrame:
+    """Net import per bus and hour [MW]: measured border flows where the interconnectors are + residual by load.
+    exclude: countries whose measured flow is left out (neighbours="curve": the market chooses it)."""
     f = pd.read_csv(GRID / "border_flows_nodes_hourly_2025.csv", parse_dates=["time"])
     f["time"] = f["time"].dt.tz_localize(None)
     if level == "nodes":
@@ -335,12 +410,20 @@ def node_imports(series: pd.DataFrame, level: str = "nodes") -> pd.DataFrame:
     generation = raw.drop(columns="load", level="series").T.groupby(level="node").sum().T
     total = raw["load"].sum(axis=1) - generation.sum(axis=1)
     assert np.allclose(imports.sum(axis=1).loc[total.index], total, atol=1), "border flows do not add up"
+    if exclude:
+        assert level != "nodes", "neighbour curves need the cluster network"
+        ex = list(exclude)
+        imports = imports - (flows[ex] @ share.loc[ex]).reindex(columns=buses, fill_value=0)
     return imports.loc[series.index]
 
 
 def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_WINDOW,
                   fuel_prices: str = "monthly", level: str = "nodes", mustrun_fuels: tuple = ("gas", "hard_coal"),
-                  lignite_cap: str | None = "monthly", unit_commitment: bool = False) -> pypsa.Network:
+                  lignite_cap: str | None = "monthly", unit_commitment: bool = False,
+                  neighbours: str = "measured") -> pypsa.Network:
+    """neighbours: "measured" = every cross-border flow fixed at its measured value (default); "curve" = the
+    neighbour zones except LU trade at their real price with a price curve (NB_SLOPE, clusters only)."""
+    assert neighbours in ("measured", "curve"), neighbours
     series, plants, borders = read_inputs(level)
     buses = list(series["load"].columns)
     n = pypsa.Network()
@@ -369,7 +452,8 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
             if series[tech][bus].abs().max() > 0:
                 add_fixed(f"{bus} {tech}", tech, bus, series[tech][bus])
 
-    imports = node_imports(series, level)
+    curve_countries = tuple(neighbour_zones()["country"].unique()) if neighbours == "curve" else ()
+    imports = node_imports(series, level, exclude=curve_countries)
     for bus in buses:
         add_fixed(f"{bus} net_import", "net_import", bus, imports[bus])
 
@@ -491,6 +575,8 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
     n.add("Line", names, bus0=borders["from"].values, bus1=borders["to"].values, s_nom=s_nom.values,
           x=x, r=x / 10, carrier="AC")
     n.add("Carrier", ["AC", *FIXED, "net_import", *blocks["type"].unique()])
+    if neighbours == "curve":
+        add_neighbour_curves(n)
     return n
 
 
