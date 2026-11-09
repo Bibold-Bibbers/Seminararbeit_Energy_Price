@@ -24,10 +24,11 @@ Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
 - neighbours_<MM>.json         real day-ahead price per neighbour [€/MWh] (pypsa_twin/data/neighbour_prices_2025.csv,
                                ENTSO-E A44 via pypsa_twin/fetch_neighbour_prices.py; DK = DK1, NO = NO2, SE = SE4,
                                LU = DE-LU); skipped when that file is missing
-- borders_<MM>.json            measured cross-border flows per country (+ = import); the zone setups keep them
-- borders_model_<MM>.json      the main model's cross-border flows per country (+ = import) for the one-zone and nodal
-                               views (since 2026-11-09 the market trades with the neighbours at their real price with the
-                               price-gap rule: MAIN_MARKET; LU stays measured)
+- borders_<MM>.json            measured cross-border flows per country (+ = import), shown next to the model's
+- borders_model_<setup>_<MM>.json  the model's cross-border flows per country (+ = import): since 2026-11-09 every
+                               market trades with the neighbours at their real price with the price-gap rule; z1 (also
+                               the nodal view) = MAIN_MARKET, zone setups = their zone market (zonal_uc.py cache); LU
+                               stays measured
 - actual_<MM>.json             real day-ahead price DE-LU per hour [€/MWh] (data/raw/wholesale_DE-LU.csv, SMARD /
                                Energy-Charts; 15-min products since Oct 2025 averaged to hours), the same in every setup
 - wind_<MM>.bin                ERA5 wind at 100 m for the light background arrows (Lukas 2026-11-06), Uint8
@@ -323,11 +324,14 @@ def main() -> None:
     load = load[SRC]
     actual = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv")["price_actual"].values[SRC]  # = day_ahead_2025()
     borders = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv")
-    mk = np.load(MAIN_MARKET, allow_pickle=True)
-    model_borders = borders.copy()
-    model_borders[list(mk["countries"])] = mk["exchange"]  # the market's exchange; LU stays measured
-    assert len(mk["exchange"]) == 8760 and set(COUNTRIES) <= set(model_borders.columns)
-    borders, model_borders = borders.iloc[SRC], model_borders.iloc[SRC]
+    model_borders = {}
+    for s in [x for x in SETUPS if x != "nodal"]:  # the nodal view shows the one-zone run's market
+        mk = np.load(MAIN_MARKET if s == "z1" else GRID / f"market_uc_nbspread_{s}_2025.npz", allow_pickle=True)
+        mb = borders.copy()
+        mb[list(mk["countries"])] = mk["exchange"]  # the market's exchange; LU stays measured
+        assert len(mk["exchange"]) == 8760 and set(COUNTRIES) <= set(mb.columns)
+        model_borders[s] = mb.iloc[SRC]
+    borders = borders.iloc[SRC]
     nb_file = ROOT / "pypsa_twin" / "data" / "neighbour_prices_2025.csv"
     nb = pd.read_csv(nb_file) if nb_file.exists() else None
     if nb is not None:
@@ -345,9 +349,10 @@ def main() -> None:
                 {c: first(nb[c].iloc[hs].round(1).tolist(), hs) for c in COUNTRIES}, separators=(",", ":")))
         (OUT / f"borders_{m:02d}.json").write_text(json.dumps(
             {c: first(b[c].round(0).astype(int).tolist(), hs) for c in COUNTRIES}, separators=(",", ":")))
-        bm = model_borders.iloc[hs]
-        (OUT / f"borders_model_{m:02d}.json").write_text(json.dumps(
-            {c: first(bm[c].round(0).astype(int).tolist(), hs) for c in COUNTRIES}, separators=(",", ":")))
+        for s, mb in model_borders.items():
+            bm = mb.iloc[hs]
+            (OUT / f"borders_model_{s}_{m:02d}.json").write_text(json.dumps(
+                {c: first(bm[c].round(0).astype(int).tolist(), hs) for c in COUNTRIES}, separators=(",", ":")))
 
     for s in SETUPS:
         lf = np.load(run_file(s, "n1_line_loading_2025").with_suffix(".npz"))

@@ -18,7 +18,10 @@ Model (per day, the hours are independent: no storage or start-up decisions)
   wind on/offshore and solar curtailed at CURTAIL_COST; load shedding at SHED_COST. A block is split over the
   substations of its units by capacity (MaStR grid connection where known, plant_connections.py), and each piece moves
   on its own. Curtailment and shedding per substation by the shares of full_grid_flows.py.
-- With --zones (dashboard, 2026-10-28): the market is the zonal flow-based market of zonal_fb.py. A plain
+- With --zones (dashboard): since 2026-11-09 (Lukas) the market is the main model's market split into zones
+  (zonal_uc.py: unit commitment, neighbours at their real price with the price-gap rule, flow-based zone exchange;
+  read from its cache market_uc_nbspread_<config>_2025.npz, solved on the Mac); with --lp-market (suffix _lp) the
+  older zonal flow-based LP market of zonal_fb.py with the measured cross-border flows (2026-10-28). A plain
   cost-minimising redispatch would buy back the zonal price difference (north up, south down in the hours with a
   price split), which TSOs do not do. Default (decided by Lukas after the diagnosis of 2026-10-28): shifts between
   zones are allowed as countertrading, valued at the zonal prices (a MW more in zone z earns −price_z), so the price
@@ -290,6 +293,28 @@ def uc_market(n, neighbours: str = "measured") -> tuple[pd.DataFrame, pd.Series,
     return dispatch, curt, price, exchange
 
 
+def uc_zone_market(n, config: str) -> tuple:
+    """Zone runs on the main model's market (since 2026-11-09, Lukas): the zone market of zonal_uc.py (unit commitment,
+    neighbours with the price-gap rule, flow-based zone exchange), read from its cache market_uc_nbspread_<config>_2025.npz
+    (solved on the Mac with Gurobi). Sets the on/off status on n; returns dispatch per block, the wind/solar the market
+    curtailed per zone, zone prices, net positions, the exchange per country and the number of CNECs."""
+    from zonal_uc import cache_key, cache_path  # zonal_uc imports this module
+    path = cache_path(config)
+    if not path.exists():
+        raise SystemExit(f"{path.name} missing: run scripts/grid/zonal_uc.py --config {config} on the Mac (Gurobi)")
+    z = np.load(path, allow_pickle=True)
+    if str(z["key"]) != cache_key(config):
+        raise SystemExit(f"{path.name} is out of date (inputs changed): rerun zonal_uc.py --config {config}")
+    idx = n.snapshots
+    n.generators_t.status = pd.DataFrame(z["status"], index=idx, columns=z["uc"])
+    zones = list(z["zones"])
+    print(f"zone market ({config}) read from {path.name}")
+    return (pd.DataFrame(z["p"], index=idx, columns=z["blocks"]),
+            pd.DataFrame(z["curt_zone"], index=idx, columns=zones), pd.DataFrame(z["price"], index=idx, columns=zones),
+            pd.DataFrame(z["net_position"], index=idx, columns=zones),
+            pd.DataFrame(z["exchange"], index=idx, columns=z["countries"]), int(z["n_cnec"]))
+
+
 def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
                   dlr: str | None = None, zones: str | None = None, days: list | None = None, gsk: str = "all",
                   cnec: str = "all", countertrade: bool = True, market_curtail_bid: float = 0.0,
@@ -298,10 +323,16 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
                   n1_strict: set | None = None, uc_starts: str = "free", neighbours: str = "measured") -> dict:
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
-    assert not (zones and unit_commitment), "zone runs solve their own market; unit commitment is one-zone only"
-    assert not (zones and neighbours != "measured"), "neighbour price curves: one-zone runs only (zones keep the measured flows)"
+    # zone runs: on the main model's market (unit commitment + price-gap neighbours, zonal_uc.py) or, with the LP
+    # market, the old zonal_fb.py market with the measured cross-border flows
+    assert not zones or neighbours == ("spread" if unit_commitment else "measured"), \
+        "zone runs: unit commitment with the price-gap neighbours, or the LP market with the measured flows"
     n = build_network(level="clusters", lignite_cap=lignite_cap, unit_commitment=unit_commitment, neighbours=neighbours)
-    if unit_commitment:
+    uc_zone = None
+    if unit_commitment and zones:
+        dispatch, uc_curt, zprice, znp, exchange, n_cnec = uc_zone_market(n, zones)
+        uc_zone = dict(price=zprice, net_position=znp, n_cnec=n_cnec)
+    elif unit_commitment:
         dispatch, uc_curt, _, exchange = uc_market(n, neighbours)
     else:
         dispatch, uc_curt = market(n)[0], None
@@ -360,8 +391,17 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         extra = np.stack([ex[t].reindex(columns=clusters, fill_value=0).values for t in CURTAILABLE], axis=2)
         feed = np.stack([series[t].reindex(columns=clusters, fill_value=0).values.clip(min=0) for t in CURTAILABLE],
                         axis=2) + extra
-        tot = feed.sum(axis=(1, 2))[:, None, None]
-        curt_mkt = feed * np.divide(uc_curt.values[:, None, None], tot, out=np.zeros_like(tot), where=tot > 0)
+        if uc_zone is None:  # one zone: one total per hour
+            tot = feed.sum(axis=(1, 2))[:, None, None]
+            curt_mkt = feed * np.divide(uc_curt.values[:, None, None], tot, out=np.zeros_like(tot), where=tot > 0)
+        else:  # zone runs: each zone's curtailment shared over its own clusters
+            zone_of_c = cluster_zones(zones).reindex(clusters).values
+            for zname in uc_curt.columns:
+                inz = zone_of_c == zname
+                tot = feed[:, inz].sum(axis=(1, 2))[:, None, None]
+                curt_mkt[:, inz] = feed[:, inz] * np.divide(uc_curt[zname].values[:, None, None], tot,
+                                                           out=np.zeros_like(tot), where=tot > 0)
+            uc_curt = uc_curt.sum(axis=1)
         assert np.allclose(curt_mkt.sum(axis=(1, 2)), uc_curt.values, atol=1e-3), "market curtailment above the offer"
         print(f"unit commitment: wind/solar offered beyond the feed-in {extra.sum() / 1e6:.2f} TWh, market curtailment "
               f"{curt_mkt.sum() / 1e6:.2f} TWh in {(uc_curt > 1).sum()} hours")
@@ -405,7 +445,16 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         .reindex(bus_list).values
 
     zonal = None
-    if zones:  # zonal day-ahead market (zonal_fb.py); the redispatch then starts from its dispatch
+    if uc_zone is not None:  # zone market of zonal_uc.py (already the starting dispatch above)
+        assert n1_voltages == (380,), "zone runs use the CNECs of the one-zone n-1 run on 380 kV"
+        zl = list(uc_zone["price"].columns)
+        zi = {z: i for i, z in enumerate(zl)}
+        nh = len(times)
+        zonal = dict(zones=zl, parts=[dict(hours=np.arange(nh), price=uc_zone["price"].values,
+                                           net_position=uc_zone["net_position"].values, scarcity=np.zeros((nh, len(zl))))],
+                     curt_mkt=curt_mkt, n_cnec=uc_zone["n_cnec"], price=uc_zone["price"].values,
+                     countertrade=countertrade, bus_zone=np.array([zi[cluster_zones(zones)[c]] for c in cluster_of]))
+    elif zones:  # zonal day-ahead market (zonal_fb.py, LP); the redispatch then starts from its dispatch
         assert n1_voltages == (380,), "zone runs use the CNECs of the one-zone n-1 run on 380 kV"
         t1 = time.time()
         zm = ZonalMarket(n, zones, dict(dispatch=dispatch, h=h, mon=mon, outages=outages, m=m, branches=branches,
@@ -1014,11 +1063,12 @@ def main() -> None:
     assert n1_lines is None or flat_limit is not None, "--n1-corridors adds n-1 to the flat model; no --n1 options"
     sfx += f"_n1{'c' if args.n1_corridor_rule == 'bind' else 'm'}{args.n1_corridors}" if n1_lines is not None else ""
     sfx += "_ligfix" if args.lignite_fixed else ""
-    unit_commitment = not (args.lp_market or args.zones)  # zone runs solve their own (LP) market
-    sfx += "_lp" if args.lp_market and not args.zones else ""
+    unit_commitment = not args.lp_market  # zone runs too since 2026-11-09 (zonal_uc.py); --lp-market = old LP market
+    sfx += "_lp" if args.lp_market else ""
     sfx += {"cost": "", "free": "_ucfree", "none": "_ucnostart"}[args.uc_starts] if unit_commitment else ""
     sfx += f"_cc{args.change_cost:g}" if args.change_cost != CHANGE_COST else ""
-    neighbours = "measured" if args.zones else args.neighbours  # zone runs keep the measured flows
+    # zone runs: price-gap neighbours on the unit-commitment market, measured flows on the old LP market
+    neighbours = ("measured" if args.lp_market else "spread") if args.zones else args.neighbours
     sfx += {"spread": "", "curve": "_nbcurve", "measured": "_nbfixed"}[neighbours] if not args.zones else ""
     ctx = build_context(MIN_STABLE, n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
                         not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=flat_limit,
