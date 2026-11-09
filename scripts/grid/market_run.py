@@ -37,7 +37,8 @@ forecast; Lukas 2026-11-06), because SMARD shows only what the market accepted. 
 Neighbour price curves (--neighbours curve, suffix _nbcurve; Lukas 2026-11-08, first try): the neighbours except LU
 trade at their real day-ahead price with a price curve around the measured flow (network.NB_SLOPE) instead of a fixed
 flow; the exchange per price zone goes to market_run_exchange_2025{suffix}.csv (model vs. measured, MW, + = import;
-measured DK split into DK1 / DK2 by tie rating).
+measured DK split into DK1 / DK2 by tie rating). --neighbours spread (suffix _nbspread, Lukas 2026-11-09): the curves
+plus the price-gap rule (network.NB_SPREAD_TOL).
 
 Outputs (times in UTC)
 - data/processed/grid/market_run_hourly_2025.csv     model vs. actual day-ahead price and conventional generation
@@ -201,14 +202,15 @@ def main() -> None:
     parser.add_argument("--unit-commitment", action="store_true",
                         help="on/off decisions for lignite, coal and CCGT, day by day with look-ahead (Gurobi; suffix _uc)")
     parser.add_argument("--months", type=int, nargs="+", help="only these months (tests; suffix _m<M>)")
-    parser.add_argument("--neighbours", choices=["measured", "curve"], default="measured",
-                        help="curve: neighbours trade at their real price with a price curve (suffix _nbcurve)")
+    parser.add_argument("--neighbours", choices=["measured", "curve", "spread"], default="measured",
+                        help="curve: neighbours trade at their real price with a price curve (suffix _nbcurve); "
+                        "spread: plus the price-gap rule, network.NB_SPREAD_TOL (suffix _nbspread)")
     args = parser.parse_args()
     suffix = (("_no_mustrun" if args.no_mustrun else "") + ("_ewi_prices" if args.ewi_prices else "")
               + ("" if args.mustrun_window == MUSTRUN_WINDOW else f"_mr{args.mustrun_window}")
               + ("_nocoalmr" if args.no_coal_mustrun else "") + ("_noligcap" if args.no_lignite_cap else "")
               + ("_uc" if args.unit_commitment else "")
-              + ("_nbcurve" if args.neighbours == "curve" else "")
+              + ("" if args.neighbours == "measured" else f"_nb{args.neighbours}")
               + ("_clusters" if args.level == "clusters" else "")
               + ("_m" + "-".join(str(m) for m in sorted(args.months)) if args.months else ""))
     n = build_network(mustrun_window=None if args.no_mustrun else args.mustrun_window,
@@ -252,7 +254,7 @@ def main() -> None:
                             name=np.asarray(uc, dtype=str), type=np.asarray(gen.loc[uc, "carrier"], dtype=str))
     hourly.index.name = "time_utc"
     hourly.round(3).to_csv(GRID / f"market_run_hourly_2025{suffix}.csv")
-    if args.neighbours == "curve":
+    if args.neighbours != "measured":
         model_x = market_exchange(n, by="zone").loc[solved]
         zones = neighbour_zones()
         flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
@@ -283,7 +285,7 @@ def main() -> None:
     neg = a < 0
     print(f"hours with a negative actual price: {neg.sum()}, model mean there {m[neg].mean():.1f} €/MWh")
     print(f"hours at or below 0 €/MWh: model {(m <= 0).sum()}, actual {(a <= 0).sum()}")
-    if args.neighbours == "curve":
+    if args.neighbours != "measured":
         print("\nexchange per price zone (+ = import), model vs. measured")
         print(pd.DataFrame({"model_TWh": model_x.sum() / 1e6, "measured_TWh": real_x.sum() / 1e6,
                             "corr": model_x.corrwith(real_x), "mean_abs_diff_MW": (model_x - real_x).abs().mean()})

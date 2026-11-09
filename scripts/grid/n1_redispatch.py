@@ -50,6 +50,8 @@ Neighbour price curves, --neighbours curve (Lukas 2026-11-08, first try; tag bef
 only): the market trades with the neighbours except LU at their real price with a price curve (network.NB_SLOPE);
 the redispatch takes each country's market exchange as fixed, on the interconnector substations by capacity as the
 measured flow before. Own market cache market_uc_nbcurve_2025.npz, suffix _nbcurve. One-zone runs only.
+--neighbours spread (Lukas 2026-11-09, option A): the curves plus the price-gap rule (network.NB_SPREAD_TOL: no more
+than the measured flow in the direction of the real price gap); cache market_uc_nbspread_2025.npz, suffix _nbspread.
 n-1 only on critical corridors, --n1-corridors H (test 2026-11-05, Lukas): flat 70 % on every line, except the
 corridor lines, which get the n-1 rule (≤ 100 % n-0 and after the outages in their row). Selection from model output
 only (not the BNetzA list it is validated against), so run --n1 --n1-voltages 380 and the flat run first:
@@ -252,10 +254,10 @@ def uc_market(n, neighbours: str = "measured") -> tuple[pd.DataFrame, pd.Series,
     src = [GRID.parents[2] / "data" / "raw" / "grid" / "unit_commitment_params.csv", GRID / "plants_clusters_2025.csv",
            GRID / "entsoe_re_forecast_2025.csv", GRID.parents[2] / "data" / "raw" / "wholesale_DE-LU.csv",
            Path(__file__).with_name("network.py"), Path(__file__).with_name("market_run.py")]
-    if neighbours == "curve":
+    if neighbours != "measured":
         src += [NB_PRICES, GRID / "border_flows_country_hourly_2025.csv", GRID / "interconnectors_clusters.csv"]
     key = hashlib.sha1(b"".join(p.read_bytes() for p in src)).hexdigest()
-    path = GRID / ("market_uc_nbcurve_2025.npz" if neighbours == "curve" else "market_uc_2025.npz")
+    path = GRID / ("market_uc_2025.npz" if neighbours == "measured" else f"market_uc_nb{neighbours}_2025.npz")
     if path.exists():
         z = np.load(path, allow_pickle=True)
         if str(z["key"]) == key:
@@ -273,7 +275,7 @@ def uc_market(n, neighbours: str = "measured") -> tuple[pd.DataFrame, pd.Series,
     price = n.buses_t.marginal_price.iloc[:, 0]  # a German bus (the neighbour buses come last)
     extra = {}
     exchange = None
-    if neighbours == "curve":
+    if neighbours != "measured":
         exchange = market_exchange(n)
         extra = dict(exchange=exchange.values, countries=exchange.columns.values)
     np.savez_compressed(path, key=key, p=dispatch.values, blocks=dispatch.columns.values, status=status.values,
@@ -290,13 +292,13 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     """All inputs of the daily LPs as numpy arrays (hours × ...)."""
     t0 = time.time()
     assert not (zones and unit_commitment), "zone runs solve their own market; unit commitment is one-zone only"
-    assert not (zones and neighbours == "curve"), "neighbour price curves: one-zone runs only (zones keep the measured flows)"
+    assert not (zones and neighbours != "measured"), "neighbour price curves: one-zone runs only (zones keep the measured flows)"
     n = build_network(level="clusters", lignite_cap=lignite_cap, unit_commitment=unit_commitment, neighbours=neighbours)
     if unit_commitment:
         dispatch, uc_curt, _, exchange = uc_market(n, neighbours)
     else:
         dispatch, uc_curt = market(n)[0], None
-        exchange = market_exchange(n) if neighbours == "curve" else None
+        exchange = market_exchange(n) if neighbours != "measured" else None
     p_set, p_min, p_max, cost = block_bounds(n, dispatch, min_stable, uc_starts)
     print(f"market run done after {time.time() - t0:.0f} s")
     start_cost = None
@@ -947,9 +949,10 @@ def main() -> None:
     parser.add_argument("--n1-strict-corridors", type=int, default=None, metavar="H", help="test 2026-11-05 (Lukas): "
                         "with --n1-limit L, the outage-driven corridor lines (rule market, threshold H) stay strict "
                         "(100 %% after an outage), all others L (curative measures); suffix _strict<H>")
-    parser.add_argument("--neighbours", choices=["measured", "curve"], default="measured", help="curve: the market "
-                        "trades with the neighbours at their real price with a price curve, the redispatch keeps that "
-                        "exchange (2026-11-08, first try; suffix _nbcurve)")
+    parser.add_argument("--neighbours", choices=["measured", "curve", "spread"], default="measured",
+                        help="curve: the market trades with the neighbours at their real price with a price curve, the "
+                        "redispatch keeps that exchange (2026-11-08, first try; suffix _nbcurve); spread: plus the "
+                        "price-gap rule, network.NB_SPREAD_TOL (2026-11-09; suffix _nbspread)")
     parser.add_argument("--n1-corridor-rule", default="market", choices=["bind", "market"], help="corridor lines: "
                         "'bind' = outage constraint binds ≥ H h after redispatch in the n-1 run (suffix _n1c<H>, "
                         "tested 2026-11-05: no gain); 'market' = market flows above the rating after an outage ≥ H h "
@@ -1007,7 +1010,7 @@ def main() -> None:
     sfx += "_lp" if args.lp_market and not args.zones else ""
     sfx += {"cost": "", "free": "_ucfree", "none": "_ucnostart"}[args.uc_starts] if unit_commitment else ""
     sfx += f"_cc{args.change_cost:g}" if args.change_cost != CHANGE_COST else ""
-    sfx += "_nbcurve" if args.neighbours == "curve" else ""
+    sfx += "" if args.neighbours == "measured" else f"_nb{args.neighbours}"
     ctx = build_context(MIN_STABLE, n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
                         not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=flat_limit,
                         lignite_cap="fixed" if args.lignite_fixed else "monthly",

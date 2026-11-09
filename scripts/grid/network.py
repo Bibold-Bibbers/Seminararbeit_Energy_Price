@@ -8,7 +8,8 @@ Nodes = the TSO control areas, TenneT split into North and South. Per node and h
   the node of their interconnector (border_flows.py, step 3); the rest (losses, unmetered generation, about
   10 TWh) is spread over the nodes by load share. Summed over the nodes it is the same every hour.
   neighbours="curve" (2026-11-08, clusters only): the measured flows of all neighbours except LU leave the net import;
-  each neighbour price zone instead trades at its real day-ahead price with a price curve (NB_SLOPE)
+  each neighbour price zone instead trades at its real day-ahead price with a price curve (NB_SLOPE);
+  neighbours="spread" (2026-11-09) adds the price-gap rule (NB_SPREAD_TOL)
 - Conventional plants: the EWI market blocks (mean available capacity, EWI marginal cost), one generator per
   node × type × marginal cost (blocks with identical cost at one node are merged, which does not change the LP).
   The six aggregated "< 10 MW" rows have no location and are spread by load share. The model dispatches these to
@@ -93,6 +94,13 @@ NB_STEPS, NB_STEP_MW = 12, 500.0  # ±6 GW around the measured flow
 NB_AC_LIMIT = 0.7  # usable share of the AC tie rating (as the grid's 70 %); HVDC links at their full rating
 NB_ZONE_OF = {("DK", "AC"): "DK1", ("DK", "DC"): "DK2", ("NO", "DC"): "NO2", ("SE", "DC"): "SE4"}  # else = country
 NB_FIXED = ["LU"]
+# Price-gap rule (neighbours="spread", Lukas 2026-11-09, option A): in the coupled day-ahead market two zones only end
+# with different prices when the capacity between them is used up, so a real price gap marks the measured flow as the
+# most that went in the gap's direction. Where the neighbour was dearer than DE_LU by more than NB_SPREAD_TOL, Germany
+# may export at most the measured flow (it may import more); where it was cheaper, Germany may import at most the
+# measured flow. Hours with equal prices keep the full curve. Where the measured physical flow ran against the gap
+# (loop flows, flow-based coupling), this fixes the exchange at the measured flow in the gap's direction
+NB_SPREAD_TOL = 0.01  # €/MWh: any gap at the published two-decimal precision
 NB_CARRIERS = ["nb_step"]  # generators that are no German plants (left out of the conventional dispatch)
 
 # EWI Merit-Order Tool 2025 defaults (documentation tables 1-6, as in plot_merit_order.py), per EWI plant type
@@ -345,15 +353,16 @@ def neighbour_zones() -> pd.DataFrame:
     return z
 
 
-def add_neighbour_curves(n: pypsa.Network) -> None:
+def add_neighbour_curves(n: pypsa.Network, spread_rule: bool = False) -> None:
     """neighbours="curve" (see NB_SLOPE): per zone a bus with the measured import injected (a negative load), price
-    steps around it and a link to Germany that carries the exchange (p0 > 0 = import to Germany)."""
+    steps around it and a link to Germany that carries the exchange (p0 > 0 = import to Germany). spread_rule
+    (neighbours="spread", see NB_SPREAD_TOL): no more than the measured flow in the direction of the real price gap."""
     zones = neighbour_zones()
     flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
     flows = flows.reindex(n.snapshots)
     prices = pd.read_csv(NB_PRICES, index_col="time_utc", parse_dates=["time_utc"]).reindex(n.snapshots)
     assert flows[zones["country"].unique()].notna().all().all(), "measured flows missing for some hours"
-    assert prices[zones.index].notna().all().all(), "neighbour prices missing for some hours"
+    assert prices[[*zones.index, "DE_LU"]].notna().all().all(), "neighbour prices missing for some hours"
     for zone, z in zones.iterrows():
         node = f"NB {zone}"
         measured = flows[z["country"]] * z["share"]  # MW, + = import to Germany
@@ -361,8 +370,13 @@ def add_neighbour_curves(n: pypsa.Network) -> None:
         n.add("Load", f"{node} measured", bus=node, carrier="nb_measured", p_set=-measured)
         limit = np.maximum(z["limit_MW"], measured.abs())  # the real flow always stays possible
         p_nom = float(limit.max())
+        lo, hi = -limit, limit  # MW, + = import to Germany
+        if spread_rule:
+            gap = prices[zone] - prices["DE_LU"]
+            lo = lo.where(gap <= NB_SPREAD_TOL, measured)  # neighbour dearer: export at most the measured flow
+            hi = hi.where(gap >= -NB_SPREAD_TOL, measured)  # neighbour cheaper: import at most the measured flow
         n.add("Link", f"{node} exchange", bus0=node, bus1=z["cluster"], carrier="nb_exchange", p_nom=p_nom,
-              p_max_pu=limit / p_nom, p_min_pu=-limit / p_nom)
+              p_max_pu=hi / p_nom, p_min_pu=lo / p_nom)
         for k in range(1, NB_STEPS + 1):
             d = NB_SLOPE * (k - 0.5) * NB_STEP_MW / 1000  # €/MWh above / below the real price
             n.add("Generator", f"{node} up{k}", bus=node, carrier="nb_step", p_nom=NB_STEP_MW,
@@ -422,8 +436,9 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
                   lignite_cap: str | None = "monthly", unit_commitment: bool = False,
                   neighbours: str = "measured") -> pypsa.Network:
     """neighbours: "measured" = every cross-border flow fixed at its measured value (default); "curve" = the
-    neighbour zones except LU trade at their real price with a price curve (NB_SLOPE, clusters only)."""
-    assert neighbours in ("measured", "curve"), neighbours
+    neighbour zones except LU trade at their real price with a price curve (NB_SLOPE, clusters only); "spread" = the
+    curve plus the price-gap rule (NB_SPREAD_TOL)."""
+    assert neighbours in ("measured", "curve", "spread"), neighbours
     series, plants, borders = read_inputs(level)
     buses = list(series["load"].columns)
     n = pypsa.Network()
@@ -452,7 +467,7 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
             if series[tech][bus].abs().max() > 0:
                 add_fixed(f"{bus} {tech}", tech, bus, series[tech][bus])
 
-    curve_countries = tuple(neighbour_zones()["country"].unique()) if neighbours == "curve" else ()
+    curve_countries = tuple(neighbour_zones()["country"].unique()) if neighbours != "measured" else ()
     imports = node_imports(series, level, exclude=curve_countries)
     for bus in buses:
         add_fixed(f"{bus} net_import", "net_import", bus, imports[bus])
@@ -575,8 +590,8 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
     n.add("Line", names, bus0=borders["from"].values, bus1=borders["to"].values, s_nom=s_nom.values,
           x=x, r=x / 10, carrier="AC")
     n.add("Carrier", ["AC", *FIXED, "net_import", *blocks["type"].unique()])
-    if neighbours == "curve":
-        add_neighbour_curves(n)
+    if neighbours != "measured":
+        add_neighbour_curves(n, spread_rule=neighbours == "spread")
     return n
 
 
