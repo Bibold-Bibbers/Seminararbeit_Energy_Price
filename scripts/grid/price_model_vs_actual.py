@@ -1,17 +1,20 @@
 """Grid model: how the one-zone model price differs from the real day-ahead price DE-LU, hour by hour, 2025.
 
-Model price = price of the one-zone market run (market_run.py --level clusters, default setup), i.e. the variable cost
-(fuel + CO2) of the most expensive plant that has to run. Real price = EPEX day-ahead DE-LU (SMARD / Energy-Charts;
+Model price (--source, since 2026-11-09): "main" (default) = the main model's market, i.e. the unit-commitment market
+with the neighbours at their real price and the price-gap rule (market_uc_nbspread_2025.npz from n1_redispatch.uc_market;
+price by fix-and-resolve); "lp" = the old one-zone LP market run (market_run.py --level clusters, the variable cost of
+the most expensive plant that has to run; outputs with suffix _lp). Real price = EPEX day-ahead DE-LU (SMARD / Energy-Charts;
 15-min products since Oct 2025 averaged to hours). Explanatory series from the model inputs: load, wind and solar
 feed-in (SMARD), measured net imports (Energy-Charts).
 
 Figure figures/price_model_vs_actual_2025.pdf, six panels: price duration curves, monthly means, mean by hour of
-day, hourly scatter, error by real-price decile, error by residual load (load − wind − solar).
-Table data/processed/grid/price_model_vs_actual_2025.csv: the same statistics per group.
+day (CET = UTC+1, Lukas 2026-11-06), hourly scatter, error by real-price decile, error by residual load (load − wind
+− solar). Table data/processed/grid/price_model_vs_actual_2025.csv: the same statistics per group.
 
-Run:  .venv/bin/python scripts/grid/price_model_vs_actual.py   (~5 s, after market_run.py --level clusters)
+Run:  .venv/bin/python scripts/grid/price_model_vs_actual.py [--source lp]   (~5 s)
 """
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -27,8 +30,15 @@ MODEL, REAL = "#2a78d6", "#eb6834"  # categorical slots 1 and 2
 GRIDLINE = "#e4e3dd"
 
 
-def inputs() -> pd.DataFrame:
+MAIN_MARKET = GRID / "market_uc_nbspread_2025.npz"  # main model's market since 2026-11-09 (as dashboard_data.MAIN_MARKET)
+
+
+def inputs(source: str = "main") -> pd.DataFrame:
     a = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv", parse_dates=["time_utc"]).set_index("time_utc")
+    if source == "main":  # real price, load: the same; model price from the main model's market
+        price = np.load(MAIN_MARKET, allow_pickle=True)["price"]
+        assert len(a) == len(price) == 8760 and a.index[0] == pd.Timestamp("2025-01-01 00:00")
+        a["price_model"] = price
     sm = pd.read_csv(GRID / "smard_regions_hourly_2025.csv", parse_dates=["time"])
     de = sm[sm["region"] == "DE"].pivot_table(index="time", columns="series", values="MW")
     de.index = de.index.tz_convert(None)
@@ -63,17 +73,22 @@ def style(ax, title: str, ylabel: str = "€/MWh") -> None:
 
 
 def main() -> None:
-    d = inputs()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", choices=["main", "lp"], default="main",
+                        help="main: the main model's UC market with the price-gap rule; lp: old LP market (suffix _lp)")
+    args = parser.parse_args()
+    sfx = "" if args.source == "main" else "_lp"
+    d = inputs(args.source)
     groups = {"year": {"all": d}}
     groups["month"] = dict(list(d.groupby(d.index.month)))
-    groups["hour_utc"] = dict(list(d.groupby(d.index.hour)))
+    groups["hour_cet"] = dict(list(d.groupby((d.index + pd.Timedelta(hours=1)).hour)))  # CET = UTC+1 all year
     d["real_decile"] = pd.qcut(d["real"], 10, labels=[f"D{i}" for i in range(1, 11)])
     groups["real_decile"] = dict(list(d.groupby("real_decile", observed=True)))
     d["residual_bin"] = pd.cut(d["residual"] / 1e3, [-30, 0, 10, 20, 30, 40, 50, 80])
     groups["residual_GW"] = dict(list(d.groupby("residual_bin", observed=True)))
     table = pd.concat({k: pd.DataFrame({str(n): stats(g) for n, g in v.items()}).T for k, v in groups.items()})
     table.index.names = ["group", "value"]
-    table.round(2).to_csv(GRID / "price_model_vs_actual_2025.csv")
+    table.round(2).to_csv(GRID / f"price_model_vs_actual_2025{sfx}.csv")
 
     y = table.loc["year"].iloc[0]
     print(f"2025: model {y['model_mean']:.1f} vs real {y['real_mean']:.1f} €/MWh, MAE {y['mae']:.1f}, RMSE "
@@ -93,7 +108,7 @@ def main() -> None:
     ax.axhline(0, color=MUTED, lw=0.6)
     ax.set_xlabel("share of hours [%]", fontsize=9, color=MUTED)
     ax.legend(frameon=False, fontsize=9)
-    style(ax, "a) Price duration curve: model flatter than reality")
+    style(ax, f"a) Price duration curve (std model {d['model'].std():.0f}, real {d['real'].std():.0f} €/MWh)")
     ax.set_ylim(-100, 350)
     ax.annotate(f"real max {d['real'].max():.0f}", (0.3, 345), fontsize=8, color=MUTED, va="top")
 
@@ -107,14 +122,14 @@ def main() -> None:
     style(ax, "b) Monthly mean")
 
     ax = axes[0, 2]  # hour of day
-    h = table.loc["hour_utc"]
+    h = table.loc["hour_cet"]
     hx = np.arange(24)
     ax.plot(hx, h["real_mean"].values, color=REAL, lw=2, label="Real")
     ax.plot(hx, h["model_mean"].values, color=MODEL, lw=2, label="Model")
-    ax.set_xlabel("hour of day (UTC)", fontsize=9, color=MUTED)
+    ax.set_xlabel("hour of day (CET)", fontsize=9, color=MUTED)
     ax.set_xticks([0, 6, 12, 18, 23])
     ax.legend(frameon=False, fontsize=9)
-    style(ax, "c) Mean by hour: midday dip and evening peak too weak")
+    style(ax, "c) Mean by hour of day")
 
     ax = axes[1, 0]  # scatter
     ax.hexbin(d["real"], d["model"], gridsize=60, extent=(-100, 350, -100, 350), cmap="Blues", mincnt=1, bins="log",
@@ -147,12 +162,14 @@ def main() -> None:
     ax.legend(frameon=False, fontsize=9)
     style(ax, "f) Price by residual load")
 
-    fig.suptitle(f"One-zone model price vs. real day-ahead price DE-LU 2025: mean {y['model_mean']:.1f} vs. "
+    what = ("Model price (UC market, neighbours at real prices with the price-gap rule)" if args.source == "main"
+            else "One-zone LP market price")
+    fig.suptitle(f"{what} vs. real day-ahead price DE-LU 2025: mean {y['model_mean']:.1f} vs. "
                  f"{y['real_mean']:.1f} €/MWh, mean absolute error {y['mae']:.1f} €/MWh", x=0.01, ha="left",
                  fontsize=12, color=INK)
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     for ext in ("pdf",):
-        fig.savefig(FIG / f"price_model_vs_actual_2025.{ext}", dpi=None)
+        fig.savefig(FIG / f"price_model_vs_actual_2025{sfx}.{ext}", dpi=None)
 
 
 if __name__ == "__main__":
