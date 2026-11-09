@@ -114,7 +114,7 @@ def test_uc_market_keeps_the_heat_floor(floors):
     """The unit-commitment market that the redispatch starts from (n1_redispatch.uc_market cache) meets every heat-floor
     group in every hour, also after its equal-cost blocks are shared out (market_run.share_equal_cost, fixed
     2026-11-06: sharing across TSO nodes had left 50Hertz gas up to 374 MW below its floor)."""
-    path = GRID / "market_uc_2025.npz"
+    path = GRID / "market_uc_nbspread_2025.npz"  # the main model's market since 2026-11-09 (price-gap rule)
     if not path.exists():
         pytest.skip("no unit-commitment market cache on disk")
     z = np.load(path, allow_pickle=True)

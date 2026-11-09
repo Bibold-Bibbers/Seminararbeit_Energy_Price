@@ -11,13 +11,17 @@ import pytest
 from conftest import GRID, ROOT, read
 
 MAIN = "_n1lim120_n1v380"  # main case (Lukas): n-1 on 380 kV, 120 % after an outage (since 2026-11-05), market with
-# unit commitment and start costs in the redispatch (since 2026-11-06)
+# unit commitment and start costs in the redispatch (since 2026-11-06), neighbours at their real price with the
+# price-gap rule (since 2026-11-09)
+FIXED = MAIN + "_nbfixed"  # same with the cross-border flows fixed at the measured values (main 2026-11-06 to 11-09)
 LP = MAIN + "_lp"  # same without unit commitment (LP market), main case 2026-11-05 to 2026-11-06
 N1 = "_n1v380"  # strict n-1, main case 2026-10-27 to 2026-11-02, now a comparison
 FLAT = "_flat70"  # flat 70 %, no n-1: main case 2026-11-02 to 2026-11-05, now a comparison
 REFERENCE = {  # full year 2025, with the real RE curtailment added back
     # UC market + start costs in the redispatch, ERA5 input, heat-floor and share fixes (2026-11-06)
-    MAIN: {"up_TWh": (13.5, 0.2), "down_TWh": (3.5, 0.2), "curtail_TWh": (10.0, 0.2), "bnetza_found": (0.59, 0.02)},
+    # + neighbours with the price-gap rule (2026-11-09)
+    MAIN: {"up_TWh": (13.5, 0.2), "down_TWh": (3.2, 0.2), "curtail_TWh": (10.3, 0.2), "bnetza_found": (0.59, 0.02)},
+    FIXED: {"up_TWh": (13.5, 0.2), "down_TWh": (3.5, 0.2), "curtail_TWh": (10.0, 0.2), "bnetza_found": (0.59, 0.02)},
     # LP market (main model until 2026-11-06), ERA5 input (before ERA5: 11.8 / 5.1 / 6.8 / 0.57)
     LP: {"up_TWh": (14.8, 0.2), "down_TWh": (5.5, 0.2), "curtail_TWh": (9.2, 0.2), "bnetza_found": (0.59, 0.02)},
     # since 2026-11-05: change cost 20 €/MW in the redispatch (before: 18.0 / 9.9 / 8.1 / 0.69; n-1 20.3 / 9.3 / 11.0)
@@ -27,8 +31,8 @@ REFERENCE = {  # full year 2025, with the real RE curtailment added back
     # n-1 rerun 2026-11-05 with the 2026-11-04 data fixes (before: 20.3 / 9.3 / 11.1 / 0.80)
     N1: {"up_TWh": (19.3, 0.2), "down_TWh": (8.2, 0.2), "curtail_TWh": (11.2, 0.2), "bnetza_found": (0.87, 0.02)},
 }
-MAX_SLACK_LINES = {FLAT: 20, N1: 10, MAIN: 10, LP: 10}  # unrelievable lines: 70 % binds more 220 kV lines (15 vs. 7 in 2025)
-SENSITIVITIES = [MAIN, LP, "_n1v380_dlr", "_n1v380_dlrjao"]  # all must need less redispatch than N1
+MAX_SLACK_LINES = {FLAT: 20, N1: 10, MAIN: 12, FIXED: 10, LP: 10}  # MAIN: see MAX_SHED_TWH  # unrelievable lines: 70 % binds more 220 kV lines (15 vs. 7 in 2025)
+SENSITIVITIES = [MAIN, FIXED, LP, "_n1v380_dlr", "_n1v380_dlrjao"]  # all must need less redispatch than N1
 SAMPLE = "_every4_flat70"  # same-code sample every 4th day (2026-11-02)
 
 
@@ -42,7 +46,7 @@ def found_share(sfx=MAIN):
     return dom.loc[dom["verdict"].str.startswith("found"), "bnetza_h_2023"].sum() / dom["bnetza_h_2023"].sum()
 
 
-@pytest.mark.parametrize("sfx", [MAIN, LP, N1, FLAT])
+@pytest.mark.parametrize("sfx", [MAIN, FIXED, LP, N1, FLAT])
 def test_reference_values(sfx):
     g = summary(sfx).loc["Germany", "TWh_per_year"]
     got = {"up_TWh": g["up"], "down_TWh": g["down"], "curtail_TWh": g["curtail"], "bnetza_found": found_share(sfx)}
@@ -50,7 +54,10 @@ def test_reference_values(sfx):
         assert abs(got[key] - ref) <= tol, (key, got[key])
 
 
-MAX_SHED_TWH = {FLAT: 0.002}  # 70 % full year 2025: ~1 GWh in 16 cluster-hours (Karlsruhe TransnetBW_1 7 Feb, max
+MAX_SHED_TWH = {FLAT: 0.002, MAIN: 0.005}  # MAIN (price-gap rule): 4.2 GWh in 16 hours, mostly Franconia/Upper
+# Palatinate (TenneT_South_3): where DE, CZ and AT had the same real price the curve is free and the market exports
+# 3-4 GW more to CZ and AT than measured, which the grid at the CZ border cannot carry (the redispatch keeps the
+# exchange fixed); 11 unrelievable lines vs. 5 with fixed flows. Fixed flows: no shedding  # 70 % full year 2025: ~1 GWh in 16 cluster-hours (Karlsruhe TransnetBW_1 7 Feb, max
 # 113 MW; TenneT_North_3 Feb/Mar), same 10,000 €/MWh penalty as the slack, i.e. lines that cannot be kept below 70 %
 
 

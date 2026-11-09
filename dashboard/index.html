@@ -362,10 +362,11 @@ const kv = rows => `<div class="kv">${rows.map(([k, v]) => `<span>${k}</span><sp
 // data
 async function load(setup, day, hour) {
   const h = day * 24 + hour, m = d3.bisectRight(monthStart, h) - 1, hm = h - monthStart[m], n = M.lines.length;
-  const [bin, flow, hours, borders, actual, nbp, wb] = await Promise.all([get(`data/lines_${setup}_${mm(m)}.bin`, true),
+  const modelFlows = setup === "z1" || setup === "nodal";  // one-zone run: neighbours trade (price-gap rule)
+  const [bin, flow, hours, borders, actual, nbp, wb, measured] = await Promise.all([get(`data/lines_${setup}_${mm(m)}.bin`, true),
     get(`data/flow_${setup}_${mm(m)}.bin`, true, true), get(`data/hour_${setup}_${mm(m)}.json`),
-    get(`data/borders_${mm(m)}.json`), get(`data/actual_${mm(m)}.json`), get(`data/neighbours_${mm(m)}.json`, false, true),
-    M.wind ? get(`data/wind_${mm(m)}.bin`, true, true) : null]);
+    get(`data/borders_${modelFlows ? "model_" : ""}${mm(m)}.json`), get(`data/actual_${mm(m)}.json`), get(`data/neighbours_${mm(m)}.json`, false, true),
+    M.wind ? get(`data/wind_${mm(m)}.bin`, true, true) : null, modelFlows ? get(`data/borders_${mm(m)}.json`) : null]);
   const nw = M.wind ? M.wind.nx * M.wind.ny : 0;
   const u = new Uint8Array(bin, hm * 2 * n, 2 * n), hm0 = hm - hour, nb = Math.ceil(n / 8);
   const fb = flow ? new Uint8Array(flow, hm * 2 * nb, 2 * nb) : null, all = new Uint8Array(bin);
@@ -375,6 +376,7 @@ async function load(setup, day, hour) {
   return { b: u.subarray(0, n), a: u.subarray(n, 2 * n), rec: hours[hm], dirOf, loadAt, over,
     border: Object.fromEntries(Object.entries(borders).map(([k, v]) => [k, v[hm]])),
     borderDay: Object.fromEntries(Object.entries(borders).map(([k, v]) => [k, v.slice(hm0, hm0 + 24)])),
+    modelFlows, borderMeas: measured ? Object.fromEntries(Object.entries(measured).map(([k, v]) => [k, v[hm]])) : null,
     nbPrice: nbp ? Object.fromEntries(Object.entries(nbp).map(([k, v]) => [k, v[hm]])) : null,
     day: hours.slice(hm0, hm0 + 24), actual: actual[hm], actualDay: actual.slice(hm0, hm0 + 24),
     wind: wb ? new Uint8Array(wb, hm * 2 * nw, 2 * nw) : null };  // [speed 0.1 m/s × cells, direction to × cells]
@@ -389,7 +391,9 @@ async function render() {
   catch (e) { busy(false); d3.select("#side").html(`<div class="sec"><h2>Data missing</h2><p class="note">${e.message}. Run scripts/grid/dashboard_data.py.</p></div>`); return; }
   if (my !== seq) return;
   busy(false);
+  const flowsChanged = !L || L.modelFlows !== next.modelFlows;
   L = next;
+  if (flowsChanged) drawLegend();  // the cross-border legend names the flow source (model / measured)
   draw();
   writeHash();
 }
@@ -706,16 +710,20 @@ function icTip(ev, i) {
   const e = M.ic[i], mw = (L.border[e[0]] ?? 0) * e[5];
   showTip(ev, `<b>${icHead(e, mw)}</b><div class="m">${e[2]} kV ${e[3]} line · German end: ${e[1]}</div>` +
     kv([["This hour", `${fmt(Math.abs(mw))} MW ${mw >= 0 ? "import" : "export"}`], [`Share of the ${NB[e[0]][1]} flow`, pct(e[5])],
-      ["Capacity", `${fmt(e[4])} MW`], [`${NB[e[0]][1]} total (measured)`, `${fmt1(Math.abs(L.border[e[0]] ?? 0) / 1e3)} GW`]]) +
-    `<div class="m" style="margin-top:4px">Only the country total is measured; the split over the lines is the model's (by capacity). Click for the day and the German lines it feeds.</div>`);
+      ["Capacity", `${fmt(e[4])} MW`], [`${NB[e[0]][1]} total (${L.modelFlows ? "model" : "measured"})`, `${fmt1(Math.abs(L.border[e[0]] ?? 0) / 1e3)} GW`],
+      ...(L.modelFlows ? [[`${NB[e[0]][1]} total (measured)`, measuredTxt(e[0])]] : [])]) +
+    `<div class="m" style="margin-top:4px">${L.modelFlows ? "The country total is the model's (market at the neighbour's real price, never more than measured in the direction of the price gap)" : "Only the country total is measured"}; the split over the lines is the model's (by capacity). Click for the day and the German lines it feeds.</div>`);
 }
+const measuredTxt = c => { const v = L.borderMeas ? L.borderMeas[c] : null;
+  return v === null || v === undefined ? "–" : `${fmt1(Math.abs(v) / 1e3)} GW ${v >= 0 ? "import" : "export"}`; };
 function nbTip(ev, c, wind) {
   const [, name, , zone] = NB[c], p = L.nbPrice ? L.nbPrice[c] : null, mw = L.border[c] ?? 0, de = meanPrice(L.rec);
   showTip(ev, `<b>${name}</b><div class="m">price zone ${zone} · real day-ahead price</div>` +
     kv([["Price", p === null || p === undefined ? "–" : `${fmt1(p)} €/MWh`],
       [mw >= 0 ? "Flow to Germany" : "Flow from Germany", `${fmt1(Math.abs(mw) / 1e3)} GW`],
+      ...(L.modelFlows ? [["Measured flow", measuredTxt(c)]] : []),
       ["Germany (model)", `${fmt1(de)} €/MWh`], ...(wind ? [wind] : [])]) +
-    `<div class="m" style="margin-top:4px">Flows fixed at the measured 2025 values.</div>`);
+    `<div class="m" style="margin-top:4px">${L.modelFlows ? "Model flow: the market trades at the neighbour's real price, but never more than the measured flow in the direction of the real price gap (a gap means the border was full)." : "Flows fixed at the measured 2025 values (zone runs)."}</div>`);
 }
 
 function setHover(h) {
@@ -901,7 +909,7 @@ function inspector() {
       <div class="chips"><span class="chip">this hour <b>${fmt(Math.abs(now))} MW ${now >= 0 ? "import" : "export"}</b></span>
         <span class="chip">today import <b>${fmt1(imp)} GWh</b></span><span class="chip">export <b>${fmt1(exp)} GWh</b></span></div>
       ${spark([{ vals: day, color: "var(--ink)" }], { unit: "", domain: [-lim, lim], refs: [[0, ""]] })}
-      <p class="note" style="margin-top:4px">MW per hour, above 0 = import, below 0 = export. Measured ${NB[e[0]][1]} total × this line's capacity share (the model's split; per-line flows are not measured).</p>
+      <p class="note" style="margin-top:4px">MW per hour, above 0 = import, below 0 = export. ${L.modelFlows ? "Model" : "Measured"} ${NB[e[0]][1]} total × this line's capacity share (the model's split; per-line flows are not measured).</p>
       <h4 style="margin:12px 0 2px">Continues into ${e[8].length} German line${e[8].length === 1 ? "" : "s"} <small style="color:var(--ink-3);font-weight:400">${S.view === "before" ? "market" : "after redispatch"}</small></h4>
       ${e[8].map(i => lineRow(i, v[i], Math.max(120, d3.max(e[8], j => v[j])))).join("")}</div></div>`;
   }
@@ -950,7 +958,7 @@ function drawSide() {
         <div class="n">${fmt1(L.rec.p[k])} €</div></div>`; }).join("") +
       `<div class="cmp"><div>Real day-ahead DE-LU<b>${fmt1(L.actual)} €/MWh</b></div><div>Spread between zones<b>${fmt1(d3.max(L.rec.p) - d3.min(L.rec.p))} €/MWh</b></div></div>`;
   }
-  // neighbours: real price and measured flow, sorted by flow
+  // neighbours: real price and flow (model in the one-zone views, measured in the zone views), sorted by flow
   const nbRows = Object.entries(NB).map(([c, [, name, , zone]]) => ({ c, name, zone, p: L.nbPrice ? L.nbPrice[c] : null, mw: L.border[c] ?? 0 }))
     .sort((a, b) => Math.abs(b.mw) - Math.abs(a.mw));
   const fmax = Math.max(1000, d3.max(nbRows, d => Math.abs(d.mw)));
@@ -959,7 +967,7 @@ function drawSide() {
     .map(d => `${d.sub.replace(/(220-kV-Umspannwerk|Umspannwerk|Umspannanlage|Station|Netzknoten) /g, "")} ${fmt(Math.abs(d.mw))}`).join(" · ");
   const nbHtml = nbRows.map(d => { const w = Math.abs(d.mw) / fmax * 50, st = subsTxt(d.c);
     return `<div class="row" data-nb="${d.c}"><div class="t"><div><i class="sw" style="background:${d.p === null || d.p === undefined ? "var(--axis)" : price(d.p)};margin-right:7px;border-radius:3px"></i>${d.name} <span class="s">${d.zone}</span></div>
-      <div class="s">${Math.abs(d.mw) < 50 ? "no flow" : d.mw >= 0 ? `imports to DE ${fmt1(d.mw / 1e3)} GW` : `exports from DE ${fmt1(-d.mw / 1e3)} GW`}</div>
+      <div class="s">${Math.abs(d.mw) < 50 ? "no flow" : d.mw >= 0 ? `imports to DE ${fmt1(d.mw / 1e3)} GW` : `exports from DE ${fmt1(-d.mw / 1e3)} GW`}${L.modelFlows ? ` · measured ${measuredTxt(d.c)}` : ""}</div>
       ${st && Math.abs(d.mw) >= 50 ? `<div class="s" style="font-size:11px">${d.mw >= 0 ? "enters at" : "leaves from"} (MW): ${st}</div>` : ""}
       <div class="track"><i style="background:var(--ink-3);left:${d.mw >= 0 ? 50 - w : 50}%;width:${w}%"></i><i style="left:calc(50% - 1px);width:2px;background:var(--axis)"></i></div></div>
       <div class="n">${d.p === null || d.p === undefined ? "–" : `${fmt1(d.p)} €`}</div></div>`; }).join("");
@@ -987,7 +995,7 @@ function drawSide() {
         <div>Over 100 % after<b>${overA}</b></div></div>
     </div>
     <div class="sec"><h2>Price <small>${su.title}</small></h2>${prices}</div>
-    <div class="sec"><h2>Neighbours <small>real day-ahead price · measured flow</small></h2>${nbHtml}</div>
+    <div class="sec"><h2>Neighbours <small>real day-ahead price · ${L.modelFlows ? "model flow" : "measured flow"}</small></h2>${nbHtml}</div>
     <div class="sec"><h2>Generation mix <small>${S.view === "before" ? "market" : "after redispatch"}</small></h2>${mix}
       <div class="legend-row">${M.groups.map((n, k) => `<span><i class="sw" style="background:var(--mix-${k + 1})"></i>${n}</span>`).join("")}</div></div>
     <div class="sec"><h2>Redispatch <small>${S.group ? "per node" : "largest plants"}</small></h2>
@@ -1003,7 +1011,7 @@ function drawSide() {
       : su.zones.length > 1 ? "Zonal markets: flow-based exchange between zones, redispatch on the real grid afterwards; shifts between zones as countertrading at the zone prices."
       : "One zone, as today: merit order without grid limits, then redispatch on the real grid."}
       Lines: the larger of normal operation and after the worst outage, in % of the rating (n-1 on 380 kV allows 120 % after an outage).
-      Neighbours: flows fixed at the measured 2025 values (one total per country); on the map that total is split over the border lines by capacity, as in the model (the split is not measured). Their prices are the real day-ahead prices (ENTSO-E), on the same colour scale as the German zones.
+      Neighbours: ${L.modelFlows ? "the market trades with each neighbour at its real day-ahead price, but never more than the measured flow in the direction of the real price gap (one total per country)" : "flows fixed at the measured 2025 values in the zone runs (one total per country)"}; on the map that total is split over the border lines by capacity, as in the model (the split is not measured). Their prices are the real day-ahead prices (ENTSO-E), on the same colour scale as the German zones.
       Plant moves ≥ ${M.min_mw} MW. Times in CET (UTC+1 all year, no summer time). Map © OpenStreetMap contributors, © CARTO.</p>
       <p class="kbd" style="margin-top:10px"><kbd>←</kbd> <kbd>→</kbd> hour · <kbd>⇧</kbd>+<kbd>←</kbd> <kbd>→</kbd> day · <kbd>space</kbd> play · <kbd>B</kbd>/<kbd>A</kbd> market / after · <kbd>T</kbd> theme · <kbd>Esc</kbd> close</p></div>`);
   countUps();
@@ -1032,8 +1040,8 @@ function drawLegend() {
       <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--imp)" stroke-width="3.2" stroke-linecap="round"/></svg>import into Germany</div>
       <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--exp)" stroke-width="3.2" stroke-linecap="round"/></svg>export from Germany</div>
       <div class="it"><svg width="14" height="14"><circle cx="7" cy="7" r="4.2" fill="var(--land)" stroke="var(--ink-2)" stroke-width="2"/></svg>German substation</div>
-      <div class="note" style="margin-top:4px">width ∝ MW, dashes = direction; country total measured, split over the lines by capacity (model)</div>`
-      : `<div class="it"><svg width="14" height="14" viewBox="0 0 48 48"><path d="M24 4 L40 26 L30 26 L30 44 L18 44 L18 26 L8 26 Z" fill="var(--ink-2)"/></svg>measured flow, size ∝ GW</div>`}</div>
+      <div class="note" style="margin-top:4px">width ∝ MW, dashes = direction; country total ${L && L.modelFlows ? "from the model" : "measured"}, split over the lines by capacity (model)</div>`
+      : `<div class="it"><svg width="14" height="14" viewBox="0 0 48 48"><path d="M24 4 L40 26 L30 26 L30 44 L18 44 L18 26 L8 26 Z" fill="var(--ink-2)"/></svg>${L && L.modelFlows ? "model" : "measured"} flow, size ∝ GW</div>`}</div>
     ${S.wind && M.wind ? `<div class="grp"><h4>Wind at 100 m (ERA5)</h4>
       <div class="it"><svg width="14" height="14" viewBox="0 0 48 48"><path d="M24 5 L33 19 L26.4 19 L26.4 43 L21.6 43 L21.6 19 L15 19 Z" fill="var(--ink-3)" opacity=".35"/></svg>
         <svg width="18" height="18" viewBox="0 0 48 48"><path d="M24 5 L33 19 L26.4 19 L26.4 43 L21.6 43 L21.6 19 L15 19 Z" fill="var(--ink-3)" opacity=".6"/></svg>points downwind</div>

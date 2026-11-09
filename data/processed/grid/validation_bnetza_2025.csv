@@ -1,28 +1,28 @@
 ,label,unit,BNetzA 2025,"5 nodes, 70 %","34 cl., 70 %, no min. output","34 cl., 60 %","34 cl., 70 %","34 cl., 80 %","34 cl., 70 %, min. 60/40 %","34 cl., 70 %, curtail. 70 €/MWh","34 cl., critical real lines, 70 %","34 cl., critical real lines, 80 % (default)","34 cl., critical real lines, 90 %","n-1, 120 % after outage (main)","n-1 strict, 380 kV (comparison)","full grid, flat 70 % (comparison)","n-1, DLR (TSO practice)","n-1, DLR (JAO only)"
-up_market,Plants up (market),TWh,7.73,0.25,12.36,16.05,11.44,7.73,10.84,11.67,16.55,10.91,7.02,11.84,19.19,17.2,16.13,17.4
-up_grid_reserve,Grid reserve up,TWh,1.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2,0.04,0.01,0.01,0.11,0.09,0.08,0.08
-up_incl_countertrading,"Up + reserve + countertrading, without distribution share",TWh,10.96,0.25,12.36,16.06,11.44,7.73,10.84,11.67,16.76,10.95,7.02,11.86,19.3,17.29,16.21,17.48
-up_gas,  up: gas (incl. reserve),TWh,4.14,0.12,5.88,7.9,5.35,3.42,4.95,5.58,8.5,4.9,2.83,5.45,10.3,9.2,8.34,9.1
-up_hard_coal,  up: hard coal (incl. reserve),TWh,3.14,0.1,4.39,5.46,4.14,2.97,4.03,4.08,5.28,3.85,2.67,4.25,6.0,4.61,5.43,5.78
-up_lignite,  up: lignite (incl. reserve),TWh,0.85,0.03,2.07,2.67,1.94,1.34,1.86,2.0,2.9,2.18,1.52,2.13,2.93,3.29,2.4,2.56
-down_conventional,Conventional plants down,TWh,6.17,0.25,9.89,10.79,8.38,6.21,7.36,8.78,9.96,7.27,5.22,5.05,8.11,9.01,10.17,10.21
-down_lignite,  down: lignite,TWh,1.4,0.16,6.31,6.09,4.63,3.44,3.49,4.79,4.6,3.38,2.37,2.37,4.0,4.23,5.53,5.57
-down_gas,  down: gas,TWh,0.98,0.04,2.55,3.25,2.73,2.11,2.83,2.79,3.34,2.57,2.07,1.62,2.37,2.81,2.88,2.78
-down_hard_coal,  down: hard coal,TWh,0.66,0.05,0.89,1.18,0.84,0.55,0.82,0.86,1.67,1.12,0.69,0.75,1.19,1.59,1.41,1.4
-down_renewables,Renewables curtailed,TWh,9.38,0.0,2.46,5.26,3.06,1.52,3.48,2.89,6.8,3.68,1.8,6.8,11.2,8.28,6.04,7.27
-down_renewables_transmission,  of which transmission congestion (BNetzA ~65 %),TWh,6.1,0.0,2.46,5.26,3.06,1.52,3.48,2.89,6.8,3.68,1.8,6.8,11.2,8.28,6.04,7.27
-down_wind_offshore,  wind offshore,TWh,3.35,0.0,0.04,0.47,0.09,0.0,0.15,0.06,4.76,2.56,1.19,4.02,6.64,4.98,4.0,4.32
-down_wind_onshore,  wind onshore,TWh,3.22,0.0,2.33,4.5,2.85,1.47,3.18,2.71,1.85,1.06,0.59,2.62,4.17,2.92,1.84,2.72
-down_solar,  solar,TWh,2.7,0.0,0.09,0.29,0.13,0.05,0.16,0.12,0.18,0.07,0.02,0.16,0.38,0.39,0.19,0.23
+up_market,Plants up (market),TWh,7.73,0.25,12.36,16.05,11.44,7.73,10.84,11.67,16.55,10.91,7.02,13.52,19.19,17.2,16.13,17.4
+up_grid_reserve,Grid reserve up,TWh,1.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2,0.04,0.01,0.02,0.11,0.09,0.08,0.08
+up_incl_countertrading,"Up + reserve + countertrading, without distribution share",TWh,10.96,0.25,12.36,16.06,11.44,7.73,10.84,11.67,16.76,10.95,7.02,13.54,19.3,17.29,16.21,17.48
+up_gas,  up: gas (incl. reserve),TWh,4.14,0.12,5.88,7.9,5.35,3.42,4.95,5.58,8.5,4.9,2.83,6.57,10.3,9.2,8.34,9.1
+up_hard_coal,  up: hard coal (incl. reserve),TWh,3.14,0.1,4.39,5.46,4.14,2.97,4.03,4.08,5.28,3.85,2.67,4.16,6.0,4.61,5.43,5.78
+up_lignite,  up: lignite (incl. reserve),TWh,0.85,0.03,2.07,2.67,1.94,1.34,1.86,2.0,2.9,2.18,1.52,2.5,2.93,3.29,2.4,2.56
+down_conventional,Conventional plants down,TWh,6.17,0.25,9.89,10.79,8.38,6.21,7.36,8.78,9.96,7.27,5.22,3.22,8.11,9.01,10.17,10.21
+down_lignite,  down: lignite,TWh,1.4,0.16,6.31,6.09,4.63,3.44,3.49,4.79,4.6,3.38,2.37,0.84,4.0,4.23,5.53,5.57
+down_gas,  down: gas,TWh,0.98,0.04,2.55,3.25,2.73,2.11,2.83,2.79,3.34,2.57,2.07,1.02,2.37,2.81,2.88,2.78
+down_hard_coal,  down: hard coal,TWh,0.66,0.05,0.89,1.18,0.84,0.55,0.82,0.86,1.67,1.12,0.69,0.94,1.19,1.59,1.41,1.4
+down_renewables,Renewables curtailed,TWh,9.38,0.0,2.46,5.26,3.06,1.52,3.48,2.89,6.8,3.68,1.8,10.33,11.2,8.28,6.04,7.27
+down_renewables_transmission,  of which transmission congestion (BNetzA ~65 %),TWh,6.1,0.0,2.46,5.26,3.06,1.52,3.48,2.89,6.8,3.68,1.8,10.33,11.2,8.28,6.04,7.27
+down_wind_offshore,  wind offshore,TWh,3.35,0.0,0.04,0.47,0.09,0.0,0.15,0.06,4.76,2.56,1.19,5.69,6.64,4.98,4.0,4.32
+down_wind_onshore,  wind onshore,TWh,3.22,0.0,2.33,4.5,2.85,1.47,3.18,2.71,1.85,1.06,0.59,4.3,4.17,2.92,1.84,2.72
+down_solar,  solar,TWh,2.7,0.0,0.09,0.29,0.13,0.05,0.16,0.12,0.18,0.07,0.02,0.34,0.38,0.39,0.19,0.23
 countertrading,Countertrading (not modelled),TWh,5.21,,,,,,,,,,,,,,,
-price_up,Price up (TSO: calc. price 2026/27),€/MWh,181.3,105.98,99.6,99.9,98.99,98.45,98.5,99.68,102.58,98.3,95.82,96.83,100.95,103.99,100.99,100.57
-price_down,Saving down (TSO: calc. price 2026/27),€/MWh,83.31,94.79,84.23,83.15,83.6,84.09,83.03,82.08,83.55,83.57,84.2,79.04,79.16,81.74,82.37,81.48
+price_up,Price up (TSO: calc. price 2026/27),€/MWh,181.3,105.98,99.6,99.9,98.99,98.45,98.5,99.68,102.58,98.3,95.82,100.05,100.95,103.99,100.99,100.57
+price_down,Saving down (TSO: calc. price 2026/27),€/MWh,83.31,94.79,84.23,83.15,83.6,84.09,83.03,82.08,83.55,83.57,84.2,71.87,79.16,81.74,82.37,81.48
 price_re_compensation,RE compensation per MWh curtailed,€/MWh,46.17,,46.0,46.0,46.01,46.0,46.01,70.0,46.0,46.0,46.0,46.0,46.0,46.0,46.0,46.0
-cost_conventional_redispatch,Cost: conventional redispatch,m€,1176.0,2.8,397.44,706.19,432.17,238.85,457.1,442.29,865.86,464.69,232.47,747.4,1295.94,1052.61,791.06,918.1
-cost_conventional_at_tso_prices_2526,  model volumes at TSO prices 2025/26,m€,1176.0,27.3,1448.34,1964.61,1372.39,905.3,1324.41,1390.58,2072.41,1337.22,838.28,1566.22,2541.55,2208.08,2000.89,2189.04
-cost_conventional_at_tso_prices_2627,  model volumes at TSO prices 2026/27,m€,1176.0,24.5,1415.94,2011.34,1376.17,884.09,1353.04,1384.07,2171.1,1371.76,836.87,1726.27,2804.56,2368.48,2076.86,2304.01
-cost_re_compensation,Cost: RE compensation,m€,433.0,0.0,113.36,242.19,140.92,69.93,160.33,202.1,312.62,169.27,82.93,313.01,515.01,381.04,277.79,334.32
-cost_grid_reserve_calloff,Cost: grid reserve call-off,m€,407.0,0.0,0.03,0.49,0.02,0.0,0.01,0.03,19.99,4.05,0.9,1.31,10.15,8.96,7.57,7.12
+cost_conventional_redispatch,Cost: conventional redispatch,m€,1176.0,2.8,397.44,706.19,432.17,238.85,457.1,442.29,865.86,464.69,232.47,1121.3,1295.94,1052.61,791.06,918.1
+cost_conventional_at_tso_prices_2526,  model volumes at TSO prices 2025/26,m€,1176.0,27.3,1448.34,1964.61,1372.39,905.3,1324.41,1390.58,2072.41,1337.22,838.28,1890.02,2541.55,2208.08,2000.89,2189.04
+cost_conventional_at_tso_prices_2627,  model volumes at TSO prices 2026/27,m€,1176.0,24.5,1415.94,2011.34,1376.17,884.09,1353.04,1384.07,2171.1,1371.76,836.87,2182.81,2804.56,2368.48,2076.86,2304.01
+cost_re_compensation,Cost: RE compensation,m€,433.0,0.0,113.36,242.19,140.92,69.93,160.33,202.1,312.62,169.27,82.93,475.15,515.01,381.04,277.79,334.32
+cost_grid_reserve_calloff,Cost: grid reserve call-off,m€,407.0,0.0,0.03,0.49,0.02,0.0,0.01,0.03,19.99,4.05,0.9,2.35,10.15,8.96,7.57,7.12
 cost_grid_reserve_fixed,Cost: grid reserve fixed (not modelled),m€,952.0,,,,,,,,,,,,,,,
 cost_countertrading,Cost: countertrading (not modelled),m€,102.0,,,,,,,,,,,,,,,
-bnetza_elements_found,BNetzA 2023 overload hours on elements found (n-1 models),share,,,,,,,,,,,,0.57,0.87,0.69,0.57,0.58
+bnetza_elements_found,BNetzA 2023 overload hours on elements found (n-1 models),share,,,,,,,,,,,,0.59,0.87,0.69,0.57,0.58
