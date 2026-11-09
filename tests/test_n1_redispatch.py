@@ -34,6 +34,9 @@ REFERENCE = {  # full year 2025, with the real RE curtailment added back
 MAX_SLACK_LINES = {FLAT: 20, N1: 10, MAIN: 12, FIXED: 10, LP: 10}  # MAIN: see MAX_SHED_TWH  # unrelievable lines: 70 % binds more 220 kV lines (15 vs. 7 in 2025)
 SENSITIVITIES = [MAIN, FIXED, LP, "_n1v380_dlr", "_n1v380_dlrjao"]  # all must need less redispatch than N1
 SAMPLE = "_every4_flat70"  # same-code sample every 4th day (2026-11-02)
+# zone runs on the main model's market (zonal_uc.py, 2026-11-09): the same 4 GWh shedding in the same CZ/AT hours
+ZONES = [f"{MAIN}_{c}" for c in ("z2", "z3_entsoe", "z3_tso", "z4_entsoe", "z4_tso")]
+MAX_SHED_ZONES = 0.005
 
 
 def summary(sfx=MAIN):
@@ -61,15 +64,15 @@ MAX_SHED_TWH = {FLAT: 0.002, MAIN: 0.005}  # MAIN (price-gap rule): 4.2 GWh in 1
 # 113 MW; TenneT_North_3 Feb/Mar), same 10,000 €/MWh penalty as the slack, i.e. lines that cannot be kept below 70 %
 
 
-@pytest.mark.parametrize("sfx", [N1, FLAT, SAMPLE] + SENSITIVITIES)
+@pytest.mark.parametrize("sfx", [N1, FLAT, SAMPLE] + SENSITIVITIES + ZONES)
 def test_balanced_and_no_shedding(sfx):
     """What goes up (plants, reserve) equals what goes down (plants, curtailment); (almost) no load is shed."""
     g = summary(sfx).loc["Germany", "TWh_per_year"]
-    assert g["shed"] < MAX_SHED_TWH.get(sfx, 0.001)
+    assert g["shed"] < MAX_SHED_TWH.get(sfx, MAX_SHED_ZONES if sfx in ZONES else 0.001)
     assert abs(g["up"] + g["grid_reserve"] - g["down"] - g["curtail"]) < 0.05
 
 
-@pytest.mark.parametrize("sfx", [N1, FLAT] + SENSITIVITIES)
+@pytest.mark.parametrize("sfx", [N1, FLAT] + SENSITIVITIES + ZONES)
 def test_redispatch_never_saves_money(sfx):
     e = summary(sfx).loc["Germany", "mEUR_per_year"]
     assert e.drop("shed").sum() > 0
@@ -81,7 +84,7 @@ def test_looser_limits_need_less_redispatch(sfx):
     assert summary(sfx).loc["Germany", ("TWh_per_year", "up")] < summary(N1).loc["Germany", ("TWh_per_year", "up")]
 
 
-@pytest.mark.parametrize("sfx", [MAIN, N1, FLAT])
+@pytest.mark.parametrize("sfx", [MAIN, N1, FLAT] + ZONES)
 def test_hourly_balance(sfx):
     """Every hour: up + reserve + shedding = down + curtailment (hourly file not in the repo; skipped if missing)."""
     h = read(f"n1_redispatch_hourly_2025{sfx}.csv")
@@ -123,3 +126,10 @@ def test_line_corrections_consistent():
     assert (corr["circuits"] >= 1).all() and (corr["s_nom_MVA"] > 0).all() and (corr["x_ohm"] > 0).all()
     assert corr["source"].str.startswith("JAO").all()
     assert corr["line_id"].isin(read_net("lines.csv")["line_id"]).all()
+
+
+@pytest.mark.parametrize("sfx", ZONES)
+def test_zone_split_needs_less_redispatch(sfx):
+    """Every split on the main model's market needs less redispatch than one zone (the zone prices move part of the
+    north-south transport into the market)."""
+    assert summary(sfx).loc["Germany", ("TWh_per_year", "up")] < summary(MAIN).loc["Germany", ("TWh_per_year", "up")]
