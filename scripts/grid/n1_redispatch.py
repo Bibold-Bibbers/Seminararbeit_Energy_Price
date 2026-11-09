@@ -449,7 +449,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         n0_limit=n0_limit,  # per branch
         branches=branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]],
         x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
-        f0=f0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
+        f0=f0, p0=p0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
         rating_t=rating_t, zonal=zonal, curt_mkt=curt_mkt, start_cost=start_cost, h=h.astype(np.float32),
         unit_commitment=unit_commitment, uc_starts=uc_starts if unit_commitment else "",
         market_p=p_set.values.astype(np.float32),
