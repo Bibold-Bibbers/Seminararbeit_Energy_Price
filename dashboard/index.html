@@ -362,11 +362,12 @@ const kv = rows => `<div class="kv">${rows.map(([k, v]) => `<span>${k}</span><sp
 // data
 async function load(setup, day, hour) {
   const h = day * 24 + hour, m = d3.bisectRight(monthStart, h) - 1, hm = h - monthStart[m], n = M.lines.length;
-  const modelFlows = setup === "z1" || setup === "nodal";  // one-zone run: neighbours trade (price-gap rule)
+  // since 2026-11-09 every setup's market trades with the neighbours (price-gap rule); measured shown next to it
+  const modelFlows = true, src = setup === "nodal" ? "z1" : setup;
   const [bin, flow, hours, borders, actual, nbp, wb, measured] = await Promise.all([get(`data/lines_${setup}_${mm(m)}.bin`, true),
     get(`data/flow_${setup}_${mm(m)}.bin`, true, true), get(`data/hour_${setup}_${mm(m)}.json`),
-    get(`data/borders_${modelFlows ? "model_" : ""}${mm(m)}.json`), get(`data/actual_${mm(m)}.json`), get(`data/neighbours_${mm(m)}.json`, false, true),
-    M.wind ? get(`data/wind_${mm(m)}.bin`, true, true) : null, modelFlows ? get(`data/borders_${mm(m)}.json`) : null]);
+    get(`data/borders_model_${src}_${mm(m)}.json`), get(`data/actual_${mm(m)}.json`), get(`data/neighbours_${mm(m)}.json`, false, true),
+    M.wind ? get(`data/wind_${mm(m)}.bin`, true, true) : null, get(`data/borders_${mm(m)}.json`)]);
   const nw = M.wind ? M.wind.nx * M.wind.ny : 0;
   const u = new Uint8Array(bin, hm * 2 * n, 2 * n), hm0 = hm - hour, nb = Math.ceil(n / 8);
   const fb = flow ? new Uint8Array(flow, hm * 2 * nb, 2 * nb) : null, all = new Uint8Array(bin);
@@ -1008,8 +1009,8 @@ function drawSide() {
       <div class="mini"><div>Redispatch up<b>${fmt1(dayUp)} GWh</b></div><div>Down / curt.<b>${fmt1(dayDown)} GWh</b></div>
         <div>Hours with lines > 100 %<b>${d3.sum(L.over, c => c > 0)} / 24</b></div></div></div>
     <div class="sec"><p class="note">${nodal ? "Nodal: the one-zone run's redispatched dispatch is the nodal market dispatch, so plants show the difference to the one-zone market and the lines need no redispatch afterwards."
-      : su.zones.length > 1 ? "Zonal markets: flow-based exchange between zones, redispatch on the real grid afterwards; shifts between zones as countertrading at the zone prices."
-      : "One zone, as today: merit order without grid limits, then redispatch on the real grid."}
+      : su.zones.length > 1 ? "Zonal markets: the same market as one zone (plants switched on and off, neighbours at their real prices), split into zones with flow-based exchange between them; redispatch on the real grid afterwards, shifts between zones as countertrading at the zone prices."
+      : "One zone, as today: market with plants switched on and off (unit commitment) and without grid limits, then redispatch on the real grid."}
       Lines: the larger of normal operation and after the worst outage, in % of the rating (n-1 on 380 kV allows 120 % after an outage).
       Neighbours: ${L.modelFlows ? "the market trades with each neighbour at its real day-ahead price, but never more than the measured flow in the direction of the real price gap (one total per country)" : "flows fixed at the measured 2025 values in the zone runs (one total per country)"}; on the map that total is split over the border lines by capacity, as in the model (the split is not measured). Their prices are the real day-ahead prices (ENTSO-E), on the same colour scale as the German zones.
       Plant moves ≥ ${M.min_mw} MW. Times in CET (UTC+1 all year, no summer time). Map © OpenStreetMap contributors, © CARTO.</p>
