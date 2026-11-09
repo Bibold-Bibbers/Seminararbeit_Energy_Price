@@ -50,8 +50,11 @@ Neighbour price curves, --neighbours curve (Lukas 2026-11-08, first try; tag bef
 only): the market trades with the neighbours except LU at their real price with a price curve (network.NB_SLOPE);
 the redispatch takes each country's market exchange as fixed, on the interconnector substations by capacity as the
 measured flow before. Own market cache market_uc_nbcurve_2025.npz, suffix _nbcurve. One-zone runs only.
---neighbours spread (Lukas 2026-11-09, option A): the curves plus the price-gap rule (network.NB_SPREAD_TOL: no more
-than the measured flow in the direction of the real price gap); cache market_uc_nbspread_2025.npz, suffix _nbspread.
+--neighbours spread, the DEFAULT since 2026-11-09 (Lukas, option A): the curves plus the price-gap rule
+(network.NB_SPREAD_TOL: no more than the measured flow in the direction of the real price gap); cache
+market_uc_nbspread_2025.npz, no suffix. --neighbours measured = fixed measured flows (main model until 2026-11-09,
+cache market_uc_2025.npz, suffix _nbfixed). Zone runs always keep the measured flows (the rule needs the real German
+price; a zone split has its own).
 n-1 only on critical corridors, --n1-corridors H (test 2026-11-05, Lukas): flat 70 % on every line, except the
 corridor lines, which get the n-1 rule (≤ 100 % n-0 and after the outages in their row). Selection from model output
 only (not the BNetzA list it is validated against), so run --n1 --n1-voltages 380 and the flat run first:
@@ -151,6 +154,10 @@ N1_VOLTAGES = "380"
 # 9.2; every 4th day (ERA5, heat-floor and share fixes): B 13.5 / 3.5, free starts 13.9 / 4.0, no starts 12.8 / 2.6
 # with 11 GWh shedding, LP 15.0 / 5.8. --lp-market = old market (suffix _lp);
 # --uc-starts free / none = suffix _ucfree / _ucnostart. Zone runs solve their own LP market.
+# Since 2026-11-09 (Lukas) the neighbours trade at their real price with the price-gap rule (--neighbours spread, the
+# default; fixed measured flows = --neighbours measured, suffix _nbfixed). Every 4th day: up 13.7 / down 3.2 /
+# curtailment 10.5 TWh vs. fixed flows 13.5 / 3.5 / 10.0; same BNetzA recall (59 %), price corr 0.93 vs. 0.77.
+# Comparison runs made before (_lp, _ucfree, _ucnostart, _n1v380, _flat70, n-1 sensitivities) are on fixed flows.
 UC_STARTS = "cost"
 DLR_TSOS = ["TenneT", "TransnetBW"]  # TSOs that apply dynamic line rating on many lines (JAO handbook, Annex 1)
 DLR_WIND_Q = 0.99  # wind proxy = feed-in / this quantile of the TSO area's onshore wind, capped at 1
@@ -949,10 +956,11 @@ def main() -> None:
     parser.add_argument("--n1-strict-corridors", type=int, default=None, metavar="H", help="test 2026-11-05 (Lukas): "
                         "with --n1-limit L, the outage-driven corridor lines (rule market, threshold H) stay strict "
                         "(100 %% after an outage), all others L (curative measures); suffix _strict<H>")
-    parser.add_argument("--neighbours", choices=["measured", "curve", "spread"], default="measured",
-                        help="curve: the market trades with the neighbours at their real price with a price curve, the "
-                        "redispatch keeps that exchange (2026-11-08, first try; suffix _nbcurve); spread: plus the "
-                        "price-gap rule, network.NB_SPREAD_TOL (2026-11-09; suffix _nbspread)")
+    parser.add_argument("--neighbours", choices=["measured", "curve", "spread"], default="spread",
+                        help="spread (default since 2026-11-09): the market trades with the neighbours at their real "
+                        "price with a price curve and the price-gap rule (network.NB_SPREAD_TOL), the redispatch keeps "
+                        "that exchange; curve: without the rule (2026-11-08, suffix _nbcurve); measured: fixed "
+                        "measured flows (main model until 2026-11-09, suffix _nbfixed). Zone runs: always measured")
     parser.add_argument("--n1-corridor-rule", default="market", choices=["bind", "market"], help="corridor lines: "
                         "'bind' = outage constraint binds ≥ H h after redispatch in the n-1 run (suffix _n1c<H>, "
                         "tested 2026-11-05: no gain); 'market' = market flows above the rating after an outage ≥ H h "
@@ -1010,12 +1018,13 @@ def main() -> None:
     sfx += "_lp" if args.lp_market and not args.zones else ""
     sfx += {"cost": "", "free": "_ucfree", "none": "_ucnostart"}[args.uc_starts] if unit_commitment else ""
     sfx += f"_cc{args.change_cost:g}" if args.change_cost != CHANGE_COST else ""
-    sfx += "" if args.neighbours == "measured" else f"_nb{args.neighbours}"
+    neighbours = "measured" if args.zones else args.neighbours  # zone runs keep the measured flows
+    sfx += {"spread": "", "curve": "_nbcurve", "measured": "_nbfixed"}[neighbours] if not args.zones else ""
     ctx = build_context(MIN_STABLE, n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
                         not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=flat_limit,
                         lignite_cap="fixed" if args.lignite_fixed else "monthly",
                         unit_commitment=unit_commitment, n1_lines=n1_lines, n1_strict=n1_strict,
-                        uc_starts=args.uc_starts, neighbours=args.neighbours)
+                        uc_starts=args.uc_starts, neighbours=neighbours)
     assert len(ctx["times"]) // HOURS == n_days
     ctx["change_cost"] = args.change_cost
     # contiguous blocks of days, solved in order (change cost linked across midnight); 4 blocks per worker
