@@ -28,7 +28,7 @@
   --zone-alpha: .30; --nb-alpha: .14; --hl: #0b0b0b; --halo: #ffffff;
   --mix-1: #2a78d6; --mix-2: #eb6834; --mix-3: #1baf7a; --mix-4: #eda100; --mix-5: #e87ba4; --mix-6: #008300;
   --mix-7: #6250d6; --mix-8: #e34948;
-  --panel-w: 384px; --dock-h: 226px;
+  --panel-w: 384px; --dock-h: 42px; --side-w: 0px;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
@@ -59,6 +59,9 @@
   --mix-7: #9085e9; --mix-8: #e66767;
 }
 @media (max-width: 1180px) { :root { --panel-w: 344px; } }
+@media (max-height: 800px) and (min-width: 901px) {  /* short windows (laptop, projector): tighter headline, timeline keeps its height */
+  .herolab { margin-top: 20px; } .hero .cu { font-size: 56px; } .stats { margin-top: 16px; gap: 9px; } #hud .lede { display: none; }
+}
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -71,21 +74,47 @@ button { cursor: pointer; }
 #app { position: fixed; inset: 0; }
 .stage { position: absolute; inset: 0; }
 #map { position: absolute; inset: 0; }
-.maplibregl-ctrl-bottom-left { left: 16px; bottom: calc(var(--dock-h) + 24px); }
+#windfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.maplibregl-ctrl-bottom-right { right: calc(8px + var(--side-w)); bottom: calc(var(--dock-h) + 20px); }
+/* the map fades into the page on the left, where the headline numbers stand directly on it */
+.stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--page) 96%, transparent) 0, color-mix(in srgb, var(--page) 90%, transparent) 250px,
+    color-mix(in srgb, var(--page) 45%, transparent) 400px, transparent 560px); }
+body.details { --side-w: calc(var(--panel-w) + 16px); }
+body.timeline { --dock-h: 214px; }
 .maplibregl-ctrl-attrib { font-size: 11px; }
 
 /* panels: nearly opaque, no backdrop blur (blurring over an animated map costs a full re-composite per frame) */
 .glass { background: var(--glass); border: 1px solid var(--ring); border-radius: 16px; box-shadow: var(--shadow); }
 
-.top { position: absolute; top: 16px; left: 16px; right: calc(var(--panel-w) + 32px); display: flex; gap: 12px;
-  align-items: stretch; flex-wrap: wrap; pointer-events: none; z-index: 3; }
-.top > * { pointer-events: auto; }
-.brand { padding: 11px 16px 11px 14px; display: flex; gap: 12px; align-items: center; }
-.mark { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--heat-2), var(--up)); box-shadow: 0 4px 14px rgba(224, 96, 44, .35); }
-.brand h1 { font-size: 15px; line-height: 1.2; margin: 0; font-weight: 650; letter-spacing: -.01em; }
-.brand p { margin: 2px 0 0; font-size: 12px; color: var(--ink-2); }
-.toolbar { padding: 7px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; position: relative; overflow: hidden; }
+.top { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 3; }
+@media (max-width: 1320px) { .top { left: 348px; transform: none; } }
+.toolbar { padding: 5px; display: flex; align-items: center; position: relative; overflow: hidden; border-radius: 14px; }
+/* headline: title and the numbers of the hour as bare type on the map, no box */
+#hud { position: absolute; top: 22px; left: 26px; width: 300px; z-index: 3; pointer-events: none; }
+.eyebrow { margin: 0; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); font-weight: 650;
+  display: flex; align-items: center; gap: 9px; }
+.eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--heat-2);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--heat-2) 28%, transparent); }
+#hud h1 { margin: 9px 0 0; font-size: 30px; line-height: 1.05; font-weight: 720; letter-spacing: -.03em; }
+#hud .lede { margin: 7px 0 0; font-size: 12.5px; color: var(--ink-2); max-width: 260px; }
+.herolab { margin-top: 30px; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); font-weight: 650; }
+.hero { margin-top: 6px; display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+.hero .cu { font-size: 68px; line-height: .95; font-weight: 740; letter-spacing: -.045em; }
+.hero small { font-size: 15px; color: var(--ink-2); font-weight: 600; }
+.herosub { margin-top: 9px; font-size: 13px; color: var(--ink-2); }
+.stats { margin-top: 24px; display: grid; gap: 13px; }
+.stat { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 12px; }
+.stat b { font-size: 30px; font-weight: 720; letter-spacing: -.03em; text-align: right; font-variant-numeric: tabular-nums; line-height: 1; }
+.stat > span { font-size: 13px; line-height: 1.3; }
+.stat small { display: block; color: var(--ink-3); font-size: 11.5px; }
+/* the few tools, top right; the layer switches open from the first button */
+.tools { position: absolute; top: 16px; right: 16px; z-index: 4; padding: 5px; display: flex; gap: 2px; align-items: center; border-radius: 14px; }
+.tbtn { border: 0; background: none; height: 30px; padding: 0 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 7px;
+  font-size: 13px; font-weight: 550; color: var(--ink-2); }
+.tbtn:hover, .tbtn[aria-pressed="true"], .tbtn[aria-expanded="true"] { background: var(--wash); color: var(--ink); }
+.pop { position: absolute; top: 64px; right: 16px; z-index: 5; padding: 14px 16px 14px 10px; display: grid; gap: 12px; }
+.pop[hidden] { display: none; }
 .busy { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; opacity: 0; transition: opacity .2s;
   background: linear-gradient(90deg, transparent, var(--heat-2), var(--up), transparent); background-size: 50% 100%;
   background-repeat: no-repeat; animation: busy 1s linear infinite; }
@@ -112,8 +141,11 @@ button { cursor: pointer; }
 .switch input:checked { background: var(--down); }
 .switch input:checked::after { transform: translateX(14px); }
 
-#side { position: absolute; top: 16px; right: 16px; bottom: 16px; width: var(--panel-w); overflow-y: auto; padding: 18px;
-  z-index: 3; scrollbar-width: thin; }
+/* details: closed by default, slides in from the right (button Details, key D, or a click on a line or plant) */
+#side { position: absolute; top: 68px; right: 16px; bottom: calc(var(--dock-h) + 28px); width: var(--panel-w); overflow-y: auto; padding: 18px;
+  z-index: 3; scrollbar-width: thin; transform: translateX(calc(100% + 24px)); visibility: hidden;
+  transition: transform .38s cubic-bezier(.3, .8, .3, 1), visibility 0s .38s; }
+body.details #side { transform: none; visibility: visible; transition: transform .38s cubic-bezier(.3, .8, .3, 1); }
 .sec + .sec { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--hair); }
 .sec h2 { margin: 0 0 10px; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3);
   font-weight: 650; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -168,7 +200,7 @@ button { cursor: pointer; }
 .kbd kbd { font: 600 10.5px/1 system-ui, sans-serif; padding: 2px 5px; border-radius: 4px; border: 1px solid var(--ring);
   background: var(--glass-solid); color: var(--ink-2); }
 
-.dock { position: absolute; left: 16px; right: calc(var(--panel-w) + 32px); bottom: 16px; height: var(--dock-h);
+.dock { position: absolute; left: 16px; right: 16px; bottom: 16px; height: var(--dock-h);
   padding: 12px 16px 6px; z-index: 3; display: flex; flex-direction: column; }
 .dockhead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .play { width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; color: #fff; flex: none;
@@ -180,9 +212,12 @@ button { cursor: pointer; }
 .dock .legend-row { margin: 0 0 0 auto; }
 #tl { flex: 1; width: 100%; min-height: 0; display: block; margin-top: 6px; touch-action: none; cursor: crosshair; }
 
-.legendcard { position: absolute; left: 16px; top: 112px; width: 214px; padding: 12px 14px; z-index: 2; font-size: 12px; color: var(--ink-2); overflow-y: auto; }
+/* legend: opens under the tools (button Legend), stays until closed */
+.legendcard { position: absolute; top: 64px; right: calc(16px + var(--side-w)); width: 238px; max-height: calc(100vh - 100px - var(--dock-h));
+  padding: 14px; z-index: 5; font-size: 12px; color: var(--ink-2); overflow-y: auto; scrollbar-width: thin; }
+.legendcard[hidden] { display: none; }
 .legendcard h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); font-weight: 650; }
-.legendcard .grp + .grp { margin-top: 10px; }
+.legendcard .grp + .grp { margin-top: 12px; }
 .legendcard .it { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
 .legendcard .shapes { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
 .legendcard.collapsed .body { display: none; }
@@ -192,8 +227,21 @@ button { cursor: pointer; }
 .ramp { height: 8px; border-radius: 4px; margin: 4px 0 2px; }
 .rampax { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
-.zoombar { position: absolute; right: calc(var(--panel-w) + 32px); top: 50%; transform: translateY(-50%); display: flex;
-  flex-direction: column; padding: 4px; gap: 2px; z-index: 2; }
+/* time bar: by default only a small pill with play, hour, day and Market / After; the day timeline opens with the button Timeline */
+.dock { left: 50%; right: auto; transform: translateX(-50%); height: auto; padding: 5px 6px; border-radius: 14px; }
+.dock #tl, .dock .legend-row, .dock #clockD { display: none; }
+.dock .dockhead { gap: 6px; flex-wrap: nowrap; }
+.dock .play { width: 30px; height: 30px; box-shadow: none; }
+.dock .clock { align-items: center; gap: 0; }
+.dock .clock .h { font-size: 15px; font-weight: 650; letter-spacing: 0; min-width: 46px; text-align: center; }
+.dock .clock .iconbtn { width: 24px; }
+body.timeline .dock { left: 16px; right: 16px; transform: none; height: var(--dock-h); padding: 10px 14px 6px; border-radius: 16px; }
+body.timeline .dock #tl { display: block; }
+body.timeline .dock .legend-row { display: flex; }
+body.timeline .dock #clockD { display: inline; margin: 0 8px 0 4px; }
+body.timeline .dock .clock .h { font-size: 20px; }
+.zoombar { position: absolute; right: calc(16px + var(--side-w)); top: 42%; transform: translateY(-50%); display: flex;
+  flex-direction: column; padding: 4px; gap: 2px; z-index: 2; transition: right .38s cubic-bezier(.3, .8, .3, 1); }
 
 #tip { position: fixed; pointer-events: none; z-index: 20; padding: 9px 11px; font-size: 12.5px; max-width: 290px;
   border-radius: 12px; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
@@ -209,21 +257,30 @@ button { cursor: pointer; }
   body { overflow: auto; }
   #app { position: static; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 24px; }
   #app > * { min-width: 0; max-width: 100%; }
-  .top, #side, .dock, .legendcard { position: static; width: auto; right: auto; left: auto; top: auto; bottom: auto; }
+  .top, #hud, .tools, .pop, #side, .dock, .legendcard { position: static; width: auto; transform: none; }
+  #hud { order: 0; pointer-events: auto; }
+  .hero .cu { font-size: 54px; }
+  .herolab { margin-top: 18px; }
+  .tools { order: 1; align-self: flex-start; }
+  .pop { order: 1; }
   .top { order: 1; }
   .stage { order: 2; position: relative; height: min(66vh, 560px); min-height: 380px; border-radius: 16px; overflow: hidden;
     border: 1px solid var(--ring); }
-  .dock { order: 3; height: 230px; }
-  #side { order: 4; overflow: visible; }
+  .stage::after { display: none; }
+  .dock { order: 3; height: auto; }
+  #tl { flex: none; height: 150px; }
+  #side { order: 4; overflow: visible; visibility: visible; display: none; }
+  body.details #side { display: block; }
   .legendcard { order: 5; }
+  .dock .dockhead { flex-wrap: wrap; }
   .zoombar { right: 10px; }
-  .brand, .toolbar { width: 100%; }
+  .toolbar { width: 100%; }
   #setupSeg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   #setupSeg::-webkit-scrollbar { display: none; }
   .seg button { padding: 5px 8px; font-size: 12.5px; }
   .long { display: none; }
   .dock .legend-row { margin-left: 0; }
-  .maplibregl-ctrl-bottom-left { bottom: 0; left: 0; }
+  .maplibregl-ctrl-bottom-right { bottom: 0; right: 0; }
 }
 </style>
 </head>
@@ -231,6 +288,7 @@ button { cursor: pointer; }
 <div id="app">
   <div class="stage" id="stage">
     <div id="map" role="region" aria-label="Map: German transmission lines coloured by loading, zones and neighbours by price, redispatched plants as symbols"></div>
+    <canvas id="windfx" aria-hidden="true"></canvas>
     <div id="fallback">The map needs WebGL, which this browser has switched off. The timeline and the side panel still work.</div>
     <div class="zoombar glass">
       <button class="iconbtn" id="zIn" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -239,14 +297,38 @@ button { cursor: pointer; }
     </div>
   </div>
 
+  <header id="hud">
+    <p class="eyebrow">Germany · simulated year 2025</p>
+    <h1>Grid bottlenecks</h1>
+    <p class="lede">Every hour of 2025 on the real 220/380 kV grid: where the lines overload and what it takes to fix it.</p>
+    <div id="hudNums" aria-live="off"></div>
+  </header>
+
   <div class="top">
-    <header class="brand glass">
-      <div class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 1.5 3.5 10H9l-1 6.5L14.5 8H9z"/></svg></div>
-      <div><h1>Grid Bottlenecks · Germany 2025</h1>
-        <p>PyPSA model on the real 220/380 kV grid · n-1 with 120 % after an outage</p></div>
-    </header>
-    <nav class="toolbar glass" aria-label="Controls">
+    <nav class="toolbar glass" aria-label="Number of bidding zones">
       <div class="seg" id="setupSeg" role="group" aria-label="Market setup"><span class="thumb"></span></div>
+      <div class="busy" id="busy"></div>
+    </nav>
+  </div>
+
+  <div class="tools glass">
+    <button class="tbtn" id="layersBtn" aria-expanded="false" aria-controls="layersPop"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2 1.8 5.2 8 8.4l6.2-3.2zM1.8 8.2 8 11.4l6.2-3.2M1.8 11 8 14.2l6.2-3.2"/></svg><span class="long">Layers</span></button>
+    <button class="tbtn" id="legendBtn" aria-pressed="false" aria-controls="legend" title="What the colours and symbols mean"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="3" cy="4" r="1.2"/><circle cx="3" cy="8" r="1.2"/><circle cx="3" cy="12" r="1.2"/><path d="M7 4h7M7 8h7M7 12h7"/></svg><span class="long">Legend</span></button>
+    <button class="tbtn" id="timelineBtn" aria-pressed="false" title="The whole day: overloaded lines, redispatch and price per hour"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 13V9M6.2 13V5M9.8 13V7.5M13.5 13V3"/></svg><span class="long">Timeline</span></button>
+    <button class="tbtn" id="detailsBtn" aria-pressed="false" title="Prices, neighbours, generation mix, plants and lines of the hour (key D)"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="1.8" y="2.5" width="12.4" height="11" rx="2.2"/><path d="M10 2.5v11"/></svg><span class="long">Details</span></button>
+    <button class="iconbtn" id="theme" aria-label="Switch light / dark theme" title="Theme (key T)"></button>
+  </div>
+  <div class="pop glass" id="layersPop" hidden>
+    <label class="switch" title="Map seen at an angle, overloaded lines pulse (key 3). Off = flat map"><input type="checkbox" id="tilt"> 3D view</label>
+    <label class="switch" title="Cross-border lines: where imports enter and exports leave"><input type="checkbox" id="icShow" checked> Border lines</label>
+    <label class="switch" title="ERA5 wind at 100 m height; the arrows point downwind"><input type="checkbox" id="windShow" checked> Wind</label>
+    <label class="switch"><input type="checkbox" id="group"> Plants per node</label>
+  </div>
+
+  <section class="dock glass" aria-label="Day timeline">
+    <div class="dockhead">
+      <button class="play" id="play" aria-label="Play the day (space)"></button>
+      <div class="clock"><button class="iconbtn" id="hPrev" aria-label="Previous hour"><svg width="10" height="10" viewBox="0 0 12 12"><path d="M7.5 2 3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="h" id="clockH">00:00</span><button class="iconbtn" id="hNext" aria-label="Next hour"><svg width="10" height="10" viewBox="0 0 12 12"><path d="m4.5 2 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="d" id="clockD"></span></div>
       <div class="daypick">
         <button id="dPrev" aria-label="Previous day"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M7.5 2 3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <input type="date" id="day" min="2025-01-01" max="2025-12-31" aria-label="Day">
@@ -257,25 +339,13 @@ button { cursor: pointer; }
         <button data-v="before" aria-pressed="true" title="Line loading of the market dispatch (key B)">Market</button>
         <button data-v="after" aria-pressed="false" title="Line loading after the redispatch (key A)">After<span class="long"> redispatch</span></button>
       </div>
-      <label class="switch"><input type="checkbox" id="group"> Plants per node</label>
-      <label class="switch" title="Cross-border lines: where imports enter and exports leave"><input type="checkbox" id="icShow" checked> Border lines</label>
-      <label class="switch" title="ERA5 wind at 100 m height; the arrows point downwind"><input type="checkbox" id="windShow" checked> Wind</label>
-      <button class="iconbtn" id="theme" aria-label="Switch light / dark theme" title="Theme (key T)"></button>
-      <div class="busy" id="busy"></div>
-    </nav>
-  </div>
-
-  <section class="dock glass" aria-label="Day timeline">
-    <div class="dockhead">
-      <button class="play" id="play" aria-label="Play the day (space)"></button>
-      <div class="clock"><span class="h" id="clockH">00:00</span><span class="d" id="clockD"></span></div>
       <div class="legend-row" id="dockLegend"></div>
     </div>
     <svg id="tl" role="img" aria-label="Timeline of the day: overloaded lines, redispatch up and down, model and real price"></svg>
   </section>
 
   <aside class="glass" id="side" aria-label="Details of the hour"></aside>
-  <div class="legendcard glass" id="legend"></div>
+  <div class="legendcard glass" id="legend" hidden></div>
 </div>
 <div id="tip" class="glass" role="tooltip"></div>
 
@@ -307,6 +377,7 @@ const NB = {  // neighbours: Natural Earth id, name, label position on the map, 
 const DASH = [[0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, 0.5], [3, 4, 0],
   [0, 0.5, 3, 3.5], [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, 0.5]];
 const EMPTY = { type: "FeatureCollection", features: [] };
+const IC_MIN_KM = 50;  // shortest drawn length of a cross-border line
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmt = d3.format(",.0f"), fmt1 = d3.format(",.1f"), pct = d3.format(".0%");
@@ -319,7 +390,7 @@ const ok = v => v !== null && v !== undefined && Number.isFinite(v);
 const sym = (s, fill, size = 64, w = 14) => `<svg class="sym" width="${w}" height="${w}" viewBox="${-w / 2} ${-w / 2} ${w} ${w}"><path d="${d3.symbol(s, size)()}" fill="${fill}"/></svg>`;
 const isDark = () => css("color-scheme") === "dark";
 
-const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, ic: true, wind: true, playing: null, sel: null, hover: null, prev: {} };
+const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, ic: true, wind: true, tilt: false, playing: null, sel: null, hover: null, prev: {} };
 const TZ = "CET";  // display time: UTC+1 all year, no summer time (the data files are in CET order, see dashboard_data.py)
 const cache = new Map();
 let M, L, monthStart, lineRegion = [], nodeIdx = new Map(), NBGEO = null, map = null, mapReady = false, moves = [];
@@ -411,28 +482,42 @@ function draw() { moves = plantMoves(); drawMap(); drawClock(); drawDock(); draw
 // ---------------------------------------------------------------------------------------------------------------
 // map (MapLibre GL)
 function mapPadding() {
-  const leg = document.getElementById("legend");
-  if (innerWidth <= 900) { leg.style.maxHeight = ""; return { top: 30, bottom: 30, left: 30, right: 30 }; }
+  if (innerWidth <= 900) return { top: 30, bottom: 30, left: 30, right: 30 };
   const r = id => document.querySelector(id).getBoundingClientRect();
-  const top = Math.max(r(".brand").bottom, r(".toolbar").bottom);
-  leg.style.top = `${top + 12}px`;
-  leg.style.maxHeight = `${Math.max(120, r(".dock").top - top - 24)}px`;  // never under the day timeline (scrolls instead)
-  const lg = r("#legend");
-  return { top: top + 24, left: (lg.width ? lg.right : 16) + 24, right: innerWidth - r("#side").left + 56, bottom: innerHeight - r(".dock").top + 24 };
+  const open = document.body.classList.contains("details");  // the details panel takes the right side only while it is open
+  return { top: r(".toolbar").bottom + 20, left: r("#hud").right + 20, right: open ? parseFloat(css("--panel-w")) + 48 : 64,
+    bottom: innerHeight - r(".dock").top + 24 };
 }
 const homeBox = () => innerWidth <= 900 ? HOME_NARROW : HOME;
-function home(animate) { if (map) map.fitBounds(homeBox(), { padding: mapPadding(), duration: animate && !reduced ? 700 : 0 }); }
+const EUROPE = [[-11, 36], [31, 65]];  // start of the opening flight
+function camera() {  // Germany in the free part of the window; seen at an angle in the 3D view
+  const c = map.cameraForBounds(homeBox(), { padding: mapPadding() });
+  // the tilt shortens the map from north to south, which leaves room to come closer (not on phones: the width limits there)
+  return c ? { center: c.center, zoom: c.zoom + (S.tilt && innerWidth > 900 ? .6 : 0), pitch: S.tilt ? 52 : 0, bearing: 0 } : null;
+}
+function home(animate, ms = 700) {
+  const c = map && camera(); if (!c) return;
+  if (animate && !reduced) map.flyTo({ ...c, duration: ms, essential: true }); else map.jumpTo(c);
+}
+function setTilt(on) {
+  S.tilt = on; d3.select("#tilt").property("checked", on);
+  if (!map) return;
+  if (!on && mapReady) { map.setPaintProperty("lines-glow", "line-opacity", .55); map.setPaintProperty("lines-bloom", "line-opacity", 0); }
+  home(true, 900);
+}
 
 function initMap() {
   const c = document.createElement("canvas");
   if (!window.maplibregl || !(c.getContext("webgl2") || c.getContext("webgl"))) { d3.select("#fallback").style("display", "grid"); return; }
-  map = new maplibregl.Map({ container: "map", style: STYLE[isDark() ? "dark" : "light"], bounds: homeBox(),
-    fitBoundsOptions: { padding: mapPadding() }, minZoom: 3.5, maxZoom: 12, dragRotate: false, pitchWithRotate: false,
+  const fly = S.tilt && !reduced;  // opening flight from Europe down to Germany
+  map = new maplibregl.Map({ container: "map", style: STYLE[isDark() ? "dark" : "light"], bounds: fly ? EUROPE : homeBox(),
+    fitBoundsOptions: fly ? {} : { padding: mapPadding() }, minZoom: 3.5, maxZoom: 12, dragRotate: false, pitchWithRotate: false,
     attributionControl: false, fadeDuration: 0 });
-  map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
+  map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
   map.touchZoomRotate.disableRotation();
   map.on("style.load", () => { addLayers(); mapReady = true; if (L) drawMap(); });
-  map.once("load", () => { map.resize(); home(false); });  // the container's final size is known only now
+  map.once("load", () => { map.resize(); if (fly) setTimeout(() => home(true, 3600), 350); else home(false); });  // the container's final size is known only now
+  map.on("move", () => { FX.moved = true; });
   map.on("mousemove", onMove);
   map.on("mouseout", () => { hideTip(); setHover(null); });
   map.on("click", onClick);
@@ -462,6 +547,59 @@ let windGrid = null;  // ERA5 cell centres [lon, lat] and whether a cell is on t
 const windCells = () => windGrid || (windGrid = d3.range(M.wind.ny).flatMap(iy => d3.range(M.wind.nx).map(ix =>
   ({ ll: [M.wind.x0 + ix * M.wind.dx, M.wind.y0 + iy * M.wind.dy], k: ix % 2 === 0 && iy % 2 === 0 ? 1 : 0 }))));
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+// wind as moving streaks on a canvas over the map: particles drift with the ERA5 field of the hour, faster and brighter where
+// it blows harder, nearly still and faint where it is calm (with reduced motion the static arrows are drawn instead)
+const FX = { cv: null, ctx: null, P: [], n: 0, col: "", box: null, moved: true };
+function windField() {  // u (east) and v (north) in m/s per cell, once per loaded hour
+  if (L.uv) return L.uv;
+  const n = M.wind.nx * M.wind.ny, u = new Float32Array(n), v = new Float32Array(n);
+  for (let c = 0; c < n; c++) { const s = L.wind[c] / 10, a = L.wind[n + c] * 2 * Math.PI / 256; u[c] = s * Math.sin(a); v[c] = s * Math.cos(a); }
+  return (L.uv = { u, v });
+}
+function windFx() {
+  const cv = FX.cv || (FX.cv = document.getElementById("windfx")), W = M && M.wind;
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); FX.moved = true; }
+  const ctx = FX.ctx || (FX.ctx = cv.getContext("2d"));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!(S.wind && W && L && L.wind)) { if (FX.P.length) { FX.P = []; ctx.clearRect(0, 0, w, h); } return; }
+  const F = windField(), lon1 = W.x0 + (W.nx - 1) * W.dx, lat1 = W.y0 + (W.ny - 1) * W.dy;
+  if (FX.moved || !(FX.n++ % 40)) {  // where new particles start: the part of the wind grid that is on screen
+    const b = map.getBounds();
+    FX.box = [Math.max(Math.min(W.x0, lon1), b.getWest()), Math.min(Math.max(W.x0, lon1), b.getEast()),
+      Math.max(Math.min(W.y0, lat1), b.getSouth()), Math.min(Math.max(W.y0, lat1), b.getNorth())];
+    FX.col = css("--ink-2");
+  }
+  if (FX.moved) { FX.moved = false; ctx.clearRect(0, 0, w, h); for (const p of FX.P) p.x = null; }  // the trails are in screen pixels
+  const [bw, be, bs, bn] = FX.box;
+  if (be <= bw || bn <= bs) { ctx.clearRect(0, 0, w, h); return; }
+  const want = Math.round(Math.max(400, Math.min(1500, w * h / 1300)));
+  while (FX.P.length < want) FX.P.push({ age: 0 });
+  FX.P.length = want;
+  ctx.globalCompositeOperation = "destination-out"; ctx.globalAlpha = 1; ctx.fillStyle = "rgba(0,0,0,.1)"; ctx.fillRect(0, 0, w, h);  // old trails fade
+  ctx.globalCompositeOperation = "source-over"; ctx.lineWidth = 1; ctx.lineCap = "round"; ctx.strokeStyle = FX.col;
+  const k = .0042 * Math.pow(2, 5.25 - map.getZoom());  // degrees per frame and m/s: the same speed on screen at every zoom
+  const seg = [[], [], [], [], [], []];  // by opacity: stronger wind = brighter; soft at the edge of the wind data and at both ends of a life
+  for (const p of FX.P) {
+    if (p.age-- <= 0) { p.lon = bw + Math.random() * (be - bw); p.lat = bs + Math.random() * (bn - bs); p.life = p.age = 50 + Math.random() * 90; p.x = null; }
+    const fx = (p.lon - W.x0) / W.dx, fy = (p.lat - W.y0) / W.dy;
+    if (fx < 0 || fy < 0 || fx > W.nx - 1 || fy > W.ny - 1) { p.age = 0; continue; }
+    const ix = Math.min(W.nx - 2, fx | 0), iy = Math.min(W.ny - 2, fy | 0), ax = fx - ix, ay = fy - iy, c = iy * W.nx + ix;
+    const mix = A => (A[c] * (1 - ax) + A[c + 1] * ax) * (1 - ay) + (A[c + W.nx] * (1 - ax) + A[c + W.nx + 1] * ax) * ay;
+    const u = mix(F.u), v = mix(F.v), s = Math.hypot(u, v);
+    if (p.x === null) { const q = map.project([p.lon, p.lat]); p.x = q.x; p.y = q.y; }
+    p.lon += u * k / Math.cos(p.lat * Math.PI / 180); p.lat += v * k;
+    const q = map.project([p.lon, p.lat]);
+    const edge = Math.min(1, Math.min(fx, fy, W.nx - 1 - fx, W.ny - 1 - fy) / 5), life = Math.min(1, p.age / 12, (p.life - p.age) / 12);
+    const al = Math.min(1, .12 + s / 14) * edge * life;
+    if (al > .08) seg[Math.min(5, al * 6 | 0)].push(p.x, p.y, q.x, q.y);
+    p.x = q.x; p.y = q.y;
+  }
+  seg.forEach((a, b) => { if (!a.length) return;
+    ctx.globalAlpha = (b + 1) / 6 * .5; ctx.beginPath();
+    for (let i = 0; i < a.length; i += 4) { ctx.moveTo(a[i], a[i + 1]); ctx.lineTo(a[i + 2], a[i + 3]); }
+    ctx.stroke(); });
+}
 function windAt(ll) {  // [label, value] of the ERA5 cell under the cursor, or null
   const W = M.wind;
   if (!S.wind || !L || !L.wind || !W) return null;
@@ -491,6 +629,9 @@ function addLayers() {
     paint: { "line-color": css("--ink"), "line-opacity": .55, "line-width": 2 } }, firstLabel);
   add({ id: "lines-glow", type: "line", source: "lines", filter: [">=", ["get", "c"], 2], layout: { "line-cap": "round" },
     paint: { "line-color": ["get", "col"], "line-width": zw(["*", ["get", "w"], 3.2]), "line-blur": zw(4), "line-opacity": .55 } }, firstLabel);
+  // 3D view: wide bloom around the overloaded lines, pulsed in animate (invisible in the flat view)
+  add({ id: "lines-bloom", type: "line", source: "lines", filter: [">=", ["get", "c"], 2], layout: { "line-cap": "round" },
+    paint: { "line-color": ["get", "col"], "line-width": zw(["*", ["get", "w"], 7]), "line-blur": zw(10), "line-opacity": 0 } }, "lines-glow");
   // wind (ERA5, 100 m): light arrows in the background, under the lines; every 2nd cell when zoomed out
   const windLayer = (id, extra) => add({ id, type: "symbol", source: "wind", ...extra, layout: { "icon-image": "wind-arrow",
     "icon-size": ["interpolate", ["linear"], ["zoom"], 4, ["*", ["get", "s"], .7], 6, ["get", "s"], 9, ["*", ["get", "s"], 1.6]],
@@ -587,7 +728,7 @@ function drawMap() {
       return { type: "Feature", geometry: { type: "Point", coordinates: p }, properties: { rot, s: .45 + Math.min(.7, Math.abs(mw) / 4000) } }; }) });
   // wind: arrow length and opacity grow with the speed (full at 15 m/s)
   const W = M.wind, nw = W ? W.nx * W.ny : 0;
-  map.getSource("wind").setData({ type: "FeatureCollection", features: S.wind && L.wind ? windCells().map((d, c) => {
+  map.getSource("wind").setData({ type: "FeatureCollection", features: S.wind && L.wind && reduced ? windCells().map((d, c) => {
     const x = Math.min(L.wind[c] / 10, 15) / 15;
     return { type: "Feature", geometry: { type: "Point", coordinates: d.ll },
       properties: { rot: L.wind[nw + c] * 360 / 256, s: .3 + .5 * x, o: .12 + .4 * x, k: d.k } }; }) : [] });
@@ -641,15 +782,22 @@ function plantMoves() {
 const STEP = [0, 130, 80, 45];
 const stepNow = [0, -1, -1, -1];
 let lastHalo = 0, stepIc = -1;
+let lastGlow = 0, windTick = false;
 function animate(t) {
   requestAnimationFrame(animate);
   if (!mapReady || reduced || document.hidden) return;
+  if ((windTick = !windTick)) windFx();  // every second frame
   for (const k of [1, 2, 3]) {
     const s = Math.floor(t / STEP[k]) % DASH.length;
     if (s !== stepNow[k] && map.getLayer(`flow-${k}`)) { stepNow[k] = s; map.setPaintProperty(`flow-${k}`, "line-dasharray", DASH[s]); }
   }
   const si = Math.floor(t / 70) % DASH.length;  // cross-border lines
   if (si !== stepIc && map.getLayer("ic-flow")) { stepIc = si; map.setPaintProperty("ic-flow", "line-dasharray", DASH[si]); }
+  if (S.tilt && t - lastGlow > 60 && map.getLayer("lines-bloom")) {  // overloaded lines breathe (period ~2.6 s)
+    lastGlow = t; const g = .5 + .5 * Math.sin(t / 420);
+    map.setPaintProperty("lines-glow", "line-opacity", .4 + .45 * g);
+    map.setPaintProperty("lines-bloom", "line-opacity", .08 + .3 * g);
+  }
   if (t - lastHalo > 50 && map.getLayer("plant-halo")) {
     lastHalo = t; const ph = (t % 2200) / 2200;
     map.setPaintProperty("plant-halo", "circle-radius", ["*", ["get", "hr"], 1 + 1.2 * ph]);
@@ -752,7 +900,22 @@ function drawHighlight() {
 function select(sel) {
   S.sel = sel && S.sel && sel.type === S.sel.type && sel.i === S.sel.i ? null : sel;
   drawHighlight(); drawSide();
-  if (S.sel) document.getElementById("side").scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  if (S.sel) { setDetails(true); document.getElementById("side").scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }); }
+}
+function setTimeline(on) {  // day timeline in or out; the small time pill stays either way
+  document.body.classList.toggle("timeline", on);
+  d3.select("#timelineBtn").attr("aria-pressed", on);
+  if (L) drawDock();
+  if (innerWidth > 900) home(true, 600);
+}
+function stepHour(d) {  // over midnight into the next / previous day
+  if (d > 0 && S.hour === 23) { S.hour = 0; goDay(S.day + 1); } else if (d < 0 && S.hour === 0) { S.hour = 23; goDay(S.day - 1); } else goHour(S.hour + d);
+}
+function setDetails(on) {  // details panel in or out; the map moves over to keep Germany in the free part
+  if (document.body.classList.contains("details") === on) return;
+  document.body.classList.toggle("details", on);
+  d3.select("#detailsBtn").attr("aria-pressed", on);
+  if (innerWidth > 900) home(true, 600);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -849,7 +1012,7 @@ function drawDock() {
 // ---------------------------------------------------------------------------------------------------------------
 // side panel
 function countUps() {
-  d3.selectAll("#side .cu").each(function () {
+  d3.selectAll(".cu").each(function () {
     const k = this.dataset.k, to = +this.dataset.v, f = d3.format(this.dataset.f || ",.1f");
     const from = S.prev[k] ?? to; S.prev[k] = to;
     if (reduced || from === to) { this.textContent = f(to); return; }
@@ -1016,7 +1179,21 @@ function drawSide() {
       Lines: the larger of normal operation and after the worst outage, in % of the rating (n-1 on 380 kV allows 120 % after an outage).
       Neighbours: ${L.modelFlows ? "the market trades with each neighbour at its real day-ahead price, but never more than the measured flow in the direction of the real price gap (one total per country)" : "flows fixed at the measured 2025 values in the zone runs (one total per country)"}; on the map that total is split over the border lines by capacity, as in the model (the split is not measured). Their prices are the real day-ahead prices (ENTSO-E), on the same colour scale as the German zones.
       Plant moves ≥ ${M.min_mw} MW. Times in CET (UTC+1 all year, no summer time). Map © OpenStreetMap contributors, © CARTO.</p>
-      <p class="kbd" style="margin-top:10px"><kbd>←</kbd> <kbd>→</kbd> hour · <kbd>⇧</kbd>+<kbd>←</kbd> <kbd>→</kbd> day · <kbd>space</kbd> play · <kbd>B</kbd>/<kbd>A</kbd> market / after · <kbd>T</kbd> theme · <kbd>Esc</kbd> close</p></div>`);
+      <p class="kbd" style="margin-top:10px"><kbd>←</kbd> <kbd>→</kbd> hour · <kbd>⇧</kbd>+<kbd>←</kbd> <kbd>→</kbd> day · <kbd>space</kbd> play · <kbd>B</kbd>/<kbd>A</kbd> market / after · <kbd>T</kbd> theme · <kbd>3</kbd> 3D · <kbd>D</kbd> details · <kbd>Esc</kbd> close</p></div>`);
+  // headline numbers on the map (own count-up keys h*, so they roll next to the same numbers in the details panel)
+  const cu = (k, val, f) => `<span class="cu" data-k="${k}" data-v="${val}" data-f="${f}">${d3.format(f)(S.prev[k] ?? val)}</span>`;
+  const one = su.zones.length === 1, pNow = one ? L.rec.p[0] : meanPrice(L.rec), aft = S.view === "after";
+  d3.select("#hudNums").html(`
+    <div class="herolab">Price · ${su.title}</div>
+    <div class="hero">${cu("hp", pNow, ",.1f")}<small>€/MWh</small></div>
+    <div class="herosub">${one ? `model · real day-ahead ${fmt1(L.actual)} (${sign(pNow - L.actual)}${fmt1(Math.abs(pNow - L.actual))})`
+      : `load-weighted mean · ${fmt1(d3.min(L.rec.p))} to ${fmt1(d3.max(L.rec.p))} between ${nodal ? "nodes" : "zones"}`}</div>
+    <div class="stats">
+      <div class="stat"><b style="color:var(--heat-3)">${cu("hover", aft ? overA : over, ",.0f")}</b><span>lines over 100 %
+        <small>${aft ? `after redispatch · ${over} in the market` : `in the market · ${overA} after redispatch`}</small></span></div>
+      <div class="stat"><b style="color:var(--up)">${cu("hup", up / 1e3, ",.1f")}</b><span>GW up<small>plants started or raised</small></span></div>
+      <div class="stat"><b style="color:var(--down)">${cu("hdown", down / 1e3, ",.1f")}</b><span>GW down<small>plants lowered, wind and solar curtailed</small></span></div>
+    </div>`);
   countUps();
 }
 
@@ -1026,9 +1203,7 @@ function drawLegend() {
   const shapes = [[d3.symbolCircle, "Lignite"], [d3.symbolSquare, "Hard coal"], [d3.symbolTriangle, "Gas"],
     [d3.symbolDiamond, "Oil"], [d3.symbolCross, "Other, waste"], [d3.symbolStar, "Wind"], [d3.symbolWye, "Solar"]]
     .map(([s, l]) => `<span class="it">${sym(s, "var(--ink-2)", 52, 12)}${l}</span>`).join("");
-  const collapsed = d3.select("#legend").classed("collapsed");
-  d3.select("#legend").html(`<div class="legendhead"><h4 style="margin:0">Legend</h4><button id="legToggle" aria-expanded="${!collapsed}">${collapsed ? "show" : "hide"}</button></div>
-    <div class="body" style="margin-top:8px">
+  d3.select("#legend").html(`<div class="body">
     <div class="grp"><h4>Line loading</h4>
       <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--line-380)" stroke-width="1.6" stroke-linecap="round"/></svg>under 70 %</div>
       ${LOAD.map(([, v, l], k) => `<div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(${v})" stroke-width="${[2, 2.6, 3.4, 4.2][k]}" stroke-linecap="round"/></svg>${l}</div>`).join("")}
@@ -1043,16 +1218,13 @@ function drawLegend() {
       <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--imp)" stroke-width="3.2" stroke-linecap="round"/></svg>import into Germany</div>
       <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--exp)" stroke-width="3.2" stroke-linecap="round"/></svg>export from Germany</div>
       <div class="it"><svg width="14" height="14"><circle cx="7" cy="7" r="4.2" fill="var(--land)" stroke="var(--ink-2)" stroke-width="2"/></svg>German substation</div>
-      <div class="note" style="margin-top:4px">width ∝ MW, dashes = direction; country total ${L && L.modelFlows ? "from the model" : "measured"}, split over the lines by capacity (model)</div>`
+      <div class="note" style="margin-top:4px">width ∝ MW, dashes = direction; country total ${L && L.modelFlows ? "from the model" : "measured"}, split over the lines by capacity (model). Lines shorter than ${IC_MIN_KM} km are drawn ${IC_MIN_KM} km long, straight on into the neighbour</div>`
       : `<div class="it"><svg width="14" height="14" viewBox="0 0 48 48"><path d="M24 4 L40 26 L30 26 L30 44 L18 44 L18 26 L8 26 Z" fill="var(--ink-2)"/></svg>${L && L.modelFlows ? "model" : "measured"} flow, size ∝ GW</div>`}</div>
     ${S.wind && M.wind ? `<div class="grp"><h4>Wind at 100 m (ERA5)</h4>
       <div class="it"><svg width="14" height="14" viewBox="0 0 48 48"><path d="M24 5 L33 19 L26.4 19 L26.4 43 L21.6 43 L21.6 19 L15 19 Z" fill="var(--ink-3)" opacity=".35"/></svg>
-        <svg width="18" height="18" viewBox="0 0 48 48"><path d="M24 5 L33 19 L26.4 19 L26.4 43 L21.6 43 L21.6 19 L15 19 Z" fill="var(--ink-3)" opacity=".6"/></svg>points downwind</div>
-      <div class="note" style="margin-top:4px">longer and darker = stronger (full at 15 m/s); hover for m/s</div></div>` : ""}
+        <svg width="18" height="18" viewBox="0 0 48 48"><path d="M24 5 L33 19 L26.4 19 L26.4 43 L21.6 43 L21.6 19 L15 19 Z" fill="var(--ink-3)" opacity=".6"/></svg>streaks move with the wind</div>
+      <div class="note" style="margin-top:4px">faster and brighter = stronger, nearly still = calm; hover for m/s</div></div>` : ""}
     </div>`);
-  d3.select("#legToggle").on("click", function () {
-    const c = d3.select("#legend").classed("collapsed"); d3.select("#legend").classed("collapsed", !c);
-    d3.select(this).text(c ? "hide" : "show").attr("aria-expanded", c); home(true); });
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1099,6 +1271,18 @@ function bind() {
   d3.select("#group").on("change", e => { S.group = e.target.checked; if (L) draw(); });
   d3.select("#icShow").on("change", e => { S.ic = e.target.checked; drawLegend(); if (L) drawMap(); });
   d3.select("#windShow").on("change", e => { S.wind = e.target.checked; drawLegend(); if (L) drawMap(); });
+  d3.select("#tilt").property("checked", S.tilt).on("change", e => setTilt(e.target.checked));
+  const pop = document.getElementById("layersPop"), lb = document.getElementById("layersBtn");
+  const setPop = on => { pop.hidden = !on; lb.setAttribute("aria-expanded", on); };
+  const leg = document.getElementById("legend"), gb = document.getElementById("legendBtn");
+  const setLeg = on => { leg.hidden = !on; gb.setAttribute("aria-pressed", on); if (on) setPop(false); };  // same place as Layers: one at a time
+  gb.addEventListener("click", () => setLeg(leg.hidden));
+  lb.addEventListener("click", () => { setPop(pop.hidden); if (!pop.hidden) setLeg(false); });
+  d3.select("#timelineBtn").on("click", () => setTimeline(!document.body.classList.contains("timeline")));
+  d3.select("#hPrev").on("click", () => stepHour(-1));
+  d3.select("#hNext").on("click", () => stepHour(1));
+  addEventListener("pointerdown", e => { if (!pop.hidden && !e.target.closest("#layersPop, #layersBtn")) setPop(false); });
+  d3.select("#detailsBtn").on("click", () => setDetails(!document.body.classList.contains("details")));
   d3.select("#play").html(PLAY).on("click", togglePlay);
   d3.select("#theme").on("click", () => setTheme(isDark() ? "light" : "dark"));
   d3.select("#zIn").on("click", () => map && map.zoomIn());
@@ -1124,12 +1308,14 @@ function bind() {
     else if (e.key === "b" || e.key === "B") setView("before");
     else if (e.key === "a" || e.key === "A") setView("after");
     else if (e.key === "t" || e.key === "T") setTheme(isDark() ? "light" : "dark");
-    else if (e.key === "Escape") select(null);
+    else if (e.key === "3") setTilt(!S.tilt);
+    else if (e.key === "d" || e.key === "D") setDetails(!document.body.classList.contains("details"));
+    else if (e.key === "Escape") { if (S.sel) select(null); else setDetails(false); }
   });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (!document.documentElement.dataset.theme) setTheme(null); });
   let rt;
   addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
-    segThumb(document.getElementById("setupSeg")); segThumb(document.getElementById("viewSeg")); if (L) drawDock(); }, 120); });
+    segThumb(document.getElementById("setupSeg")); segThumb(document.getElementById("viewSeg")); if (L) drawDock(); home(false); }, 120); });
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1139,6 +1325,16 @@ async function init() {
   readHash();
   d3.select("#theme").html(isDark() ? SUN : MOON);
   M = await get("data/meta.json");
+  // cross-border lines: many real routes are only a few km long (German substation at the border) and would be a dot at the
+  // normal zoom, so a route shorter than IC_MIN_KM is continued straight on beyond its foreign end (display only)
+  for (const e of M.ic || []) {
+    const r = e[6]; if (!r || r.length < 2) continue;
+    const kx = 111 * Math.cos(r[0][1] * Math.PI / 180), dist = (a, b) => Math.hypot((a[0] - b[0]) * kx, (a[1] - b[1]) * 111);
+    const len = d3.sum(d3.pairs(r), ([a, b]) => dist(a, b)), far = r[0], de = r[r.length - 1], span = dist(far, de);
+    if (len >= IC_MIN_KM || span < .05) continue;
+    const add = IC_MIN_KM - len;
+    r.unshift([far[0] + (far[0] - de[0]) / span * add, far[1] + (far[1] - de[1]) / span * add]);
+  }
   monthStart = d3.cumsum([0, ...M.months]);
   M.nodes.forEach((n, i) => nodeIdx.set(n[0], i));
   lineRegion = M.lines.map(l => { const mx = (l[0] + l[2]) / 2, my = (l[1] + l[3]) / 2;
