@@ -260,6 +260,7 @@ button { cursor: pointer; }
       <label class="switch"><input type="checkbox" id="group"> Plants per node</label>
       <label class="switch" title="Cross-border lines: where imports enter and exports leave"><input type="checkbox" id="icShow" checked> Border lines</label>
       <label class="switch" title="ERA5 wind at 100 m height; the arrows point downwind"><input type="checkbox" id="windShow" checked> Wind</label>
+      <label class="switch" title="Map seen at an angle, overloaded lines pulse (key 3). Off = flat map as before"><input type="checkbox" id="tilt"> 3D</label>
       <button class="iconbtn" id="theme" aria-label="Switch light / dark theme" title="Theme (key T)"></button>
       <div class="busy" id="busy"></div>
     </nav>
@@ -319,7 +320,7 @@ const ok = v => v !== null && v !== undefined && Number.isFinite(v);
 const sym = (s, fill, size = 64, w = 14) => `<svg class="sym" width="${w}" height="${w}" viewBox="${-w / 2} ${-w / 2} ${w} ${w}"><path d="${d3.symbol(s, size)()}" fill="${fill}"/></svg>`;
 const isDark = () => css("color-scheme") === "dark";
 
-const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, ic: true, wind: true, playing: null, sel: null, hover: null, prev: {} };
+const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, ic: true, wind: true, tilt: innerWidth > 900, playing: null, sel: null, hover: null, prev: {} };
 const TZ = "CET";  // display time: UTC+1 all year, no summer time (the data files are in CET order, see dashboard_data.py)
 const cache = new Map();
 let M, L, monthStart, lineRegion = [], nodeIdx = new Map(), NBGEO = null, map = null, mapReady = false, moves = [];
@@ -421,18 +422,35 @@ function mapPadding() {
   return { top: top + 24, left: (lg.width ? lg.right : 16) + 24, right: innerWidth - r("#side").left + 56, bottom: innerHeight - r(".dock").top + 24 };
 }
 const homeBox = () => innerWidth <= 900 ? HOME_NARROW : HOME;
-function home(animate) { if (map) map.fitBounds(homeBox(), { padding: mapPadding(), duration: animate && !reduced ? 700 : 0 }); }
+const EUROPE = [[-11, 36], [31, 65]];  // start of the opening flight
+function camera() {  // Germany in the free part of the window; seen at an angle in the 3D view
+  const c = map.cameraForBounds(homeBox(), { padding: mapPadding() });
+  // the tilt shortens the map from north to south, which leaves room to come closer (not on phones: the width limits there)
+  return c ? { center: c.center, zoom: c.zoom + (S.tilt && innerWidth > 900 ? .6 : 0), pitch: S.tilt ? 52 : 0, bearing: 0 } : null;
+}
+function home(animate, ms = 700) {
+  const c = map && camera(); if (!c) return;
+  if (animate && !reduced) map.flyTo({ ...c, duration: ms, essential: true }); else map.jumpTo(c);
+}
+function setTilt(on) {
+  S.tilt = on; d3.select("#tilt").property("checked", on);
+  try { localStorage.setItem("grid-3d", on ? "1" : "0"); } catch (e) { /* storage blocked */ }
+  if (!map) return;
+  if (!on && mapReady) { map.setPaintProperty("lines-glow", "line-opacity", .55); map.setPaintProperty("lines-bloom", "line-opacity", 0); }
+  home(true, 900);
+}
 
 function initMap() {
   const c = document.createElement("canvas");
   if (!window.maplibregl || !(c.getContext("webgl2") || c.getContext("webgl"))) { d3.select("#fallback").style("display", "grid"); return; }
-  map = new maplibregl.Map({ container: "map", style: STYLE[isDark() ? "dark" : "light"], bounds: homeBox(),
-    fitBoundsOptions: { padding: mapPadding() }, minZoom: 3.5, maxZoom: 12, dragRotate: false, pitchWithRotate: false,
+  const fly = S.tilt && !reduced;  // opening flight from Europe down to Germany
+  map = new maplibregl.Map({ container: "map", style: STYLE[isDark() ? "dark" : "light"], bounds: fly ? EUROPE : homeBox(),
+    fitBoundsOptions: fly ? {} : { padding: mapPadding() }, minZoom: 3.5, maxZoom: 12, dragRotate: false, pitchWithRotate: false,
     attributionControl: false, fadeDuration: 0 });
   map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
   map.touchZoomRotate.disableRotation();
   map.on("style.load", () => { addLayers(); mapReady = true; if (L) drawMap(); });
-  map.once("load", () => { map.resize(); home(false); });  // the container's final size is known only now
+  map.once("load", () => { map.resize(); if (fly) setTimeout(() => home(true, 3600), 350); else home(false); });  // the container's final size is known only now
   map.on("mousemove", onMove);
   map.on("mouseout", () => { hideTip(); setHover(null); });
   map.on("click", onClick);
@@ -491,6 +509,9 @@ function addLayers() {
     paint: { "line-color": css("--ink"), "line-opacity": .55, "line-width": 2 } }, firstLabel);
   add({ id: "lines-glow", type: "line", source: "lines", filter: [">=", ["get", "c"], 2], layout: { "line-cap": "round" },
     paint: { "line-color": ["get", "col"], "line-width": zw(["*", ["get", "w"], 3.2]), "line-blur": zw(4), "line-opacity": .55 } }, firstLabel);
+  // 3D view: wide bloom around the overloaded lines, pulsed in animate (invisible in the flat view)
+  add({ id: "lines-bloom", type: "line", source: "lines", filter: [">=", ["get", "c"], 2], layout: { "line-cap": "round" },
+    paint: { "line-color": ["get", "col"], "line-width": zw(["*", ["get", "w"], 7]), "line-blur": zw(10), "line-opacity": 0 } }, "lines-glow");
   // wind (ERA5, 100 m): light arrows in the background, under the lines; every 2nd cell when zoomed out
   const windLayer = (id, extra) => add({ id, type: "symbol", source: "wind", ...extra, layout: { "icon-image": "wind-arrow",
     "icon-size": ["interpolate", ["linear"], ["zoom"], 4, ["*", ["get", "s"], .7], 6, ["get", "s"], 9, ["*", ["get", "s"], 1.6]],
@@ -641,6 +662,7 @@ function plantMoves() {
 const STEP = [0, 130, 80, 45];
 const stepNow = [0, -1, -1, -1];
 let lastHalo = 0, stepIc = -1;
+let lastGlow = 0;
 function animate(t) {
   requestAnimationFrame(animate);
   if (!mapReady || reduced || document.hidden) return;
@@ -650,6 +672,11 @@ function animate(t) {
   }
   const si = Math.floor(t / 70) % DASH.length;  // cross-border lines
   if (si !== stepIc && map.getLayer("ic-flow")) { stepIc = si; map.setPaintProperty("ic-flow", "line-dasharray", DASH[si]); }
+  if (S.tilt && t - lastGlow > 60 && map.getLayer("lines-bloom")) {  // overloaded lines breathe (period ~2.6 s)
+    lastGlow = t; const g = .5 + .5 * Math.sin(t / 420);
+    map.setPaintProperty("lines-glow", "line-opacity", .4 + .45 * g);
+    map.setPaintProperty("lines-bloom", "line-opacity", .08 + .3 * g);
+  }
   if (t - lastHalo > 50 && map.getLayer("plant-halo")) {
     lastHalo = t; const ph = (t % 2200) / 2200;
     map.setPaintProperty("plant-halo", "circle-radius", ["*", ["get", "hr"], 1 + 1.2 * ph]);
@@ -1099,6 +1126,7 @@ function bind() {
   d3.select("#group").on("change", e => { S.group = e.target.checked; if (L) draw(); });
   d3.select("#icShow").on("change", e => { S.ic = e.target.checked; drawLegend(); if (L) drawMap(); });
   d3.select("#windShow").on("change", e => { S.wind = e.target.checked; drawLegend(); if (L) drawMap(); });
+  d3.select("#tilt").property("checked", S.tilt).on("change", e => setTilt(e.target.checked));
   d3.select("#play").html(PLAY).on("click", togglePlay);
   d3.select("#theme").on("click", () => setTheme(isDark() ? "light" : "dark"));
   d3.select("#zIn").on("click", () => map && map.zoomIn());
@@ -1124,6 +1152,7 @@ function bind() {
     else if (e.key === "b" || e.key === "B") setView("before");
     else if (e.key === "a" || e.key === "A") setView("after");
     else if (e.key === "t" || e.key === "T") setTheme(isDark() ? "light" : "dark");
+    else if (e.key === "3") setTilt(!S.tilt);
     else if (e.key === "Escape") select(null);
   });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (!document.documentElement.dataset.theme) setTheme(null); });
@@ -1136,6 +1165,7 @@ function bind() {
 async function init() {
   try { const t = localStorage.getItem("grid-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; }
   catch (e) { /* storage blocked */ }
+  try { const k = localStorage.getItem("grid-3d"); if (k === "0" || k === "1") S.tilt = k === "1"; } catch (e) { /* storage blocked */ }
   readHash();
   d3.select("#theme").html(isDark() ? SUN : MOON);
   M = await get("data/meta.json");
