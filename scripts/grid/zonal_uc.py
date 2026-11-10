@@ -49,7 +49,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lp_solver import PYPSA_KW, SOLVER  # noqa: E402
 from market_run import LOOKAHEAD, MIP_GAP, chp_floor_rules, real_day_ahead, share_equal_cost  # noqa: E402
 from n1_redispatch import MIN_STABLE, N1_LIMIT, build_context  # noqa: E402
-from network import (CURTAILABLE, FIXED, GRID, NB_AC_LIMIT, NB_CARRIERS, NB_PRICES, NB_ZONE_OF,  # noqa: E402
+from network import (CURTAILABLE, FIXED, GRID, NB_AC_LIMIT, NB_CARRIERS, NB_PRICES, NB_ZONE_OF, RE_ERA5,  # noqa: E402
                      build_network, german_buses, market_exchange, neighbour_zones)
 from zonal_fb import ZonalMarket, cluster_zones  # noqa: E402
 
@@ -70,7 +70,7 @@ def cache_key(config: str, fixed_shares: bool = False) -> str:
            GRID / "entsoe_re_forecast_2025.csv", ROOT / "data" / "raw" / "wholesale_DE-LU.csv",
            here / "network.py", here / "market_run.py", here / "zonal_uc.py", here / "zonal_fb.py",
            NB_PRICES, GRID / "border_flows_country_hourly_2025.csv", GRID / "interconnectors_clusters.csv",
-           GRID / "zone_configs.csv", CNEC_FILE]
+           GRID / "zone_configs.csv", CNEC_FILE, RE_ERA5]  # RE_ERA5: regional wind/solar split (added 2026-11-10)
     return hashlib.sha1(b"".join(p.read_bytes() for p in src) + config.encode()
                         + (b"fixed shares" if fixed_shares else b"")).hexdigest()
 
