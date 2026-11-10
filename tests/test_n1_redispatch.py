@@ -133,3 +133,12 @@ def test_zone_split_needs_less_redispatch(sfx):
     """Every split on the main model's market needs less redispatch than one zone (the zone prices move part of the
     north-south transport into the market)."""
     assert summary(sfx).loc["Germany", ("TWh_per_year", "up")] < summary(MAIN).loc["Germany", ("TWh_per_year", "up")]
+
+
+def test_re_rank_price():
+    """Curtailment ranked at the TSOs' calculatory price for renewables (2026-11-10): one price per hour of 2025,
+    325.8 €/MWh until the end of September, 942.8 from October (redispatch_calculatory_prices.csv)."""
+    from n1_redispatch import re_rank_price
+    t = pd.date_range("2025-01-01", periods=8760, freq="h")
+    r = re_rank_price(t)
+    assert (r[t < "2025-10-01"] == 325.8).all() and (r[t >= "2025-10-01"] == 942.8).all()
