@@ -28,7 +28,7 @@
   --zone-alpha: .30; --nb-alpha: .14; --hl: #0b0b0b; --halo: #ffffff;
   --mix-1: #2a78d6; --mix-2: #eb6834; --mix-3: #1baf7a; --mix-4: #eda100; --mix-5: #e87ba4; --mix-6: #008300;
   --mix-7: #6250d6; --mix-8: #e34948;
-  --panel-w: 384px; --dock-h: 214px; --side-w: 0px;
+  --panel-w: 384px; --dock-h: 42px; --side-w: 0px;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
@@ -80,6 +80,7 @@ button { cursor: pointer; }
   background: linear-gradient(90deg, color-mix(in srgb, var(--page) 96%, transparent) 0, color-mix(in srgb, var(--page) 90%, transparent) 250px,
     color-mix(in srgb, var(--page) 45%, transparent) 400px, transparent 560px); }
 body.details { --side-w: calc(var(--panel-w) + 16px); }
+body.timeline { --dock-h: 214px; }
 .maplibregl-ctrl-attrib { font-size: 11px; }
 
 /* panels: nearly opaque, no backdrop blur (blurring over an animated map costs a full re-composite per frame) */
@@ -210,12 +211,12 @@ body.details #side { transform: none; visibility: visible; transition: transform
 .dock .legend-row { margin: 0 0 0 auto; }
 #tl { flex: 1; width: 100%; min-height: 0; display: block; margin-top: 6px; touch-action: none; cursor: crosshair; }
 
-/* legend: a small chip above the timeline; opened, one strip with the groups side by side */
-.legendcard { position: absolute; left: 16px; bottom: calc(var(--dock-h) + 28px); max-width: calc(100vw - 32px); padding: 10px 14px; z-index: 4;
-  font-size: 12px; color: var(--ink-2); overflow: auto; }
+/* legend: opens under the tools (button Legend), stays until closed */
+.legendcard { position: absolute; top: 64px; right: calc(16px + var(--side-w)); width: 238px; max-height: calc(100vh - 100px - var(--dock-h));
+  padding: 14px; z-index: 5; font-size: 12px; color: var(--ink-2); overflow-y: auto; scrollbar-width: thin; }
+.legendcard[hidden] { display: none; }
 .legendcard h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); font-weight: 650; }
-.legendcard .body { display: flex; gap: 26px; align-items: flex-start; }
-.legendcard .grp { width: 186px; flex: none; }
+.legendcard .grp + .grp { margin-top: 12px; }
 .legendcard .it { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
 .legendcard .shapes { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
 .legendcard.collapsed .body { display: none; }
@@ -225,6 +226,19 @@ body.details #side { transform: none; visibility: visible; transition: transform
 .ramp { height: 8px; border-radius: 4px; margin: 4px 0 2px; }
 .rampax { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
+/* time bar: by default only a small pill with play, hour, day and Market / After; the day timeline opens with the button Timeline */
+.dock { left: 50%; right: auto; transform: translateX(-50%); height: auto; padding: 5px 6px; border-radius: 14px; }
+.dock #tl, .dock .legend-row, .dock #clockD { display: none; }
+.dock .dockhead { gap: 6px; flex-wrap: nowrap; }
+.dock .play { width: 30px; height: 30px; box-shadow: none; }
+.dock .clock { align-items: center; gap: 0; }
+.dock .clock .h { font-size: 15px; font-weight: 650; letter-spacing: 0; min-width: 46px; text-align: center; }
+.dock .clock .iconbtn { width: 24px; }
+body.timeline .dock { left: 16px; right: 16px; transform: none; height: var(--dock-h); padding: 10px 14px 6px; border-radius: 16px; }
+body.timeline .dock #tl { display: block; }
+body.timeline .dock .legend-row { display: flex; }
+body.timeline .dock #clockD { display: inline; margin: 0 8px 0 4px; }
+body.timeline .dock .clock .h { font-size: 20px; }
 .zoombar { position: absolute; right: calc(16px + var(--side-w)); top: 42%; transform: translateY(-50%); display: flex;
   flex-direction: column; padding: 4px; gap: 2px; z-index: 2; transition: right .38s cubic-bezier(.3, .8, .3, 1); }
 
@@ -257,7 +271,7 @@ body.details #side { transform: none; visibility: visible; transition: transform
   #side { order: 4; overflow: visible; visibility: visible; display: none; }
   body.details #side { display: block; }
   .legendcard { order: 5; }
-  .legendcard .body { flex-direction: column; gap: 10px; }
+  .dock .dockhead { flex-wrap: wrap; }
   .zoombar { right: 10px; }
   .toolbar { width: 100%; }
   #setupSeg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
@@ -297,6 +311,8 @@ body.details #side { transform: none; visibility: visible; transition: transform
 
   <div class="tools glass">
     <button class="tbtn" id="layersBtn" aria-expanded="false" aria-controls="layersPop"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2 1.8 5.2 8 8.4l6.2-3.2zM1.8 8.2 8 11.4l6.2-3.2M1.8 11 8 14.2l6.2-3.2"/></svg><span class="long">Layers</span></button>
+    <button class="tbtn" id="legendBtn" aria-pressed="false" aria-controls="legend" title="What the colours and symbols mean"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="3" cy="4" r="1.2"/><circle cx="3" cy="8" r="1.2"/><circle cx="3" cy="12" r="1.2"/><path d="M7 4h7M7 8h7M7 12h7"/></svg><span class="long">Legend</span></button>
+    <button class="tbtn" id="timelineBtn" aria-pressed="false" title="The whole day: overloaded lines, redispatch and price per hour"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 13V9M6.2 13V5M9.8 13V7.5M13.5 13V3"/></svg><span class="long">Timeline</span></button>
     <button class="tbtn" id="detailsBtn" aria-pressed="false" title="Prices, neighbours, generation mix, plants and lines of the hour (key D)"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="1.8" y="2.5" width="12.4" height="11" rx="2.2"/><path d="M10 2.5v11"/></svg><span class="long">Details</span></button>
     <button class="iconbtn" id="theme" aria-label="Switch light / dark theme" title="Theme (key T)"></button>
   </div>
@@ -310,7 +326,7 @@ body.details #side { transform: none; visibility: visible; transition: transform
   <section class="dock glass" aria-label="Day timeline">
     <div class="dockhead">
       <button class="play" id="play" aria-label="Play the day (space)"></button>
-      <div class="clock"><span class="h" id="clockH">00:00</span><span class="d" id="clockD"></span></div>
+      <div class="clock"><button class="iconbtn" id="hPrev" aria-label="Previous hour"><svg width="10" height="10" viewBox="0 0 12 12"><path d="M7.5 2 3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="h" id="clockH">00:00</span><button class="iconbtn" id="hNext" aria-label="Next hour"><svg width="10" height="10" viewBox="0 0 12 12"><path d="m4.5 2 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="d" id="clockD"></span></div>
       <div class="daypick">
         <button id="dPrev" aria-label="Previous day"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M7.5 2 3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <input type="date" id="day" min="2025-01-01" max="2025-12-31" aria-label="Day">
@@ -327,7 +343,7 @@ body.details #side { transform: none; visibility: visible; transition: transform
   </section>
 
   <aside class="glass" id="side" aria-label="Details of the hour"></aside>
-  <div class="legendcard glass collapsed" id="legend"></div>
+  <div class="legendcard glass" id="legend" hidden></div>
 </div>
 <div id="tip" class="glass" role="tooltip"></div>
 
@@ -371,7 +387,7 @@ const ok = v => v !== null && v !== undefined && Number.isFinite(v);
 const sym = (s, fill, size = 64, w = 14) => `<svg class="sym" width="${w}" height="${w}" viewBox="${-w / 2} ${-w / 2} ${w} ${w}"><path d="${d3.symbol(s, size)()}" fill="${fill}"/></svg>`;
 const isDark = () => css("color-scheme") === "dark";
 
-const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, ic: true, wind: true, tilt: innerWidth > 900, playing: null, sel: null, hover: null, prev: {} };
+const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, ic: true, wind: true, tilt: false, playing: null, sel: null, hover: null, prev: {} };
 const TZ = "CET";  // display time: UTC+1 all year, no summer time (the data files are in CET order, see dashboard_data.py)
 const cache = new Map();
 let M, L, monthStart, lineRegion = [], nodeIdx = new Map(), NBGEO = null, map = null, mapReady = false, moves = [];
@@ -482,7 +498,6 @@ function home(animate, ms = 700) {
 }
 function setTilt(on) {
   S.tilt = on; d3.select("#tilt").property("checked", on);
-  try { localStorage.setItem("grid-3d", on ? "1" : "0"); } catch (e) { /* storage blocked */ }
   if (!map) return;
   if (!on && mapReady) { map.setPaintProperty("lines-glow", "line-opacity", .55); map.setPaintProperty("lines-bloom", "line-opacity", 0); }
   home(true, 900);
@@ -829,6 +844,15 @@ function select(sel) {
   drawHighlight(); drawSide();
   if (S.sel) { setDetails(true); document.getElementById("side").scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }); }
 }
+function setTimeline(on) {  // day timeline in or out; the small time pill stays either way
+  document.body.classList.toggle("timeline", on);
+  d3.select("#timelineBtn").attr("aria-pressed", on);
+  if (L) drawDock();
+  if (innerWidth > 900) home(true, 600);
+}
+function stepHour(d) {  // over midnight into the next / previous day
+  if (d > 0 && S.hour === 23) { S.hour = 0; goDay(S.day + 1); } else if (d < 0 && S.hour === 0) { S.hour = 23; goDay(S.day - 1); } else goHour(S.hour + d);
+}
 function setDetails(on) {  // details panel in or out; the map moves over to keep Germany in the free part
   if (document.body.classList.contains("details") === on) return;
   document.body.classList.toggle("details", on);
@@ -1121,9 +1145,7 @@ function drawLegend() {
   const shapes = [[d3.symbolCircle, "Lignite"], [d3.symbolSquare, "Hard coal"], [d3.symbolTriangle, "Gas"],
     [d3.symbolDiamond, "Oil"], [d3.symbolCross, "Other, waste"], [d3.symbolStar, "Wind"], [d3.symbolWye, "Solar"]]
     .map(([s, l]) => `<span class="it">${sym(s, "var(--ink-2)", 52, 12)}${l}</span>`).join("");
-  const collapsed = d3.select("#legend").classed("collapsed");
-  d3.select("#legend").html(`<div class="legendhead"><h4 style="margin:0">Legend</h4><button id="legToggle" aria-expanded="${!collapsed}">${collapsed ? "show" : "hide"}</button></div>
-    <div class="body" style="margin-top:8px">
+  d3.select("#legend").html(`<div class="body">
     <div class="grp"><h4>Line loading</h4>
       <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--line-380)" stroke-width="1.6" stroke-linecap="round"/></svg>under 70 %</div>
       ${LOAD.map(([, v, l], k) => `<div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(${v})" stroke-width="${[2, 2.6, 3.4, 4.2][k]}" stroke-linecap="round"/></svg>${l}</div>`).join("")}
@@ -1145,9 +1167,6 @@ function drawLegend() {
         <svg width="18" height="18" viewBox="0 0 48 48"><path d="M24 5 L33 19 L26.4 19 L26.4 43 L21.6 43 L21.6 19 L15 19 Z" fill="var(--ink-3)" opacity=".6"/></svg>points downwind</div>
       <div class="note" style="margin-top:4px">longer and darker = stronger (full at 15 m/s); hover for m/s</div></div>` : ""}
     </div>`);
-  d3.select("#legToggle").on("click", function () {
-    const c = d3.select("#legend").classed("collapsed"); d3.select("#legend").classed("collapsed", !c);
-    d3.select(this).text(c ? "hide" : "show").attr("aria-expanded", c); home(true); });
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1197,7 +1216,13 @@ function bind() {
   d3.select("#tilt").property("checked", S.tilt).on("change", e => setTilt(e.target.checked));
   const pop = document.getElementById("layersPop"), lb = document.getElementById("layersBtn");
   const setPop = on => { pop.hidden = !on; lb.setAttribute("aria-expanded", on); };
-  lb.addEventListener("click", () => setPop(pop.hidden));
+  const leg = document.getElementById("legend"), gb = document.getElementById("legendBtn");
+  const setLeg = on => { leg.hidden = !on; gb.setAttribute("aria-pressed", on); if (on) setPop(false); };  // same place as Layers: one at a time
+  gb.addEventListener("click", () => setLeg(leg.hidden));
+  lb.addEventListener("click", () => { setPop(pop.hidden); if (!pop.hidden) setLeg(false); });
+  d3.select("#timelineBtn").on("click", () => setTimeline(!document.body.classList.contains("timeline")));
+  d3.select("#hPrev").on("click", () => stepHour(-1));
+  d3.select("#hNext").on("click", () => stepHour(1));
   addEventListener("pointerdown", e => { if (!pop.hidden && !e.target.closest("#layersPop, #layersBtn")) setPop(false); });
   d3.select("#detailsBtn").on("click", () => setDetails(!document.body.classList.contains("details")));
   d3.select("#play").html(PLAY).on("click", togglePlay);
@@ -1239,7 +1264,6 @@ function bind() {
 async function init() {
   try { const t = localStorage.getItem("grid-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; }
   catch (e) { /* storage blocked */ }
-  try { const k = localStorage.getItem("grid-3d"); if (k === "0" || k === "1") S.tilt = k === "1"; } catch (e) { /* storage blocked */ }
   readHash();
   d3.select("#theme").html(isDark() ? SUN : MOON);
   M = await get("data/meta.json");
