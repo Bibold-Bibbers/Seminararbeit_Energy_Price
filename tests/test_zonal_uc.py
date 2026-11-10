@@ -6,6 +6,8 @@ market found on disk (zonal_uc_market_2025_<config>.csv and its cache):
 - with two zones, the exporting zone at the limit is the cheaper one
 - the price-gap rule holds for each neighbour (never more than the measured flow in the direction of the real gap)
 - the cache matches the CSV (same prices) and covers the whole year
+- dynamic split (2026-11-10): per-zone limits add up to the neighbour's limit, each pair's flow lands only on its own
+  lines, and in full-year runs the parts add up, stay within their limits and never transit through a neighbour
 
 Run:  .venv/bin/python -m pytest tests/test_zonal_uc.py
 """
@@ -76,3 +78,64 @@ def test_cache_matches(run):
     z = np.load(path, allow_pickle=True)
     assert list(z["zones"]) == zones and z["p"].shape[0] == 8760
     assert np.allclose(z["price"], d[[f"price_{q}" for q in zones]].values, atol=0.01)
+
+
+# dynamic split (2026-11-10): neighbour exchange per German zone chosen by the market
+SPLITS = ["z2", "z3_entsoe", "z3_tso", "z4_entsoe", "z4_tso"]
+
+
+@pytest.mark.parametrize("config", SPLITS)
+def test_zone_pairs_add_up(config):
+    from zonal_fb import cluster_zones
+    from zonal_uc import zone_pairs
+    nbz = neighbour_zones()
+    pr = zone_pairs(cluster_zones(config))
+    assert np.allclose(pr.groupby("nb")["limit_MW"].sum().reindex(nbz.index), nbz["limit_MW"]), \
+        "the zone links' limits must add up to the neighbour's exchange limit"
+    assert np.allclose(pr.groupby("nb")["share"].sum(), 1.0)
+    assert (cluster_zones(config).reindex(pr["cluster"]).values == pr["zone"].values).all()
+
+
+@pytest.mark.parametrize("config", SPLITS)
+def test_zone_flow_placement(config):
+    """Each pair's flow lands only on that pair's lines and adds up there."""
+    from full_grid_flows import zone_flow_placement
+    from network import NB_ZONE_OF
+    from zonal_fb import cluster_zones
+    from zonal_uc import zone_pairs
+    zone_of = cluster_zones(config)
+    ic = pd.read_csv(GRID / "interconnectors_clusters.csv")
+    ic["nb_zone"] = [NB_ZONE_OF.get((c, k), c) for c, k in zip(ic["country"], ic["kind"])]
+    cols = [x.removeprefix("NB ").replace(" > ", "|") for x in zone_pairs(zone_of).index]
+    rng = np.random.default_rng(0)
+    zf = pd.DataFrame(rng.normal(0, 1000, (5, len(cols))), columns=cols)
+    placed = zone_flow_placement(ic, zf, zone_of)
+    pair = ic["nb_zone"] + "|" + ic["cluster"].map(zone_of)
+    for c in cols:
+        assert np.allclose(placed.loc[:, pair == c].sum(axis=1), zf[c])
+    assert (placed.loc[:, ~pair.isin(cols)] == 0).all().all(), "lines of a fixed country got a zone flow"
+
+
+def test_dynamic_split_adds_up(run):
+    """Full-year markets with the dynamic split: per neighbour zone the German zones' parts add up to its exchange,
+    and every part stays within its pair's limit (or the measured share where that is larger)."""
+    config, d, _ = run
+    zx = [c for c in d.columns if c.startswith("zx_")]
+    if not zx:
+        pytest.skip("market from before the dynamic split (2026-11-10) or --fixed-shares")
+    from zonal_fb import cluster_zones
+    from zonal_uc import zone_pairs
+    pr = zone_pairs(cluster_zones(config))
+    nbz = neighbour_zones()
+    flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
+    for nb in nbz.index:
+        parts = [c for c in zx if c.removeprefix("zx_").split("|")[0] == nb]
+        assert np.allclose(d[parts].sum(axis=1), d[f"exchange_{nb}"], atol=0.1), f"{nb}: parts do not add up"
+        meas = (flows[nbz.at[nb, "country"]] * nbz.at[nb, "share"]).reindex(d.index).abs()
+        for c in parts:
+            r = pr.loc["NB " + c.removeprefix("zx_").replace("|", " > ")]
+            lim = np.maximum(r["limit_MW"], meas * r["share"])
+            assert (d[c].abs() <= lim + 0.1).all(), f"{c}: beyond the pair's limit"
+        if len(parts) > 1:  # no transit through the neighbour: one direction per hour (transit_rules)
+            imp, exp = d[parts].clip(lower=0).sum(axis=1), (-d[parts]).clip(lower=0).sum(axis=1)
+            assert (np.minimum(imp, exp) <= 1.0).all(), f"{nb}: transit between German zones"
