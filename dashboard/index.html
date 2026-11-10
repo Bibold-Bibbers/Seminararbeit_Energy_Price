@@ -28,7 +28,7 @@
   --zone-alpha: .30; --nb-alpha: .14; --hl: #0b0b0b; --halo: #ffffff;
   --mix-1: #2a78d6; --mix-2: #eb6834; --mix-3: #1baf7a; --mix-4: #eda100; --mix-5: #e87ba4; --mix-6: #008300;
   --mix-7: #6250d6; --mix-8: #e34948;
-  --panel-w: 384px; --dock-h: 226px;
+  --panel-w: 384px; --dock-h: 214px; --side-w: 0px;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
@@ -59,6 +59,9 @@
   --mix-7: #9085e9; --mix-8: #e66767;
 }
 @media (max-width: 1180px) { :root { --panel-w: 344px; } }
+@media (max-height: 800px) and (min-width: 901px) {  /* short windows (laptop, projector): tighter headline, timeline keeps its height */
+  .herolab { margin-top: 20px; } .hero .cu { font-size: 56px; } .stats { margin-top: 16px; gap: 9px; } #hud .lede { display: none; }
+}
 
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -71,21 +74,45 @@ button { cursor: pointer; }
 #app { position: fixed; inset: 0; }
 .stage { position: absolute; inset: 0; }
 #map { position: absolute; inset: 0; }
-.maplibregl-ctrl-bottom-left { left: 16px; bottom: calc(var(--dock-h) + 24px); }
+.maplibregl-ctrl-bottom-right { right: calc(8px + var(--side-w)); bottom: calc(var(--dock-h) + 20px); }
+/* the map fades into the page on the left, where the headline numbers stand directly on it */
+.stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--page) 96%, transparent) 0, color-mix(in srgb, var(--page) 90%, transparent) 250px,
+    color-mix(in srgb, var(--page) 45%, transparent) 400px, transparent 560px); }
+body.details { --side-w: calc(var(--panel-w) + 16px); }
 .maplibregl-ctrl-attrib { font-size: 11px; }
 
 /* panels: nearly opaque, no backdrop blur (blurring over an animated map costs a full re-composite per frame) */
 .glass { background: var(--glass); border: 1px solid var(--ring); border-radius: 16px; box-shadow: var(--shadow); }
 
-.top { position: absolute; top: 16px; left: 16px; right: calc(var(--panel-w) + 32px); display: flex; gap: 12px;
-  align-items: stretch; flex-wrap: wrap; pointer-events: none; z-index: 3; }
-.top > * { pointer-events: auto; }
-.brand { padding: 11px 16px 11px 14px; display: flex; gap: 12px; align-items: center; }
-.mark { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--heat-2), var(--up)); box-shadow: 0 4px 14px rgba(224, 96, 44, .35); }
-.brand h1 { font-size: 15px; line-height: 1.2; margin: 0; font-weight: 650; letter-spacing: -.01em; }
-.brand p { margin: 2px 0 0; font-size: 12px; color: var(--ink-2); }
-.toolbar { padding: 7px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; position: relative; overflow: hidden; }
+.top { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 3; }
+@media (max-width: 1320px) { .top { left: 348px; transform: none; } }
+.toolbar { padding: 5px; display: flex; align-items: center; position: relative; overflow: hidden; border-radius: 14px; }
+/* headline: title and the numbers of the hour as bare type on the map, no box */
+#hud { position: absolute; top: 22px; left: 26px; width: 300px; z-index: 3; pointer-events: none; }
+.eyebrow { margin: 0; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); font-weight: 650;
+  display: flex; align-items: center; gap: 9px; }
+.eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--heat-2);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--heat-2) 28%, transparent); }
+#hud h1 { margin: 9px 0 0; font-size: 30px; line-height: 1.05; font-weight: 720; letter-spacing: -.03em; }
+#hud .lede { margin: 7px 0 0; font-size: 12.5px; color: var(--ink-2); max-width: 260px; }
+.herolab { margin-top: 30px; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); font-weight: 650; }
+.hero { margin-top: 6px; display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+.hero .cu { font-size: 68px; line-height: .95; font-weight: 740; letter-spacing: -.045em; }
+.hero small { font-size: 15px; color: var(--ink-2); font-weight: 600; }
+.herosub { margin-top: 9px; font-size: 13px; color: var(--ink-2); }
+.stats { margin-top: 24px; display: grid; gap: 13px; }
+.stat { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 12px; }
+.stat b { font-size: 30px; font-weight: 720; letter-spacing: -.03em; text-align: right; font-variant-numeric: tabular-nums; line-height: 1; }
+.stat > span { font-size: 13px; line-height: 1.3; }
+.stat small { display: block; color: var(--ink-3); font-size: 11.5px; }
+/* the few tools, top right; the layer switches open from the first button */
+.tools { position: absolute; top: 16px; right: 16px; z-index: 4; padding: 5px; display: flex; gap: 2px; align-items: center; border-radius: 14px; }
+.tbtn { border: 0; background: none; height: 30px; padding: 0 10px; border-radius: 8px; display: inline-flex; align-items: center; gap: 7px;
+  font-size: 13px; font-weight: 550; color: var(--ink-2); }
+.tbtn:hover, .tbtn[aria-pressed="true"], .tbtn[aria-expanded="true"] { background: var(--wash); color: var(--ink); }
+.pop { position: absolute; top: 64px; right: 16px; z-index: 5; padding: 14px 16px 14px 10px; display: grid; gap: 12px; }
+.pop[hidden] { display: none; }
 .busy { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; opacity: 0; transition: opacity .2s;
   background: linear-gradient(90deg, transparent, var(--heat-2), var(--up), transparent); background-size: 50% 100%;
   background-repeat: no-repeat; animation: busy 1s linear infinite; }
@@ -112,8 +139,11 @@ button { cursor: pointer; }
 .switch input:checked { background: var(--down); }
 .switch input:checked::after { transform: translateX(14px); }
 
-#side { position: absolute; top: 16px; right: 16px; bottom: 16px; width: var(--panel-w); overflow-y: auto; padding: 18px;
-  z-index: 3; scrollbar-width: thin; }
+/* details: closed by default, slides in from the right (button Details, key D, or a click on a line or plant) */
+#side { position: absolute; top: 68px; right: 16px; bottom: calc(var(--dock-h) + 28px); width: var(--panel-w); overflow-y: auto; padding: 18px;
+  z-index: 3; scrollbar-width: thin; transform: translateX(calc(100% + 24px)); visibility: hidden;
+  transition: transform .38s cubic-bezier(.3, .8, .3, 1), visibility 0s .38s; }
+body.details #side { transform: none; visibility: visible; transition: transform .38s cubic-bezier(.3, .8, .3, 1); }
 .sec + .sec { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--hair); }
 .sec h2 { margin: 0 0 10px; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3);
   font-weight: 650; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -168,7 +198,7 @@ button { cursor: pointer; }
 .kbd kbd { font: 600 10.5px/1 system-ui, sans-serif; padding: 2px 5px; border-radius: 4px; border: 1px solid var(--ring);
   background: var(--glass-solid); color: var(--ink-2); }
 
-.dock { position: absolute; left: 16px; right: calc(var(--panel-w) + 32px); bottom: 16px; height: var(--dock-h);
+.dock { position: absolute; left: 16px; right: 16px; bottom: 16px; height: var(--dock-h);
   padding: 12px 16px 6px; z-index: 3; display: flex; flex-direction: column; }
 .dockhead { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .play { width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; color: #fff; flex: none;
@@ -180,9 +210,12 @@ button { cursor: pointer; }
 .dock .legend-row { margin: 0 0 0 auto; }
 #tl { flex: 1; width: 100%; min-height: 0; display: block; margin-top: 6px; touch-action: none; cursor: crosshair; }
 
-.legendcard { position: absolute; left: 16px; top: 112px; width: 214px; padding: 12px 14px; z-index: 2; font-size: 12px; color: var(--ink-2); overflow-y: auto; }
+/* legend: a small chip above the timeline; opened, one strip with the groups side by side */
+.legendcard { position: absolute; left: 16px; bottom: calc(var(--dock-h) + 28px); max-width: calc(100vw - 32px); padding: 10px 14px; z-index: 4;
+  font-size: 12px; color: var(--ink-2); overflow: auto; }
 .legendcard h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); font-weight: 650; }
-.legendcard .grp + .grp { margin-top: 10px; }
+.legendcard .body { display: flex; gap: 26px; align-items: flex-start; }
+.legendcard .grp { width: 186px; flex: none; }
 .legendcard .it { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
 .legendcard .shapes { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
 .legendcard.collapsed .body { display: none; }
@@ -192,8 +225,8 @@ button { cursor: pointer; }
 .ramp { height: 8px; border-radius: 4px; margin: 4px 0 2px; }
 .rampax { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
-.zoombar { position: absolute; right: calc(var(--panel-w) + 32px); top: 50%; transform: translateY(-50%); display: flex;
-  flex-direction: column; padding: 4px; gap: 2px; z-index: 2; }
+.zoombar { position: absolute; right: calc(16px + var(--side-w)); top: 42%; transform: translateY(-50%); display: flex;
+  flex-direction: column; padding: 4px; gap: 2px; z-index: 2; transition: right .38s cubic-bezier(.3, .8, .3, 1); }
 
 #tip { position: fixed; pointer-events: none; z-index: 20; padding: 9px 11px; font-size: 12.5px; max-width: 290px;
   border-radius: 12px; opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
@@ -209,21 +242,30 @@ button { cursor: pointer; }
   body { overflow: auto; }
   #app { position: static; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 24px; }
   #app > * { min-width: 0; max-width: 100%; }
-  .top, #side, .dock, .legendcard { position: static; width: auto; right: auto; left: auto; top: auto; bottom: auto; }
+  .top, #hud, .tools, .pop, #side, .dock, .legendcard { position: static; width: auto; transform: none; }
+  #hud { order: 0; pointer-events: auto; }
+  .hero .cu { font-size: 54px; }
+  .herolab { margin-top: 18px; }
+  .tools { order: 1; align-self: flex-start; }
+  .pop { order: 1; }
   .top { order: 1; }
   .stage { order: 2; position: relative; height: min(66vh, 560px); min-height: 380px; border-radius: 16px; overflow: hidden;
     border: 1px solid var(--ring); }
-  .dock { order: 3; height: 230px; }
-  #side { order: 4; overflow: visible; }
+  .stage::after { display: none; }
+  .dock { order: 3; height: auto; }
+  #tl { flex: none; height: 150px; }
+  #side { order: 4; overflow: visible; visibility: visible; display: none; }
+  body.details #side { display: block; }
   .legendcard { order: 5; }
+  .legendcard .body { flex-direction: column; gap: 10px; }
   .zoombar { right: 10px; }
-  .brand, .toolbar { width: 100%; }
+  .toolbar { width: 100%; }
   #setupSeg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   #setupSeg::-webkit-scrollbar { display: none; }
   .seg button { padding: 5px 8px; font-size: 12.5px; }
   .long { display: none; }
   .dock .legend-row { margin-left: 0; }
-  .maplibregl-ctrl-bottom-left { bottom: 0; left: 0; }
+  .maplibregl-ctrl-bottom-right { bottom: 0; right: 0; }
 }
 </style>
 </head>
@@ -239,14 +281,36 @@ button { cursor: pointer; }
     </div>
   </div>
 
+  <header id="hud">
+    <p class="eyebrow">Germany · simulated year 2025</p>
+    <h1>Grid bottlenecks</h1>
+    <p class="lede">Every hour of 2025 on the real 220/380 kV grid: where the lines overload and what it takes to fix it.</p>
+    <div id="hudNums" aria-live="off"></div>
+  </header>
+
   <div class="top">
-    <header class="brand glass">
-      <div class="mark" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 1.5 3.5 10H9l-1 6.5L14.5 8H9z"/></svg></div>
-      <div><h1>Grid Bottlenecks · Germany 2025</h1>
-        <p>PyPSA model on the real 220/380 kV grid · n-1 with 120 % after an outage</p></div>
-    </header>
-    <nav class="toolbar glass" aria-label="Controls">
+    <nav class="toolbar glass" aria-label="Number of bidding zones">
       <div class="seg" id="setupSeg" role="group" aria-label="Market setup"><span class="thumb"></span></div>
+      <div class="busy" id="busy"></div>
+    </nav>
+  </div>
+
+  <div class="tools glass">
+    <button class="tbtn" id="layersBtn" aria-expanded="false" aria-controls="layersPop"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 2 1.8 5.2 8 8.4l6.2-3.2zM1.8 8.2 8 11.4l6.2-3.2M1.8 11 8 14.2l6.2-3.2"/></svg><span class="long">Layers</span></button>
+    <button class="tbtn" id="detailsBtn" aria-pressed="false" title="Prices, neighbours, generation mix, plants and lines of the hour (key D)"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="1.8" y="2.5" width="12.4" height="11" rx="2.2"/><path d="M10 2.5v11"/></svg><span class="long">Details</span></button>
+    <button class="iconbtn" id="theme" aria-label="Switch light / dark theme" title="Theme (key T)"></button>
+  </div>
+  <div class="pop glass" id="layersPop" hidden>
+    <label class="switch" title="Map seen at an angle, overloaded lines pulse (key 3). Off = flat map"><input type="checkbox" id="tilt"> 3D view</label>
+    <label class="switch" title="Cross-border lines: where imports enter and exports leave"><input type="checkbox" id="icShow" checked> Border lines</label>
+    <label class="switch" title="ERA5 wind at 100 m height; the arrows point downwind"><input type="checkbox" id="windShow" checked> Wind</label>
+    <label class="switch"><input type="checkbox" id="group"> Plants per node</label>
+  </div>
+
+  <section class="dock glass" aria-label="Day timeline">
+    <div class="dockhead">
+      <button class="play" id="play" aria-label="Play the day (space)"></button>
+      <div class="clock"><span class="h" id="clockH">00:00</span><span class="d" id="clockD"></span></div>
       <div class="daypick">
         <button id="dPrev" aria-label="Previous day"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M7.5 2 3.5 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <input type="date" id="day" min="2025-01-01" max="2025-12-31" aria-label="Day">
@@ -257,26 +321,13 @@ button { cursor: pointer; }
         <button data-v="before" aria-pressed="true" title="Line loading of the market dispatch (key B)">Market</button>
         <button data-v="after" aria-pressed="false" title="Line loading after the redispatch (key A)">After<span class="long"> redispatch</span></button>
       </div>
-      <label class="switch"><input type="checkbox" id="group"> Plants per node</label>
-      <label class="switch" title="Cross-border lines: where imports enter and exports leave"><input type="checkbox" id="icShow" checked> Border lines</label>
-      <label class="switch" title="ERA5 wind at 100 m height; the arrows point downwind"><input type="checkbox" id="windShow" checked> Wind</label>
-      <label class="switch" title="Map seen at an angle, overloaded lines pulse (key 3). Off = flat map as before"><input type="checkbox" id="tilt"> 3D</label>
-      <button class="iconbtn" id="theme" aria-label="Switch light / dark theme" title="Theme (key T)"></button>
-      <div class="busy" id="busy"></div>
-    </nav>
-  </div>
-
-  <section class="dock glass" aria-label="Day timeline">
-    <div class="dockhead">
-      <button class="play" id="play" aria-label="Play the day (space)"></button>
-      <div class="clock"><span class="h" id="clockH">00:00</span><span class="d" id="clockD"></span></div>
       <div class="legend-row" id="dockLegend"></div>
     </div>
     <svg id="tl" role="img" aria-label="Timeline of the day: overloaded lines, redispatch up and down, model and real price"></svg>
   </section>
 
   <aside class="glass" id="side" aria-label="Details of the hour"></aside>
-  <div class="legendcard glass" id="legend"></div>
+  <div class="legendcard glass collapsed" id="legend"></div>
 </div>
 <div id="tip" class="glass" role="tooltip"></div>
 
@@ -412,14 +463,11 @@ function draw() { moves = plantMoves(); drawMap(); drawClock(); drawDock(); draw
 // ---------------------------------------------------------------------------------------------------------------
 // map (MapLibre GL)
 function mapPadding() {
-  const leg = document.getElementById("legend");
-  if (innerWidth <= 900) { leg.style.maxHeight = ""; return { top: 30, bottom: 30, left: 30, right: 30 }; }
+  if (innerWidth <= 900) return { top: 30, bottom: 30, left: 30, right: 30 };
   const r = id => document.querySelector(id).getBoundingClientRect();
-  const top = Math.max(r(".brand").bottom, r(".toolbar").bottom);
-  leg.style.top = `${top + 12}px`;
-  leg.style.maxHeight = `${Math.max(120, r(".dock").top - top - 24)}px`;  // never under the day timeline (scrolls instead)
-  const lg = r("#legend");
-  return { top: top + 24, left: (lg.width ? lg.right : 16) + 24, right: innerWidth - r("#side").left + 56, bottom: innerHeight - r(".dock").top + 24 };
+  const open = document.body.classList.contains("details");  // the details panel takes the right side only while it is open
+  return { top: r(".toolbar").bottom + 20, left: r("#hud").right + 20, right: open ? parseFloat(css("--panel-w")) + 48 : 64,
+    bottom: innerHeight - r(".dock").top + 24 };
 }
 const homeBox = () => innerWidth <= 900 ? HOME_NARROW : HOME;
 const EUROPE = [[-11, 36], [31, 65]];  // start of the opening flight
@@ -447,7 +495,7 @@ function initMap() {
   map = new maplibregl.Map({ container: "map", style: STYLE[isDark() ? "dark" : "light"], bounds: fly ? EUROPE : homeBox(),
     fitBoundsOptions: fly ? {} : { padding: mapPadding() }, minZoom: 3.5, maxZoom: 12, dragRotate: false, pitchWithRotate: false,
     attributionControl: false, fadeDuration: 0 });
-  map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
+  map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
   map.touchZoomRotate.disableRotation();
   map.on("style.load", () => { addLayers(); mapReady = true; if (L) drawMap(); });
   map.once("load", () => { map.resize(); if (fly) setTimeout(() => home(true, 3600), 350); else home(false); });  // the container's final size is known only now
@@ -779,7 +827,13 @@ function drawHighlight() {
 function select(sel) {
   S.sel = sel && S.sel && sel.type === S.sel.type && sel.i === S.sel.i ? null : sel;
   drawHighlight(); drawSide();
-  if (S.sel) document.getElementById("side").scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+  if (S.sel) { setDetails(true); document.getElementById("side").scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" }); }
+}
+function setDetails(on) {  // details panel in or out; the map moves over to keep Germany in the free part
+  if (document.body.classList.contains("details") === on) return;
+  document.body.classList.toggle("details", on);
+  d3.select("#detailsBtn").attr("aria-pressed", on);
+  if (innerWidth > 900) home(true, 600);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -876,7 +930,7 @@ function drawDock() {
 // ---------------------------------------------------------------------------------------------------------------
 // side panel
 function countUps() {
-  d3.selectAll("#side .cu").each(function () {
+  d3.selectAll(".cu").each(function () {
     const k = this.dataset.k, to = +this.dataset.v, f = d3.format(this.dataset.f || ",.1f");
     const from = S.prev[k] ?? to; S.prev[k] = to;
     if (reduced || from === to) { this.textContent = f(to); return; }
@@ -1043,7 +1097,21 @@ function drawSide() {
       Lines: the larger of normal operation and after the worst outage, in % of the rating (n-1 on 380 kV allows 120 % after an outage).
       Neighbours: ${L.modelFlows ? "the market trades with each neighbour at its real day-ahead price, but never more than the measured flow in the direction of the real price gap (one total per country)" : "flows fixed at the measured 2025 values in the zone runs (one total per country)"}; on the map that total is split over the border lines by capacity, as in the model (the split is not measured). Their prices are the real day-ahead prices (ENTSO-E), on the same colour scale as the German zones.
       Plant moves ≥ ${M.min_mw} MW. Times in CET (UTC+1 all year, no summer time). Map © OpenStreetMap contributors, © CARTO.</p>
-      <p class="kbd" style="margin-top:10px"><kbd>←</kbd> <kbd>→</kbd> hour · <kbd>⇧</kbd>+<kbd>←</kbd> <kbd>→</kbd> day · <kbd>space</kbd> play · <kbd>B</kbd>/<kbd>A</kbd> market / after · <kbd>T</kbd> theme · <kbd>Esc</kbd> close</p></div>`);
+      <p class="kbd" style="margin-top:10px"><kbd>←</kbd> <kbd>→</kbd> hour · <kbd>⇧</kbd>+<kbd>←</kbd> <kbd>→</kbd> day · <kbd>space</kbd> play · <kbd>B</kbd>/<kbd>A</kbd> market / after · <kbd>T</kbd> theme · <kbd>3</kbd> 3D · <kbd>D</kbd> details · <kbd>Esc</kbd> close</p></div>`);
+  // headline numbers on the map (own count-up keys h*, so they roll next to the same numbers in the details panel)
+  const cu = (k, val, f) => `<span class="cu" data-k="${k}" data-v="${val}" data-f="${f}">${d3.format(f)(S.prev[k] ?? val)}</span>`;
+  const one = su.zones.length === 1, pNow = one ? L.rec.p[0] : meanPrice(L.rec), aft = S.view === "after";
+  d3.select("#hudNums").html(`
+    <div class="herolab">Price · ${su.title}</div>
+    <div class="hero">${cu("hp", pNow, ",.1f")}<small>€/MWh</small></div>
+    <div class="herosub">${one ? `model · real day-ahead ${fmt1(L.actual)} (${sign(pNow - L.actual)}${fmt1(Math.abs(pNow - L.actual))})`
+      : `load-weighted mean · ${fmt1(d3.min(L.rec.p))} to ${fmt1(d3.max(L.rec.p))} between ${nodal ? "nodes" : "zones"}`}</div>
+    <div class="stats">
+      <div class="stat"><b style="color:var(--heat-3)">${cu("hover", aft ? overA : over, ",.0f")}</b><span>lines over 100 %
+        <small>${aft ? `after redispatch · ${over} in the market` : `in the market · ${overA} after redispatch`}</small></span></div>
+      <div class="stat"><b style="color:var(--up)">${cu("hup", up / 1e3, ",.1f")}</b><span>GW up<small>plants started or raised</small></span></div>
+      <div class="stat"><b style="color:var(--down)">${cu("hdown", down / 1e3, ",.1f")}</b><span>GW down<small>plants lowered, wind and solar curtailed</small></span></div>
+    </div>`);
   countUps();
 }
 
@@ -1127,6 +1195,11 @@ function bind() {
   d3.select("#icShow").on("change", e => { S.ic = e.target.checked; drawLegend(); if (L) drawMap(); });
   d3.select("#windShow").on("change", e => { S.wind = e.target.checked; drawLegend(); if (L) drawMap(); });
   d3.select("#tilt").property("checked", S.tilt).on("change", e => setTilt(e.target.checked));
+  const pop = document.getElementById("layersPop"), lb = document.getElementById("layersBtn");
+  const setPop = on => { pop.hidden = !on; lb.setAttribute("aria-expanded", on); };
+  lb.addEventListener("click", () => setPop(pop.hidden));
+  addEventListener("pointerdown", e => { if (!pop.hidden && !e.target.closest("#layersPop, #layersBtn")) setPop(false); });
+  d3.select("#detailsBtn").on("click", () => setDetails(!document.body.classList.contains("details")));
   d3.select("#play").html(PLAY).on("click", togglePlay);
   d3.select("#theme").on("click", () => setTheme(isDark() ? "light" : "dark"));
   d3.select("#zIn").on("click", () => map && map.zoomIn());
@@ -1153,12 +1226,13 @@ function bind() {
     else if (e.key === "a" || e.key === "A") setView("after");
     else if (e.key === "t" || e.key === "T") setTheme(isDark() ? "light" : "dark");
     else if (e.key === "3") setTilt(!S.tilt);
-    else if (e.key === "Escape") select(null);
+    else if (e.key === "d" || e.key === "D") setDetails(!document.body.classList.contains("details"));
+    else if (e.key === "Escape") { if (S.sel) select(null); else setDetails(false); }
   });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (!document.documentElement.dataset.theme) setTheme(null); });
   let rt;
   addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => {
-    segThumb(document.getElementById("setupSeg")); segThumb(document.getElementById("viewSeg")); if (L) drawDock(); }, 120); });
+    segThumb(document.getElementById("setupSeg")); segThumb(document.getElementById("viewSeg")); if (L) drawDock(); home(false); }, 120); });
 }
 
 // ---------------------------------------------------------------------------------------------------------------
