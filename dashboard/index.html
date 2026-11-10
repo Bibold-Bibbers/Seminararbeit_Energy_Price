@@ -74,6 +74,7 @@ button { cursor: pointer; }
 #app { position: fixed; inset: 0; }
 .stage { position: absolute; inset: 0; }
 #map { position: absolute; inset: 0; }
+#windfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .maplibregl-ctrl-bottom-right { right: calc(8px + var(--side-w)); bottom: calc(var(--dock-h) + 20px); }
 /* the map fades into the page on the left, where the headline numbers stand directly on it */
 .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1;
@@ -287,6 +288,7 @@ body.timeline .dock .clock .h { font-size: 20px; }
 <div id="app">
   <div class="stage" id="stage">
     <div id="map" role="region" aria-label="Map: German transmission lines coloured by loading, zones and neighbours by price, redispatched plants as symbols"></div>
+    <canvas id="windfx" aria-hidden="true"></canvas>
     <div id="fallback">The map needs WebGL, which this browser has switched off. The timeline and the side panel still work.</div>
     <div class="zoombar glass">
       <button class="iconbtn" id="zIn" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -514,6 +516,7 @@ function initMap() {
   map.touchZoomRotate.disableRotation();
   map.on("style.load", () => { addLayers(); mapReady = true; if (L) drawMap(); });
   map.once("load", () => { map.resize(); if (fly) setTimeout(() => home(true, 3600), 350); else home(false); });  // the container's final size is known only now
+  map.on("move", () => { FX.moved = true; });
   map.on("mousemove", onMove);
   map.on("mouseout", () => { hideTip(); setHover(null); });
   map.on("click", onClick);
@@ -543,6 +546,59 @@ let windGrid = null;  // ERA5 cell centres [lon, lat] and whether a cell is on t
 const windCells = () => windGrid || (windGrid = d3.range(M.wind.ny).flatMap(iy => d3.range(M.wind.nx).map(ix =>
   ({ ll: [M.wind.x0 + ix * M.wind.dx, M.wind.y0 + iy * M.wind.dy], k: ix % 2 === 0 && iy % 2 === 0 ? 1 : 0 }))));
 const COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+// wind as moving streaks on a canvas over the map: particles drift with the ERA5 field of the hour, faster and brighter where
+// it blows harder, nearly still and faint where it is calm (with reduced motion the static arrows are drawn instead)
+const FX = { cv: null, ctx: null, P: [], n: 0, col: "", box: null, moved: true };
+function windField() {  // u (east) and v (north) in m/s per cell, once per loaded hour
+  if (L.uv) return L.uv;
+  const n = M.wind.nx * M.wind.ny, u = new Float32Array(n), v = new Float32Array(n);
+  for (let c = 0; c < n; c++) { const s = L.wind[c] / 10, a = L.wind[n + c] * 2 * Math.PI / 256; u[c] = s * Math.sin(a); v[c] = s * Math.cos(a); }
+  return (L.uv = { u, v });
+}
+function windFx() {
+  const cv = FX.cv || (FX.cv = document.getElementById("windfx")), W = M && M.wind;
+  const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); FX.moved = true; }
+  const ctx = FX.ctx || (FX.ctx = cv.getContext("2d"));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!(S.wind && W && L && L.wind)) { if (FX.P.length) { FX.P = []; ctx.clearRect(0, 0, w, h); } return; }
+  const F = windField(), lon1 = W.x0 + (W.nx - 1) * W.dx, lat1 = W.y0 + (W.ny - 1) * W.dy;
+  if (FX.moved || !(FX.n++ % 40)) {  // where new particles start: the part of the wind grid that is on screen
+    const b = map.getBounds();
+    FX.box = [Math.max(Math.min(W.x0, lon1), b.getWest()), Math.min(Math.max(W.x0, lon1), b.getEast()),
+      Math.max(Math.min(W.y0, lat1), b.getSouth()), Math.min(Math.max(W.y0, lat1), b.getNorth())];
+    FX.col = css("--ink-2");
+  }
+  if (FX.moved) { FX.moved = false; ctx.clearRect(0, 0, w, h); for (const p of FX.P) p.x = null; }  // the trails are in screen pixels
+  const [bw, be, bs, bn] = FX.box;
+  if (be <= bw || bn <= bs) { ctx.clearRect(0, 0, w, h); return; }
+  const want = Math.round(Math.max(400, Math.min(1500, w * h / 1300)));
+  while (FX.P.length < want) FX.P.push({ age: 0 });
+  FX.P.length = want;
+  ctx.globalCompositeOperation = "destination-out"; ctx.globalAlpha = 1; ctx.fillStyle = "rgba(0,0,0,.1)"; ctx.fillRect(0, 0, w, h);  // old trails fade
+  ctx.globalCompositeOperation = "source-over"; ctx.lineWidth = 1; ctx.lineCap = "round"; ctx.strokeStyle = FX.col;
+  const k = .0042 * Math.pow(2, 5.25 - map.getZoom());  // degrees per frame and m/s: the same speed on screen at every zoom
+  const seg = [[], [], [], [], [], []];  // by opacity: stronger wind = brighter; soft at the edge of the wind data and at both ends of a life
+  for (const p of FX.P) {
+    if (p.age-- <= 0) { p.lon = bw + Math.random() * (be - bw); p.lat = bs + Math.random() * (bn - bs); p.life = p.age = 50 + Math.random() * 90; p.x = null; }
+    const fx = (p.lon - W.x0) / W.dx, fy = (p.lat - W.y0) / W.dy;
+    if (fx < 0 || fy < 0 || fx > W.nx - 1 || fy > W.ny - 1) { p.age = 0; continue; }
+    const ix = Math.min(W.nx - 2, fx | 0), iy = Math.min(W.ny - 2, fy | 0), ax = fx - ix, ay = fy - iy, c = iy * W.nx + ix;
+    const mix = A => (A[c] * (1 - ax) + A[c + 1] * ax) * (1 - ay) + (A[c + W.nx] * (1 - ax) + A[c + W.nx + 1] * ax) * ay;
+    const u = mix(F.u), v = mix(F.v), s = Math.hypot(u, v);
+    if (p.x === null) { const q = map.project([p.lon, p.lat]); p.x = q.x; p.y = q.y; }
+    p.lon += u * k / Math.cos(p.lat * Math.PI / 180); p.lat += v * k;
+    const q = map.project([p.lon, p.lat]);
+    const edge = Math.min(1, Math.min(fx, fy, W.nx - 1 - fx, W.ny - 1 - fy) / 5), life = Math.min(1, p.age / 12, (p.life - p.age) / 12);
+    const al = Math.min(1, .12 + s / 14) * edge * life;
+    if (al > .08) seg[Math.min(5, al * 6 | 0)].push(p.x, p.y, q.x, q.y);
+    p.x = q.x; p.y = q.y;
+  }
+  seg.forEach((a, b) => { if (!a.length) return;
+    ctx.globalAlpha = (b + 1) / 6 * .5; ctx.beginPath();
+    for (let i = 0; i < a.length; i += 4) { ctx.moveTo(a[i], a[i + 1]); ctx.lineTo(a[i + 2], a[i + 3]); }
+    ctx.stroke(); });
+}
 function windAt(ll) {  // [label, value] of the ERA5 cell under the cursor, or null
   const W = M.wind;
   if (!S.wind || !L || !L.wind || !W) return null;
@@ -671,7 +727,7 @@ function drawMap() {
       return { type: "Feature", geometry: { type: "Point", coordinates: p }, properties: { rot, s: .45 + Math.min(.7, Math.abs(mw) / 4000) } }; }) });
   // wind: arrow length and opacity grow with the speed (full at 15 m/s)
   const W = M.wind, nw = W ? W.nx * W.ny : 0;
-  map.getSource("wind").setData({ type: "FeatureCollection", features: S.wind && L.wind ? windCells().map((d, c) => {
+  map.getSource("wind").setData({ type: "FeatureCollection", features: S.wind && L.wind && reduced ? windCells().map((d, c) => {
     const x = Math.min(L.wind[c] / 10, 15) / 15;
     return { type: "Feature", geometry: { type: "Point", coordinates: d.ll },
       properties: { rot: L.wind[nw + c] * 360 / 256, s: .3 + .5 * x, o: .12 + .4 * x, k: d.k } }; }) : [] });
@@ -725,10 +781,11 @@ function plantMoves() {
 const STEP = [0, 130, 80, 45];
 const stepNow = [0, -1, -1, -1];
 let lastHalo = 0, stepIc = -1;
-let lastGlow = 0;
+let lastGlow = 0, windTick = false;
 function animate(t) {
   requestAnimationFrame(animate);
   if (!mapReady || reduced || document.hidden) return;
+  if ((windTick = !windTick)) windFx();  // every second frame
   for (const k of [1, 2, 3]) {
     const s = Math.floor(t / STEP[k]) % DASH.length;
     if (s !== stepNow[k] && map.getLayer(`flow-${k}`)) { stepNow[k] = s; map.setPaintProperty(`flow-${k}`, "line-dasharray", DASH[s]); }
@@ -1164,8 +1221,8 @@ function drawLegend() {
       : `<div class="it"><svg width="14" height="14" viewBox="0 0 48 48"><path d="M24 4 L40 26 L30 26 L30 44 L18 44 L18 26 L8 26 Z" fill="var(--ink-2)"/></svg>${L && L.modelFlows ? "model" : "measured"} flow, size ∝ GW</div>`}</div>
     ${S.wind && M.wind ? `<div class="grp"><h4>Wind at 100 m (ERA5)</h4>
       <div class="it"><svg width="14" height="14" viewBox="0 0 48 48"><path d="M24 5 L33 19 L26.4 19 L26.4 43 L21.6 43 L21.6 19 L15 19 Z" fill="var(--ink-3)" opacity=".35"/></svg>
-        <svg width="18" height="18" viewBox="0 0 48 48"><path d="M24 5 L33 19 L26.4 19 L26.4 43 L21.6 43 L21.6 19 L15 19 Z" fill="var(--ink-3)" opacity=".6"/></svg>points downwind</div>
-      <div class="note" style="margin-top:4px">longer and darker = stronger (full at 15 m/s); hover for m/s</div></div>` : ""}
+        <svg width="18" height="18" viewBox="0 0 48 48"><path d="M24 5 L33 19 L26.4 19 L26.4 43 L21.6 43 L21.6 19 L15 19 Z" fill="var(--ink-3)" opacity=".6"/></svg>streaks move with the wind</div>
+      <div class="note" style="margin-top:4px">faster and brighter = stronger, nearly still = calm; hover for m/s</div></div>` : ""}
     </div>`);
 }
 
