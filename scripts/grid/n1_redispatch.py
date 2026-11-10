@@ -15,11 +15,11 @@ Model (per day, the hours are independent: no storage or start-up decisions)
   grid (= n1_screening.py, but each block on its own units' substations instead of all units of its type).
 - Moves, as in redispatch.py: every market block up to its available capacity at its monthly cost, down to its
   must-run floor or minimum stable output (block_bounds); grid reserve only up (priority markup in the objective);
-  wind on/offshore and solar curtailed; load shedding at SHED_COST. Curtailment is reported at CURTAIL_COST (the
-  compensation paid, 46 €/MWh) but ranked in the objective at the TSOs' calculatory price for renewables valid in that
-  hour (Redispatch 2.0 minimum factor; 325.8 €/MWh until Sep 2025, 942.8 from Oct 2025; re_rank_price; Lukas
-  2026-11-10), so wind/solar is curtailed only when it is several times more effective than turning a plant down;
-  --curtail-rank comp = the old ranking at the compensation (suffix _rankcomp). A block is split over the
+  wind on/offshore and solar curtailed at CURTAIL_COST (the compensation paid, 46 €/MWh); load shedding at SHED_COST.
+  Sensitivity --curtail-rank tso (suffix _ranktso, 2026-11-10): curtailment ranked in the objective at the TSOs'
+  calculatory price for renewables valid in that hour (Redispatch 2.0 minimum factor; 325.8 €/MWh until Sep 2025,
+  942.8 from Oct 2025; re_rank_price), still reported at CURTAIL_COST. Sample every 4th day: curtailment 10.5 -> 9.5,
+  plants down 3.2 -> 6.9, up 13.7 -> 16.4 TWh, bottlenecks unchanged; not adopted (Lukas 2026-11-10). A block is split over the
   substations of its units by capacity (MaStR grid connection where known, plant_connections.py), and each piece moves
   on its own. Curtailment and shedding per substation by the shares of full_grid_flows.py.
 - With --zones (dashboard): since 2026-11-09 (Lukas) the market is the main model's market split into zones
@@ -985,9 +985,9 @@ def main() -> None:
     parser.add_argument("--days", default=None, help="comma-separated day numbers (0 = 1 Jan), for tests")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--curtail-cost", type=float, default=CURTAIL_COST)
-    parser.add_argument("--curtail-rank", choices=["tso", "comp"], default="tso",
-                        help="price of curtailment in the objective: TSO calculatory price for renewables (default, "
-                             "2026-11-10) or the compensation --curtail-cost (old; suffix _rankcomp)")
+    parser.add_argument("--curtail-rank", choices=["comp", "tso"], default="comp",
+                        help="price of curtailment in the objective: the compensation --curtail-cost (default) or the "
+                             "TSO calculatory price for renewables (sensitivity 2026-11-10; suffix _ranktso)")
     parser.add_argument("--n1-limit", type=float, default=None, help="share of the rating allowed after an outage "
                         f"(default {N1_LIMIT:g}, main model since 2026-11-05; 1.0 = strict n-1, suffix without _n1lim)")
     parser.add_argument("--n1-voltages", default=None, help=f"comma-separated voltages checked n-1 (default "
@@ -1096,7 +1096,7 @@ def main() -> None:
     # zone runs: price-gap neighbours on the unit-commitment market, measured flows on the old LP market
     neighbours = ("measured" if args.lp_market else "spread") if args.zones else args.neighbours
     sfx += {"spread": "", "curve": "_nbcurve", "measured": "_nbfixed"}[neighbours] if not args.zones else ""
-    sfx += "_rankcomp" if args.curtail_rank == "comp" else ""
+    sfx += "_ranktso" if args.curtail_rank == "tso" else ""
     ctx = build_context(MIN_STABLE, n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
                         not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=flat_limit,
                         lignite_cap="fixed" if args.lignite_fixed else "monthly",
