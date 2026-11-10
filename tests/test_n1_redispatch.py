@@ -57,7 +57,7 @@ def test_reference_values(sfx):
         assert abs(got[key] - ref) <= tol, (key, got[key])
 
 
-MAX_SHED_TWH = {FLAT: 0.002, MAIN: 0.005}  # MAIN (price-gap rule): 4.2 GWh in 16 hours, mostly Franconia/Upper
+MAX_SHED_TWH = {FLAT: 0.002, MAIN: 0.005, MAIN + "_z4_tso": 0.006}  # MAIN (price-gap rule): 4.2 GWh in 16 hours, mostly Franconia/Upper
 # Palatinate (TenneT_South_3): where DE, CZ and AT had the same real price the curve is free and the market exports
 # 3-4 GW more to CZ and AT than measured, which the grid at the CZ border cannot carry (the redispatch keeps the
 # exchange fixed); 11 unrelievable lines vs. 5 with fixed flows. Fixed flows: no shedding  # 70 % full year 2025: ~1 GWh in 16 cluster-hours (Karlsruhe TransnetBW_1 7 Feb, max
