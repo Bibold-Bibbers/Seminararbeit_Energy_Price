@@ -53,7 +53,7 @@ from border_capacities import CRS, load_municipalities, read_net  # noqa: E402
 from check_bottlenecks import (FIG, GREY, INK, MUTED, RAMP, WIDTHS, background, buses, draw_bnetza,  # noqa: E402
                                klass, legend, locate, read_elements)
 from cluster_network import TRAFO_X_PU  # noqa: E402
-from network import FIXED, GRID, read_inputs  # noqa: E402
+from network import FIXED, GRID, NB_ZONE_OF, read_inputs  # noqa: E402
 from split_tennet import load_population  # noqa: E402
 
 MARGIN = 0.7
@@ -315,15 +315,41 @@ def interconnector_buses(b: pd.DataFrame, merged: dict, bus_list: list[str]) -> 
             ref = bb.loc[ic.at[i, "de_bus"]] if ic.at[i, "de_bus"] in bb.index else cand.iloc[0]
             ic.at[i, "bus"] = cand.iloc[np.argmin(np.hypot(cand["x"] - ref["x"], cand["y"] - ref["y"]))]["bus_id"]
     ic["share"] = ic["capacity_MW"] / ic.groupby("country")["capacity_MW"].transform("sum")
+    # cluster of the line's German end (interconnectors_clusters.csv, same ids) and the neighbour price zone it belongs
+    # to (DK1 / DK2 by AC / DC, as network.neighbour_zones): for the zone runs' dynamic split (zonal_uc.py)
+    cl = pd.read_csv(GRID / "interconnectors_clusters.csv").set_index("id")["cluster"]
+    ic["cluster"] = ic["id"].map(cl)
+    ic["nb_zone"] = [NB_ZONE_OF.get((c, k), c) for c, k in zip(ic["country"], ic["kind"])]
     return ic
 
 
-def injections(weights, bus_list, b, merged, flows: pd.DataFrame | None = None
+def zone_flow_placement(ic: pd.DataFrame, zone_flows: pd.DataFrame, zone_of: pd.Series) -> pd.DataFrame:
+    """Dynamic zone split (zonal_uc.py, 2026-11-10): the market's exchange per neighbour price zone and German zone
+    (columns "<neighbour zone>|<German zone>", MW, + = import) placed on the cross-border lines of that pair, by their
+    capacity share within the pair. Returns MW per hour × interconnector (columns = ic.index); interconnectors of
+    countries without a zone flow get 0 (they keep their own placement)."""
+    ic = ic.assign(zone=ic["cluster"].map(zone_of))
+    assert ic["zone"].notna().all(), "an interconnector cluster without a zone"
+    pair = ic["nb_zone"] + "|" + ic["zone"]
+    out = pd.DataFrame(0.0, index=zone_flows.index, columns=ic.index)
+    for col in zone_flows.columns:
+        rows = ic.index[pair == col]
+        assert len(rows), f"zone flow {col}: no interconnector of that pair"
+        w = ic.loc[rows, "capacity_MW"] / ic.loc[rows, "capacity_MW"].sum()
+        out[rows] = np.outer(zone_flows[col].values, w.values)
+    return out
+
+
+def injections(weights, bus_list, b, merged, flows: pd.DataFrame | None = None,
+               zone_flows: pd.DataFrame | None = None, zone_of: pd.Series | None = None
                ) -> tuple[np.ndarray, np.ndarray, pd.DatetimeIndex]:
     """Hourly net injection per substation [MW]: the fixed part (− load, renewables and pumped storage at their actual
     feed-in, cross-border flows) and the market dispatch of the conventional plants. flows: exchange per country
     [MW, + = import] that replaces the measured flow of these countries (neighbour price curves, 2026-11-08), placed
-    on the same substations with the same capacity shares; the balance check runs on the measured flows first."""
+    on the same substations with the same capacity shares; the balance check runs on the measured flows first.
+    zone_flows (+ zone_of, cluster -> German zone): zone runs with the dynamic split (zonal_uc.py, 2026-11-10), the
+    exchange per neighbour price zone and German zone, placed on that pair's substations (zone_flow_placement); it
+    replaces the country placement of flows for these countries and must add up to them."""
     series, _, _ = read_inputs("clusters")
     clusters = sorted(series["load"].columns)
     load_w = weights["load"]
@@ -359,7 +385,19 @@ def injections(weights, bus_list, b, merged, flows: pd.DataFrame | None = None
     if flows is not None:  # the market's exchange instead of the measured flow (p_disp then no longer balances it)
         delta = flows.reindex(series.index) - measured[flows.columns].reindex(series.index)
         assert delta.notna().all().all(), "exchange missing for some hours"
-        for _, r in ic[ic["country"].isin(flows.columns)].iterrows():
+        dyn = set()
+        if zone_flows is not None:
+            zf = zone_flows.reindex(series.index)
+            assert zf.notna().all().all(), "zone exchange missing for some hours"
+            dyn = set(ic.loc[ic["nb_zone"].isin({c.split("|")[0] for c in zf.columns}), "country"])
+            for c in dyn:  # the zone pairs of a country add up to the country's exchange
+                cols = [col for col in zf.columns if col.split("|")[0] in set(ic.loc[ic["country"] == c, "nb_zone"])]
+                assert np.allclose(zf[cols].sum(axis=1), flows[c].reindex(series.index), atol=1.0), \
+                    f"{c}: zone exchange does not add up to the country exchange"
+            placed = zone_flow_placement(ic, zf, zone_of)
+            for i, r in ic[ic["country"].isin(dyn)].iterrows():
+                p[:, bi[r["bus"]]] += placed[i].values - measured[r["country"]].reindex(series.index).values * r["share"]
+        for _, r in ic[ic["country"].isin(flows.columns) & ~ic["country"].isin(dyn)].iterrows():
             p[:, bi[r["bus"]]] += delta[r["country"]].values * r["share"]
     return p, p_disp, series.index
 

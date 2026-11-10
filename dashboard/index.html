@@ -364,10 +364,11 @@ async function load(setup, day, hour) {
   const h = day * 24 + hour, m = d3.bisectRight(monthStart, h) - 1, hm = h - monthStart[m], n = M.lines.length;
   // since 2026-11-09 every setup's market trades with the neighbours (price-gap rule); measured shown next to it
   const modelFlows = true, src = setup === "nodal" ? "z1" : setup;
-  const [bin, flow, hours, borders, actual, nbp, wb, measured] = await Promise.all([get(`data/lines_${setup}_${mm(m)}.bin`, true),
+  const [bin, flow, hours, borders, actual, nbp, wb, measured, icf] = await Promise.all([get(`data/lines_${setup}_${mm(m)}.bin`, true),
     get(`data/flow_${setup}_${mm(m)}.bin`, true, true), get(`data/hour_${setup}_${mm(m)}.json`),
     get(`data/borders_model_${src}_${mm(m)}.json`), get(`data/actual_${mm(m)}.json`), get(`data/neighbours_${mm(m)}.json`, false, true),
-    M.wind ? get(`data/wind_${mm(m)}.bin`, true, true) : null, get(`data/borders_${mm(m)}.json`)]);
+    M.wind ? get(`data/wind_${mm(m)}.bin`, true, true) : null, get(`data/borders_${mm(m)}.json`),
+    get(`data/icflow_${src}_${mm(m)}.json`, false, true)]);  // zone setups: per-line split chosen by the market
   const nw = M.wind ? M.wind.nx * M.wind.ny : 0;
   const u = new Uint8Array(bin, hm * 2 * n, 2 * n), hm0 = hm - hour, nb = Math.ceil(n / 8);
   const fb = flow ? new Uint8Array(flow, hm * 2 * nb, 2 * nb) : null, all = new Uint8Array(bin);
@@ -377,7 +378,7 @@ async function load(setup, day, hour) {
   return { b: u.subarray(0, n), a: u.subarray(n, 2 * n), rec: hours[hm], dirOf, loadAt, over,
     border: Object.fromEntries(Object.entries(borders).map(([k, v]) => [k, v[hm]])),
     borderDay: Object.fromEntries(Object.entries(borders).map(([k, v]) => [k, v.slice(hm0, hm0 + 24)])),
-    modelFlows, borderMeas: measured ? Object.fromEntries(Object.entries(measured).map(([k, v]) => [k, v[hm]])) : null,
+    modelFlows, icflow: icf ? icf[hm] : null, icflowDay: icf ? icf.slice(hm0, hm0 + 24) : null, borderMeas: measured ? Object.fromEntries(Object.entries(measured).map(([k, v]) => [k, v[hm]])) : null,
     nbPrice: nbp ? Object.fromEntries(Object.entries(nbp).map(([k, v]) => [k, v[hm]])) : null,
     day: hours.slice(hm0, hm0 + 24), actual: actual[hm], actualDay: actual.slice(hm0, hm0 + 24),
     wind: wb ? new Uint8Array(wb, hm * 2 * nw, 2 * nw) : null };  // [speed 0.1 m/s × cells, direction to × cells]
@@ -611,12 +612,13 @@ function drawMap() {
 // cross-border lines this hour: M.ic = [country, German substation, kV, AC/DC, capacity, share, route, bus [lon, lat], continuing lines]
 function icNow() {
   return M.ic.map((e, i) => ({ i, c: e[0], sub: e[1], kv: e[2], kind: e[3], cap: e[4], share: e[5], route: e[6], ll: e[7], cont: e[8],
-    mw: (L.border[e[0]] ?? 0) * e[5] }));
+    mw: L.icflow ? (L.icflow[i] ?? 0) : (L.border[e[0]] ?? 0) * e[5] }));
 }
 function icSubstations(ic) {  // one mark per German substation and country (several circuits end at the same place)
   return Array.from(d3.rollup(ic, v => ({ c: v[0].c, sub: v[0].sub, ll: v[0].ll, mw: d3.sum(v, d => d.mw) }), d => `${d.c}|${d.sub}`).values());
 }
-const icDay = i => { const e = M.ic[i], v = L.borderDay[e[0]]; return v ? v.map(x => x === null ? null : x * e[5]) : d3.range(24).map(() => null); };
+const icDay = i => { if (L.icflowDay) return L.icflowDay.map(r => r === null ? null : r[i]);
+  const e = M.ic[i], v = L.borderDay[e[0]]; return v ? v.map(x => x === null ? null : x * e[5]) : d3.range(24).map(() => null); };
 
 function plantMoves() {
   let mv = L.rec.m.map(([i, mw]) => ({ i, it: M.items[i], mw, ll: [M.items[i][2], M.items[i][3]] }));
@@ -910,7 +912,7 @@ function inspector() {
       <div class="chips"><span class="chip">this hour <b>${fmt(Math.abs(now))} MW ${now >= 0 ? "import" : "export"}</b></span>
         <span class="chip">today import <b>${fmt1(imp)} GWh</b></span><span class="chip">export <b>${fmt1(exp)} GWh</b></span></div>
       ${spark([{ vals: day, color: "var(--ink)" }], { unit: "", domain: [-lim, lim], refs: [[0, ""]] })}
-      <p class="note" style="margin-top:4px">MW per hour, above 0 = import, below 0 = export. ${L.modelFlows ? "Model" : "Measured"} ${NB[e[0]][1]} total × this line's capacity share (the model's split; per-line flows are not measured).</p>
+      <p class="note" style="margin-top:4px">MW per hour, above 0 = import, below 0 = export. ${L.icflow ? `Model flow between ${NB[e[0]][1]} and this German zone (the market chooses the split per zone every hour) × this line's capacity share within the zone` : `${L.modelFlows ? "Model" : "Measured"} ${NB[e[0]][1]} total × this line's capacity share`} (the model's split; per-line flows are not measured).</p>
       <h4 style="margin:12px 0 2px">Continues into ${e[8].length} German line${e[8].length === 1 ? "" : "s"} <small style="color:var(--ink-3);font-weight:400">${S.view === "before" ? "market" : "after redispatch"}</small></h4>
       ${e[8].map(i => lineRow(i, v[i], Math.max(120, d3.max(e[8], j => v[j])))).join("")}</div></div>`;
   }

@@ -297,7 +297,8 @@ def uc_zone_market(n, config: str) -> tuple:
     """Zone runs on the main model's market (since 2026-11-09, Lukas): the zone market of zonal_uc.py (unit commitment,
     neighbours with the price-gap rule, flow-based zone exchange), read from its cache market_uc_nbspread_<config>_2025.npz
     (solved on the Mac with Gurobi). Sets the on/off status on n; returns dispatch per block, the wind/solar the market
-    curtailed per zone, zone prices, net positions, the exchange per country and the number of CNECs."""
+    curtailed per zone, zone prices, net positions, the exchange per country, the number of CNECs and (dynamic split,
+    2026-11-10; None for caches before it) the exchange per neighbour zone × German zone."""
     from zonal_uc import cache_key, cache_path  # zonal_uc imports this module
     path = cache_path(config)
     if not path.exists():
@@ -312,7 +313,8 @@ def uc_zone_market(n, config: str) -> tuple:
     return (pd.DataFrame(z["p"], index=idx, columns=z["blocks"]),
             pd.DataFrame(z["curt_zone"], index=idx, columns=zones), pd.DataFrame(z["price"], index=idx, columns=zones),
             pd.DataFrame(z["net_position"], index=idx, columns=zones),
-            pd.DataFrame(z["exchange"], index=idx, columns=z["countries"]), int(z["n_cnec"]))
+            pd.DataFrame(z["exchange"], index=idx, columns=z["countries"]), int(z["n_cnec"]),
+            pd.DataFrame(z["exchange_zone"], index=idx, columns=z["zone_links"]) if "exchange_zone" in z else None)
 
 
 def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | None = None,
@@ -328,9 +330,9 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     assert not zones or neighbours == ("spread" if unit_commitment else "measured"), \
         "zone runs: unit commitment with the price-gap neighbours, or the LP market with the measured flows"
     n = build_network(level="clusters", lignite_cap=lignite_cap, unit_commitment=unit_commitment, neighbours=neighbours)
-    uc_zone = None
+    uc_zone, exchange_zone = None, None
     if unit_commitment and zones:
-        dispatch, uc_curt, zprice, znp, exchange, n_cnec = uc_zone_market(n, zones)
+        dispatch, uc_curt, zprice, znp, exchange, n_cnec, exchange_zone = uc_zone_market(n, zones)
         uc_zone = dict(price=zprice, net_position=znp, n_cnec=n_cnec)
     elif unit_commitment:
         dispatch, uc_curt, _, exchange = uc_market(n, neighbours)
@@ -356,7 +358,8 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     placer = Placer(b, bus_list, merged, all_buses=all_buses)
     areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
     weights = bus_weights(placer, areas, pd.read_csv(GRID / "plants_clusters_2025.csv", dtype={"plz": str}))
-    p_fixed, _, times = injections(weights, bus_list, b, merged, flows=exchange)
+    p_fixed, _, times = injections(weights, bus_list, b, merged, flows=exchange, zone_flows=exchange_zone,
+                                   zone_of=cluster_zones(zones) if exchange_zone is not None else None)
     assert (times == p_set.index).all()
     load_w = weights["load"]
     bi = {bus: j for j, bus in enumerate(bus_list)}
