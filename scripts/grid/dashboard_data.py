@@ -12,6 +12,8 @@ Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
                                zone areas per setup, node areas), neighbouring countries, times
 - lines_<setup>_<MM>.bin       Uint8 [hour of month][before/after][line]: loading in % of the rating, the larger of
                                n-0 and after the worst outage (capped at 255)
+- lines_n0_<setup>_<MM>.bin    the same with the actual flow only (n-0), for the dashboard switch "After the worst
+                               outage" (Lukas 2026-11-11: the n-1 value hid that a line at 120 % may carry only 60 %)
 - hour_<setup>_<MM>.json       per hour: prices (per zone or node), zonal net positions, load per node [MW] (the
                                model input: SMARD load per TSO area, shared over the clusters by municipality
                                weights), plant moves ≥ MIN_MW ([item, MW], + = up, − = down / curtailed), and the
@@ -371,10 +373,11 @@ def main() -> None:
         lf = np.load(run_file(s, "n1_line_loading_2025").with_suffix(".npz"))
         before = np.maximum(np.abs(lf["market_n0"]), lf["market_n1"])[SRC]
         after = np.maximum(np.abs(lf["after_n0"]), lf["after_n1"])[SRC]
+        before0, after0 = np.abs(lf["market_n0"])[SRC], np.abs(lf["after_n0"])[SRC]  # actual flow only (n-0)
         dir_b, dir_a = (lf["market_n0"] >= 0)[SRC], (lf["after_n0"] >= 0)[SRC]  # flow direction bus0 -> bus1
-        before[0], after[0], dir_b[0], dir_a[0] = 0, 0, False, False  # placeholder hour
+        before[0], after[0], before0[0], after0[0], dir_b[0], dir_a[0] = 0, 0, 0, 0, False, False  # placeholder hour
         if s == "nodal":  # the nodal market already respects the grid: no redispatch afterwards
-            before, dir_b = after, dir_a
+            before, before0, dir_b = after, after0, dir_a
         d = plants["z1" if s == "nodal" else s]
         moves = [pd.DataFrame({"h": d["hour"], "i": [key[("market", int(p))] for p in d["piece"]],
                                "mw": d["up"] - d["down"]}),
@@ -400,6 +403,8 @@ def main() -> None:
             hs = np.where(month == m)[0]
             arr = np.stack([before[hs], after[hs]], axis=1).clip(0, 255).astype(np.uint8)
             (OUT / f"lines_{s}_{m:02d}.bin").write_bytes(arr.tobytes())
+            arr0 = np.stack([before0[hs], after0[hs]], axis=1).clip(0, 255).astype(np.uint8)
+            (OUT / f"lines_n0_{s}_{m:02d}.bin").write_bytes(arr0.tobytes())
             bits = np.packbits(np.stack([dir_b[hs], dir_a[hs]], axis=1), axis=2)  # hours × 2 × ceil(n / 8)
             (OUT / f"flow_{s}_{m:02d}.bin").write_bytes(bits.tobytes())
             hours = []

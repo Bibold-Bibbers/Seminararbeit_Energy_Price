@@ -320,6 +320,7 @@ body.timeline .dock .clock .h { font-size: 20px; }
   </div>
   <div class="pop glass" id="layersPop" hidden>
     <label class="switch" title="Map seen at an angle, overloaded lines pulse (key 3). Off = flat map"><input type="checkbox" id="tilt"> 3D view</label>
+    <label class="switch" title="On: line loading after the worst single outage (n-1, the security rule; 380 kV may reach 120 %). Off: the flow the line actually carries (n-0). Key N"><input type="checkbox" id="n1Show" checked> After the worst outage (n-1)</label>
     <label class="switch" title="Cross-border lines: where imports enter and exports leave"><input type="checkbox" id="icShow" checked> Border lines</label>
     <label class="switch" title="ERA5 wind at 100 m height; the arrows point downwind"><input type="checkbox" id="windShow" checked> Wind</label>
     <label class="switch"><input type="checkbox" id="group"> Plants per node</label>
@@ -390,7 +391,7 @@ const ok = v => v !== null && v !== undefined && Number.isFinite(v);
 const sym = (s, fill, size = 64, w = 14) => `<svg class="sym" width="${w}" height="${w}" viewBox="${-w / 2} ${-w / 2} ${w} ${w}"><path d="${d3.symbol(s, size)()}" fill="${fill}"/></svg>`;
 const isDark = () => css("color-scheme") === "dark";
 
-const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, ic: true, wind: true, tilt: false, playing: null, sel: null, hover: null, prev: {} };
+const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, ic: true, wind: true, n1: true, tilt: false, playing: null, sel: null, hover: null, prev: {} };
 const TZ = "CET";  // display time: UTC+1 all year, no summer time (the data files are in CET order, see dashboard_data.py)
 const cache = new Map();
 let M, L, monthStart, lineRegion = [], nodeIdx = new Map(), NBGEO = null, map = null, mapReady = false, moves = [];
@@ -404,15 +405,16 @@ async function get(url, bin, optional) {
 
 // state in the URL (#z2/2025-01-15/14/after)
 function readHash() {
-  const [s, d, h, v] = location.hash.slice(1).split("/");
+  const [s, d, h, v, q] = location.hash.slice(1).split("/");
   if (ORDER.includes(s)) S.setup = s;
   const t = new Date((d || "") + "T00:00:00Z");
   if (!isNaN(t) && t.getUTCFullYear() === 2025) S.day = Math.round((t - Date.UTC(2025, 0, 1)) / 864e5);
   if (h !== undefined && h !== "" && +h >= 0 && +h < 24) S.hour = +h;
   if (v === "after" || v === "before") S.view = v;
+  S.n1 = q !== "n0";
 }
 function writeHash() {
-  history.replaceState(null, "", `#${S.setup}/${iso(new Date(Date.UTC(2025, 0, 1 + S.day)))}/${S.hour}/${S.view}`);
+  history.replaceState(null, "", `#${S.setup}/${iso(new Date(Date.UTC(2025, 0, 1 + S.day)))}/${S.hour}/${S.view}${S.n1 ? "" : "/n0"}`);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -435,7 +437,7 @@ async function load(setup, day, hour) {
   const h = day * 24 + hour, m = d3.bisectRight(monthStart, h) - 1, hm = h - monthStart[m], n = M.lines.length;
   // since 2026-11-09 every setup's market trades with the neighbours (price-gap rule); measured shown next to it
   const modelFlows = true, src = setup === "nodal" ? "z1" : setup;
-  const [bin, flow, hours, borders, actual, nbp, wb, measured, icf] = await Promise.all([get(`data/lines_${setup}_${mm(m)}.bin`, true),
+  const [bin, flow, hours, borders, actual, nbp, wb, measured, icf] = await Promise.all([get(`data/lines_${S.n1 ? "" : "n0_"}${setup}_${mm(m)}.bin`, true),
     get(`data/flow_${setup}_${mm(m)}.bin`, true, true), get(`data/hour_${setup}_${mm(m)}.json`),
     get(`data/borders_model_${src}_${mm(m)}.json`), get(`data/actual_${mm(m)}.json`), get(`data/neighbours_${mm(m)}.json`, false, true),
     M.wind ? get(`data/wind_${mm(m)}.bin`, true, true) : null, get(`data/borders_${mm(m)}.json`),
@@ -475,6 +477,11 @@ const setup = () => M.setups.find(s => s.id === S.setup);
 const priceScale = () => d3.scaleLinear().domain([40, 70, 100, 130, 160]).range(d3.range(5).map(k => css(`--price-${k}`)))
   .interpolate(d3.interpolateLab).clamp(true);
 const loadsNow = () => S.view === "before" ? L.b : L.a;
+// line loading shown: after the worst outage (n-1, default) or the actual flow (n-0); Lukas 2026-11-11
+const loadNote = () => S.n1
+  ? "Loading after the worst single outage (n-1) or in normal operation, whichever is larger, in % of the rating; 380 kV may reach 120 % after an outage, so 100–120 % after redispatch is within the rule."
+  : "Actual flow (n-0, all lines in service) in % of the rating; above 100 % is a real overload.";
+function setN1(on) { S.n1 = on; d3.select("#n1Show").property("checked", on); drawLegend(); render(); }
 const dur = () => reduced ? 0 : S.playing ? 520 : 320;
 
 function draw() { moves = plantMoves(); drawMap(); drawClock(); drawDock(); drawSide(); }
@@ -847,7 +854,7 @@ function lineTip(ev, i) {
   setHover({ type: "line", i });
   showTip(ev, `<b>${d[4]} kV line</b> · ${lineRegion[i]}<div class="m">${M.line_id[i]}</div>` +
     kv([["Rating", `${fmt(d[5])} MVA`], ["Market", `${L.b[i]} %`], ["After redispatch", `${L.a[i]} %`]]) +
-    `<div class="m" style="margin-top:4px">Larger of normal operation and after the worst outage. Click for the day.</div>`);
+    `<div class="m" style="margin-top:4px">${loadNote()} Click for the day.</div>`);
 }
 function plantTip(ev, d) {
   const dir = d.mw > 0 ? "up" : RE.has(d.it[1]) ? "curtailed" : "down";
@@ -1062,7 +1069,7 @@ function inspector() {
       <div class="s">${M.line_id[i]} · rating ${fmt(d[5])} MVA</div>
       <div class="chips"><span class="chip">market <b>${L.b[i]} %</b></span><span class="chip">after redispatch <b>${L.a[i]} %</b></span>
         <span class="chip"><b>${b.filter(v => v > 100).length}</b> h over 100 % today</span></div>
-      ${spark([{ vals: b, color: "var(--heat-2)" }, { vals: a, color: "var(--ink)" }], { unit: "%", domain: [0, Math.max(130, d3.max(b), d3.max(a))], refs: [[100, "rating"], [120, "after an outage"]] })}
+      ${spark([{ vals: b, color: "var(--heat-2)" }, { vals: a, color: "var(--ink)" }], { unit: "%", domain: [0, Math.max(130, d3.max(b), d3.max(a))], refs: S.n1 ? [[100, "rating"], [120, "after an outage"]] : [[100, "rating"]] })}
       <div class="legend-row" style="margin-top:4px"><span><svg width="16" height="8"><path d="M1 4h14" stroke="var(--heat-2)" stroke-width="2"/></svg>market</span>
         <span><svg width="16" height="8"><path d="M1 4h14" stroke="var(--ink)" stroke-width="2"/></svg>after redispatch</span></div></div></div>`;
   }
@@ -1176,7 +1183,7 @@ function drawSide() {
     <div class="sec"><p class="note">${nodal ? "Nodal: the one-zone run's redispatched dispatch is the nodal market dispatch, so plants show the difference to the one-zone market and the lines need no redispatch afterwards."
       : su.zones.length > 1 ? "Zonal markets: the same market as one zone (plants switched on and off, neighbours at their real prices), split into zones with flow-based exchange between them; redispatch on the real grid afterwards, shifts between zones as countertrading at the zone prices."
       : "One zone, as today: market with plants switched on and off (unit commitment) and without grid limits, then redispatch on the real grid."}
-      Lines: the larger of normal operation and after the worst outage, in % of the rating (n-1 on 380 kV allows 120 % after an outage).
+      Lines: ${loadNote()}
       Neighbours: ${L.modelFlows ? "the market trades with each neighbour at its real day-ahead price, but never more than the measured flow in the direction of the real price gap (one total per country)" : "flows fixed at the measured 2025 values in the zone runs (one total per country)"}; on the map that total is split over the border lines by capacity, as in the model (the split is not measured). Their prices are the real day-ahead prices (ENTSO-E), on the same colour scale as the German zones.
       Plant moves ≥ ${M.min_mw} MW. Times in CET (UTC+1 all year, no summer time). Map © OpenStreetMap contributors, © CARTO.</p>
       <p class="kbd" style="margin-top:10px"><kbd>←</kbd> <kbd>→</kbd> hour · <kbd>⇧</kbd>+<kbd>←</kbd> <kbd>→</kbd> day · <kbd>space</kbd> play · <kbd>B</kbd>/<kbd>A</kbd> market / after · <kbd>T</kbd> theme · <kbd>3</kbd> 3D · <kbd>D</kbd> details · <kbd>Esc</kbd> close</p></div>`);
@@ -1204,7 +1211,7 @@ function drawLegend() {
     [d3.symbolDiamond, "Oil"], [d3.symbolCross, "Other, waste"], [d3.symbolStar, "Wind"], [d3.symbolWye, "Solar"]]
     .map(([s, l]) => `<span class="it">${sym(s, "var(--ink-2)", 52, 12)}${l}</span>`).join("");
   d3.select("#legend").html(`<div class="body">
-    <div class="grp"><h4>Line loading</h4>
+    <div class="grp"><h4>Line loading <small style="font-weight:400">${S.n1 ? "after the worst outage (n-1)" : "actual flow (n-0)"}</small></h4>
       <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--line-380)" stroke-width="1.6" stroke-linecap="round"/></svg>under 70 %</div>
       ${LOAD.map(([, v, l], k) => `<div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(${v})" stroke-width="${[2, 2.6, 3.4, 4.2][k]}" stroke-linecap="round"/></svg>${l}</div>`).join("")}
       <div class="it"><svg width="26" height="8"><line x1="2" y1="4" x2="24" y2="4" stroke="var(--heat-2)" stroke-width="3" stroke-linecap="round"/><line x1="2" y1="4" x2="24" y2="4" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 4"/></svg>dashes = flow direction</div></div>
@@ -1269,6 +1276,7 @@ function bind() {
   d3.select("#dPrev").on("click", () => goDay(S.day - 1));
   d3.select("#dNext").on("click", () => goDay(S.day + 1));
   d3.select("#group").on("change", e => { S.group = e.target.checked; if (L) draw(); });
+  d3.select("#n1Show").property("checked", S.n1).on("change", e => setN1(e.target.checked));
   d3.select("#icShow").on("change", e => { S.ic = e.target.checked; drawLegend(); if (L) drawMap(); });
   d3.select("#windShow").on("change", e => { S.wind = e.target.checked; drawLegend(); if (L) drawMap(); });
   d3.select("#tilt").property("checked", S.tilt).on("change", e => setTilt(e.target.checked));
@@ -1309,6 +1317,7 @@ function bind() {
     else if (e.key === "a" || e.key === "A") setView("after");
     else if (e.key === "t" || e.key === "T") setTheme(isDark() ? "light" : "dark");
     else if (e.key === "3") setTilt(!S.tilt);
+    else if (e.key === "n" || e.key === "N") setN1(!S.n1);
     else if (e.key === "d" || e.key === "D") setDetails(!document.body.classList.contains("details"));
     else if (e.key === "Escape") { if (S.sel) select(null); else setDetails(false); }
   });
