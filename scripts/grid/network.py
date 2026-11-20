@@ -88,7 +88,7 @@ OFFER_CALIB_PRICE = 20.0  # €/MWh
 # more, each NB_STEP_MW less import (or more export) earns that much less (steps as in the twin,
 # pypsa_twin/twin_network.py). Exchange limit per zone: AC tie rating × NB_AC_LIMIT + HVDC rating, never below the
 # hour's measured flow. The residual (losses, unmetered generation) and LU stay fixed
-NB_PRICES = GRID / "neighbour_prices_2025.csv"  # pypsa_twin/fetch_neighbour_prices.py (ENTSO-E A44, SDAC auction)
+NB_PRICES = GRID / "neighbour_prices_2025.csv"  # fetch_neighbour_prices.py (ENTSO-E A44, SDAC auction)
 NB_SLOPE = 40.0  # €/MWh per GW, every border (Lukas set it for the twin 2026-11-03; per-country slopes open)
 NB_STEPS, NB_STEP_MW = 12, 500.0  # ±6 GW around the measured flow
 NB_AC_LIMIT = 0.7  # usable share of the AC tie rating (as the grid's 70 %); HVDC links at their full rating

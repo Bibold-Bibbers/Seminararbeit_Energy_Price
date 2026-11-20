@@ -23,8 +23,8 @@ Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
 - flow_<setup>_<MM>.bin        flow direction, bits packed per line (numpy packbits, first line = highest bit)
                                [hour of month][before/after][ceil(lines / 8) bytes]: 1 = from the line's first end
                                (bus0, meta.lines[i][0:2]) to its second end, 0 = the other way (sign of the n-0 flow)
-- neighbours_<MM>.json         real day-ahead price per neighbour [€/MWh] (pypsa_twin/data/neighbour_prices_2025.csv,
-                               ENTSO-E A44 via pypsa_twin/fetch_neighbour_prices.py; DK = DK1, NO = NO2, SE = SE4,
+- neighbours_<MM>.json         real day-ahead price per neighbour [€/MWh] (data/processed/grid/neighbour_prices_2025.csv,
+                               ENTSO-E A44 via scripts/grid/fetch_neighbour_prices.py; DK = DK1, NO = NO2, SE = SE4,
                                LU = DE-LU); skipped when that file is missing
 - borders_<MM>.json            measured cross-border flows per country (+ = import), shown next to the model's
 - borders_model_<setup>_<MM>.json  the model's cross-border flows per country (+ = import): since 2026-11-09 every
@@ -227,8 +227,7 @@ def run_file(setup: str, kind: str) -> Path:
     return GRID / f"{kind}{SFX}{'' if base == 'z1' else '_' + base}"
 
 
-ERA5_WIND = [ROOT / "data" / "raw" / "grid" / "era5" / "de-2025-wind.nc",  # re_era5_profiles.py input
-             ROOT / "pypsa_twin" / "data" / "era5" / "de-2025-wind.nc"]  # the same cutout, made for the twin
+ERA5_WIND = [ROOT / "data" / "raw" / "grid" / "era5" / "de-2025-wind.nc"]  # re_era5_profiles.py input (made for the twin)
 
 
 def wind_files(month: np.ndarray) -> dict | None:
@@ -344,13 +343,13 @@ def main() -> None:
             fixed = mb[ic_df["country"].values].values * ic_df["share"].values  # other countries: capacity share
             ic_flows[s] = np.where(dyn, placed, fixed)[SRC]
     borders = borders.iloc[SRC]
-    nb_file = ROOT / "pypsa_twin" / "data" / "neighbour_prices_2025.csv"
+    nb_file = GRID / "neighbour_prices_2025.csv"
     nb = pd.read_csv(nb_file) if nb_file.exists() else None
     if nb is not None:
         assert len(nb) == 8760, "neighbour prices: one row per hour of 2025"
         nb = nb.rename(columns={"DK1": "DK", "NO2": "NO", "SE4": "SE", "DE_LU": "LU"}).iloc[SRC]
     else:
-        print(f"note: {nb_file} missing (run pypsa_twin/fetch_neighbour_prices.py): no neighbour prices")
+        print(f"note: {nb_file} missing (run scripts/grid/fetch_neighbour_prices.py): no neighbour prices")
     first = lambda vals, hs: [None if j == 0 else v for j, v in zip(hs, vals)]  # placeholder hour -> null
     for m in range(1, 13):
         hs = np.where(month == m)[0]

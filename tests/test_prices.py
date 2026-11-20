@@ -1,6 +1,6 @@
 """Day-ahead price inputs: the ENTSO-E neighbour prices (dashboard, digital twin) against the SMARD price of DE-LU.
 
-pypsa_twin/fetch_neighbour_prices.py fetches DE-LU from ENTSO-E only as a check. It must equal the SMARD / Energy-Charts
+scripts/grid/fetch_neighbour_prices.py fetches DE-LU from ENTSO-E only as a check. It must equal the SMARD / Energy-Charts
 price (data/raw/wholesale_DE-LU.csv, the price the market run and the dashboard use for Germany) in every hour. Until
 2026-11-06 the parser took ENTSO-E's second auction of DE-LU and AT (classification sequence 2) instead of SDAC
 (sequence 1), and the two series were 7.6 €/MWh apart per hour on average.
@@ -12,14 +12,14 @@ import pytest
 
 from conftest import ROOT
 
-NEIGHBOURS = ROOT / "pypsa_twin" / "data" / "neighbour_prices_2025.csv"  # git-ignored, made by the fetch script
+NEIGHBOURS = ROOT / "data" / "processed" / "grid" / "neighbour_prices_2025.csv"  # made by the fetch script
 SMARD = ROOT / "data" / "raw" / "wholesale_DE-LU.csv"
 
 
 @pytest.fixture(scope="module")
 def prices():
     if not NEIGHBOURS.exists() or not SMARD.exists():
-        pytest.skip("price files missing (pypsa_twin/fetch_neighbour_prices.py, scripts/fetch_prices.py)")
+        pytest.skip("price files missing (scripts/grid/fetch_neighbour_prices.py, scripts/fetch_prices.py)")
     nb = pd.read_csv(NEIGHBOURS, index_col="time_utc", parse_dates=True)
     smard = pd.read_csv(SMARD, index_col=0).iloc[:, 0]
     smard.index = pd.to_datetime(smard.index, utc=True).tz_localize(None)

@@ -47,9 +47,10 @@ data/raw/grid/entsoe_units/
 .vibe-wise/
 .pytest_cache/
 
-# Digital twin: generated inputs (regenerate with pypsa_twin/export_thesis_inputs.py) and ERA5 cutouts
-pypsa_twin/data/
+# Digital twin (archived 2026-11-20): generated inputs (archive/pypsa_twin/export_thesis_inputs.py) and results
+archive/pypsa_twin/data/
 # unit-commitment market cache (n1_redispatch.uc_market; regenerate with --unit-commitment)
 data/processed/grid/market_uc_*.npz
 data/raw/grid/entsoe_forecast/
+data/raw/grid/entsoe_prices/
 data/raw/grid/era5

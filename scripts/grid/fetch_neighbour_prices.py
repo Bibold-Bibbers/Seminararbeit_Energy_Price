@@ -1,14 +1,15 @@
-"""Digital twin, step 4: hourly day-ahead prices 2025 of Germany's neighbours (ENTSO-E A44), for option B.
+"""Hourly day-ahead prices 2025 of Germany's neighbours (ENTSO-E A44) for the neighbour price curves of the main model.
 
 Decided by Lukas 2026-11-03: each neighbour is one node that sells imports and buys exports at its real day-ahead
 price. Since 1 Oct 2025 the day-ahead market clears in 15-minute steps; those are averaged to hours. Curve type A03
 (a position is left out when the price repeats) is filled forward. DE-LU is fetched too, for checks.
 
-Output: pypsa_twin/data/neighbour_prices_2025.csv  (UTC hours × zones, €/MWh), the same table also as
-data/processed/grid/neighbour_prices_2025.csv for the thesis model (neighbour price curves, network.py, since
-2026-11-08); raw XML cached in pypsa_twin/data/entsoe_prices/. Runs in the thesis .venv (token and API helper of check_units_entsoe.py).
+Output: data/processed/grid/neighbour_prices_2025.csv  (UTC hours × zones, €/MWh; neighbour price curves,
+network.py, since 2026-11-08); raw XML cached in data/raw/grid/entsoe_prices/. Written for the digital twin (step 4)
+and moved here from pypsa_twin/ when the twin was archived (2026-11-20; archive/pypsa_twin/). Uses the token and API
+helper of check_units_entsoe.py.
 
-Run:  .venv/bin/python pypsa_twin/fetch_neighbour_prices.py [--refresh]   (~1 min)
+Run:  .venv/bin/python scripts/grid/fetch_neighbour_prices.py [--refresh]   (~1 min)
 """
 import argparse
 import sys
@@ -19,12 +20,12 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts" / "grid"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_units_entsoe import API, local, token  # noqa: E402
 
-OUT = Path(__file__).resolve().parent / "data"
-RAW = OUT / "entsoe_prices"
+OUT = ROOT / "data" / "processed" / "grid"
+RAW = ROOT / "data" / "raw" / "grid" / "entsoe_prices"
 ZONES = {"FR": "10YFR-RTE------C", "NL": "10YNL----------L", "BE": "10YBE----------2", "DK1": "10YDK-1--------W",
          "DK2": "10YDK-2--------M", "PL": "10YPL-AREA-----S", "CZ": "10YCZ-CEPS-----N", "AT": "10YAT-APG------L",
          "CH": "10YCH-SWISSGRIDZ", "NO2": "10YNO-2--------T", "SE4": "10Y1001A1001A47J", "DE_LU": "10Y1001A1001A82H"}
@@ -97,7 +98,6 @@ def main() -> None:
     gaps = df.isna().sum()
     df = df.interpolate(limit=6).ffill().bfill()
     df.round(2).to_csv(OUT / "neighbour_prices_2025.csv")
-    df.round(2).to_csv(ROOT / "data" / "processed" / "grid" / "neighbour_prices_2025.csv")  # thesis model
     print(pd.DataFrame({"mean": df.mean(), "min": df.min(), "max": df.max(), "missing_h": gaps}).round(1).to_string())
 
 
