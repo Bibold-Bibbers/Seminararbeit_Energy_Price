@@ -138,8 +138,8 @@ from check_bottlenecks import buses  # noqa: E402
 from full_grid_flows import Placer, bus_weights, grid, injections, ptdf, to_matrix  # noqa: E402
 from n1_screening import FOUND_H, compare, contingencies, loop_lines, screen  # noqa: E402
 from jao_lines import jao_circuits  # noqa: E402
-from network import (GRID, NB_PRICES, RE_ERA5, block_label, build_network, conventional_blocks, market_exchange,  # noqa: E402
-                     monthly_costs, monthly_fuel_prices, re_offer_extra, read_inputs, uc_params)
+from network import (GRID, NB_PRICES, RE_ERA5, block_label, build_network, conventional_blocks, curve_prices,  # noqa: E402
+                     market_exchange, monthly_costs, monthly_fuel_prices, re_offer_extra, read_inputs, uc_params)
 from zonal_fb import ZonalMarket, cluster_zones  # noqa: E402
 from redispatch import (CURTAIL_COST, CURTAILABLE, EPS, MIN_STABLE, RESERVE_MARKUP, SHED_COST, block_bounds,  # noqa: E402
                         market)
@@ -292,7 +292,9 @@ def uc_market(n, neighbours: str = "measured") -> tuple[pd.DataFrame, pd.Series,
     exchange = None
     if neighbours != "measured":
         exchange = market_exchange(n)
-        extra = dict(exchange=exchange.values, countries=exchange.columns.values)
+        nbp = curve_prices(n)  # each neighbour's curve price (its market bus), Lukas 2026-11-20
+        extra = dict(exchange=exchange.values, countries=exchange.columns.values, nb_price=nbp.values,
+                     nb_exchange=market_exchange(n, by="zone")[nbp.columns].values, nb_zones=nbp.columns.values)
     np.savez_compressed(path, key=key, p=dispatch.values, blocks=dispatch.columns.values, status=status.values,
                         uc=status.columns.values, curt=curt.values, price=price.values, **extra)
     return dispatch, curt, price, exchange

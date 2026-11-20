@@ -50,7 +50,7 @@ from lp_solver import PYPSA_KW, SOLVER  # noqa: E402
 from market_run import LOOKAHEAD, MIP_GAP, chp_floor_rules, real_day_ahead, share_equal_cost  # noqa: E402
 from n1_redispatch import MIN_STABLE, N1_LIMIT, build_context  # noqa: E402
 from network import (CURTAILABLE, FIXED, GRID, NB_AC_LIMIT, NB_CARRIERS, NB_PRICES, NB_ZONE_OF, RE_ERA5,  # noqa: E402
-                     build_network, german_buses, market_exchange, neighbour_zones)
+                     build_network, curve_prices, german_buses, market_exchange, neighbour_zones)
 from zonal_fb import ZonalMarket, cluster_zones  # noqa: E402
 
 ROOT = GRID.parents[2]
@@ -225,9 +225,10 @@ def zonal_rules(n, sns, zones, zone_of, nb_share, zptdf, ram_pos, ram_neg):
 
 
 def solve(n, days: list, ef, zones: list, zone_of: pd.Series, state: dict | None = None
-          ) -> tuple[pd.DatetimeIndex, pd.DataFrame, pd.DataFrame]:
+          ) -> tuple[pd.DatetimeIndex, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Unit commitment day by day with look-ahead, then the price by fix-and-resolve month by month (as
-    market_run.solve_uc / fix_and_resolve, with the zone rows). Returns the hours, zone prices and net positions."""
+    market_run.solve_uc / fix_and_resolve, with the zone rows). Returns the hours, zone prices, net positions and the
+    neighbours' curve prices (network.curve_prices)."""
     sns = n.snapshots
     gap = {"MIPGap": MIP_GAP} if SOLVER == "gurobi" else {"mip_rel_gap": MIP_GAP}
     t0, took = time.time(), []
@@ -256,7 +257,7 @@ def solve(n, days: list, ef, zones: list, zone_of: pd.Series, state: dict | None
         full = pd.DataFrame(0.0, index=sns, columns=uc)
         full.loc[kept] = fixed
         n.generators_t[a] = pd.concat([saved[a].drop(columns=uc, errors="ignore"), full], axis=1)
-    prices, npos = [], []
+    prices, npos, curves = [], [], []
     t1 = time.time()
     if state is not None:
         state["stage"] = "fix"  # directions fixed from the unit-commitment stage: the price stage stays an LP
@@ -273,12 +274,13 @@ def solve(n, days: list, ef, zones: list, zone_of: pd.Series, state: dict | None
                 zp[z] = pz.mean(axis=1)
             prices.append(pd.DataFrame(zp))
             npos.append(n.model.solution["Zone-net-position"].to_pandas().reindex(month.index)[zones])
+            curves.append(curve_prices(n).loc[month.index])
     finally:  # restore the unit-commitment settings (share_equal_cost keeps committable blocks as solved)
         g.loc[uc, "committable"] = True
         for a, df in saved.items():
             n.generators_t[a] = df
     print(f"  fix-and-resolve (zone prices) solved in {time.time() - t1:.0f} s", flush=True)
-    return kept, pd.concat(prices), pd.concat(npos)
+    return kept, pd.concat(prices), pd.concat(npos), pd.concat(curves)
 
 
 def main() -> None:
@@ -318,7 +320,7 @@ def main() -> None:
     sns = n.snapshots
     days = [d for d in range(len(sns) // 24) if args.month is None or sns[24 * d].month == args.month]
     days = days[:args.test_days] if args.test_days else days
-    kept, zp, npos = solve(n, days, ef, zones, zone_of, state)
+    kept, zp, npos, curve = solve(n, days, ef, zones, zone_of, state)
 
     hrs = sns.get_indexer(kept)
     fl = npos.values @ zptdf.T  # hours x CNEC
@@ -328,7 +330,7 @@ def main() -> None:
     assert np.abs(npos.sum(axis=1)).max() < 1.0, "zone net positions do not add up to the neighbour trade"
     ex_zone = market_exchange(n, by="zone").loc[kept]
     out = zp.add_prefix("price_").join(npos.add_prefix("net_position_")).join(ex_zone.add_prefix("exchange_"))
-    out = out.assign(fb_use=use, price_real=real_day_ahead(kept).values)
+    out = out.join(curve.add_prefix("curve_")).assign(fb_use=use, price_real=real_day_ahead(kept).values)
     if not args.fixed_shares:  # the market's split per neighbour zone × German zone (+ = import)
         zx = zone_link_exchange(n).loc[kept]
         out = out.join(zx.add_prefix("zx_"))
@@ -357,7 +359,7 @@ def main() -> None:
                             blocks=dispatch.columns.values, status=status.values, uc=status.columns.values,
                             curt_zone=curt_zone.values, zones=np.array(zones), price=zp.values,
                             net_position=npos.values, exchange=ex.values, countries=ex.columns.values, fb_use=use,
-                            n_cnec=len(zptdf))
+                            n_cnec=len(zptdf), nb_price=curve.values, nb_zones=curve.columns.values)
         print(f"cache written: {path.name}; market curtailment "
               f"{curt_zone.sum().sum() / 1e6:.2f} TWh")
 

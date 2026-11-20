@@ -62,7 +62,7 @@ import pandas as pd
 from lp_solver import PYPSA_KW, SOLVER
 
 from network import (CONVENTIONAL, CURTAILABLE, FIXED, GRID, MUSTRUN_WINDOW, NB_CARRIERS, build_network, german_buses,
-                     market_exchange, neighbour_zones, read_inputs, real_day_ahead)
+                     curve_prices, market_exchange, neighbour_zones, read_inputs, real_day_ahead)
 
 MIP_GAP = 0.01  # relative optimality gap of the unit-commitment market (MILP)
 LOOKAHEAD = 24  # h; unit commitment: each day is solved with the next day as look-ahead (Lukas 2026-11-06)
@@ -262,6 +262,8 @@ def main() -> None:
                                for z in model_x.columns})
         ex = pd.concat({"model": model_x, "measured": real_x}, axis=1)
         ex.columns = [f"{c}_{k}_MW" for k, c in ex.columns]
+        curve = curve_prices(n).loc[solved, model_x.columns]  # the neighbour's price on its curve (2026-11-20)
+        ex = ex.join(curve.set_axis([f"{c}_curve_EUR" for c in curve.columns], axis=1))
         ex.index.name = "time_utc"
         ex.round(1).to_csv(GRID / f"market_run_exchange_2025{suffix}.csv")
 

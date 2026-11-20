@@ -55,3 +55,7 @@ data/raw/grid/entsoe_forecast/
 data/raw/grid/entsoe_prices/
 data/raw/grid/energieatlas_bayern/
 data/raw/grid/era5
+
+# Gurobi licence files (secrets; the WLS licence lives in ~/gurobi.lic on KiRegio)
+gurobi.lic
+*.lic

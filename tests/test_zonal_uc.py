@@ -4,7 +4,9 @@ market found on disk (zonal_uc_market_2025_<config>.csv and its cache):
 - the zone net positions add up to zero every hour (all trade with neighbours is inside them)
 - the flow-based limits hold (use <= 1), and zone prices differ only in hours at a limit
 - with two zones, the exporting zone at the limit is the cheaper one
-- the price-gap rule holds for each neighbour (never more than the measured flow in the direction of the real gap)
+- the price-gap rule holds for each neighbour (never more than the measured flow in the direction of the real gap,
+  0 where the measured flow ran against it; 2026-11-20)
+- no zone imports from a neighbour dearer than the zone or exports to a cheaper one (curve price, 2026-11-20)
 - the cache matches the CSV (same prices) and covers the whole year
 - dynamic split (2026-11-10): per-zone limits add up to the neighbour's limit, each pair's flow lands only on its own
   lines, and in full-year runs the parts add up, stay within their limits and never transit through a neighbour
@@ -66,8 +68,26 @@ def test_price_gap_rule_for_neighbours(run):
         meas = (flows[nbz.at[z, "country"]] * nbz.at[z, "share"]).reindex(d.index).values
         gap = prices[z].values - prices["DE_LU"].values
         tol = 0.1  # CSV rounded to 0.01 MW
-        assert (model[gap > NB_SPREAD_TOL] >= meas[gap > NB_SPREAD_TOL] - tol).all(), f"{z}: exported more"
-        assert (model[gap < -NB_SPREAD_TOL] <= meas[gap < -NB_SPREAD_TOL] + tol).all(), f"{z}: imported more"
+        dear, cheap = gap > NB_SPREAD_TOL, gap < -NB_SPREAD_TOL  # caps only (2026-11-20): 0 where measured ran against
+        assert (model[dear] >= np.minimum(meas[dear], 0) - tol).all(), f"{z}: exported more"
+        assert (model[cheap] <= np.maximum(meas[cheap], 0) + tol).all(), f"{z}: imported more"
+
+
+def test_trade_follows_the_curve_price(run):
+    """Lukas's rule (2026-11-20): no zone imports from a neighbour whose curve price is above the zone's price, none
+    exports to one whose curve price is below it (per neighbour × German zone link; tolerance = the 0.01 €/MWh split
+    tie-breaker + CSV rounding)."""
+    _, d, _ = run
+    curves = [c for c in d.columns if c.startswith("curve_")]
+    zx = [c for c in d.columns if c.startswith("zx_")]
+    if not curves or not zx:
+        pytest.skip("market from before 2026-11-20 (no curve price stored) or --fixed-shares")
+    tol_mw, tol_eur = 1.0, 0.03
+    for c in zx:
+        nb, zone = c.removeprefix("zx_").split("|")
+        x, curve, pz = d[c].values, d[f"curve_{nb}"].values, d[f"price_{zone}"].values
+        bad = ((x > tol_mw) & (curve > pz + tol_eur)) | ((x < -tol_mw) & (curve < pz - tol_eur))
+        assert not bad.any(), f"{c}: {bad.sum()} hours trade against the price"
 
 
 def test_cache_matches(run):

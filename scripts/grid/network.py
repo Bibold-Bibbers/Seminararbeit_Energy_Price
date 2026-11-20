@@ -99,7 +99,10 @@ NB_FIXED = ["LU"]
 # most that went in the gap's direction. Where the neighbour was dearer than DE_LU by more than NB_SPREAD_TOL, Germany
 # may export at most the measured flow (it may import more); where it was cheaper, Germany may import at most the
 # measured flow. Hours with equal prices keep the full curve. Where the measured physical flow ran against the gap
-# (loop flows, flow-based coupling), this fixes the exchange at the measured flow in the gap's direction
+# (loop flows, flow-based coupling), the cap in the gap's direction is 0 (Lukas 2026-11-20: the rule caps, it never
+# forces a flow; until then it fixed the exchange at the measured flow there, so the model imported from neighbours
+# dearer than Germany and exported to cheaper ones). With nothing forcing a flow, the market only imports where the
+# neighbour's curve price is at most the German price and only exports where it is at least the German price
 NB_SPREAD_TOL = 0.01  # €/MWh: any gap at the published two-decimal precision
 NB_CARRIERS = ["nb_step"]  # generators that are no German plants (left out of the conventional dispatch)
 
@@ -373,8 +376,10 @@ def add_neighbour_curves(n: pypsa.Network, spread_rule: bool = False) -> None:
         lo, hi = -limit, limit  # MW, + = import to Germany
         if spread_rule:
             gap = prices[zone] - prices["DE_LU"]
-            lo = lo.where(gap <= NB_SPREAD_TOL, measured)  # neighbour dearer: export at most the measured flow
-            hi = hi.where(gap >= -NB_SPREAD_TOL, measured)  # neighbour cheaper: import at most the measured flow
+            # neighbour dearer: export at most the measured export (0 if the measured flow was an import);
+            # neighbour cheaper: import at most the measured import (0 if it was an export). Caps only, never forces
+            lo = lo.where(gap <= NB_SPREAD_TOL, np.minimum(measured, 0.0))
+            hi = hi.where(gap >= -NB_SPREAD_TOL, np.maximum(measured, 0.0))
         n.add("Link", f"{node} exchange", bus0=node, bus1=z["cluster"], carrier="nb_exchange", p_nom=p_nom,
               p_max_pu=hi / p_nom, p_min_pu=lo / p_nom)
         for k in range(1, NB_STEPS + 1):
@@ -399,6 +404,17 @@ def market_exchange(n: pypsa.Network, by: str = "country") -> pd.DataFrame:
     if by == "zone":
         return x
     return x.T.groupby(neighbour_zones()["country"].loc[x.columns].values).sum().T
+
+
+def curve_prices(n: pypsa.Network) -> pd.DataFrame:
+    """Each neighbour price zone's price on its curve [€/MWh] (the dual of its market bus "NB <zone>"; columns = zones
+    as in market_exchange(by="zone")): the price the neighbour reaches at the model's exchange. Lukas's rule
+    (2026-11-20): no import where it is above the German (zone) price, no export where it is below."""
+    lk = n.links.index[n.links["carrier"] == "nb_exchange"]
+    zones = [name[len("NB "):-len(" exchange")] for name in lk]
+    p = n.buses_t.marginal_price[[f"NB {z}" for z in zones]].copy()
+    p.columns = zones
+    return p
 
 
 def node_imports(series: pd.DataFrame, level: str = "nodes", exclude: tuple = ()) -> pd.DataFrame:

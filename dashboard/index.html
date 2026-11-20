@@ -437,11 +437,12 @@ async function load(setup, day, hour) {
   const h = day * 24 + hour, m = d3.bisectRight(monthStart, h) - 1, hm = h - monthStart[m], n = M.lines.length;
   // since 2026-11-09 every setup's market trades with the neighbours (price-gap rule); measured shown next to it
   const modelFlows = true, src = setup === "nodal" ? "z1" : setup;
-  const [bin, flow, hours, borders, actual, nbp, wb, measured, icf] = await Promise.all([get(`data/lines_${S.n1 ? "" : "n0_"}${setup}_${mm(m)}.bin`, true),
+  const [bin, flow, hours, borders, actual, nbp, wb, measured, icf, nbc] = await Promise.all([get(`data/lines_${S.n1 ? "" : "n0_"}${setup}_${mm(m)}.bin`, true),
     get(`data/flow_${setup}_${mm(m)}.bin`, true, true), get(`data/hour_${setup}_${mm(m)}.json`),
     get(`data/borders_model_${src}_${mm(m)}.json`), get(`data/actual_${mm(m)}.json`), get(`data/neighbours_${mm(m)}.json`, false, true),
     M.wind ? get(`data/wind_${mm(m)}.bin`, true, true) : null, get(`data/borders_${mm(m)}.json`),
-    get(`data/icflow_${src}_${mm(m)}.json`, false, true)]);  // zone setups: per-line split chosen by the market
+    get(`data/icflow_${src}_${mm(m)}.json`, false, true),  // zone setups: per-line split chosen by the market
+    get(`data/nbcurve_${src}_${mm(m)}.json`, false, true)]);  // each neighbour's price on its curve (2026-11-20)
   const nw = M.wind ? M.wind.nx * M.wind.ny : 0;
   const u = new Uint8Array(bin, hm * 2 * n, 2 * n), hm0 = hm - hour, nb = Math.ceil(n / 8);
   const fb = flow ? new Uint8Array(flow, hm * 2 * nb, 2 * nb) : null, all = new Uint8Array(bin);
@@ -453,6 +454,7 @@ async function load(setup, day, hour) {
     borderDay: Object.fromEntries(Object.entries(borders).map(([k, v]) => [k, v.slice(hm0, hm0 + 24)])),
     modelFlows, icflow: icf ? icf[hm] : null, icflowDay: icf ? icf.slice(hm0, hm0 + 24) : null, borderMeas: measured ? Object.fromEntries(Object.entries(measured).map(([k, v]) => [k, v[hm]])) : null,
     nbPrice: nbp ? Object.fromEntries(Object.entries(nbp).map(([k, v]) => [k, v[hm]])) : null,
+    nbCurve: nbc ? Object.fromEntries(Object.entries(nbc).map(([k, v]) => [k, v[hm]])) : null,
     day: hours.slice(hm0, hm0 + 24), actual: actual[hm], actualDay: actual.slice(hm0, hm0 + 24),
     wind: wb ? new Uint8Array(wb, hm * 2 * nw, 2 * nw) : null };  // [speed 0.1 m/s × cells, direction to × cells]
 }
@@ -687,12 +689,17 @@ function addLayers() {
     "text-max-width": 20 }, paint: { "text-color": css("--ink"), "text-halo-color": css("--land"), "text-halo-width": 1.8 } });
 }
 
+// a neighbour's price as the map shows it: its price on its curve in this market (the price the trade follows,
+// 2026-11-20), else (old data) its real day-ahead price
+const nbShown = c => { const v = L.nbCurve ? L.nbCurve[c] : null;
+  return v === null || v === undefined ? (L.nbPrice ? L.nbPrice[c] : null) : v; };
+const nbReal = c => L.nbPrice ? L.nbPrice[c] : null;
 function drawMap() {
   if (!mapReady || !L) return;
   const su = setup(), nodal = S.setup === "nodal", price = priceScale(), v = loadsNow(), after = S.view === "after";
-  // neighbours, coloured by their real day-ahead price
+  // neighbours, coloured by their price in the model (on their curve; real day-ahead price for old data)
   if (NBGEO) map.getSource("nb").setData({ type: "FeatureCollection", features: NBGEO.map(f => {
-    const p = L.nbPrice ? L.nbPrice[f.properties.code] : null;
+    const p = nbShown(f.properties.code);
     return { ...f, properties: { ...f.properties, col: p === null || p === undefined ? css("--axis") : price(p) } }; }) });
   // zones / nodes
   const feats = nodal ? M.geo.nodes.features : M.geo.zones[S.setup].features, key = nodal ? "cluster" : "zone";
@@ -748,7 +755,7 @@ function drawMap() {
       properties: { t: `${z.toUpperCase()}\n${fmt1(L.rec.p[zi])} €/MWh${n}`, ts: 13, pri: 0 } });
   }
   for (const [c, [, name, pos]] of Object.entries(NB)) {
-    const p = L.nbPrice ? L.nbPrice[c] : null, mw = L.border[c] ?? 0;
+    const p = nbShown(c), mw = L.border[c] ?? 0;
     const flow = Math.abs(mw) < 50 ? "" : `\n${mw >= 0 ? "→ DE" : "DE →"} ${fmt1(Math.abs(mw) / 1e3)} GW`;
     lab.push({ type: "Feature", geometry: { type: "Point", coordinates: pos },
       properties: { t: `${name}${p === null || p === undefined ? "" : `\n${fmt1(p)} €/MWh`}${flow}`, ts: 11.5, pri: 1 } });
@@ -870,18 +877,19 @@ function icTip(ev, i) {
     kv([["This hour", `${fmt(Math.abs(mw))} MW ${mw >= 0 ? "import" : "export"}`], [`Share of the ${NB[e[0]][1]} flow`, pct(e[5])],
       ["Capacity", `${fmt(e[4])} MW`], [`${NB[e[0]][1]} total (${L.modelFlows ? "model" : "measured"})`, `${fmt1(Math.abs(L.border[e[0]] ?? 0) / 1e3)} GW`],
       ...(L.modelFlows ? [[`${NB[e[0]][1]} total (measured)`, measuredTxt(e[0])]] : [])]) +
-    `<div class="m" style="margin-top:4px">${L.modelFlows ? "The country total is the model's (market at the neighbour's real price, never more than measured in the direction of the price gap)" : "Only the country total is measured"}; the split over the lines is the model's (by capacity). Click for the day and the German lines it feeds.</div>`);
+    `<div class="m" style="margin-top:4px">${L.modelFlows ? "The country total is the model's (market at the neighbour's price curve: no import from a dearer neighbour, no export to a cheaper one; never more than measured in the direction of the real price gap)" : "Only the country total is measured"}; the split over the lines is the model's (by capacity). Click for the day and the German lines it feeds.</div>`);
 }
 const measuredTxt = c => { const v = L.borderMeas ? L.borderMeas[c] : null;
   return v === null || v === undefined ? "–" : `${fmt1(Math.abs(v) / 1e3)} GW ${v >= 0 ? "import" : "export"}`; };
 function nbTip(ev, c, wind) {
-  const [, name, , zone] = NB[c], p = L.nbPrice ? L.nbPrice[c] : null, mw = L.border[c] ?? 0, de = meanPrice(L.rec);
-  showTip(ev, `<b>${name}</b><div class="m">price zone ${zone} · real day-ahead price</div>` +
-    kv([["Price", p === null || p === undefined ? "–" : `${fmt1(p)} €/MWh`],
+  const [, name, , zone] = NB[c], p = nbShown(c), r = nbReal(c), mw = L.border[c] ?? 0, de = meanPrice(L.rec);
+  const na = v => v === null || v === undefined ? "–" : `${fmt1(v)} €/MWh`;
+  showTip(ev, `<b>${name}</b><div class="m">price zone ${zone}</div>` +
+    kv([...(L.nbCurve ? [["Price in the model", na(p)], ["Real day-ahead price", na(r)]] : [["Real day-ahead price", na(r)]]),
       [mw >= 0 ? "Flow to Germany" : "Flow from Germany", `${fmt1(Math.abs(mw) / 1e3)} GW`],
       ...(L.modelFlows ? [["Measured flow", measuredTxt(c)]] : []),
       ["Germany (model)", `${fmt1(de)} €/MWh`], ...(wind ? [wind] : [])]) +
-    `<div class="m" style="margin-top:4px">${L.modelFlows ? "Model flow: the market trades at the neighbour's real price, but never more than the measured flow in the direction of the real price gap (a gap means the border was full)." : "Flows fixed at the measured 2025 values (zone runs)."}</div>`);
+    `<div class="m" style="margin-top:4px">${L.modelFlows ? "Model flow: the neighbour sells and buys on a price curve around its real price (its price in the model moves with the exchange). Germany never imports from a neighbour whose model price is above the German price, never exports to one below it, and never trades more than the measured flow in the direction of the real price gap (a gap means the border was full)." : "Flows fixed at the measured 2025 values (zone runs)."}</div>`);
 }
 
 function setHover(h) {
@@ -1131,8 +1139,8 @@ function drawSide() {
         <div class="n">${fmt1(L.rec.p[k])} €</div></div>`; }).join("") +
       `<div class="cmp"><div>Real day-ahead DE-LU<b>${fmt1(L.actual)} €/MWh</b></div><div>Spread between zones<b>${fmt1(d3.max(L.rec.p) - d3.min(L.rec.p))} €/MWh</b></div></div>`;
   }
-  // neighbours: real price and flow (model in the one-zone views, measured in the zone views), sorted by flow
-  const nbRows = Object.entries(NB).map(([c, [, name, , zone]]) => ({ c, name, zone, p: L.nbPrice ? L.nbPrice[c] : null, mw: L.border[c] ?? 0 }))
+  // neighbours: price in the model (curve; real for old data) and flow, sorted by flow; real price in the sub-line
+  const nbRows = Object.entries(NB).map(([c, [, name, , zone]]) => ({ c, name, zone, p: nbShown(c), r: nbReal(c), mw: L.border[c] ?? 0 }))
     .sort((a, b) => Math.abs(b.mw) - Math.abs(a.mw));
   const fmax = Math.max(1000, d3.max(nbRows, d => Math.abs(d.mw)));
   const subsBy = d3.group(icSubstations(icNow()), d => d.c);  // German substations per country, largest first
@@ -1140,7 +1148,7 @@ function drawSide() {
     .map(d => `${d.sub.replace(/(220-kV-Umspannwerk|Umspannwerk|Umspannanlage|Station|Netzknoten) /g, "")} ${fmt(Math.abs(d.mw))}`).join(" · ");
   const nbHtml = nbRows.map(d => { const w = Math.abs(d.mw) / fmax * 50, st = subsTxt(d.c);
     return `<div class="row" data-nb="${d.c}"><div class="t"><div><i class="sw" style="background:${d.p === null || d.p === undefined ? "var(--axis)" : price(d.p)};margin-right:7px;border-radius:3px"></i>${d.name} <span class="s">${d.zone}</span></div>
-      <div class="s">${Math.abs(d.mw) < 50 ? "no flow" : d.mw >= 0 ? `imports to DE ${fmt1(d.mw / 1e3)} GW` : `exports from DE ${fmt1(-d.mw / 1e3)} GW`}${L.modelFlows ? ` · measured ${measuredTxt(d.c)}` : ""}</div>
+      <div class="s">${Math.abs(d.mw) < 50 ? "no flow" : d.mw >= 0 ? `imports to DE ${fmt1(d.mw / 1e3)} GW` : `exports from DE ${fmt1(-d.mw / 1e3)} GW`}${L.modelFlows ? ` · measured ${measuredTxt(d.c)}` : ""}${L.nbCurve && d.r !== null && d.r !== undefined ? ` · real ${fmt1(d.r)} €` : ""}</div>
       ${st && Math.abs(d.mw) >= 50 ? `<div class="s" style="font-size:11px">${d.mw >= 0 ? "enters at" : "leaves from"} (MW): ${st}</div>` : ""}
       <div class="track"><i style="background:var(--ink-3);left:${d.mw >= 0 ? 50 - w : 50}%;width:${w}%"></i><i style="left:calc(50% - 1px);width:2px;background:var(--axis)"></i></div></div>
       <div class="n">${d.p === null || d.p === undefined ? "–" : `${fmt1(d.p)} €`}</div></div>`; }).join("");

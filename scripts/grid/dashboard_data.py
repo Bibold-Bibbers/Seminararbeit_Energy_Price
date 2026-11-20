@@ -26,6 +26,11 @@ Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
 - neighbours_<MM>.json         real day-ahead price per neighbour [€/MWh] (data/processed/grid/neighbour_prices_2025.csv,
                                ENTSO-E A44 via scripts/grid/fetch_neighbour_prices.py; DK = DK1, NO = NO2, SE = SE4,
                                LU = DE-LU); skipped when that file is missing
+- nbcurve_<setup>_<MM>.json    each neighbour's price on its curve in that setup's market [€/MWh] (2026-11-20; the
+                               dual of its market bus, network.curve_prices; DK = DK1, NO = NO2, SE = SE4; LU = the
+                               German price, in zone setups the price of the zone LU connects to). The market never
+                               imports from a neighbour whose curve price is above the German (zone) price nor exports
+                               to one below it; the map colours the neighbours by it, the real price is shown next to it
 - borders_<MM>.json            measured cross-border flows per country (+ = import), shown next to the model's
 - borders_model_<setup>_<MM>.json  the model's cross-border flows per country (+ = import): since 2026-11-09 every
                                market trades with the neighbours at their real price with the price-gap rule; z1 (also
@@ -329,13 +334,25 @@ def main() -> None:
     load = load[SRC]
     actual = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv")["price_actual"].values[SRC]  # = day_ahead_2025()
     borders = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv")
-    model_borders, ic_flows = {}, {}
+    model_borders, ic_flows, nb_curve = {}, {}, {}
+    icc = pd.read_csv(GRID / "interconnectors_clusters.csv")
+    lu_cluster = icc[icc["country"] == "LU"].groupby("cluster")["capacity_MW"].sum().idxmax()
     for s in [x for x in SETUPS if x != "nodal"]:  # the nodal view shows the one-zone run's market
         mk = np.load(MAIN_MARKET if s == "z1" else GRID / f"market_uc_nbspread_{s}_2025.npz", allow_pickle=True)
         mb = borders.copy()
         mb[list(mk["countries"])] = mk["exchange"]  # the market's exchange; LU stays measured
         assert len(mk["exchange"]) == 8760 and set(COUNTRIES) <= set(mb.columns)
         model_borders[s] = mb.iloc[SRC]
+        if "nb_price" in mk:  # each neighbour's price on its curve (2026-11-20): the price Lukas's rule compares with
+            cp = pd.DataFrame(mk["nb_price"], columns=mk["nb_zones"]).rename(columns={"DK1": "DK", "NO2": "NO",
+                                                                                      "SE4": "SE"})
+            pz = np.asarray(mk["price"], dtype=float)
+            if pz.ndim == 2:  # zone setups: LU trades in the zone it connects to
+                pz = pz[:, list(mk["zones"]).index(zc.at[lu_cluster, s])]
+            cp["LU"] = pz  # LU is in the German bidding zone: the German (zone) price
+            nb_curve[s] = cp[list(COUNTRIES)].iloc[SRC]
+        else:
+            print(f"note: {s}: market from before 2026-11-20 (no curve prices), the dashboard shows real prices only")
         if "exchange_zone" in mk:  # dynamic split (2026-11-10): MW per cross-border line as the redispatch places it
             zf = pd.DataFrame(mk["exchange_zone"], columns=mk["zone_links"])
             placed = zone_flow_placement(ic_df, zf, zc[s]).values
@@ -363,6 +380,9 @@ def main() -> None:
         for s, f in ic_flows.items():
             (OUT / f"icflow_{s}_{m:02d}.json").write_text(json.dumps(
                 first(np.round(f[hs]).astype(int).tolist(), hs), separators=(",", ":")))
+        for s, cp in nb_curve.items():
+            (OUT / f"nbcurve_{s}_{m:02d}.json").write_text(json.dumps(
+                {c: first(cp[c].iloc[hs].round(1).tolist(), hs) for c in COUNTRIES}, separators=(",", ":")))
         for s, mb in model_borders.items():
             bm = mb.iloc[hs]
             (OUT / f"borders_model_{s}_{m:02d}.json").write_text(json.dumps(

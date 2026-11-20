@@ -1,5 +1,6 @@
 """LP solver of the grid model: Gurobi by default (decided by Lukas 2026-11-05: "use Gurobi for every run"), HiGHS as
-fallback where no Gurobi licence is available (the named-user licence works only on Lukas's Mac, not on KiRegio).
+fallback where no Gurobi licence is available. Licences: named-user on Lukas's Mac (~/gurobi.lic); on KiRegio since
+2026-11-20 an academic WLS licence in ~/gurobi.lic (works on the compute node; gurobipy 13.0.3 in the server's .venv).
 
 - SOLVER: "gurobi" if gurobipy finds a licence, else "highs"; force one with the environment variable GRID_SOLVER.
 - PYPSA_KW: keyword arguments for PyPSA's n.optimize (market_run.py, redispatch.py).
