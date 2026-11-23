@@ -368,13 +368,17 @@ const FONT_B = ["Montserrat SemiBold", "Open Sans Bold"], FONT_R = ["Montserrat 
 const HOME = [[3.2, 46.4], [17.6, 55.95]];  // Germany and the edge of every neighbour
 const HOME_NARROW = [[5.6, 47.2], [15.2, 55.1]];  // phones: Germany only
 const DE_CENTER = [10.45, 51.16];
-const NB = {  // neighbours: Natural Earth id, name, label position on the map, price zone shown
-  DK: ["208", "Denmark", [9.7, 55.75], "DK1"], NL: ["528", "Netherlands", [5.55, 52.45], "NL"],
+// neighbours by price zone (2026-11-23: DK1 / DK2 as two areas, Norway and Sweden split into their bidding zones;
+// Germany trades with NO2 and SE4 only): Natural Earth id (null = outline from meta geo.nbzones), name, label position
+// on the map, price zone shown
+const NB = {
+  DK1: [null, "Denmark West", [9.3, 56.0], "DK1"], DK2: [null, "Denmark East", [11.85, 55.45], "DK2"],
+  NL: ["528", "Netherlands", [5.55, 52.45], "NL"],
   BE: ["056", "Belgium", [4.55, 50.65], "BE"], LU: ["442", "Luxembourg", [6.12, 49.8], "DE-LU"],
   FR: ["250", "France", [5.0, 48.15], "FR"], CH: ["756", "Switzerland", [8.15, 46.85], "CH"],
   AT: ["040", "Austria", [14.4, 47.55], "AT"], CZ: ["203", "Czechia", [15.35, 49.75], "CZ"],
-  PL: ["616", "Poland", [17.0, 52.3], "PL"], SE: ["752", "Sweden", [14.0, 55.75], "SE4"],
-  NO: ["578", "Norway", [6.9, 55.8], "NO2"] };
+  PL: ["616", "Poland", [17.0, 52.3], "PL"], SE4: [null, "Sweden South", [14.0, 55.75], "SE4"],
+  NO2: [null, "Norway South-West", [6.9, 55.8], "NO2"] };
 const DASH = [[0, 4, 3], [0.5, 4, 2.5], [1, 4, 2], [1.5, 4, 1.5], [2, 4, 1], [2.5, 4, 0.5], [3, 4, 0],
   [0, 0.5, 3, 3.5], [0, 1, 3, 3], [0, 1.5, 3, 2.5], [0, 2, 3, 2], [0, 2.5, 3, 1.5], [0, 3, 3, 1], [0, 3.5, 3, 0.5]];
 const EMPTY = { type: "FeatureCollection", features: [] };
@@ -632,6 +636,9 @@ function addLayers() {
   const add = (layer, before) => { if (!map.getLayer(layer.id)) map.addLayer(layer, before); };
   // under the basemap labels
   add({ id: "nb-fill", type: "fill", source: "nb", paint: { "fill-color": ["get", "col"], "fill-opacity": +css("--nb-alpha") } }, firstLabel);
+  // borders between a neighbour's bidding zones (DK1 / DK2, NO1-5, SE1-4), as the zone edges inside Germany but lighter
+  add({ id: "nb-edge", type: "line", source: "nb", filter: ["==", ["get", "bz"], 1],
+    paint: { "line-color": css("--ink"), "line-opacity": .35, "line-width": 1.2 } }, firstLabel);
   add({ id: "nb-hl", type: "line", source: "nb", filter: ["==", ["get", "code"], ""], paint: { "line-color": css("--hl"), "line-width": 2.5, "line-opacity": .7 } }, firstLabel);
   add({ id: "zones-fill", type: "fill", source: "zones", paint: { "fill-color": ["get", "col"], "fill-opacity": ["get", "op"] } }, firstLabel);
   add({ id: "zones-edge", type: "line", source: "zones", filter: ["==", ["get", "edge"], 1],
@@ -847,7 +854,8 @@ function onMove(e) {
       rows.push(["Load", `${fmt1(zoneLoad(su.zones.length > 1 ? k : null) / 1e3)} GW`]); }
     if (wind) rows.push(wind);
     showTip(ev, `<b>${name}</b>` + kv(rows)); }
-  else if (id === "nb-fill") { setHover({ type: "nb", c: p.code }); nbTip(ev, p.code, wind); }
+  else if (id === "nb-fill") { if (NB[p.code]) { setHover({ type: "nb", c: p.code }); nbTip(ev, p.code, wind); }
+    else showTip(ev, `<b>${p.code}</b><div class="m">bidding zone without a line to Germany</div>`); }
 }
 function onClick(e) {
   const f = pick(e);
@@ -872,12 +880,12 @@ function plantTip(ev, d) {
 }
 const icHead = (e, mw) => mw >= 0 ? `${NB[e[0]][1]} → Germany` : `Germany → ${NB[e[0]][1]}`;
 function icTip(ev, i) {
-  const e = M.ic[i], mw = (L.border[e[0]] ?? 0) * e[5];
-  showTip(ev, `<b>${icHead(e, mw)}</b><div class="m">${e[2]} kV ${e[3]} line · German end: ${e[1]}</div>` +
-    kv([["This hour", `${fmt(Math.abs(mw))} MW ${mw >= 0 ? "import" : "export"}`], [`Share of the ${NB[e[0]][1]} flow`, pct(e[5])],
+  const e = M.ic[i], mw = L.icflow ? (L.icflow[i] ?? 0) : (L.border[e[0]] ?? 0) * e[5];
+  showTip(ev, `<b>${icHead(e, mw)}</b><div class="m">${e[2]} kV ${e[3]} line · German end: ${e[1]} · price zone ${e[0]}</div>` +
+    kv([["This hour", `${fmt(Math.abs(mw))} MW ${mw >= 0 ? "import" : "export"}`], [`Share of the ${NB[e[0]][1]} capacity`, pct(e[5])],
       ["Capacity", `${fmt(e[4])} MW`], [`${NB[e[0]][1]} total (${L.modelFlows ? "model" : "measured"})`, `${fmt1(Math.abs(L.border[e[0]] ?? 0) / 1e3)} GW`],
       ...(L.modelFlows ? [[`${NB[e[0]][1]} total (measured)`, measuredTxt(e[0])]] : [])]) +
-    `<div class="m" style="margin-top:4px">${L.modelFlows ? "The country total is the model's (market at the neighbour's price curve: no import from a dearer neighbour, no export to a cheaper one; never more than measured in the direction of the real price gap)" : "Only the country total is measured"}; the split over the lines is the model's (by capacity). Click for the day and the German lines it feeds.</div>`);
+    `<div class="m" style="margin-top:4px">${L.modelFlows ? "The country total is the model's (market at the neighbour's price curve: no import from a dearer neighbour, no export to a cheaper one; never more than measured in the direction of the real price gap)" : "Only the country total is measured"}; the split over the lines is the redispatch's (zone runs: per neighbour zone and German zone; one zone: the country total by capacity, so DK1 / DK2 lines need not match the zones' market flows). Click for the day and the German lines it feeds.</div>`);
 }
 const measuredTxt = c => { const v = L.borderMeas ? L.borderMeas[c] : null;
   return v === null || v === undefined ? "–" : `${fmt1(Math.abs(v) / 1e3)} GW ${v >= 0 ? "import" : "export"}`; };
@@ -1364,9 +1372,11 @@ async function init() {
   initMap();
   get("https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json", false, true).then(w => {  // neighbour outlines
     if (!w) return;
-    const ids = new Map(Object.entries(NB).map(([c, d]) => [d[0], c]));
+    const ids = new Map(Object.entries(NB).filter(([, d]) => d[0]).map(([c, d]) => [d[0], c]));
     NBGEO = topojson.feature(w, w.objects.countries).features.filter(f => ids.has(f.id))
-      .map(f => ({ type: "Feature", geometry: f.geometry, properties: { code: ids.get(f.id) } }));
+      .map(f => ({ type: "Feature", geometry: f.geometry, properties: { code: ids.get(f.id) } }))
+      .concat(((M.geo.nbzones || {}).features || []).map(f => ({ type: "Feature", geometry: f.geometry,
+        properties: { code: f.properties.zone, bz: 1 } })));  // NO1, NO3-5, SE1-3: no trade with Germany, drawn grey
     drawMap();
   });
   await render();

@@ -24,21 +24,24 @@ Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
                                [hour of month][before/after][ceil(lines / 8) bytes]: 1 = from the line's first end
                                (bus0, meta.lines[i][0:2]) to its second end, 0 = the other way (sign of the n-0 flow)
 - neighbours_<MM>.json         real day-ahead price per neighbour [€/MWh] (data/processed/grid/neighbour_prices_2025.csv,
-                               ENTSO-E A44 via scripts/grid/fetch_neighbour_prices.py; DK = DK1, NO = NO2, SE = SE4,
-                               LU = DE-LU); skipped when that file is missing
+                               ENTSO-E A44 via scripts/grid/fetch_neighbour_prices.py; keys = price zones as in
+                               COUNTRIES: DK1, DK2, NO2, SE4, the other countries, LU = DE-LU); skipped when missing
 - nbcurve_<setup>_<MM>.json    each neighbour's price on its curve in that setup's market [€/MWh] (2026-11-20; the
-                               dual of its market bus, network.curve_prices; DK = DK1, NO = NO2, SE = SE4; LU = the
+                               dual of its market bus, network.curve_prices; per price zone; LU = the
                                German price, in zone setups the price of the zone LU connects to). The market never
                                imports from a neighbour whose curve price is above the German (zone) price nor exports
                                to one below it; the map colours the neighbours by it, the real price is shown next to it
-- borders_<MM>.json            measured cross-border flows per country (+ = import), shown next to the model's
-- borders_model_<setup>_<MM>.json  the model's cross-border flows per country (+ = import): since 2026-11-09 every
+- borders_<MM>.json            measured cross-border flows per price zone (+ = import; only the country total is
+                               measured: DK split into DK1 / DK2 by tie rating, as the model), shown next to the model's
+- borders_model_<setup>_<MM>.json  the model's cross-border flows per price zone (+ = import): since 2026-11-09 every
                                market trades with the neighbours at their real price with the price-gap rule; z1 (also
                                the nodal view) = MAIN_MARKET, zone setups = their zone market (zonal_uc.py cache); LU
                                stays measured
-- icflow_<setup>_<MM>.json      zone setups with the dynamic split (zonal_uc.py, 2026-11-10): MW per cross-border line
-                               (meta "ic" order) as the redispatch places it (the market's flow per neighbour zone ×
-                               German zone on that pair's lines; other countries by capacity share)
+- icflow_<setup>_<MM>.json      every setup (2026-11-23; before only zone setups): MW per cross-border line (meta "ic"
+                               order) as the redispatch places it: zone setups with the dynamic split (zonal_uc.py) the
+                               market's flow per neighbour zone × German zone on that pair's lines; the one-zone run
+                               and the other countries the country total by capacity share (so in one zone the DK1 /
+                               DK2 lines need not match the zones' market flows)
 - actual_<MM>.json             real day-ahead price DE-LU per hour [€/MWh] (data/raw/wholesale_DE-LU.csv, SMARD /
                                Energy-Charts; 15-min products since Oct 2025 averaged to hours), the same in every setup
 - wind_<MM>.bin                ERA5 wind at 100 m for the light background arrows (Lukas 2026-11-06), Uint8
@@ -76,7 +79,7 @@ from border_capacities import CRS, read_net  # noqa: E402
 from check_bottlenecks import buses as model_buses  # noqa: E402
 from city_zones import CONFIGS, REGIONS, STATES  # noqa: E402
 from full_grid_flows import grid, interconnector_buses, zone_flow_placement  # noqa: E402
-from network import GRID, ROOT, read_inputs  # noqa: E402
+from network import GRID, ROOT, neighbour_zones, read_inputs  # noqa: E402
 from plant_connections import model_substations  # noqa: E402
 
 OUT = ROOT / "dashboard" / "data"
@@ -93,16 +96,25 @@ CONV_GROUP = {"Lignite": "Lignite", "Coal": "Hard coal", "CCGT": "Gas", "OCGT": 
 RE_GROUP = {"wind_onshore": "Wind", "wind_offshore": "Wind", "solar": "Solar", "biomass": "Other renewables",
             "hydro": "Other renewables", "other_renewable": "Other renewables", "pumped_storage": "Pumped storage"}
 SIMPLIFY_M = 1500  # map geometry tolerance
-COUNTRIES = {"DK": (9.4, 55.25), "NL": (5.6, 52.4), "BE": (5.3, 50.55), "LU": (5.7, 49.55), "FR": (6.9, 48.5),
-             "CH": (8.2, 47.35), "AT": (12.6, 47.4), "CZ": (13.6, 49.9), "PL": (15.5, 52.3), "SE": (13.6, 55.15),
-             "NO": (7.2, 55.4)}  # label positions just outside the border
+# neighbours by price zone (Lukas 2026-11-23: DK1 and DK2 as two areas, Norway and Sweden by bidding zone; Germany
+# trades with NO2 and SE4 only): arrow positions just outside the border
+COUNTRIES = {"DK1": (9.4, 55.25), "DK2": (12.35, 54.75), "NL": (5.6, 52.4), "BE": (5.3, 50.55), "LU": (5.7, 49.55),
+             "FR": (6.9, 48.5), "CH": (8.2, 47.35), "AT": (12.6, 47.4), "CZ": (13.6, 49.9), "PL": (15.5, 52.3),
+             "SE4": (13.6, 55.15), "NO2": (7.2, 55.4)}
+NORDIC_ZONES = ROOT / "data" / "raw" / "grid" / "bidding_zones_nordic.geojson"  # DK1-2, NO1-5, SE1-4 outlines
+# (entsoe-py 1.0.0, MIT, entsoe/geo/geojson, simplified to 0.01°; 2026-11-23)
+
+
+def country_of(zone: str) -> str:
+    return {"DK1": "DK", "DK2": "DK", "NO2": "NO", "SE4": "SE"}.get(zone, zone)
 CET = pd.date_range("2025-01-01 00:00", periods=8760, freq="h")  # display time (UTC+1), see the docstring
 SRC = np.clip(np.arange(8760) - 1, 0, None)  # CET hour j -> UTC hour j - 1 (j = 0: placeholder, overwritten)
 
 
 def interconnectors(lines: pd.DataFrame) -> tuple[list, pd.DataFrame]:
     """meta "ic": one entry per cross-border line, placed as in the model (full_grid_flows.interconnector_buses):
-    [country, German substation, kV, "AC"/"DC", capacity MW, share of the country's flow, route [[lon, lat], ...]
+    [price zone (DK1 / DK2, NO2, SE4, else the country), German substation, kV, "AC"/"DC", capacity MW, share of the
+    zone's capacity, route [[lon, lat], ...]
     from the neighbour to Germany, [lon, lat] of the model bus, indices of the monitored German lines that continue
     from it (at the bus, else up to 3 steps over transformers / unmonitored branches)]."""
     b = model_buses()
@@ -141,6 +153,7 @@ def interconnectors(lines: pd.DataFrame) -> tuple[list, pd.DataFrame]:
             seen.update(front)
         return []
 
+    ic["zone_share"] = ic["capacity_MW"] / ic.groupby("nb_zone")["capacity_MW"].transform("sum")  # within the price zone
     out = []
     for _, r in ic.iterrows():
         geom = wkt.loads(net.at[r["id"], "geometry"]).simplify(0.003)
@@ -148,8 +161,8 @@ def interconnectors(lines: pd.DataFrame) -> tuple[list, pd.DataFrame]:
         x, y = bb.at[r["bus"], "x"], bb.at[r["bus"], "y"]
         if np.hypot(pts[0][0] - x, pts[0][1] - y) < np.hypot(pts[-1][0] - x, pts[-1][1] - y):
             pts = pts[::-1]  # neighbour first, German substation last
-        out.append([r["country"], name(r["bus"]), int(net.at[r["id"], "voltage"]),
-                    r["kind"], round(float(r["capacity_MW"])), round(float(r["share"]), 4),
+        out.append([r["nb_zone"], name(r["bus"]), int(net.at[r["id"], "voltage"]),
+                    r["kind"], round(float(r["capacity_MW"])), round(float(r["zone_share"]), 4),
                     [[round(p[0], 3), round(p[1], 3)] for p in pts], [round(x, 4), round(y, 4)], continuing(r["bus"])])
     return out, ic
 
@@ -317,7 +330,8 @@ def main() -> None:
         countries={k: list(v) for k, v in COUNTRIES.items()}, ic=ic_meta,
         start="2025-01-01 00:00 CET", tz="CET (UTC+1, no summer time)", missing=[0],
         hours=len(CET), months=[int((month == m).sum()) for m in range(1, 13)],
-        geo=round_geo(dict(states=geo(states, "state"), zones=zone_geo, nodes=geo(areas, "cluster"))),
+        geo=round_geo(dict(states=geo(states, "state"), zones=zone_geo, nodes=geo(areas, "cluster"),
+                           nbzones=json.loads(gpd.read_file(NORDIC_ZONES).to_json(drop_id=True)))),
         min_mw=MIN_MW, groups=GROUPS, wind=wind_files(month))
     (OUT / "meta.json").write_text(json.dumps(meta, separators=(",", ":")))
 
@@ -338,29 +352,30 @@ def main() -> None:
     assert load.shape == (8760, len(clusters))
     load = load[SRC]
     actual = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv")["price_actual"].values[SRC]  # = day_ahead_2025()
-    borders = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv")
+    country_flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv")
+    nbz_share = neighbour_zones()["share"]  # a price zone's share of its country's measured flow (DK1 / DK2 by rating)
+    # measured flow per price zone (only the country total is measured: DK split by tie rating, as the model does)
+    borders = pd.DataFrame({z: country_flows[country_of(z)] * float(nbz_share.get(z, 1.0)) for z in COUNTRIES})
     model_borders, ic_flows, nb_curve = {}, {}, {}
     icc = pd.read_csv(GRID / "interconnectors_clusters.csv")
     lu_cluster = icc[icc["country"] == "LU"].groupby("cluster")["capacity_MW"].sum().idxmax()
     for s in [x for x in SETUPS if x != "nodal"]:  # the nodal view shows the one-zone run's market
         mk = np.load(MAIN_MARKET if s == "z1" else GRID / f"market_uc_nbspread_{s}_2025.npz", allow_pickle=True)
+        assert len(mk["exchange"]) == 8760
+        # the market's exchange per price zone (+ = import); LU stays measured
+        if "nb_exchange" in mk:
+            xz = pd.DataFrame(mk["nb_exchange"], columns=mk["nb_zones"])
+        elif "exchange_zone" in mk:
+            ez = pd.DataFrame(mk["exchange_zone"], columns=mk["zone_links"])
+            xz = ez.T.groupby([c.split("|")[0] for c in ez.columns]).sum().T
+        else:  # old cache: per country only, split by tie rating
+            xc = pd.DataFrame(mk["exchange"], columns=mk["countries"])
+            xz = pd.DataFrame({z: xc[country_of(z)] * float(nbz_share.get(z, 1.0)) for z in COUNTRIES if z != "LU"})
         mb = borders.copy()
-        mb[list(mk["countries"])] = mk["exchange"]  # the market's exchange; LU stays measured
-        assert len(mk["exchange"]) == 8760 and set(COUNTRIES) <= set(mb.columns)
-        model_borders[s] = mb.iloc[SRC]
+        mb[list(xz.columns)] = xz.values
+        model_borders[s] = mb[list(COUNTRIES)].iloc[SRC]
         if "nb_price" in mk:  # each neighbour's price on its curve (2026-11-20): the price Lukas's rule compares with
             cp = pd.DataFrame(mk["nb_price"], columns=mk["nb_zones"])
-            # DK = DK1 + DK2 on the map: show the price of the Danish zone that carries more of the flow that hour
-            if "nb_exchange" in mk:
-                xz = pd.DataFrame(mk["nb_exchange"], columns=mk["nb_zones"])
-            elif "exchange_zone" in mk:
-                ez = pd.DataFrame(mk["exchange_zone"], columns=mk["zone_links"])
-                xz = ez.T.groupby([c.split("|")[0] for c in ez.columns]).sum().T
-            else:
-                xz = None
-            if xz is not None and {"DK1", "DK2"} <= set(xz.columns):
-                cp["DK1"] = np.where(xz["DK2"].abs() > xz["DK1"].abs(), cp["DK2"], cp["DK1"])
-            cp = cp.rename(columns={"DK1": "DK", "NO2": "NO", "SE4": "SE"})
             pz = np.asarray(mk["price"], dtype=float)
             if pz.ndim == 2:  # zone setups: LU trades in the zone it connects to
                 pz = pz[:, list(mk["zones"]).index(zc.at[lu_cluster, s])]
@@ -368,18 +383,25 @@ def main() -> None:
             nb_curve[s] = cp[list(COUNTRIES)].iloc[SRC]
         else:
             print(f"note: {s}: market from before 2026-11-20 (no curve prices), the dashboard shows real prices only")
-        if "exchange_zone" in mk:  # dynamic split (2026-11-10): MW per cross-border line as the redispatch places it
+        # MW per cross-border line as the redispatch places it: zone runs with the dynamic split by neighbour zone ×
+        # German zone (zone_flow_placement); the one-zone run (and the other countries) by the country total ×
+        # capacity share (full_grid_flows.injections: the market's DK1 / DK2 split is not kept there)
+        xc = pd.DataFrame(mk["exchange"], columns=mk["countries"])
+        mc = country_flows.copy()
+        mc[list(xc.columns)] = xc.values
+        flows = mc[ic_df["country"].values].values * ic_df["share"].values
+        if "exchange_zone" in mk:
             zf = pd.DataFrame(mk["exchange_zone"], columns=mk["zone_links"])
             placed = zone_flow_placement(ic_df, zf, zc[s]).values
             dyn = ic_df["nb_zone"].isin({c.split("|")[0] for c in zf.columns}).values
-            fixed = mb[ic_df["country"].values].values * ic_df["share"].values  # other countries: capacity share
-            ic_flows[s] = np.where(dyn, placed, fixed)[SRC]
+            flows = np.where(dyn, placed, flows)
+        ic_flows[s] = flows[SRC]
     borders = borders.iloc[SRC]
     nb_file = GRID / "neighbour_prices_2025.csv"
     nb = pd.read_csv(nb_file) if nb_file.exists() else None
     if nb is not None:
         assert len(nb) == 8760, "neighbour prices: one row per hour of 2025"
-        nb = nb.rename(columns={"DK1": "DK", "NO2": "NO", "SE4": "SE", "DE_LU": "LU"}).iloc[SRC]
+        nb = nb.rename(columns={"DE_LU": "LU"}).iloc[SRC]
     else:
         print(f"note: {nb_file} missing (run scripts/grid/fetch_neighbour_prices.py): no neighbour prices")
     first = lambda vals, hs: [None if j == 0 else v for j, v in zip(hs, vals)]  # placeholder hour -> null
