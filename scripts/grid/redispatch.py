@@ -1,5 +1,10 @@
 """Grid model step 3: redispatch run 2025 (cost-based redispatch on the 5-node network with line limits).
 
+Status 2026-11-23 (Lukas): the runs of this script on 34 clusters (--level clusters, --critical-lines) belong to the
+old 34-cluster model, archived in archive/cluster_model/ (critical_lines.py, zones.py and their tests). The file stays
+because the main model imports its building blocks (block_bounds, add_redispatch, CURTAIL_COST, MIN_STABLE, ... in
+n1_redispatch.py, zonal_fb.py, redispatch_costs.py, zone_costs.py). Main model: n1_redispatch.py.
+
 The day-ahead market (step 2) ignores the grid. Where its flows exceed what a line can carry, the TSOs change the
 dispatch afterwards: plants behind the bottleneck go up, plants before it go down or wind and solar are curtailed.
 In Germany this is cost-based: plants are paid their costs for going up and refund the fuel they save going down;

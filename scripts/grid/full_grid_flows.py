@@ -492,8 +492,8 @@ def plot(res, branches, elements, subs, cmp, areas) -> None:
     fig.text(0.01, -0.03,
              "Left: the one-zone market dispatch 2025 of the 34-cluster model, shared out over the real substations "
              "(load by municipality, renewables by MaStR location, plants by postcode, cross-border flows "
-             "at the interconnectors),\nDC power flow on all 1,019 real lines; no redispatch. Right: as in "
-             "grid_bottlenecks_model_vs_bnetza. Sources: Bundesnetzagentur Q1–Q4 2023; PyPSA-Eur OSM network v0.7 "
+             "at the interconnectors),\nDC power flow on all 1,019 real lines; no redispatch. Right: BNetzA elements drawn as "
+             "straight segments between their substations. Sources: Bundesnetzagentur Q1–Q4 2023; PyPSA-Eur OSM network v0.7 "
              "(ODbL); MaStR; BKG VG250 (dl-de/by-2-0); own model.", fontsize=7, color=MUTED, va="top")
     for ext in ("pdf",):
         fig.savefig(FIG / f"grid_full_network_vs_bnetza.{ext}", dpi=200, bbox_inches="tight")

@@ -1,4 +1,5 @@
-"""Tests for the 34-cluster grid (cluster_network.py, assign_clusters.py) and the runs on it (--level clusters).
+"""Tests for the 34-cluster grid (cluster_network.py, assign_clusters.py) and the one-zone market on it (--level
+clusters). The test of the old 34-cluster redispatch is archived in archive/cluster_model/tests/ (2026-11-23).
 
 Reference values as of 2026-10-26 (34 clusters: 30 proportional + 4 extra in TenneT North, 70 % line limits, curtailment cost 46 €/MWh, offshore at landing points, CHP floor gas + hard coal 24 h, monthly lignite availability, minimum stable output
 lignite 40 % / hard coal 30 %); update together with
@@ -13,8 +14,6 @@ NODES = ["50Hertz", "TenneT_North", "TenneT_South", "Amprion", "TransnetBW"]
 REFERENCE = {
     "clusters": {"50Hertz": 7, "TenneT_North": 8, "TenneT_South": 5, "Amprion": 11, "TransnetBW": 3},
     "cluster_pairs": 63,
-    "redispatch_up_TWh": (11.44, 0.05),
-    "curtail_TWh": (3.06, 0.05),
 }
 
 
@@ -106,14 +105,3 @@ def test_market_price_same_as_nodes():
     b = read("market_run_hourly_2025_clusters.csv", index_col=0)["price_model"]
     assert (b - a).max() < 1  # never higher (ties at the margin aside)
     assert 0 < a.mean() - b.mean() < 3  # 2026-10-28: 89.2 -> 87.8 €/MWh
-
-
-def test_redispatch_clusters():
-    s = read("redispatch_summary_2025_clusters.csv", header=[0, 1], index_col=0)
-    lines = read("redispatch_lines_2025_clusters.csv")
-    assert (lines["redispatch_flow_MW"].abs() <= lines["limit_MW"] + 1).all()
-    assert s.loc["Germany", ("TWh", "shed")] == 0
-    assert s.loc["Germany", "EUR"].sum() >= 0
-    for key, col in [("redispatch_up_TWh", "up"), ("curtail_TWh", "curtail")]:
-        ref, tol = REFERENCE[key]
-        assert abs(s.loc["Germany", ("TWh", col)] - ref) <= tol, (key, s.loc["Germany", ("TWh", col)])

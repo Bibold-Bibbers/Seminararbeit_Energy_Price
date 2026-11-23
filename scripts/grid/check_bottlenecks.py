@@ -1,4 +1,6 @@
-"""Grid model: compare the simulated bottlenecks with the overloaded grid elements reported by the Bundesnetzagentur.
+"""Grid model: helpers for comparing the model's bottlenecks with the overloaded grid elements reported by the
+Bundesnetzagentur (used by full_grid_flows.py, n1_screening.py, n1_redispatch.py, plot_n1_redispatch.py, the
+dashboard and others).
 
 Reference: Bundesnetzagentur, Quartalsberichte Netzengpassmanagement, Q1-Q4 2023, table "Überlastete Netzelemente
 der ÜNB" (most overloaded elements per quarter from the TSOs' PRD1 operational planning process, duration in hours;
@@ -7,38 +9,29 @@ data/raw/grid/bnetza_overloaded_elements_2023.csv. These are the newest reports 
 Bundesnetzagentur publishes congestion figures on SMARD.de without it. So the reference is 2023 and the model 2025;
 the structural bottlenecks are compared, not the hours.
 
-Method
-- Each named substation is matched to a model bus by its OpenStreetMap id (the PyPSA-Eur OSM buses carry the ids of
-  their substations; SUBSTATIONS below, found by name in data/raw/grid/osm_substations_DE.json), else by coordinates
-  to the nearest bus. The bus gives the cluster.
-- An element is a chain of substations (e.g. Dörpen > Niederlangen > Meppen > Hanekenfähr). If all lie in one
-  cluster, the model cannot see it (no line limit inside a cluster). If they lie in different clusters, the
-  equivalent lines between consecutive clusters are the model's version of the element. Cross-border elements are
-  not modelled (flows fixed at their measured values).
-- Model metric: hours in 2025 in which the market flow exceeds the line limit (70 % of rating), i.e. hours that need
-  redispatch, which is closest to BNetzA's overload duration in operational planning. Also hours binding after
-  redispatch.
+Helpers
+- SUBSTATIONS / locate(): each named substation matched to a model bus by its OpenStreetMap id (the PyPSA-Eur OSM
+  buses carry the ids of their substations; found by name in data/raw/grid/osm_substations_DE.json), else by
+  coordinates to the nearest bus
+- read_elements(): the BNetzA elements with their total hours; buses(), cluster_names()
+- map styling shared by the bottleneck maps: hour classes (BINS, RAMP, WIDTHS, klass), background(), draw_bnetza(),
+  legend()
 
-Outputs
-- data/processed/grid/bottleneck_check_2023_vs_model.csv  element, BNetzA hours 2023, clusters, model hours, verdict
-- figures/grid_bottlenecks_model_vs_bnetza.pdf       map: model 2025 (left) and BNetzA 2023 (right)
-
-Run:  .venv/bin/python scripts/grid/check_bottlenecks.py   (after redispatch.py --level clusters)
+The old 34-cluster check that ran here (equivalent lines between clusters vs. BNetzA, figure
+grid_bottlenecks_model_vs_bnetza) is archived with the 34-cluster model in archive/cluster_model/ (2026-11-23, Lukas).
 """
 
 import sys
 from pathlib import Path
 
 import geopandas as gpd
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
-from shapely import wkt
 from shapely.geometry import LineString, Point
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from border_capacities import CRS, read_net  # noqa: E402
+from border_capacities import CRS  # noqa: E402
 from split_tennet import load_population  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -106,43 +99,6 @@ def locate(b: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).T
 
 
-def model_lines() -> pd.DataFrame:
-    """Per equivalent line: market overload hours, binding hours after redispatch, limit."""
-    lines = pd.read_csv(GRID / "redispatch_lines_2025_clusters.csv")
-    lines["over"] = lines["market_flow_MW"].abs() > lines["limit_MW"] + 1
-    lines["binding"] = lines["redispatch_flow_MW"].abs() >= lines["limit_MW"] - 1
-    s = lines.groupby("line").agg(limit_MW=("limit_MW", "first"), market_overload_h=("over", "sum"),
-                                  binding_h=("binding", "sum"))
-    s.index = [frozenset(name.split("-", 1)) for name in s.index]
-    return s
-
-
-def compare(elements: pd.DataFrame, subs: pd.DataFrame, stats: pd.DataFrame) -> pd.DataFrame:
-    out = []
-    for _, e in elements.iterrows():
-        chain = [s.strip() for s in e["substations"].replace(";", ">").split(">")]
-        clusters = list(dict.fromkeys(subs.loc[chain, "cluster"]))  # in order, without repeats
-        pairs = [frozenset(p) for p in zip(clusters, clusters[1:])]
-        found = [stats.loc[[p]].iloc[0] for p in pairs if p in stats.index]
-        over = max((f["market_overload_h"] for f in found), default=0)
-        binding = max((f["binding_h"] for f in found), default=0)
-        if pd.notna(e["abroad"]):
-            verdict = "cross-border (not modelled)"
-        elif len(clusters) == 1:
-            verdict = "inside one cluster (not visible)"
-        elif over >= 100:
-            verdict = "congested in model"
-        elif over > 0:
-            verdict = "rarely congested in model (< 100 h)"
-        else:
-            verdict = "not congested in model"
-        out.append({"element": e["element"], "bnetza_h_2023": e["total_h"], "quarters_listed": e["quarters"],
-                    "tso": e["tso"], "clusters": " > ".join(clusters),
-                    "model_lines": "; ".join("–".join(sorted(p)) for p in pairs),
-                    "model_market_overload_h": int(over), "model_binding_h": int(binding), "verdict": verdict})
-    return pd.DataFrame(out)
-
-
 def cluster_names() -> pd.Series:
     """Cluster -> its most populous municipality, as a readable label."""
     areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
@@ -205,93 +161,9 @@ def legend(fig, grey_label: str) -> None:
     fig.legend(handles=handles, loc="upper center", ncol=4, frameon=False, fontsize=8, bbox_to_anchor=(0.5, 0.995))
 
 
-def plot(subs, stats, elements, result, names) -> None:
-    areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
-
-    # model: the real lines between two clusters, coloured by the hours of their equivalent line
-    real = read_net("lines.csv").set_index("line_id")
-    between = pd.read_csv(GRID / "border_lines_clusters.csv")
-    between = between[between["kind"] == "line"]
-    between["pair"] = [frozenset((a, b)) for a, b in zip(between["from"], between["to"])]
-    between["hours"] = between["pair"].map(stats["market_overload_h"]).fillna(0)
-    geom = gpd.GeoSeries(real.loc[between["line_id"], "geometry"].map(wkt.loads).values, crs="EPSG:4326").to_crs(CRS)
-    between = gpd.GeoDataFrame(between.reset_index(drop=True), geometry=geom.values, crs=CRS)
-    other = real[~real.index.isin(between["line_id"])]  # all other lines (inside clusters or abroad), clipped
-    inside = gpd.GeoSeries(other["geometry"].map(wkt.loads).values, crs="EPSG:4326").to_crs(CRS)
-    inside = inside.clip(areas.union_all().buffer(2000))
-
-    fig, axes = plt.subplots(1, 2, figsize=(13, 9.2))
-    for ax in axes:
-        background(ax, areas, inside)
-
-    # left: model 2025
-    ax = axes[0]
-    between[between["hours"] < 1].plot(ax=ax, color=GREY, linewidth=0.8)
-    for k in range(len(RAMP)):
-        part = between[between["hours"].map(klass) == k]
-        if len(part):
-            part.plot(ax=ax, color=RAMP[k], linewidth=WIDTHS[k], capstyle="round")
-    top = stats[stats["market_overload_h"] >= 100].sort_values("market_overload_h", ascending=False)
-    for i, (pair, r) in enumerate(top.iterrows(), start=1):
-        longest = between[between["pair"] == pair].geometry.length.idxmax()  # label on the pair's longest real line
-        q = between.geometry[longest].interpolate(0.5, normalized=True)
-        ax.annotate(str(i), (q.x, q.y), xytext=(7, 0), textcoords="offset points", ha="left", va="center",
-                    fontsize=7.5, fontweight="bold", color=INK, bbox=dict(boxstyle="circle,pad=0.18", fc="white",
-                                                                         ec=INK, lw=0.6))
-    ax.set_title("Model 2025 (34 clusters): hours in which the market flow\nexceeds the line limit (70 % of rating)",
-                 loc="left", fontsize=10.5, color=INK)
-    key = "\n".join(f"{i}  {names.get(sorted(p)[0], sorted(p)[0])} – {names.get(sorted(p)[1], sorted(p)[1])}: "
-                    f"{int(r['market_overload_h']):,} h" for i, (p, r) in enumerate(top.iterrows(), start=1))
-    ax.text(0.0, -0.005, key, transform=ax.transAxes, va="top", fontsize=7.2, color=INK, linespacing=1.35)
-
-    # right: BNetzA 2023
-    draw_bnetza(axes[1], elements, subs, result.set_index("element")["verdict"])
-    legend(fig, "model line, never above limit")
-    fig.text(0.01, -0.03,
-             "Model: lines between two clusters, coloured by the hours their equivalent line is above its limit in the "
-             "one-zone market (before redispatch); lines inside a cluster have no limit (light grey). Cluster names = "
-             "most populous municipality.\nBNetzA: elements drawn as straight segments between their substations. "
-             "Sources: Bundesnetzagentur, Quartalsberichte Netzengpassmanagement Q1–Q4 2023; PyPSA-Eur OSM network "
-             "v0.7 (ODbL); BKG VG250 (dl-de/by-2-0); own model.",
-             fontsize=7, color=MUTED, va="top")
-    FIG.mkdir(exist_ok=True)
-    for ext in ("pdf",):
-        fig.savefig(FIG / f"grid_bottlenecks_model_vs_bnetza.{ext}", dpi=200, bbox_inches="tight")
-    plt.close(fig)
-
-
 def read_elements() -> pd.DataFrame:
     elements = pd.read_csv(RAW)
     q = ["q1_h", "q2_h", "q3_h", "q4_h"]
     elements["total_h"] = elements[q].sum(axis=1)
     elements["quarters"] = elements[q].notna().sum(axis=1)
     return elements
-
-
-def main() -> None:
-    elements = read_elements()
-    b = buses()
-    subs = locate(b)
-    stats = model_lines()
-    result = compare(elements, subs, stats).sort_values("bnetza_h_2023", ascending=False)
-    result.to_csv(GRID / "bottleneck_check_2023_vs_model.csv", index=False)
-    pd.set_option("display.width", 250)
-    print(result[["element", "bnetza_h_2023", "clusters", "model_market_overload_h", "model_binding_h",
-                  "verdict"]].to_string(index=False))
-    print("\nverdicts (number of elements / BNetzA hours):")
-    print(result.groupby("verdict")["bnetza_h_2023"].agg(["size", "sum"]).to_string())
-
-    names = cluster_names()
-    covered = set()
-    for m in result["model_lines"]:
-        covered |= {frozenset(x.split("–")) for x in m.split("; ") if x}
-    model_only = stats[(stats["market_overload_h"] >= 100) & ~stats.index.isin(covered)]
-    print("\nmodel lines >= 100 h that no BNetzA element maps to:")
-    for p, r in model_only.sort_values("market_overload_h", ascending=False).iterrows():
-        a, c = sorted(p)
-        print(f"  {a} ({names.get(a)}) – {c} ({names.get(c)}): {int(r['market_overload_h'])} h")
-    plot(subs, stats, elements, result, names)
-
-
-if __name__ == "__main__":
-    main()
