@@ -323,7 +323,12 @@ def main() -> None:
 
     # prices
     # every hourly series below is reordered from UTC to CET with [SRC]; CET hour 0 is the placeholder
-    one_zone = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv")["price_model"].values[SRC]
+    # one zone: the main model's market (unit commitment, neighbours on their curves), the same market that sets the
+    # border flows and the curve prices; until 2026-11-20 this read the old LP market (market_run_hourly_2025_clusters
+    # .csv, mean 87.8, std 14.5 €/MWh), so flows looked as if they ran against the German price
+    one_zone = np.asarray(np.load(MAIN_MARKET, allow_pickle=True)["price"], dtype=float)
+    assert one_zone.shape == (8760,), "main market cache: one price per hour of 2025"
+    one_zone = one_zone[SRC]
     nodal = pd.read_csv(GRID / f"n1_nodal_prices_2025{SFX}.csv").pivot(
         index="time_utc", columns="cluster", values="price_no_slack_EUR_MWh")[clusters["cluster"]].values[SRC]
     zonal = {s: pd.read_csv(GRID / f"zonal_fb_market_2025{SFX}_{s}.csv") for s in CONFIGS if s != "z1"}
@@ -344,8 +349,18 @@ def main() -> None:
         assert len(mk["exchange"]) == 8760 and set(COUNTRIES) <= set(mb.columns)
         model_borders[s] = mb.iloc[SRC]
         if "nb_price" in mk:  # each neighbour's price on its curve (2026-11-20): the price Lukas's rule compares with
-            cp = pd.DataFrame(mk["nb_price"], columns=mk["nb_zones"]).rename(columns={"DK1": "DK", "NO2": "NO",
-                                                                                      "SE4": "SE"})
+            cp = pd.DataFrame(mk["nb_price"], columns=mk["nb_zones"])
+            # DK = DK1 + DK2 on the map: show the price of the Danish zone that carries more of the flow that hour
+            if "nb_exchange" in mk:
+                xz = pd.DataFrame(mk["nb_exchange"], columns=mk["nb_zones"])
+            elif "exchange_zone" in mk:
+                ez = pd.DataFrame(mk["exchange_zone"], columns=mk["zone_links"])
+                xz = ez.T.groupby([c.split("|")[0] for c in ez.columns]).sum().T
+            else:
+                xz = None
+            if xz is not None and {"DK1", "DK2"} <= set(xz.columns):
+                cp["DK1"] = np.where(xz["DK2"].abs() > xz["DK1"].abs(), cp["DK2"], cp["DK1"])
+            cp = cp.rename(columns={"DK1": "DK", "NO2": "NO", "SE4": "SE"})
             pz = np.asarray(mk["price"], dtype=float)
             if pz.ndim == 2:  # zone setups: LU trades in the zone it connects to
                 pz = pz[:, list(mk["zones"]).index(zc.at[lu_cluster, s])]
