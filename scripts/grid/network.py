@@ -179,7 +179,12 @@ def bus_nodes(level: str = "nodes") -> pd.Series:
     """Model bus -> TSO node it lies in."""
     if level == "nodes":
         return pd.Series(NODES, index=NODES)
-    return pd.read_csv(GRID / "clusters.csv").set_index("cluster")["node"]
+    node = pd.read_csv(GRID / "clusters.csv").set_index("cluster")["node"]
+    pieces = GRID / "zone_piece_shares.csv"  # zone pieces "<cluster>|<zone>" (zone_pieces.py): node of their cluster
+    if pieces.exists():
+        p = pd.Index(pd.read_csv(pieces, usecols=["piece"])["piece"].unique())
+        node = pd.concat([node, pd.Series(node[p.str.split("|", regex=False).str[0]].values, index=p)])
+    return node
 
 
 CURTAILMENT_NTP = GRID / "re_curtailment_ntp_hourly_2025.csv"  # re_curtailment_ntp.py
@@ -211,7 +216,7 @@ def era5_split(clusters: pd.DataFrame, series: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def read_inputs(level: str = "nodes", add_back: bool = True, era5: bool = True
+def read_inputs(level: str = "nodes", add_back: bool = True, era5: bool = True, zones: str | None = None
                 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Hourly series per bus (columns series, bus), plants with their bus in column node, and the lines.
 
@@ -219,7 +224,9 @@ def read_inputs(level: str = "nodes", add_back: bool = True, era5: bool = True
     the TSOs (Netztransparenz, re_curtailment_ntp.py) is added back onto the SMARD wind and solar feed-in, which is
     after curtailment: the market then sees the feed-in before redispatch. With era5 (default since 2026-11-06,
     decided by Lukas) wind and solar are split over the clusters hour by hour from ERA5 weather (era5_split) instead of
-    one fixed capacity share; the curtailment added back stays on its own clusters."""
+    one fixed capacity share; the curtailment added back stays on its own clusters. With zones (a zone configuration,
+    clusters level only) the clusters cut by a zone border are split into zone pieces (zone_pieces.py): series,
+    plants and lines per piece."""
     series = node_series()
     if level == "nodes":
         plants = pd.read_csv(GRID / "plants_nodes_2025.csv", dtype={"plz": str})
@@ -247,6 +254,11 @@ def read_inputs(level: str = "nodes", add_back: bool = True, era5: bool = True
     plants = pd.read_csv(GRID / "plants_clusters_2025.csv", dtype={"plz": str})
     plants = plants.assign(tso_node=plants["node"], node=plants["cluster"])
     borders = pd.read_csv(GRID / "border_capacities_clusters.csv")
+    if zones is not None:
+        from zone_pieces import split_borders, split_plants, split_series
+        clusters = split_series(clusters, zones)
+        plants = split_plants(plants, zones)
+        borders = split_borders(borders, zones, clusters["load"])
     return clusters, plants, borders
 
 
@@ -341,11 +353,13 @@ def border_reactance() -> pd.Series:
     return 1 / susceptance.groupby([lines["from"], lines["to"]]).sum()
 
 
-def neighbour_zones() -> pd.DataFrame:
+def neighbour_zones(zones: str | None = None) -> pd.DataFrame:
     """Per neighbour price zone (neighbours="curve"; index = zone as in NB_PRICES): its country, its share of the
     country's measured flow (DK1 / DK2 by tie rating), tie rating, exchange limit [MW] and the cluster it is attached
-    to in the market (largest tie rating; the market is a copper plate, so the place does not matter there)."""
-    ic = pd.read_csv(GRID / "interconnectors_clusters.csv")
+    to in the market (largest tie rating; the market is a copper plate, so the place does not matter there). With
+    zones: the zone piece of the ties' German substations (zone_pieces.interconnectors)."""
+    from zone_pieces import interconnectors
+    ic = interconnectors(zones)
     ic = ic[~ic["country"].isin(NB_FIXED)].copy()
     ic["zone"] = [NB_ZONE_OF.get((c, k), c) for c, k in zip(ic["country"], ic["kind"])]
     ic["limit"] = ic["capacity_MW"] * np.where(ic["kind"] == "AC", NB_AC_LIMIT, 1.0)
@@ -356,11 +370,11 @@ def neighbour_zones() -> pd.DataFrame:
     return z
 
 
-def add_neighbour_curves(n: pypsa.Network, spread_rule: bool = False) -> None:
+def add_neighbour_curves(n: pypsa.Network, spread_rule: bool = False, zones: str | None = None) -> None:
     """neighbours="curve" (see NB_SLOPE): per zone a bus with the measured import injected (a negative load), price
     steps around it and a link to Germany that carries the exchange (p0 > 0 = import to Germany). spread_rule
     (neighbours="spread", see NB_SPREAD_TOL): no more than the measured flow in the direction of the real price gap."""
-    zones = neighbour_zones()
+    zones = neighbour_zones(zones)
     flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
     flows = flows.reindex(n.snapshots)
     prices = pd.read_csv(NB_PRICES, index_col="time_utc", parse_dates=["time_utc"]).reindex(n.snapshots)
@@ -417,7 +431,8 @@ def curve_prices(n: pypsa.Network) -> pd.DataFrame:
     return p
 
 
-def node_imports(series: pd.DataFrame, level: str = "nodes", exclude: tuple = ()) -> pd.DataFrame:
+def node_imports(series: pd.DataFrame, level: str = "nodes", exclude: tuple = (), zones: str | None = None
+                 ) -> pd.DataFrame:
     """Net import per bus and hour [MW]: measured border flows where the interconnectors are + residual by load.
     exclude: countries whose measured flow is left out (neighbours="curve": the market chooses it)."""
     f = pd.read_csv(GRID / "border_flows_nodes_hourly_2025.csv", parse_dates=["time"])
@@ -426,7 +441,8 @@ def node_imports(series: pd.DataFrame, level: str = "nodes", exclude: tuple = ()
         imports = (f["import_MW"] + f["residual_MW"]).groupby([f["time"], f["node"]]).sum().unstack("node")[NODES]
     else:
         flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
-        ic = pd.read_csv(GRID / "interconnectors_clusters.csv")
+        from zone_pieces import interconnectors
+        ic = interconnectors(zones)  # with zones: the piece of each tie's German substation
         cap = ic.groupby(["country", "cluster"])["capacity_MW"].sum()
         share = (cap / cap.groupby(level="country").transform("sum")).unstack("cluster", fill_value=0)
         buses = series["load"].columns
@@ -450,12 +466,13 @@ def node_imports(series: pd.DataFrame, level: str = "nodes", exclude: tuple = ()
 def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_WINDOW,
                   fuel_prices: str = "monthly", level: str = "nodes", mustrun_fuels: tuple = ("gas", "hard_coal"),
                   lignite_cap: str | None = "monthly", unit_commitment: bool = False,
-                  neighbours: str = "measured") -> pypsa.Network:
+                  neighbours: str = "measured", zones: str | None = None) -> pypsa.Network:
     """neighbours: "measured" = every cross-border flow fixed at its measured value (default); "curve" = the
     neighbour zones except LU trade at their real price with a price curve (NB_SLOPE, clusters only); "spread" = the
     curve plus the price-gap rule (NB_SPREAD_TOL)."""
     assert neighbours in ("measured", "curve", "spread"), neighbours
-    series, plants, borders = read_inputs(level)
+    assert zones is None or level == "clusters", "zone pieces need the cluster network"
+    series, plants, borders = read_inputs(level, zones=zones)  # zones: clusters cut by a zone border in pieces
     buses = list(series["load"].columns)
     n = pypsa.Network()
     n.set_snapshots(series.index)
@@ -466,6 +483,9 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
     else:
         cl = pd.read_csv(GRID / "clusters.csv").set_index("cluster")
         lon, lat = cl["lon"], cl["lat"]
+        if zones is not None:  # a piece sits at its cluster's position
+            from zone_pieces import cluster_of
+            lon, lat = (pd.Series(v[cluster_of(buses)].values, index=buses) for v in (lon, lat))
     n.add("Bus", buses, x=lon[buses].values, y=lat[buses].values, v_nom=380, carrier="AC")
 
     load = series["load"][buses]
@@ -484,7 +504,7 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
                 add_fixed(f"{bus} {tech}", tech, bus, series[tech][bus])
 
     curve_countries = tuple(neighbour_zones()["country"].unique()) if neighbours != "measured" else ()
-    imports = node_imports(series, level, exclude=curve_countries)
+    imports = node_imports(series, level, exclude=curve_countries, zones=zones)
     for bus in buses:
         add_fixed(f"{bus} net_import", "net_import", bus, imports[bus])
 
@@ -607,7 +627,7 @@ def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_W
           x=x, r=x / 10, carrier="AC")
     n.add("Carrier", ["AC", *FIXED, "net_import", *blocks["type"].unique()])
     if neighbours != "measured":
-        add_neighbour_curves(n, spread_rule=neighbours == "spread")
+        add_neighbour_curves(n, spread_rule=neighbours == "spread", zones=zones)
     return n
 
 
