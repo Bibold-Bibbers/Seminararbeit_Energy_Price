@@ -10,9 +10,19 @@ Per setup (one zone = the main model's market; zone runs = zonal_uc.py with the 
   (n1_redispatch_summary)
 - system cost = market + redispatch; also without the curtailment compensation (a transfer: the curtailed energy is
   replaced by redispatch up, already counted)
-- consumers: zone price x zone load + redispatch net (grid fees); the congestion rent between zones is not counted
+- consumers: zone price x zone load + redispatch net (grid fees)
+- PUN (as Italy's Prezzo Unico Nazionale; Lukas 2026-11-23): every German consumer pays one price per hour, the zone
+  prices weighted by zone load; producers keep their zone price. Load is fixed, so dispatch, zone prices and
+  redispatch are those of the zone run, and PUN x load = the zonal energy bill every hour: PUN only moves the bill
+  between regions (the North pays more, the South less)
+- congestion rent between the German zones (own column, not netted): -sum(zone price x net position), net position
+  + = sends to the other German zones; what consumers pay and German zones' producers do not receive, collected by
+  the TSOs (EU 2019/943 Art. 19: grid or lower grid fees). consumer_total_rent_returned = consumer_total - rent.
+  The rent on the borders with neighbours is left out (exists in one zone too)
 Wind/solar count at zero cost; LU and the residual stay at their measured values in every setup.
-Output: data/processed/grid/zone_costs_2025.csv (m EUR per year, one row per setup)
+Output: data/processed/grid/zone_costs_2025.csv (m EUR per year, one row per setup),
+        zone_costs_by_zone_2025.csv (consumer bill per zone: one-zone price, zone price, PUN),
+        pun_2025.csv (per hour and setup: PUN, zone prices, congestion rent in EUR)
 Run:  .venv/bin/python scripts/grid/zone_costs.py   (~20 s)
 """
 import sys
@@ -46,7 +56,8 @@ def main() -> None:
     prices = pd.read_csv(NB_PRICES, index_col="time_utc", parse_dates=["time_utc"]).reindex(n.snapshots)
     flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time",
                         parse_dates=["time"]).reindex(n.snapshots)
-    rows = {}
+    rows, zone_rows, hourly = {}, [], {}
+    one_zone_price = None
     for label, cfg in SETUPS.items():
         d = np.load(GRID / f"market_uc_nbspread{'_' + cfg if cfg else ''}_2025.npz", allow_pickle=True)
         blocks = list(d["blocks"])
@@ -65,25 +76,52 @@ def main() -> None:
                         index_col=0).loc["Germany", "mEUR_per_year"]
         rd = s["up"] + s["down"] + s["grid_reserve"] + s["curtail"]
         price = d["price"]
+        total = load.sum(axis=1).values
         if price.ndim == 1:
-            bill = (price * load.sum(axis=1).values).sum()
+            zones, zp, zl = ["Germany"], price[:, None], total[:, None]
+            rent = np.zeros(len(price))
         else:
-            zl = load.T.groupby(cluster_zones(cfg).reindex(load.columns).values).sum().T[list(d["zones"])]
-            bill = (price * zl.values).sum()
+            zones, zp = list(d["zones"]), price
+            zl = load.T.groupby(cluster_zones(cfg).reindex(load.columns).values).sum().T[zones].values
+            rent = -(price * d["net_position"]).sum(axis=1)  # net position + = sends to the other German zones
+        pun = (zp * zl).sum(axis=1) / total  # PUN: zone prices weighted by zone load, every hour
+        assert np.allclose(pun * total, (zp * zl).sum(axis=1)), "PUN x load must equal the zonal energy bill"
+        assert rent.min() > -1.0, f"{label}: negative congestion rent"  # EUR/h, numerical noise only
+        hourly[f"{label}|PUN"] = pun
+        hourly[f"{label}|congestion_rent_EUR"] = rent
+        for i, z in enumerate(zones):
+            hourly[f"{label}|{z}"] = zp[:, i]
+            zone_rows.append({"setup": label, "zone": z, "load_TWh": zl[:, i].sum() / 1e6,
+                              "zone_price_mean": (zp[:, i] * zl[:, i]).sum() / zl[:, i].sum(),
+                              "bill_one_zone": (one_zone_price * zl[:, i]).sum() / 1e6 if label != "one zone"
+                              else (zp[:, i] * zl[:, i]).sum() / 1e6,
+                              "bill_zone_price": (zp[:, i] * zl[:, i]).sum() / 1e6,
+                              "bill_pun": (pun * zl[:, i]).sum() / 1e6})
+        if label == "one zone":
+            one_zone_price = price
+        bill = (zp * zl).sum()
         rows[label] = {"plants_fuel_co2": fuel / 1e6, "starts_standby": (starts + standby) / 1e6,
                        "imports_real_price": trade / 1e6, "imports_curve_premium": prem / 1e6,
                        "redispatch_net": rd, "curtailment_compensation": s["curtail"],
-                       "consumer_energy_bill": bill / 1e6}
+                       "consumer_energy_bill": bill / 1e6, "pun_mean": bill / total.sum(),
+                       "congestion_rent": rent.sum() / 1e6}
     t = pd.DataFrame(rows).T
     t["market_total"] = t[["plants_fuel_co2", "starts_standby", "imports_real_price", "imports_curve_premium"]].sum(axis=1)
     t["system_cost"] = t["market_total"] + t["redispatch_net"]
     t["system_cost_wo_compensation"] = t["system_cost"] - t["curtailment_compensation"]
     t["consumer_total"] = t["consumer_energy_bill"] + t["redispatch_net"]
+    t["consumer_total_rent_returned"] = t["consumer_total"] - t["congestion_rent"]
     t.index.name = "setup"
     t.round(1).to_csv(GRID / "zone_costs_2025.csv")
+    zt = pd.DataFrame(zone_rows)
+    zt["pun_minus_zone_price"] = zt["bill_pun"] - zt["bill_zone_price"]  # + = the zone's consumers pay more under PUN
+    zt["pun_minus_one_zone"] = zt["bill_pun"] - zt["bill_one_zone"]
+    zt.round(2).to_csv(GRID / "zone_costs_by_zone_2025.csv", index=False)
+    pd.DataFrame(hourly, index=load.index.rename("time_utc")).round(2).to_csv(GRID / "pun_2025.csv")
     pd.set_option("display.width", 250)
     print("m EUR per year 2025\n", t.round(0).T.to_string())
     print("\nchange vs. one zone (m EUR)\n", (t - t.loc["one zone"]).round(0).T.to_string())
+    print("\nconsumer bill per zone (m EUR; PUN vs. zone price and vs. one zone)\n", zt.round(1).to_string(index=False))
 
 
 if __name__ == "__main__":
