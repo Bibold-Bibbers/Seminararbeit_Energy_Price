@@ -34,9 +34,10 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from network import (GRID, NB_PRICES, NB_SLOPE, NB_STEP_MW, NB_STEPS, build_network,  # noqa: E402
                      neighbour_zones, read_inputs)
-from zonal_fb import cluster_zones  # noqa: E402
+from zone_pieces import piece_zone  # noqa: E402
 
-SETUPS = {"one zone": "", "DE2": "z2", "DE3": "z3_entsoe", "3 TSO": "z3_tso", "DE4": "z4_entsoe", "4 TSO": "z4_tso"}
+SETUPS = {"one zone": "", "DE2": "z2", "DE3": "z3_entsoe", "3 TSO": "z3_tso", "DE4": "z4_entsoe", "4 TSO": "z4_tso",
+          "DE5": "z5_entsoe"}  # DE5 added 2026-11-23 (Lukas)
 RUN = "_n1lim120_n1v380"
 
 
@@ -48,9 +49,8 @@ def premium(dev: np.ndarray) -> np.ndarray:
 
 
 def main() -> None:
-    n = build_network(level="clusters", lignite_cap="monthly", unit_commitment=True, neighbours="spread")
-    mc = n.get_switchable_as_dense("Generator", "marginal_cost")
-    gen = n.generators
+    kw = dict(level="clusters", lignite_cap="monthly", unit_commitment=True, neighbours="spread")
+    n = build_network(**kw)
     load = read_inputs("clusters")[0]["load"]
     nz = neighbour_zones()
     prices = pd.read_csv(NB_PRICES, index_col="time_utc", parse_dates=["time_utc"]).reindex(n.snapshots)
@@ -60,6 +60,11 @@ def main() -> None:
     one_zone_price = None
     for label, cfg in SETUPS.items():
         d = np.load(GRID / f"market_uc_nbspread{'_' + cfg if cfg else ''}_2025.npz", allow_pickle=True)
+        # zone runs on zone pieces (2026-11-23): block names and loads of that configuration's piece network
+        nc = build_network(**kw, zones=cfg) if cfg else n
+        mc = nc.get_switchable_as_dense("Generator", "marginal_cost")
+        gen = nc.generators
+        load_c = read_inputs("clusters", zones=cfg)[0]["load"] if cfg else load
         blocks = list(d["blocks"])
         fuel = (d["p"] * mc[blocks].values).sum()
         st = pd.DataFrame(d["status"], columns=d["uc"])
@@ -82,7 +87,7 @@ def main() -> None:
             rent = np.zeros(len(price))
         else:
             zones, zp = list(d["zones"]), price
-            zl = load.T.groupby(cluster_zones(cfg).reindex(load.columns).values).sum().T[zones].values
+            zl = load_c.T.groupby(piece_zone(cfg).reindex(load_c.columns).values).sum().T[zones].values
             rent = -(price * d["net_position"]).sum(axis=1)  # net position + = sends to the other German zones
         pun = (zp * zl).sum(axis=1) / total  # PUN: zone prices weighted by zone load, every hour
         assert np.allclose(pun * total, (zp * zl).sum(axis=1)), "PUN x load must equal the zonal energy bill"

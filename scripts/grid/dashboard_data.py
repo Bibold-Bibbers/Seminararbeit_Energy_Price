@@ -77,7 +77,9 @@ from shapely import wkt
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from border_capacities import CRS, read_net  # noqa: E402
 from check_bottlenecks import buses as model_buses  # noqa: E402
-from city_zones import CONFIGS, REGIONS, STATES  # noqa: E402
+from city_zones import CONFIGS, REGIONS, STATES, substation_cells, substations  # noqa: E402
+from zone_pieces import cluster_of as cluster_of_piece  # noqa: E402
+from zone_pieces import piece_zone  # noqa: E402
 from full_grid_flows import grid, interconnector_buses, zone_flow_placement  # noqa: E402
 from network import GRID, ROOT, neighbour_zones, read_inputs  # noqa: E402
 from plant_connections import model_substations  # noqa: E402
@@ -87,7 +89,7 @@ SFX = "_n1lim120_n1v380"  # main case since 2026-11-05: n-1 on 380 kV, 120 % aft
 MAIN_MARKET = GRID / "market_uc_nbspread_2025.npz"  # the main run's market (n1_redispatch.uc_market, neighbours spread)
 SETUPS = {"z1": "1 zone (today)", "nodal": "Nodal (one price per node)", "z2": "2 zones (ENTSO-E DE2)",
           "z3_entsoe": "3 zones (ENTSO-E DE3)", "z3_tso": "3 zones (TSO areas)", "z4_entsoe": "4 zones (ENTSO-E DE4)",
-          "z4_tso": "4 zones (TSO areas)"}
+          "z4_tso": "4 zones (TSO areas)", "z5_entsoe": "5 zones (ENTSO-E DE5)"}  # DE5 added 2026-11-23
 MIN_MW = 5.0  # smaller plant moves are not shown
 # generation mix groups, in the stacking order of the validated categorical palette (dashboard/index.html MIX)
 GROUPS = ["Wind", "Gas", "Other renewables", "Solar", "Other conventional", "Pumped storage", "Hard coal", "Lignite"]
@@ -203,41 +205,43 @@ def round_geo(obj, nd: int = 3):
     return obj
 
 
-def generation_mix(setup: str, series: pd.DataFrame, clusters: list, zc: pd.DataFrame, pieces: pd.DataFrame,
-                   plants: dict, cluster_of: pd.Series) -> np.ndarray:
-    """[before/after, hour, zone, group] generation [MW]; one zone ('Germany') for z1 and nodal."""
-    ci = {c: i for i, c in enumerate(clusters)}
+def generation_mix(setup: str, series: pd.DataFrame, pieces: pd.DataFrame, plants: dict, bz: pd.DataFrame,
+                   series_p: pd.DataFrame | None = None) -> np.ndarray:
+    """[before/after, hour, zone, group] generation [MW]; one zone ('Germany') for z1 and nodal. Zone runs on zone
+    pieces (2026-11-23): every block, piece and substation counts in its own zone (a cut cluster in two zones)."""
     gi = {g: i for i, g in enumerate(GROUPS)}
     mk = np.load(run_file(setup, "n1_market_dispatch_2025").with_suffix(".npz"))
-    assert len(mk["hour"]) == 8760 and list(mk["clusters"]) == sorted(clusters)
-    x = np.zeros((8760, len(clusters), len(GROUPS)))
-    for typ, grp in CONV_GROUP.items():  # conventional market dispatch per block
+    assert len(mk["hour"]) == 8760
+    col = "z1" if setup in ("z1", "nodal") else setup
+    if col == "z1":
+        zones, node_zone, bus_zone = ["Germany"], (lambda name: "Germany"), (lambda bus: "Germany")
+    else:
+        zones, pz, bzc = sorted(bz[col].unique()), piece_zone(col), bz[col]
+        node_zone, bus_zone = (lambda name: pz[name]), (lambda bus: bzc[bus])
+    zi = {z: i for i, z in enumerate(zones)}
+    x = np.zeros((8760, len(zones), len(GROUPS)))
+    for typ, grp in CONV_GROUP.items():  # conventional market dispatch per block (node = cluster or piece)
         sel = mk["block_type"] == typ
-        np.add.at(x[:, :, gi[grp]].T, [ci[c] for c in mk["block_node"][sel]], mk["p"][:, sel].T)
+        np.add.at(x[:, :, gi[grp]].T, [zi[node_zone(str(c))] for c in mk["block_node"][sel]], mk["p"][:, sel].T)
+    src = series if col == "z1" else series_p
     for tech, grp in RE_GROUP.items():  # renewables and pumped storage at their actual feed-in
-        if tech in series:
-            v = series[tech].reindex(columns=clusters, fill_value=0).values
-            x[:, :, gi[grp]] += v.clip(min=0)
-    order = [ci[c] for c in mk["clusters"]]
+        if tech in src:
+            for node in src[tech].columns:
+                x[:, zi[node_zone(node)], gi[grp]] += src[tech][node].values.clip(min=0)
+    names, cm = (mk["pieces"], mk["curt_piece"]) if "curt_piece" in mk else (mk["clusters"], mk["curt"])
     for k, tech in enumerate(mk["tech"]):  # minus market curtailment
-        x[:, order, gi[RE_GROUP[str(tech)]]] -= mk["curt"][:, :, k]
+        for j, node in enumerate(names):
+            x[:, zi[node_zone(str(node))], gi[RE_GROUP[str(tech)]]] -= cm[:, j, k]
     after = x.copy()  # plus all redispatch moves (also those below MIN_MW)
     m = pieces[pieces["role"] == "market"].set_index("piece")
     r = pieces[pieces["role"] == "grid_reserve"].set_index("piece")
-    np.add.at(after, (plants["hour"], [ci[c] for c in m.loc[plants["piece"], "cluster"]],
+    np.add.at(after, (plants["hour"], [zi[node_zone(c)] for c in m.loc[plants["piece"], "cluster"]],
                       [gi[CONV_GROUP[t]] for t in m.loc[plants["piece"], "type"]]), plants["up"] - plants["down"])
-    np.add.at(after, (plants["r_hour"], [ci[c] for c in r.loc[plants["r_piece"], "cluster"]],
+    np.add.at(after, (plants["r_hour"], [zi[node_zone(c)] for c in r.loc[plants["r_piece"], "cluster"]],
                       [gi[CONV_GROUP[t]] for t in r.loc[plants["r_piece"], "type"]]), plants["r_mw"])
-    np.add.at(after, (plants["c_hour"], [ci[cluster_of[str(plants["bus"][b])]] for b in plants["c_bus"]],
+    np.add.at(after, (plants["c_hour"], [zi[bus_zone(str(plants["bus"][b]))] for b in plants["c_bus"]],
                       [gi[RE_GROUP[str(plants["tech"][t])]] for t in plants["c_tech"]]), -plants["c_mw"])
-    col = "z1" if setup in ("z1", "nodal") else setup
-    zones = sorted(zc[col].unique())
-    zi = np.array([zones.index(zc.at[c, col]) for c in clusters])
-    out = np.zeros((2, 8760, len(zones), len(GROUPS)))
-    for j in range(len(zones)):
-        out[0, :, j] = x[:, zi == j].sum(axis=1)
-        out[1, :, j] = after[:, zi == j].sum(axis=1)
-    return out.clip(min=0)
+    return np.stack([x, after]).clip(min=0)
 
 
 def run_file(setup: str, kind: str) -> Path:
@@ -275,7 +279,22 @@ def wind_files(month: np.ndarray) -> dict | None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     clusters = pd.read_csv(GRID / "clusters.csv")
-    zc = pd.read_csv(GRID / "zone_configs.csv").groupby("cluster")[list(CONFIGS)].first()
+    # zones per substation (2026-11-23): bz = zone of every substation; zc = zone shown for a cluster (the zone of its
+    # piece with the most load; a cut cluster lies in two zones, see cut_nodes); series_p = inputs per zone piece
+    bz = pd.read_csv(GRID / "zone_configs.csv").set_index("bus_id")[list(CONFIGS)]
+    series_p = {s: read_inputs("clusters", zones=s)[0] for s in CONFIGS if s != "z1"}
+    zc = pd.DataFrame({"z1": "Germany"}, index=clusters["cluster"])
+    cut_nodes = {}
+
+    def setup_zones(setup: str) -> list:
+        """Zones of a setup, sorted (the order of the zone prices and net positions)."""
+        return ["Germany"] if setup in ("z1", "nodal") else sorted(bz[setup].unique())
+
+    for s_, sp in series_p.items():
+        pl = sp["load"].sum()
+        top = pl.groupby(cluster_of_piece(pl.index)).idxmax()
+        zc[s_] = piece_zone(s_)[top.reindex(zc.index).values].values
+        cut_nodes[s_] = sorted({c for c in cluster_of_piece(pl.index[pl.index.str.contains("|", regex=False)])})
     buses = pd.read_csv(GRID / "buses_nodes.csv").set_index("bus_id")
     cluster_of = pd.read_csv(GRID / "buses_clusters.csv").set_index("bus_id")["cluster"]
 
@@ -314,16 +333,17 @@ def main() -> None:
     # map geometry
     states = gpd.read_file(STATES / "vg250_lan.gpkg")
     areas = gpd.read_file(GRID / "cluster_areas.gpkg")
+    cells = substation_cells(substations())  # zones per substation: zone areas from the substation cells
     zone_geo = {}
     for s in SETUPS:
         col = "z1" if s in ("z1", "nodal") else s
-        a = areas.assign(zone=areas["cluster"].map(zc[col])).dissolve("zone").reset_index()
+        a = cells.assign(zone=cells["bus_id"].map(bz[col])).dissolve("zone").reset_index()
         zone_geo[s] = geo(a, "zone")
     ic_meta, ic_df = interconnectors(lines)
     meta = dict(
-        setups=[{"id": s, "title": t, "zones": sorted(zc["z1" if s in ("z1", "nodal") else s].unique())
+        setups=[{"id": s, "title": t, "zones": setup_zones(s)
                  if s != "nodal" else list(clusters["cluster"])} for s, t in SETUPS.items()],
-        zone_of={s: zc[s].to_dict() for s in CONFIGS},
+        zone_of={s: zc[s].to_dict() for s in CONFIGS}, cut_nodes=cut_nodes,
         nodes=[[c, REGIONS[c], round(x, 4), round(y, 4)] for c, x, y in
                zip(clusters["cluster"], clusters["lon"], clusters["lat"])],
         lines=line_meta, line_id=lines["line_id"].tolist(), items=items,
@@ -358,7 +378,7 @@ def main() -> None:
     borders = pd.DataFrame({z: country_flows[country_of(z)] * float(nbz_share.get(z, 1.0)) for z in COUNTRIES})
     model_borders, ic_flows, nb_curve = {}, {}, {}
     icc = pd.read_csv(GRID / "interconnectors_clusters.csv")
-    lu_cluster = icc[icc["country"] == "LU"].groupby("cluster")["capacity_MW"].sum().idxmax()
+    lu_bus = icc[icc["country"] == "LU"].groupby("de_bus")["capacity_MW"].sum().idxmax()  # LU's main tie
     for s in [x for x in SETUPS if x != "nodal"]:  # the nodal view shows the one-zone run's market
         mk = np.load(MAIN_MARKET if s == "z1" else GRID / f"market_uc_nbspread_{s}_2025.npz", allow_pickle=True)
         assert len(mk["exchange"]) == 8760
@@ -378,7 +398,7 @@ def main() -> None:
             cp = pd.DataFrame(mk["nb_price"], columns=mk["nb_zones"])
             pz = np.asarray(mk["price"], dtype=float)
             if pz.ndim == 2:  # zone setups: LU trades in the zone it connects to
-                pz = pz[:, list(mk["zones"]).index(zc.at[lu_cluster, s])]
+                pz = pz[:, list(mk["zones"]).index(bz.at[lu_bus, s])]
             cp["LU"] = pz  # LU is in the German bidding zone: the German (zone) price
             nb_curve[s] = cp[list(COUNTRIES)].iloc[SRC]
         else:
@@ -392,7 +412,7 @@ def main() -> None:
         flows = mc[ic_df["country"].values].values * ic_df["share"].values
         if "exchange_zone" in mk:
             zf = pd.DataFrame(mk["exchange_zone"], columns=mk["zone_links"])
-            placed = zone_flow_placement(ic_df, zf, zc[s]).values
+            placed = zone_flow_placement(ic_df, zf, bz[s]).values  # zone of each tie's German substation
             dyn = ic_df["nb_zone"].isin({c.split("|")[0] for c in zf.columns}).values
             flows = np.where(dyn, placed, flows)
         ic_flows[s] = flows[SRC]
@@ -454,7 +474,11 @@ def main() -> None:
             z = zonal[s]
             price = z.pivot(index="time_utc", columns="zone", values="price_EUR_MWh").values[SRC]
             netpos = z.pivot(index="time_utc", columns="zone", values="net_position_MW").values[SRC]
-        mix = generation_mix(s, series, clusters["cluster"].tolist(), zc, pieces, d, cluster_of)[:, SRC]
+        mix = generation_mix(s, series, pieces, d, bz, series_p.get(s))[:, SRC]
+        zload = None
+        if s not in ("z1", "nodal"):  # load per zone, from the pieces (a cut cluster's load in two zones)
+            lp = series_p[s]["load"]
+            zload = lp.T.groupby(piece_zone(s)[lp.columns].values).sum().T[setup_zones(s)].values[SRC]
         for m in range(1, 13):
             hs = np.where(month == m)[0]
             arr = np.stack([before[hs], after[hs]], axis=1).clip(0, 255).astype(np.uint8)
@@ -478,6 +502,7 @@ def main() -> None:
                 rec["g"] = np.round(mix[:, h]).astype(int).tolist()
                 if s not in ("z1", "nodal"):
                     rec["n"] = np.round(netpos[h]).astype(int).tolist()
+                    rec["zl"] = np.round(zload[h]).astype(int).tolist()  # load per zone [MW]
                 hours.append(rec)
             (OUT / f"hour_{s}_{m:02d}.json").write_text(json.dumps(hours, separators=(",", ":")))
         print(f"{s}: {len(mv):,} plant moves ≥ {MIN_MW:.0f} MW")

@@ -328,8 +328,10 @@ def zone_flow_placement(ic: pd.DataFrame, zone_flows: pd.DataFrame, zone_of: pd.
     (columns "<neighbour zone>|<German zone>", MW, + = import) placed on the cross-border lines of that pair, by their
     capacity share within the pair. Returns MW per hour × interconnector (columns = ic.index); interconnectors of
     countries without a zone flow get 0 (they keep their own placement)."""
-    ic = ic.assign(zone=ic["cluster"].map(zone_of))
-    assert ic["zone"].notna().all(), "an interconnector cluster without a zone"
+    # zone_of per model bus (zones per substation, since 2026-11-23) or per cluster (one zone per cluster, before)
+    key = next(k for k in ("bus", "de_bus", "cluster") if k in ic and ic[k].isin(pd.Index(zone_of.index)).all())
+    ic = ic.assign(zone=ic[key].map(zone_of))
+    assert ic["zone"].notna().all(), f"an interconnector {key} without a zone"
     pair = ic["nb_zone"] + "|" + ic["zone"]
     out = pd.DataFrame(0.0, index=zone_flows.index, columns=ic.index)
     for col in zone_flows.columns:

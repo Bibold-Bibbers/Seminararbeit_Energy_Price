@@ -101,19 +101,24 @@ def test_cache_matches(run):
 
 
 # dynamic split (2026-11-10): neighbour exchange per German zone chosen by the market
-SPLITS = ["z2", "z3_entsoe", "z3_tso", "z4_entsoe", "z4_tso"]
+SPLITS = ["z2", "z3_entsoe", "z3_tso", "z4_entsoe", "z4_tso", "z5_entsoe"]
+
+
+def bus_zones(config: str) -> pd.Series:
+    """Zone of every substation (zones per substation, 2026-11-23)."""
+    return pd.read_csv(GRID / "zone_configs.csv").set_index("bus_id")[config]
 
 
 @pytest.mark.parametrize("config", SPLITS)
 def test_zone_pairs_add_up(config):
-    from zonal_fb import cluster_zones
     from zonal_uc import zone_pairs
+    from zone_pieces import piece_zone
     nbz = neighbour_zones()
-    pr = zone_pairs(cluster_zones(config))
+    pr = zone_pairs(piece_zone(config), config)
     assert np.allclose(pr.groupby("nb")["limit_MW"].sum().reindex(nbz.index), nbz["limit_MW"]), \
         "the zone links' limits must add up to the neighbour's exchange limit"
     assert np.allclose(pr.groupby("nb")["share"].sum(), 1.0)
-    assert (cluster_zones(config).reindex(pr["cluster"]).values == pr["zone"].values).all()
+    assert (piece_zone(config).reindex(pr["cluster"]).values == pr["zone"].values).all()
 
 
 @pytest.mark.parametrize("config", SPLITS)
@@ -121,16 +126,16 @@ def test_zone_flow_placement(config):
     """Each pair's flow lands only on that pair's lines and adds up there."""
     from full_grid_flows import zone_flow_placement
     from network import NB_ZONE_OF
-    from zonal_fb import cluster_zones
     from zonal_uc import zone_pairs
-    zone_of = cluster_zones(config)
+    from zone_pieces import piece_zone
+    zone_of = bus_zones(config)  # placement by the zone of each tie's German substation
     ic = pd.read_csv(GRID / "interconnectors_clusters.csv")
     ic["nb_zone"] = [NB_ZONE_OF.get((c, k), c) for c, k in zip(ic["country"], ic["kind"])]
-    cols = [x.removeprefix("NB ").replace(" > ", "|") for x in zone_pairs(zone_of).index]
+    cols = [x.removeprefix("NB ").replace(" > ", "|") for x in zone_pairs(piece_zone(config), config).index]
     rng = np.random.default_rng(0)
     zf = pd.DataFrame(rng.normal(0, 1000, (5, len(cols))), columns=cols)
     placed = zone_flow_placement(ic, zf, zone_of)
-    pair = ic["nb_zone"] + "|" + ic["cluster"].map(zone_of)
+    pair = ic["nb_zone"] + "|" + ic["de_bus"].map(zone_of)
     for c in cols:
         assert np.allclose(placed.loc[:, pair == c].sum(axis=1), zf[c])
     assert (placed.loc[:, ~pair.isin(cols)] == 0).all().all(), "lines of a fixed country got a zone flow"
@@ -143,9 +148,11 @@ def test_dynamic_split_adds_up(run):
     zx = [c for c in d.columns if c.startswith("zx_")]
     if not zx:
         pytest.skip("market from before the dynamic split (2026-11-10) or --fixed-shares")
-    from zonal_fb import cluster_zones
-    from zonal_uc import zone_pairs
-    pr = zone_pairs(cluster_zones(config))
+    from zonal_uc import cache_key, cache_path, zone_pairs
+    from zone_pieces import piece_zone
+    if str(np.load(cache_path(config), allow_pickle=True)["key"]) != cache_key(config):
+        pytest.skip(f"{config}: market from before the current inputs (zones per substation): rerun zonal_uc.py")
+    pr = zone_pairs(piece_zone(config), config)
     nbz = neighbour_zones()
     flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
     for nb in nbz.index:

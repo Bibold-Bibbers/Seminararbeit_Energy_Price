@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 GRID = Path(__file__).resolve().parents[1] / "data" / "processed" / "grid"
-SETUPS = ["one zone", "DE2", "DE3", "3 TSO", "DE4", "4 TSO"]
+SETUPS = ["one zone", "DE2", "DE3", "3 TSO", "DE4", "4 TSO"]  # DE5 joins after the batch rerun (zone_costs.py)
 
 
 @pytest.fixture(scope="module")

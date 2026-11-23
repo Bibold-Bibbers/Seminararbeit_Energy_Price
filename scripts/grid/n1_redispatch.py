@@ -141,6 +141,8 @@ from jao_lines import jao_circuits  # noqa: E402
 from network import (GRID, NB_PRICES, RE_ERA5, block_label, build_network, conventional_blocks, curve_prices,  # noqa: E402
                      market_exchange, monthly_costs, monthly_fuel_prices, re_offer_extra, read_inputs, uc_params)
 from zonal_fb import ZonalMarket, cluster_zones  # noqa: E402
+from zone_pieces import cluster_of as cluster_of_piece  # noqa: E402
+from zone_pieces import merged_zone, piece_weights, piece_zone, shares_from_weights  # noqa: E402
 from redispatch import (CURTAIL_COST, CURTAILABLE, EPS, MIN_STABLE, RESERVE_MARKUP, SHED_COST, block_bounds,  # noqa: E402
                         market)
 from market_run import market_curtailment  # noqa: E402
@@ -350,7 +352,11 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     # market, the old zonal_fb.py market with the measured cross-border flows
     assert not zones or neighbours == ("spread" if unit_commitment else "measured"), \
         "zone runs: unit commitment with the price-gap neighbours, or the LP market with the measured flows"
-    n = build_network(level="clusters", lignite_cap=lignite_cap, unit_commitment=unit_commitment, neighbours=neighbours)
+    # zones per substation (2026-11-23): the zone market runs on zone pieces (clusters cut by a zone border split by
+    # substation weights, zone_pieces.py); the old LP zone market (zonal_fb.py) still needs one zone per cluster
+    assert not zones or unit_commitment, "zone runs on zone pieces need the unit-commitment zone market (zonal_uc.py)"
+    n = build_network(level="clusters", lignite_cap=lignite_cap, unit_commitment=unit_commitment, neighbours=neighbours,
+                      zones=zones)
     uc_zone, exchange_zone = None, None
     if unit_commitment and zones:
         dispatch, uc_curt, zprice, znp, exchange, n_cnec, exchange_zone = uc_zone_market(n, zones)
@@ -379,8 +385,29 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     placer = Placer(b, bus_list, merged, all_buses=all_buses)
     areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
     weights = bus_weights(placer, areas, pd.read_csv(GRID / "plants_clusters_2025.csv", dtype={"plz": str}))
+    bus_zone_s = merged_zone(zones, merged, bus_list) if zones else None  # zone per model bus (substation)
+    # fixed inputs (load, wind / solar feed-in, imports) are placed per cluster: the same as per piece, since a piece's
+    # series is the cluster series times its share and its weights are the cluster's weights renormalised
     p_fixed, _, times = injections(weights, bus_list, b, merged, flows=exchange, zone_flows=exchange_zone,
-                                   zone_of=cluster_zones(zones) if exchange_zone is not None else None)
+                                   zone_of=bus_zone_s if exchange_zone is not None else None)
+    # what the market decides per piece (plant blocks, curtailment per zone) is placed with the piece weights
+    if zones:
+        from zone_pieces import SHARES, cut_clusters
+        keys = [k for k in weights if k != "unit_rows"]
+        mine = shares_from_weights(weights, zones, merged, keys)
+        mine = mine[mine["cluster"].isin(cut_clusters(zones))].sort_values(["key", "cluster", "piece"])
+        theirs = pd.read_csv(SHARES).query("config == @zones").sort_values(["key", "cluster", "piece"])
+        assert (mine[["key", "cluster", "piece"]].values == theirs[["key", "cluster", "piece"]].values).all() and \
+            np.allclose(mine["share"].values, theirs["share"].values, atol=1e-9), \
+            "zone pieces of the redispatch differ from the market's (rerun zone_pieces.py, then zonal_uc.py)"
+        series_p, plants, _ = read_inputs("clusters", zones=zones)
+        weights_p = piece_weights(weights, zones, merged)
+        pieces_l = sorted(series_p["load"].columns)
+        load_share_p = series_p["load"][pieces_l].sum() / series_p["load"][pieces_l].sum().sum()
+        print(f"zone pieces ({zones}): {len(cut_clusters(zones))} clusters cut, {len(pieces_l)} pieces; shares match "
+              f"the market's")
+    else:
+        series_p, weights_p, pieces_l, load_share_p = series, weights, clusters, load_share
     assert (times == p_set.index).all()
     load_w = weights["load"]
     bi = {bus: j for j, bus in enumerate(bus_list)}
@@ -388,18 +415,18 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     pieces = []
 
     def piece_matrix(blocks, role, split=False):
-        w = block_shares(blocks, plants, role, weights["unit_rows"], load_w, load_share, split)
+        w = block_shares(blocks, plants, role, weights_p["unit_rows"], weights_p["load"], load_share_p, split)
         w = w[w["share"] > 1e-9]
-        pieces.append(piece_table(w, blocks, plants, role, weights["unit_rows"], b, split))
+        pieces.append(piece_table(w, blocks, plants, role, weights_p["unit_rows"], b, split))
         bk = {blk: i for i, blk in enumerate(blocks.index)}
         return w["block"].map(bk).values, w["bus"].map(bi).values, w["share"].values
 
-    market_blocks = conventional_blocks(plants, "market", load_share, split_lignite=unit_commitment)
+    market_blocks = conventional_blocks(plants, "market", load_share_p, split_lignite=unit_commitment)
     conv = list(dispatch.columns)
     assert set(conv) == set(market_blocks.index)
     market_blocks = market_blocks.loc[conv]
     pb, pj, ps = piece_matrix(market_blocks, "market", unit_commitment)
-    reserve = conventional_blocks(plants, "grid_reserve", load_share)
+    reserve = conventional_blocks(plants, "grid_reserve", load_share_p)
     rb, rj, rs = piece_matrix(reserve, "grid_reserve")
     r_cost = monthly_costs(reserve, monthly_fuel_prices()).loc[times.month].values  # hours × reserve blocks
 
@@ -408,18 +435,19 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     # choice of place is arbitrary). It leaves the injections, and the redispatch cannot switch it back on
     # unit commitment: wind/solar offer = feed-in + what stopped in reality at low prices (network.re_offer_extra);
     # the market curtailment is taken from the offer
-    curt_mkt = np.zeros((len(times), len(clusters), len(CURTAILABLE)))
-    extra = np.zeros_like(curt_mkt)
+    curt_mkt = np.zeros((len(times), len(pieces_l), len(CURTAILABLE)))  # per piece (= per cluster in one zone)
+    extra = np.zeros((len(times), len(clusters), len(CURTAILABLE)))
     if uc_curt is not None:
         ex = re_offer_extra(series)
         extra = np.stack([ex[t].reindex(columns=clusters, fill_value=0).values for t in CURTAILABLE], axis=2)
-        feed = np.stack([series[t].reindex(columns=clusters, fill_value=0).values.clip(min=0) for t in CURTAILABLE],
-                        axis=2) + extra
+        ex_p = re_offer_extra(series_p)
+        feed = np.stack([series_p[t].reindex(columns=pieces_l, fill_value=0).values.clip(min=0) + ex_p[t].reindex(
+            columns=pieces_l, fill_value=0).values for t in CURTAILABLE], axis=2)
         if uc_zone is None:  # one zone: one total per hour
             tot = feed.sum(axis=(1, 2))[:, None, None]
             curt_mkt = feed * np.divide(uc_curt.values[:, None, None], tot, out=np.zeros_like(tot), where=tot > 0)
-        else:  # zone runs: each zone's curtailment shared over its own clusters
-            zone_of_c = cluster_zones(zones).reindex(clusters).values
+        else:  # zone runs: each zone's curtailment shared over its own pieces
+            zone_of_c = piece_zone(zones).reindex(pieces_l).values
             for zname in uc_curt.columns:
                 inz = zone_of_c == zname
                 tot = feed[:, inz].sum(axis=(1, 2))[:, None, None]
@@ -430,7 +458,13 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         print(f"unit commitment: wind/solar offered beyond the feed-in {extra.sum() / 1e6:.2f} TWh, market curtailment "
               f"{curt_mkt.sum() / 1e6:.2f} TWh in {(uc_curt > 1).sum()} hours")
     extra_bus = [extra[:, :, k] @ to_matrix(weights[t], load_w, clusters, bus_list) for k, t in enumerate(CURTAILABLE)]
-    curt_bus = [curt_mkt[:, :, k] @ to_matrix(weights[t], load_w, clusters, bus_list) for k, t in enumerate(CURTAILABLE)]
+    curt_bus = [curt_mkt[:, :, k] @ to_matrix(weights_p[t], weights_p["load"], pieces_l, bus_list)
+                for k, t in enumerate(CURTAILABLE)]
+    curt_mkt_piece = curt_mkt  # per piece (the dashboard's generation mix per zone)
+    if zones:  # outputs per cluster: pieces summed back to their cluster
+        agg = np.zeros((len(pieces_l), len(clusters)))
+        agg[np.arange(len(pieces_l)), [clusters.index(c) for c in cluster_of_piece(pieces_l)]] = 1.0
+        curt_mkt = np.einsum("hpk,pc->hck", curt_mkt, agg)
     p_fixed = p_fixed + sum(extra_bus) - sum(curt_bus)
 
     # market dispatch on the substations and its flows (as n1_screening.py)
@@ -477,7 +511,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         zonal = dict(zones=zl, parts=[dict(hours=np.arange(nh), price=uc_zone["price"].values,
                                            net_position=uc_zone["net_position"].values, scarcity=np.zeros((nh, len(zl))))],
                      curt_mkt=curt_mkt, n_cnec=uc_zone["n_cnec"], price=uc_zone["price"].values,
-                     countertrade=countertrade, bus_zone=np.array([zi[cluster_zones(zones)[c]] for c in cluster_of]))
+                     countertrade=countertrade, bus_zone=np.array([zi[z] for z in bus_zone_s]))
     elif zones:  # zonal day-ahead market (zonal_fb.py, LP); the redispatch then starts from its dispatch
         assert n1_voltages == (380,), "zone runs use the CNECs of the one-zone n-1 run on 380 kV"
         t1 = time.time()
@@ -524,6 +558,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
         x=branches["x_ohm"].values, b0=branches["bus0"].map(bi).values, b1=branches["bus1"].map(bi).values,
         f0=f0, p0=p0, mon=mon, outages=outages, m=m.astype(np.float32), rating=branches["s_nom"].values,
         rating_t=rating_t, zonal=zonal, curt_mkt=curt_mkt, start_cost=start_cost, h=h.astype(np.float32),
+        curt_mkt_piece=curt_mkt_piece, pieces_list=pieces_l,
         unit_commitment=unit_commitment, uc_starts=uc_starts if unit_commitment else "",
         market_p=p_set.values.astype(np.float32),
         load_m=to_matrix(load_w, load_w, clusters, bus_list), clusters=clusters,
@@ -890,6 +925,8 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
                         block_type=np.asarray(blocks["type"].values, dtype=str),
                         curt=c["curt_mkt"][hours].astype(np.float32),
                         clusters=np.asarray(c["clusters"], dtype=str), tech=np.asarray(CURTAILABLE, dtype=str),
+                        curt_piece=c["curt_mkt_piece"][hours].astype(np.float32),
+                        pieces=np.asarray(c["pieces_list"], dtype=str),
                         unit_commitment=c["unit_commitment"], uc_starts=c["uc_starts"])
 
     # per plant and hour, for the dashboard

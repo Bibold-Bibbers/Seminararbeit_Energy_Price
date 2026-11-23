@@ -51,7 +51,8 @@ from market_run import LOOKAHEAD, MIP_GAP, chp_floor_rules, real_day_ahead, shar
 from n1_redispatch import MIN_STABLE, N1_LIMIT, build_context  # noqa: E402
 from network import (CURTAILABLE, FIXED, GRID, NB_AC_LIMIT, NB_CARRIERS, NB_PRICES, NB_ZONE_OF, RE_ERA5,  # noqa: E402
                      build_network, curve_prices, german_buses, market_exchange, neighbour_zones)
-from zonal_fb import ZonalMarket, cluster_zones  # noqa: E402
+from zonal_fb import ZonalMarket  # noqa: E402
+from zone_pieces import interconnectors, piece_zone  # noqa: E402
 
 ROOT = GRID.parents[2]
 CNEC_FILE = GRID / f"n1_redispatch_constraints_2025_n1lim{N1_LIMIT * 100:.0f}_n1v380.npz"  # main one-zone run
@@ -70,7 +71,8 @@ def cache_key(config: str, fixed_shares: bool = False) -> str:
            GRID / "entsoe_re_forecast_2025.csv", ROOT / "data" / "raw" / "wholesale_DE-LU.csv",
            here / "network.py", here / "market_run.py", here / "zonal_uc.py", here / "zonal_fb.py",
            NB_PRICES, GRID / "border_flows_country_hourly_2025.csv", GRID / "interconnectors_clusters.csv",
-           GRID / "zone_configs.csv", CNEC_FILE, RE_ERA5]  # RE_ERA5: regional wind/solar split (added 2026-11-10)
+           GRID / "zone_configs.csv", CNEC_FILE, RE_ERA5,  # RE_ERA5: regional wind/solar split (added 2026-11-10)
+           here / "zone_pieces.py", GRID / "zone_piece_shares.csv", GRID / "zone_piece_units.csv"]  # 2026-11-23
     return hashlib.sha1(b"".join(p.read_bytes() for p in src) + config.encode()
                         + (b"fixed shares" if fixed_shares else b"")).hexdigest()
 
@@ -80,20 +82,20 @@ def flow_based_domain(config: str):
     on the base flows of the main model's one-zone market."""
     ctx = build_context(MIN_STABLE, n1_limit=N1_LIMIT, n1_voltages=(380,), unit_commitment=True, uc_starts="cost",
                         neighbours="spread")
-    n_meas = build_network(level="clusters", lignite_cap="monthly", unit_commitment=True)  # cluster buses only
-    g = dict(dispatch=pd.DataFrame(columns=ctx["blocks"].index), h=ctx["h"], mon=ctx["mon"], outages=ctx["outages"],
+    g = dict(bus_list=ctx["bus_list"], merged=ctx["merged"],  # zone per substation (2026-11-23)
+             dispatch=pd.DataFrame(columns=ctx["blocks"].index), h=ctx["h"], mon=ctx["mon"], outages=ctx["outages"],
              m=ctx["m"], branches=ctx["branches"], cluster_of=ctx["cluster_of"], pb=ctx["pb"], pj=ctx["pj"],
              ps=ctx["ps"], f0=ctx["f0"], p0=ctx["p0"], rating_t=ctx["rating_t"],
              block_p_nom=ctx["blocks"]["p_nom_MW"].values, b0=ctx["b0"], b1=ctx["b1"],
              re_bus=ctx["curt"].mean(axis=0).sum(axis=1), n1_limit=ctx["n1_limit"], cnec_source=CNEC_FILE)
-    zm = ZonalMarket(n_meas, config, g)
+    zm = ZonalMarket(None, config, g, domain_only=True)
     assert len(ctx["times"]) == 8760
     return zm.zones, zm.zptdf, zm.ram_pos, zm.ram_neg
 
 
-def neighbour_shares(zone_of: pd.Series, zones: list) -> pd.DataFrame:
+def neighbour_shares(zone_of: pd.Series, zones: list, config: str | None = None) -> pd.DataFrame:
     """Share of each neighbour price zone's exchange per German zone (its tie capacity there); rows = links."""
-    ic = pd.read_csv(GRID / "interconnectors_clusters.csv")
+    ic = interconnectors(config)  # with config: the zone piece of each tie's German substation
     ic = ic[ic["country"].isin(neighbour_zones()["country"].unique())].copy()
     ic["nb"] = [NB_ZONE_OF.get((c, k), c) for c, k in zip(ic["country"], ic["kind"])]
     ic["zone"] = ic["cluster"].map(zone_of)
@@ -105,12 +107,13 @@ def neighbour_shares(zone_of: pd.Series, zones: list) -> pd.DataFrame:
     return share
 
 
-def zone_pairs(zone_of: pd.Series) -> pd.DataFrame:
+def zone_pairs(zone_of: pd.Series, config: str | None = None) -> pd.DataFrame:
     """Dynamic split (Lukas 2026-11-10): one row per neighbour price zone × German zone it borders, with the tie
     capacity, the exchange limit (AC × NB_AC_LIMIT + HVDC, as network.neighbour_zones), the limit's share of the
     neighbour zone's total and the cluster with the largest ties of the pair (the zone is a copper plate in the market,
-    so the cluster only matters for the bookkeeping)."""
-    ic = pd.read_csv(GRID / "interconnectors_clusters.csv")
+    so the cluster only matters for the bookkeeping). With config, "cluster" is the zone piece of the ties' German
+    substations (zones per substation, 2026-11-23)."""
+    ic = interconnectors(config)
     ic = ic[ic["country"].isin(neighbour_zones()["country"].unique())].copy()
     ic["nb"] = [NB_ZONE_OF.get((c, k), c) for c, k in zip(ic["country"], ic["kind"])]
     ic["zone"] = ic["cluster"].map(zone_of)
@@ -125,14 +128,14 @@ def zone_pairs(zone_of: pd.Series) -> pd.DataFrame:
     return pr.set_index("link")
 
 
-def add_zone_links(n, zone_of: pd.Series, zones: list) -> pd.DataFrame:
+def add_zone_links(n, zone_of: pd.Series, zones: list, config: str | None = None) -> pd.DataFrame:
     """Dynamic split: the neighbour's exchange link (price curve and price-gap rule on its total, network.
     add_neighbour_curves) now ends at a hub bus "NB <zone> hub"; from the hub one link per German zone the neighbour
     borders carries that zone's part, limited per hour to the pair's tie limit (never below the pair's share of the
     measured flow, so the measured flow always stays possible). The market chooses the split every hour. Returns the
     weights of the zone links in the zone net positions (1 for the link's own zone), as neighbour_shares."""
-    pairs = zone_pairs(zone_of)
-    nbz = neighbour_zones()
+    pairs = zone_pairs(zone_of, config)
+    nbz = neighbour_zones(config)
     flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
     flows = flows.reindex(n.snapshots)
     for nb, z in nbz.iterrows():
@@ -295,21 +298,23 @@ def main() -> None:
 
     zones, zptdf, ram_pos, ram_neg = flow_based_domain(args.config)
     print(f"flow-based domain: {len(zones)} zones, {len(zptdf)} CNECs; set up after {time.time() - t_all:.0f} s")
-    n = build_network(level="clusters", lignite_cap="monthly", unit_commitment=True, neighbours="spread")
+    # zones per substation (2026-11-23): clusters cut by a zone border are split into zone pieces (zone_pieces.py)
+    n = build_network(level="clusters", lignite_cap="monthly", unit_commitment=True, neighbours="spread",
+                      zones=args.config)
     n.lines["s_nom"] = 1e6  # inside a zone: no grid limits (as market_run.solve)
-    zone_of = cluster_zones(args.config).reindex(german_buses(n))
-    assert zone_of.notna().all(), "a cluster without a zone"
+    zone_of = piece_zone(args.config).reindex(german_buses(n))
+    assert zone_of.notna().all(), "a piece without a zone"
     if args.fixed_shares:  # old split (before 2026-11-10): each neighbour's exchange by fixed tie-capacity shares
-        nb_share = neighbour_shares(zone_of, zones)
+        nb_share = neighbour_shares(zone_of, zones, args.config)
         print("neighbour exchange shares per zone (fixed):\n", nb_share.round(2).to_string())
     else:  # dynamic split: one link per neighbour zone × German zone, the market chooses the split every hour
-        nb_share = add_zone_links(n, zone_of, zones)
+        nb_share = add_zone_links(n, zone_of, zones, args.config)
         print("neighbour links per German zone (tie limit, MW):\n",
-              zone_pairs(zone_of)[["limit_MW", "share", "cluster"]].round(2).to_string())
+              zone_pairs(zone_of, args.config)[["limit_MW", "share", "cluster"]].round(2).to_string())
     sfx = "_fixshare" if args.fixed_shares else ""
     state = None
     if not args.fixed_shares:
-        pairs = zone_pairs(zone_of)
+        pairs = zone_pairs(zone_of, args.config)
         multi = sorted(pairs.loc[pairs["nb"].duplicated(keep=False), "nb"].unique())
         state = dict(stage="uc", dir=pd.DataFrame(np.nan, index=n.snapshots, columns=multi))
 

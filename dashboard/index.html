@@ -360,8 +360,8 @@ const TYPES = {  // plant / technology -> symbol and label (shape = type, colour
   wind_offshore: [d3.symbolStar, "Wind offshore"], solar: [d3.symbolWye, "Solar"] };
 const RE = new Set(["wind_onshore", "wind_offshore", "solar"]);
 const LOAD = [[70, "--heat-1", "70–90 %"], [90, "--heat-2", "90–100 %"], [100, "--heat-3", "100–120 %"], [120, "--heat-4", "> 120 %"]];
-const SHORT = { z1: "1 zone", z2: "DE2", z3_entsoe: "DE3", z3_tso: "3 TSO", z4_entsoe: "DE4", z4_tso: "4 TSO", nodal: "Nodal" };
-const ORDER = ["z1", "z2", "z3_entsoe", "z3_tso", "z4_entsoe", "z4_tso", "nodal"];
+const SHORT = { z1: "1 zone", z2: "DE2", z3_entsoe: "DE3", z3_tso: "3 TSO", z4_entsoe: "DE4", z4_tso: "4 TSO", z5_entsoe: "DE5", nodal: "Nodal" };
+const ORDER = ["z1", "z2", "z3_entsoe", "z3_tso", "z4_entsoe", "z4_tso", "z5_entsoe", "nodal"];
 const STYLE = { light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
   dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json" };
 const FONT_B = ["Montserrat SemiBold", "Open Sans Bold"], FONT_R = ["Montserrat Medium", "Open Sans Regular"];
@@ -950,6 +950,7 @@ function drawClock() {
 }
 function zoneLoadAt(rec, zone) {
   if (S.setup === "z1" || S.setup === "nodal" || zone === null) return d3.sum(rec.l);
+  if (rec.zl) return rec.zl[setup().zones.indexOf(zone)];  // load per zone (zones per substation, 2026-11-23)
   return d3.sum(M.nodes, (n, i) => M.zone_of[S.setup][n[0]] === zone ? rec.l[i] : 0);
 }
 const zoneLoad = zone => zoneLoadAt(L.rec, zone);

@@ -49,7 +49,8 @@ def cluster_zones(config: str) -> pd.Series:
     """Cluster -> zone (all substations of a cluster are in the same zone, see city_zones.py)."""
     z = pd.read_csv(GRID / "zone_configs.csv")
     out = z.groupby("cluster")[config].first()
-    assert (z.groupby("cluster")[config].nunique() == 1).all(), "a cluster is split between zones"
+    assert (z.groupby("cluster")[config].nunique() == 1).all(), \
+        f"{config}: a cluster is split between zones (zones per substation: use zone_pieces.piece_zone)"
     return out
 
 
@@ -63,8 +64,21 @@ def cnecs(branches: pd.DataFrame, source=CNEC_SOURCE) -> np.ndarray:
 class ZonalMarket:
     """Inputs per hour from the PyPSA network of the one-zone market (cluster level) and the full-grid context."""
 
-    def __init__(self, n, config: str, g: dict, gsk: str = "all", cnec: str = "all", curtail_bid: float = 0.0):
+    def __init__(self, n, config: str, g: dict, gsk: str = "all", cnec: str = "all", curtail_bid: float = 0.0,
+                 domain_only: bool = False):
+        """domain_only (zone runs on the unit-commitment market, zonal_uc.py): only the flow-based domain (zones,
+        zonal PTDF, RAM) with each substation in its own zone (g["bus_list"], g["merged"]; zones per substation since
+        2026-11-23); n may be None. Otherwise the old LP zone market on the cluster network (one zone per cluster)."""
         self.curtail_bid = curtail_bid
+        self.zones = sorted(pd.read_csv(GRID / "zone_configs.csv")[config].unique())
+        zi = {z: i for i, z in enumerate(self.zones)}
+        self.nZ = len(self.zones)
+        if not domain_only:
+            self._market_inputs(n, config, g, zi)
+        self._domain(config, g, zi, gsk, cnec)
+
+    def _market_inputs(self, n, config: str, g: dict, zi: dict) -> None:
+        """Inputs of the old LP zone market (zonal_fb.py), per cluster of the cluster network."""
         gen = n.generators
         self.conv = list(g["dispatch"].columns)
         p_nom = gen.loc[self.conv, "p_nom"]
@@ -73,10 +87,7 @@ class ZonalMarket:
         self.cost = n.get_switchable_as_dense("Generator", "marginal_cost")[self.conv].values
         clusters = list(n.buses.index)
         zone_of = cluster_zones(config)
-        self.zones = sorted(zone_of.unique())
-        zi = {z: i for i, z in enumerate(self.zones)}
         cz = np.array([zi[zone_of[c]] for c in clusters])
-        self.nZ = len(self.zones)
         self.block_zone = np.array([zi[zone_of[b]] for b in gen.loc[self.conv, "bus"]])
         # fixed injection per zone: renewables, pumped storage, net imports at their actual values, minus load
         fixed = gen.index[gen.carrier.isin(FIXED + ["net_import"])]
@@ -100,9 +111,15 @@ class ZonalMarket:
             pd.Series(self.block_zone, index=self.conv).astype(str)
         self.groups = [np.array([self.conv.index(x) for x in v]) for v in key.groupby(key).groups.values() if len(v) > 1]
 
-        # flow-based domain
+    def _domain(self, config: str, g: dict, zi: dict, gsk: str, cnec: str) -> None:
+        """Flow-based domain: CNECs, zonal PTDF with generation shift keys, RAM per hour."""
         h, mon, outages, m, branches = g["h"], g["mon"], g["outages"], g["m"], g["branches"]
-        bus_zone = np.array([zi[zone_of[c]] for c in g["cluster_of"]])
+        if "bus_list" in g:  # zone per substation (zone_pieces.merged_zone)
+            from zone_pieces import merged_zone
+            bus_zone = np.array([zi[z] for z in merged_zone(config, g["merged"], g["bus_list"])])
+        else:
+            zone_of = cluster_zones(config)
+            bus_zone = np.array([zi[zone_of[c]] for c in g["cluster_of"]])
         cap = np.zeros(len(bus_zone))
         np.add.at(cap, g["pj"], g["ps"] * g["block_p_nom"][g["pb"]])
         if gsk == "all":  # diagnosis: exports also come from wind and solar (mean feed-in per substation)
@@ -136,7 +153,7 @@ class ZonalMarket:
         self.ram_pos = np.maximum(lim - f_no_ex, MIN_RAM * lim)
         self.ram_neg = np.maximum(lim + f_no_ex, MIN_RAM * lim)
         print(f"zonal market {config}: {self.nZ} zones, {keep.sum()} of {len(pairs)} CNECs with a zone-to-zone "
-              f"sensitivity ≥ {CNE_THRESHOLD:.0%}, {len(self.groups)} equal-cost groups")
+              f"sensitivity ≥ {CNE_THRESHOLD:.0%}, {len(getattr(self, 'groups', []))} equal-cost groups")
 
     def solve_day(self, day: int) -> dict:
         """One LP for the day's hours: columns per hour g (B), curtailment (C × K), net position (Z), scarcity (Z)."""
