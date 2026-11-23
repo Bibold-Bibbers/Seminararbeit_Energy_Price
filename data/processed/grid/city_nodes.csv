@@ -1,35 +1,35 @@
-cluster,region,municipality,bus_id,node,z1,z2,z3_entsoe,z3_tso,z4_entsoe,z4_tso,dist_km
-50Hertz_1,Western Pomerania,Neubrandenburg,way/460134233-380,50Hertz,Germany,North,East,North,East,East,15.5
-50Hertz_2,West Mecklenburg,Hamburg,way/234171369-380,50Hertz,Germany,North,East,North,East,East,11.4
-50Hertz_3,Berlin/Brandenburg,Berlin,virtual_way/729102365:0-380,50Hertz,Germany,North,East,North,East,East,4.5
-50Hertz_4,Saxony-Anhalt,Magdeburg,way/943939310-380,50Hertz,Germany,North,East,North,East,East,24.2
-50Hertz_5,Lusatia/Dresden,Dresden,way/58429825-380,50Hertz,Germany,North,East,North,East,East,5.6
-50Hertz_6,Leipzig/Chemnitz,Leipzig,way/23117075-380,50Hertz,Germany,North,East,North,East,East,13.8
-50Hertz_7,Thuringia,Erfurt,virtual_way/39676389:1-380,50Hertz,Germany,North,East,North,East,East,8.7
-Amprion_1,Emsland/Osnabrück,Osnabrück,virtual_relation/14514424:c:1-380,Amprion,Germany,South,South,West,West,West,10.8
-Amprion_10,Saarland/Palatinate,Saarbrücken,way/54359256-380,Amprion,Germany,South,South,West,West,West,4.2
-Amprion_11,Bavarian Swabia,Augsburg,way/85523877-380,Amprion,Germany,South,South,South,South,South,17.7
-Amprion_2,Münsterland/East Ruhr,Dortmund,way/157628351-380,Amprion,Germany,South,South,West,West,West,4.0
-Amprion_3,Ruhr/Düsseldorf,Düsseldorf,way/24921206-380,Amprion,Germany,South,South,West,West,West,5.3
-Amprion_4,Rhineland (Cologne/Aachen),Köln,way/23084554-380,Amprion,Germany,South,South,West,West,West,1.1
-Amprion_5,Siegerland,Siegen,way/1457401987-380,Amprion,Germany,South,South,West,West,West,1.0
-Amprion_6,Middle Rhine (Koblenz),Koblenz,virtual_way/381950155:1-380,Amprion,Germany,South,South,West,West,West,10.3
-Amprion_7,Rhine-Main West (Mainz/Darmstadt),Wiesbaden,way/169244940-380,Amprion,Germany,South,South,West,West,West,7.5
-Amprion_8,Eifel/Trier,Trier,virtual_way/150801571:1-380,Amprion,Germany,South,South,West,West,West,7.1
-Amprion_9,Rhine-Neckar,Mannheim,virtual_way/39076064:0-380,Amprion,Germany,South,South,West,West,West,6.7
-TenneT_North_1,SH West Coast,Husum,way/1071504343-380,TenneT_North,Germany,North,North-West,North,East,North-West,11.2
-TenneT_North_2,SH North (Kiel/Flensburg),Kiel,way/907539360-380,TenneT_North,Germany,North,North-West,North,East,North-West,11.7
-TenneT_North_3,Lower Elbe/Lübeck,Lübeck,way/25306938-380,TenneT_North,Germany,North,North-West,North,East,North-West,12.5
-TenneT_North_4,East Frisia/Ems Coast,Wilhelmshaven,way/883928228-380,TenneT_North,Germany,North,North-West,North,North-West,North-West,14.6
-TenneT_North_5,Lüneburg Heath,Lüneburg,way/28327356-380,TenneT_North,Germany,North,North-West,North,North-West,North-West,1.5
-TenneT_North_6,Bremen/Oldenburg,Bremen,way/1467210722-380,TenneT_North,Germany,North,North-West,North,North-West,North-West,5.6
-TenneT_North_7,Hanover/Brunswick,Hannover,way/953757608-380,TenneT_North,Germany,North,North-West,North,North-West,North-West,1.9
-TenneT_North_8,East Westphalia,Bielefeld,way/957746797-380,TenneT_North,Germany,North,North-West,North,North-West,North-West,26.4
-TenneT_South_1,North Hesse,Kassel,way/156673636-380,TenneT_South,Germany,South,South,South,South,South,14.0
-TenneT_South_2,Frankfurt/Lower Franconia,Frankfurt am Main,way/24042358-380,TenneT_South,Germany,South,South,South,South,South,3.3
-TenneT_South_3,Franconia/Upper Palatinate,Nürnberg,way/24757393-380,TenneT_South,Germany,South,South,South,South,South,29.8
-TenneT_South_4,Lower Bavaria,Ingolstadt,way/78441561-380,TenneT_South,Germany,South,South,South,South,South,28.9
-TenneT_South_5,Munich/Upper Bavaria,München,way/5404079-380,TenneT_South,Germany,South,South,South,South,South,5.3
-TransnetBW_1,North Baden (Karlsruhe),Karlsruhe,virtual_way/43201818:c:1-380,TransnetBW,Germany,South,South,South,South,South,1.4
-TransnetBW_2,Württemberg (Stuttgart),Stuttgart,way/37721677-380,TransnetBW,Germany,South,South,South,South,South,3.8
-TransnetBW_3,South Baden/Lake Constance,Freiburg im Breisgau,virtual_way/26660205:0-380,TransnetBW,Germany,South,South,South,South,South,43.7
+cluster,region,municipality,bus_id,node,z1,z2,z3_entsoe,z3_tso,z4_entsoe,z4_tso,z5_entsoe,dist_km
+50Hertz_1,Western Pomerania,Neubrandenburg,way/460134233-380,50Hertz,Germany,North,East,North,East,East,East,15.5
+50Hertz_2,West Mecklenburg,Hamburg,way/234171369-380,50Hertz,Germany,North,East,North,East,East,East,11.4
+50Hertz_3,Berlin/Brandenburg,Berlin,virtual_way/729102365:0-380,50Hertz,Germany,North,East,North,East,East,East,4.5
+50Hertz_4,Saxony-Anhalt,Magdeburg,way/943939310-380,50Hertz,Germany,North,East,North,East,East,East,24.2
+50Hertz_5,Lusatia/Dresden,Dresden,way/58429825-380,50Hertz,Germany,North,East,North,East,East,East,5.6
+50Hertz_6,Leipzig/Chemnitz,Leipzig,way/23117075-380,50Hertz,Germany,North,East,North,East,East,East,13.8
+50Hertz_7,Thuringia,Erfurt,virtual_way/39676389:1-380,50Hertz,Germany,North,East,North,East,East,East,8.7
+Amprion_1,Emsland/Osnabrück,Osnabrück,virtual_relation/14514424:c:1-380,Amprion,Germany,South,North-West,West,North-West,West,West,10.8
+Amprion_10,Saarland/Palatinate,Saarbrücken,way/54359256-380,Amprion,Germany,South,South,West,West,West,West,4.2
+Amprion_11,Bavarian Swabia,Augsburg,way/85523877-380,Amprion,Germany,South,South,South,South,South,South,17.7
+Amprion_2,Münsterland/East Ruhr,Dortmund,way/157628351-380,Amprion,Germany,South,North-West,West,West,West,West,4.0
+Amprion_3,Ruhr/Düsseldorf,Düsseldorf,way/24921206-380,Amprion,Germany,South,North-West,West,West,West,West,5.3
+Amprion_4,Rhineland (Cologne/Aachen),Köln,way/23084554-380,Amprion,Germany,South,South,West,West,West,West,1.1
+Amprion_5,Siegerland,Siegen,way/1457401987-380,Amprion,Germany,South,South,West,West,West,West,1.0
+Amprion_6,Middle Rhine (Koblenz),Koblenz,virtual_way/381950155:1-380,Amprion,Germany,South,South,West,West,West,West,10.3
+Amprion_7,Rhine-Main West (Mainz/Darmstadt),Wiesbaden,way/169244940-380,Amprion,Germany,South,South,West,West,West,West,7.5
+Amprion_8,Eifel/Trier,Trier,virtual_way/150801571:1-380,Amprion,Germany,South,South,West,West,West,West,7.1
+Amprion_9,Rhine-Neckar,Mannheim,virtual_way/39076064:0-380,Amprion,Germany,South,South,West,West,West,West,6.7
+TenneT_North_1,SH West Coast,Husum,way/1071504343-380,TenneT_North,Germany,North,North-West,North,East,North-West,Schleswig-Holstein,11.2
+TenneT_North_2,SH North (Kiel/Flensburg),Kiel,way/907539360-380,TenneT_North,Germany,North,North-West,North,East,North-West,Schleswig-Holstein,11.7
+TenneT_North_3,Lower Elbe/Lübeck,Lübeck,way/25306938-380,TenneT_North,Germany,North,North-West,North,East,North-West,Schleswig-Holstein,12.5
+TenneT_North_4,East Frisia/Ems Coast,Wilhelmshaven,way/883928228-380,TenneT_North,Germany,North,North-West,North,North-West,North-West,North-West,14.6
+TenneT_North_5,Lüneburg Heath,Lüneburg,way/28327356-380,TenneT_North,Germany,North,North-West,North,North-West,North-West,North-West,1.5
+TenneT_North_6,Bremen/Oldenburg,Bremen,way/1467210722-380,TenneT_North,Germany,North,North-West,North,North-West,North-West,North-West,5.6
+TenneT_North_7,Hanover/Brunswick,Hannover,way/953757608-380,TenneT_North,Germany,North,North-West,North,North-West,North-West,North-West,1.9
+TenneT_North_8,East Westphalia,Bielefeld,way/957746797-380,TenneT_North,Germany,North,North-West,North,North-West,North-West,North-West,26.4
+TenneT_South_1,North Hesse,Kassel,way/156673636-380,TenneT_South,Germany,South,South,South,North-West,South,South,14.0
+TenneT_South_2,Frankfurt/Lower Franconia,Frankfurt am Main,way/24042358-380,TenneT_South,Germany,South,South,South,South,South,South,3.3
+TenneT_South_3,Franconia/Upper Palatinate,Nürnberg,way/24757393-380,TenneT_South,Germany,South,South,South,South,South,South,29.8
+TenneT_South_4,Lower Bavaria,Ingolstadt,way/78441561-380,TenneT_South,Germany,South,South,South,South,South,South,28.9
+TenneT_South_5,Munich/Upper Bavaria,München,way/5404079-380,TenneT_South,Germany,South,South,South,South,South,South,5.3
+TransnetBW_1,North Baden (Karlsruhe),Karlsruhe,virtual_way/43201818:c:1-380,TransnetBW,Germany,South,South,South,South,South,South,1.4
+TransnetBW_2,Württemberg (Stuttgart),Stuttgart,way/37721677-380,TransnetBW,Germany,South,South,South,South,South,South,3.8
+TransnetBW_3,South Baden/Lake Constance,Freiburg im Breisgau,virtual_way/26660205:0-380,TransnetBW,Germany,South,South,South,South,South,South,43.7

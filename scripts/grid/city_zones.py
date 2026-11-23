@@ -1,4 +1,4 @@
-"""Grid model, dashboard draft: city nodes and bidding-zone configurations (1 / 2 / 3 / 4 zones).
+"""Grid model, dashboard draft: city nodes and bidding-zone configurations (1 / 2 / 3 / 4 / 5 zones).
 
 Robin (2026-10-28) asked for a dashboard with a choice of the number of German bidding zones and nodes at the big
 cities. Decided by Lukas 2026-10-28: flows stay on the real grid (780 substations); the cities are the nodes shown in
@@ -9,18 +9,16 @@ each cluster at its model position (clusters.csv), named by region (REGIONS; the
 "Hamburg" for the West Mecklenburg cluster because Hamburg's grid is 50Hertz), tied to the nearest 380 kV
 substation of the cluster (its main supply point in the transmission grid).
 
-Zone configurations, every substation assigned through its TSO node (and state where needed):
+Zone configurations, one zone per substation (since 2026-11-23, Lukas: option C; before, every cluster took the
+majority zone of its substations; a cluster cut by a zone border is now split into zone pieces, zone_pieces.py):
 - 1 zone: status quo
-- DE2: ENTSO-E Bidding Zone Review 2025, ACER ID 2 (north = 50Hertz + TenneT North), as in step 5
-- DE3 (ENTSO-E, ACER ID 12): J1 = TenneT North, J2 = 50Hertz, J3 = Amprion + TenneT South + TransnetBW
-- DE4 (ENTSO-E, ACER ID 13): J1 = TenneT North without Schleswig-Holstein, J2 = Amprion, J3 = 50Hertz +
-  Schleswig-Holstein + Hamburg, J4 = TenneT South + TransnetBW
-- Amprion's substations in Bavaria and Baden-Württemberg (Augsburg, Mannheim) count as "South" in every split, so
-  that the West zone is contiguous (the DE4 map also puts them in the south)
-- 3 / 4 zones, TSO alternative: north (50Hertz + TenneT North) / west (Amprion) / south (TenneT South + TransnetBW);
-  4 zones = the same with north split into 50Hertz and TenneT North (= DE4 without moving Schleswig-Holstein)
-The ENTSO-E borders are read from the substation maps in Annex I of the report (pp. 132-133), so they are
-approximate: https://eepublicdownloads.blob.core.windows.net/public-cdn-container/clean-documents/Network%20codes%20documents/NC%20CACM/BZR/2025/Bidding_Zone_Review_of_the_2025_Target_Year.pdf
+- ENTSO-E splits DE2 / DE3 / DE4 / DE5 (z2, z3_entsoe, z4_entsoe, z5_entsoe): read from the maps of the Bidding Zone
+  Review 2025, Annex I pp. 132-134, by the nearest map dot (zones_from_maps.py -> zone_map_reading.csv; DE3 / DE4 =
+  ACER's configurations 3 / 4, which cut the Ruhr; DE5 = ACER ID 14 with Schleswig-Holstein as its own zone)
+- 3 / 4 zones, TSO alternative (z3_tso, z4_tso), by rule from the TSO area: north (50Hertz + TenneT North) / west
+  (Amprion) / south (TenneT South + TransnetBW); 4 zones = north split into 50Hertz (East) and TenneT North
+  (North-West). Amprion's substations in Bavaria and Baden-Württemberg (Augsburg, Mannheim) count as "South", so the
+  West zone has no exclaves (Lukas 2026-11-23); Hamburg (50Hertz) stays East in 4 TSO, an exclave (Lukas 2026-11-23)
 
 Outputs: data/processed/grid/city_nodes.csv, zone_configs.csv (zone per substation and configuration),
 figures/grid_city_zones_draft.pdf
@@ -36,6 +34,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.patches import Patch
+from shapely.geometry import MultiPoint
+from shapely.ops import voronoi_diagram
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from border_capacities import CRS  # noqa: E402
@@ -49,15 +49,14 @@ AMPRION_SOUTH = ("Bayern", "Baden-Württemberg")  # Amprion's pockets in the sou
 
 CONFIGS = {  # name -> (title, zone per node; "TenneT_North_SH" = TenneT North inside SH/HH)
     "z1": ("1 zone (status quo)", {}),
-    "z2": ("2 zones: DE2 (ENTSO-E = TSO)", {"50Hertz": "North", "TenneT_North": "North", "TenneT_North_SH": "North"}),
-    "z3_entsoe": ("3 zones: DE3 (ENTSO-E)", {"TenneT_North": "North-West", "TenneT_North_SH": "North-West",
-                                             "50Hertz": "East"}),
+    "z2": ("2 zones: DE2 (ENTSO-E)", None),
+    "z3_entsoe": ("3 zones: DE3 (ENTSO-E)", None),  # None = read from the ENTSO-E map (zones_from_maps.py)
     "z3_tso": ("3 zones: TSO alternative", {"50Hertz": "North", "TenneT_North": "North", "TenneT_North_SH": "North",
                                             "Amprion": "West"}),
-    "z4_entsoe": ("4 zones: DE4 (ENTSO-E)", {"TenneT_North": "North-West", "TenneT_North_SH": "East",
-                                             "50Hertz": "East", "Amprion": "West"}),
+    "z4_entsoe": ("4 zones: DE4 (ENTSO-E)", None),
     "z4_tso": ("4 zones: TSO alternative", {"TenneT_North": "North-West", "TenneT_North_SH": "North-West",
                                             "50Hertz": "East", "Amprion": "West"}),
+    "z5_entsoe": ("5 zones: DE5 (ENTSO-E)", None),
 }
 REGIONS = {  # cluster -> region name for the dashboard (from its area, towns and state; Lukas 2026-10-28)
     "50Hertz_1": "Western Pomerania", "50Hertz_2": "West Mecklenburg", "50Hertz_3": "Berlin/Brandenburg",
@@ -78,7 +77,7 @@ REGIONS = {  # cluster -> region name for the dashboard (from its area, towns an
 }
 DEFAULT = "South"  # every node not listed
 ZONE_COLOURS = {"Germany": "#e4e3dd", "North": "#86b6ef", "North-West": "#86b6ef", "East": "#c5b8f0",
-                "West": "#f2c38a", "South": "#b9dcb0"}
+                "West": "#f2c38a", "South": "#b9dcb0", "Schleswig-Holstein": "#f4a7b9"}
 
 
 def sub_node(node: str, state: str) -> str:
@@ -88,6 +87,8 @@ def sub_node(node: str, state: str) -> str:
 
 
 def zone(config: str, node: str) -> str:
+    """Zone of a TSO sub-node in a rule-based configuration (z1, z3_tso, z4_tso)."""
+    assert config == "z1" or CONFIGS[config][1] is not None, f"{config} is read from the ENTSO-E map"
     return "Germany" if config == "z1" else CONFIGS[config][1].get(node, DEFAULT)
 
 
@@ -96,10 +97,13 @@ def substations() -> gpd.GeoDataFrame:
     b["kv"] = b["bus_id"].str.rsplit("-", n=1).str[-1].astype(int)
     b["sub_node"] = [sub_node(n, s) for n, s in zip(b["node"], b["state"])]
     b["cluster"] = b["bus_id"].map(pd.read_csv(GRID / "buses_clusters.csv").set_index("bus_id")["cluster"])
-    for c in CONFIGS:  # zone of the substation's node, then the majority zone of its cluster (a cluster is one copper
-        # plate in the model, so it cannot be split; 2026-10-28: Amprion_7/9 -> West, TenneT_North_3 -> East (DE4))
-        z = b["sub_node"].map(lambda n, c=c: zone(c, n))
-        b[c] = b["cluster"].map(z.groupby(b["cluster"]).agg(lambda s: s.value_counts().index[0]))
+    maps = pd.read_csv(GRID / "zone_map_reading.csv").pivot(index="bus_id", columns="config", values="zone")
+    for c in CONFIGS:  # one zone per substation: ENTSO-E splits from the map, the others by rule from the TSO node
+        if CONFIGS[c][1] is None:
+            b[c] = b["bus_id"].map(maps[c])
+            assert b[c].notna().all(), f"{c}: substation without a map zone"
+        else:
+            b[c] = b["sub_node"].map(lambda n, c=c: zone(c, n))
     return gpd.GeoDataFrame(b, geometry=gpd.points_from_xy(b["x"], b["y"]), crs="EPSG:4326").to_crs(CRS)
 
 
@@ -123,18 +127,30 @@ def cities(subs: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     return gpd.GeoDataFrame(rows, geometry="geometry", crs=CRS)
 
 
-def zone_areas(config: str, subs: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
-    """Zones as the union of their cluster areas."""
-    areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
-    areas["zone"] = areas["cluster"].map(subs.groupby("cluster")[config].first())
-    return areas.dissolve("zone").reset_index()
+def substation_cells(subs: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Voronoi cell of every substation site, clipped to Germany (used to draw zones per substation)."""
+    states = gpd.read_file(STATES / "vg250_lan.gpkg").to_crs(CRS)
+    de = states.union_all()
+    pts = subs.drop_duplicates(subset="geometry")
+    cells = gpd.GeoSeries(list(voronoi_diagram(MultiPoint(list(pts.geometry)),
+                                               envelope=de.envelope.buffer(50_000)).geoms), crs=CRS)
+    out = gpd.sjoin(gpd.GeoDataFrame(geometry=cells), pts[["bus_id", "geometry"]], predicate="contains")
+    out["geometry"] = out.geometry.intersection(de)
+    return out[["bus_id", "geometry"]].reset_index(drop=True)
+
+
+def zone_areas(config: str, subs: gpd.GeoDataFrame, cells: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Zones as the union of their substations' cells."""
+    return cells.assign(zone=cells["bus_id"].map(subs.set_index("bus_id")[config])).dissolve("zone").reset_index()
 
 
 def plot(subs: gpd.GeoDataFrame, city: gpd.GeoDataFrame) -> None:
     states = gpd.read_file(STATES / "vg250_lan.gpkg").to_crs(CRS)
-    fig, axes = plt.subplots(2, 3, figsize=(13.5, 12.5))
+    cells = substation_cells(subs)
+    fig, axes = plt.subplots(2, 4, figsize=(18, 12.5))
+    axes.flat[-1].set_axis_off()
     for ax, c in zip(axes.flat, CONFIGS):
-        z = zone_areas(c, subs)
+        z = zone_areas(c, subs, cells)
         z.plot(ax=ax, color=z["zone"].map(ZONE_COLOURS), edgecolor="white", linewidth=1.5)
         states.boundary.plot(ax=ax, color=MUTED, linewidth=0.5, linestyle=(0, (3, 2)))
         subs.plot(ax=ax, color=MUTED, markersize=1.5, alpha=0.5)
@@ -155,11 +171,11 @@ def plot(subs: gpd.GeoDataFrame, city: gpd.GeoDataFrame) -> None:
         ax.set_axis_off()
     handles = [Patch(color=ZONE_COLOURS["North"], label="North / North-West"), Patch(color=ZONE_COLOURS["East"],
                label="East"), Patch(color=ZONE_COLOURS["West"], label="West"), Patch(color=ZONE_COLOURS["South"],
-               label="South")]
+               label="South"), Patch(color=ZONE_COLOURS["Schleswig-Holstein"], label="Schleswig-Holstein")]
     fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, fontsize=9)
     fig.suptitle(f"Draft: {len(city)} nodes = the clusters of the cluster network, named by region, tied to their nearest 380 kV substation (line), and zone "
-                 "configurations\nENTSO-E borders read from the Bidding Zone Review 2025 maps (approximate); "
-                 "grey dots = 780 substations, dashed = federal states", fontsize=10.5, color=INK, x=0.02, ha="left")
+                 "configurations\nzone per substation; ENTSO-E splits read from the Bidding Zone Review 2025 maps (Annex I pp. "
+                 "132-134, nearest dot); grey dots = 781 substations, dashed = federal states", fontsize=10.5, color=INK, x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0.03, 1, 0.95))
     for ext in ("pdf",):
         fig.savefig(FIG / f"grid_city_zones_draft.{ext}", dpi=None)
