@@ -2484,87 +2484,87 @@ TenneT_North_3 Waste 1.0,way/60032354-220,market,TenneT_North_3,Waste,0.1,,9.448
 TenneT_North_3 Waste 1.0,way/74893659-380,market,TenneT_North_3,Waste,0.27,,10.8018,53.89754,2482
 TenneT_North_3 Waste 1.0,way/87722999-220,market,TenneT_North_3,Waste,2.73,Steinbeis Energie EBS Kessel 6,9.34379,53.85166,2483
 TenneT_North_3 Waste 1.0,way/87722999-380,market,TenneT_North_3,Waste,2.73,Steinbeis Energie EBS Kessel 6,9.34411,53.85186,2484
-TenneT_North_4 CCGT 88.21,way/32042992-380,market,TenneT_North_4,CCGT,10.76,Nordland GuD-Anlage HD-DTS,7.25432,53.02662,2485
-TenneT_North_4 CCGT 88.21,way/672738029-220,market,TenneT_North_4,CCGT,2.38,Nordland GuD-Anlage HD-DTS,7.20735,53.34142,2486
-TenneT_North_4 CCGT 88.21,way/797009308-380,market,TenneT_North_4,CCGT,6.54,Nordland GuD-Anlage HD-DTS,7.19456,52.86984,2487
-TenneT_North_4 CCGT 94.88,way/1128250704-220,market,TenneT_North_4,CCGT,2.66,KWK Anlage Großenkneten,8.05264,53.33264,2488
-TenneT_North_4 CCGT 94.88,way/1128250704-380,market,TenneT_North_4,CCGT,2.66,KWK Anlage Großenkneten,8.05295,53.33283,2489
-TenneT_North_4 CCGT 94.88,way/32042992-380,market,TenneT_North_4,CCGT,3.61,KWK Anlage Großenkneten,7.25432,53.02662,2490
-TenneT_North_4 CCGT 94.88,way/50643382-220,market,TenneT_North_4,CCGT,17.3,KWK Anlage Großenkneten,8.08174,52.85806,2491
-TenneT_North_4 Coal 105.09,way/1128250704-220,market,TenneT_North_4,Coal,0.06,,8.05264,53.33264,2492
-TenneT_North_4 Coal 105.09,way/1128250704-380,market,TenneT_North_4,Coal,0.06,,8.05295,53.33283,2493
-TenneT_North_4 Coal 105.09,way/1134105414-380,market,TenneT_North_4,Coal,0.02,,8.13837,53.57497,2494
-TenneT_North_4 Coal 105.09,way/157421333-220,market,TenneT_North_4,Coal,0.03,,8.14786,53.56354,2495
-TenneT_North_4 Coal 105.09,way/23744346-220,market,TenneT_North_4,Coal,0.07,,8.1226,53.56049,2496
-TenneT_North_4 Coal 105.09,way/26455019-220,market,TenneT_North_4,Coal,0.03,,8.08565,53.60589,2497
-TenneT_North_4 Coal 105.09,way/29420322-220,market,TenneT_North_4,Coal,0.04,,8.06005,53.62013,2498
-TenneT_North_4 Coal 105.09,way/32042992-380,market,TenneT_North_4,Coal,0.11,,7.25432,53.02662,2499
-TenneT_North_4 Coal 105.09,way/50643382-220,market,TenneT_North_4,Coal,0.12,,8.08174,52.85806,2500
-TenneT_North_4 Coal 105.09,way/672738029-220,market,TenneT_North_4,Coal,0.14,,7.20735,53.34142,2501
-TenneT_North_4 Coal 105.09,way/797009308-380,market,TenneT_North_4,Coal,0.05,,7.19456,52.86984,2502
-TenneT_North_4 Coal 85.45,way/31024391-380,market,TenneT_North_4,Coal,580.8,Kraftwerk Wilhelmshaven Onyx,8.07152,53.55841,2503
-TenneT_North_4 Lignite 84.46,way/1128250704-220,market,TenneT_North_4,Lignite,0.07,,8.05264,53.33264,2504
-TenneT_North_4 Lignite 84.46,way/1128250704-380,market,TenneT_North_4,Lignite,0.07,,8.05295,53.33283,2505
-TenneT_North_4 Lignite 84.46,way/1134105414-380,market,TenneT_North_4,Lignite,0.02,,8.13837,53.57497,2506
-TenneT_North_4 Lignite 84.46,way/157421333-220,market,TenneT_North_4,Lignite,0.03,,8.14786,53.56354,2507
-TenneT_North_4 Lignite 84.46,way/23744346-220,market,TenneT_North_4,Lignite,0.08,,8.1226,53.56049,2508
-TenneT_North_4 Lignite 84.46,way/26455019-220,market,TenneT_North_4,Lignite,0.03,,8.08565,53.60589,2509
-TenneT_North_4 Lignite 84.46,way/29420322-220,market,TenneT_North_4,Lignite,0.05,,8.06005,53.62013,2510
-TenneT_North_4 Lignite 84.46,way/32042992-380,market,TenneT_North_4,Lignite,0.12,,7.25432,53.02662,2511
-TenneT_North_4 Lignite 84.46,way/50643382-220,market,TenneT_North_4,Lignite,0.13,,8.08174,52.85806,2512
-TenneT_North_4 Lignite 84.46,way/672738029-220,market,TenneT_North_4,Lignite,0.15,,7.20735,53.34142,2513
-TenneT_North_4 Lignite 84.46,way/797009308-380,market,TenneT_North_4,Lignite,0.05,,7.19456,52.86984,2514
-TenneT_North_4 OCGT 117.23,way/32042992-380,market,TenneT_North_4,OCGT,27.91,Nordland GuD-Anlage Gasturbine,7.25432,53.02662,2515
-TenneT_North_4 OCGT 117.23,way/672738029-220,market,TenneT_North_4,OCGT,6.16,Nordland GuD-Anlage Gasturbine,7.20735,53.34142,2516
-TenneT_North_4 OCGT 117.23,way/797009308-380,market,TenneT_North_4,OCGT,16.97,Nordland GuD-Anlage Gasturbine,7.19456,52.86984,2517
-TenneT_North_4 OCGT 155.32,way/1128250704-220,market,TenneT_North_4,OCGT,5.79,,8.05264,53.33264,2518
-TenneT_North_4 OCGT 155.32,way/1128250704-380,market,TenneT_North_4,OCGT,5.79,,8.05295,53.33283,2519
-TenneT_North_4 OCGT 155.32,way/1134105414-380,market,TenneT_North_4,OCGT,1.94,,8.13837,53.57497,2520
-TenneT_North_4 OCGT 155.32,way/157421333-220,market,TenneT_North_4,OCGT,2.88,,8.14786,53.56354,2521
-TenneT_North_4 OCGT 155.32,way/23744346-220,market,TenneT_North_4,OCGT,6.73,,8.1226,53.56049,2522
-TenneT_North_4 OCGT 155.32,way/26455019-220,market,TenneT_North_4,OCGT,2.9,,8.08565,53.60589,2523
-TenneT_North_4 OCGT 155.32,way/29420322-220,market,TenneT_North_4,OCGT,4.2,,8.06005,53.62013,2524
-TenneT_North_4 OCGT 155.32,way/32042992-380,market,TenneT_North_4,OCGT,10.13,,7.25432,53.02662,2525
-TenneT_North_4 OCGT 155.32,way/50643382-220,market,TenneT_North_4,OCGT,11.15,,8.08174,52.85806,2526
-TenneT_North_4 OCGT 155.32,way/672738029-220,market,TenneT_North_4,OCGT,13.36,,7.20735,53.34142,2527
-TenneT_North_4 OCGT 155.32,way/797009308-380,market,TenneT_North_4,OCGT,4.38,,7.19456,52.86984,2528
-TenneT_North_4 Oil 309.31,way/1128250704-220,market,TenneT_North_4,Oil,3.67,,8.05264,53.33264,2529
-TenneT_North_4 Oil 309.31,way/1128250704-380,market,TenneT_North_4,Oil,3.67,,8.05295,53.33283,2530
-TenneT_North_4 Oil 309.31,way/1134105414-380,market,TenneT_North_4,Oil,1.23,,8.13837,53.57497,2531
-TenneT_North_4 Oil 309.31,way/157421333-220,market,TenneT_North_4,Oil,1.83,,8.14786,53.56354,2532
-TenneT_North_4 Oil 309.31,way/23744346-220,market,TenneT_North_4,Oil,4.27,,8.1226,53.56049,2533
-TenneT_North_4 Oil 309.31,way/26455019-220,market,TenneT_North_4,Oil,1.84,,8.08565,53.60589,2534
-TenneT_North_4 Oil 309.31,way/29420322-220,market,TenneT_North_4,Oil,2.66,,8.06005,53.62013,2535
-TenneT_North_4 Oil 309.31,way/32042992-380,market,TenneT_North_4,Oil,6.42,,7.25432,53.02662,2536
-TenneT_North_4 Oil 309.31,way/50643382-220,market,TenneT_North_4,Oil,7.07,,8.08174,52.85806,2537
-TenneT_North_4 Oil 309.31,way/672738029-220,market,TenneT_North_4,Oil,8.47,,7.20735,53.34142,2538
-TenneT_North_4 Oil 309.31,way/797009308-380,market,TenneT_North_4,Oil,2.78,,7.19456,52.86984,2539
-TenneT_North_4 Other 297.14,way/1128250704-220,market,TenneT_North_4,Other,6.11,PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 7; PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 9,8.05264,53.33264,2540
-TenneT_North_4 Other 297.14,way/1128250704-380,market,TenneT_North_4,Other,6.11,PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 7; PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 9,8.05295,53.33283,2541
-TenneT_North_4 Other 297.14,way/157421333-220,market,TenneT_North_4,Other,4.55,PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 7; PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 9,8.14786,53.56354,2542
-TenneT_North_4 Other 297.14,way/23744346-220,market,TenneT_North_4,Other,4.65,PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 7; PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 9,8.1226,53.56049,2543
-TenneT_North_4 Other 316.52,way/1128250704-220,market,TenneT_North_4,Other,0.41,,8.05264,53.33264,2544
-TenneT_North_4 Other 316.52,way/1128250704-380,market,TenneT_North_4,Other,0.41,,8.05295,53.33283,2545
-TenneT_North_4 Other 316.52,way/1134105414-380,market,TenneT_North_4,Other,0.14,,8.13837,53.57497,2546
-TenneT_North_4 Other 316.52,way/157421333-220,market,TenneT_North_4,Other,0.2,,8.14786,53.56354,2547
-TenneT_North_4 Other 316.52,way/23744346-220,market,TenneT_North_4,Other,0.47,,8.1226,53.56049,2548
-TenneT_North_4 Other 316.52,way/26455019-220,market,TenneT_North_4,Other,0.2,,8.08565,53.60589,2549
-TenneT_North_4 Other 316.52,way/29420322-220,market,TenneT_North_4,Other,0.29,,8.06005,53.62013,2550
-TenneT_North_4 Other 316.52,way/32042992-380,market,TenneT_North_4,Other,0.71,,7.25432,53.02662,2551
-TenneT_North_4 Other 316.52,way/50643382-220,market,TenneT_North_4,Other,0.78,,8.08174,52.85806,2552
-TenneT_North_4 Other 316.52,way/672738029-220,market,TenneT_North_4,Other,0.93,,7.20735,53.34142,2553
-TenneT_North_4 Other 316.52,way/797009308-380,market,TenneT_North_4,Other,0.31,,7.19456,52.86984,2554
-TenneT_North_4 Waste 1.0,way/1128250704-220,market,TenneT_North_4,Waste,0.25,,8.05264,53.33264,2555
-TenneT_North_4 Waste 1.0,way/1128250704-380,market,TenneT_North_4,Waste,0.25,,8.05295,53.33283,2556
-TenneT_North_4 Waste 1.0,way/1134105414-380,market,TenneT_North_4,Waste,0.08,,8.13837,53.57497,2557
-TenneT_North_4 Waste 1.0,way/157421333-220,market,TenneT_North_4,Waste,0.12,,8.14786,53.56354,2558
-TenneT_North_4 Waste 1.0,way/23744346-220,market,TenneT_North_4,Waste,0.29,,8.1226,53.56049,2559
-TenneT_North_4 Waste 1.0,way/26455019-220,market,TenneT_North_4,Waste,0.12,,8.08565,53.60589,2560
-TenneT_North_4 Waste 1.0,way/29420322-220,market,TenneT_North_4,Waste,0.18,,8.06005,53.62013,2561
-TenneT_North_4 Waste 1.0,way/32042992-380,market,TenneT_North_4,Waste,5.68,Turbine 4,7.25432,53.02662,2562
-TenneT_North_4 Waste 1.0,way/50643382-220,market,TenneT_North_4,Waste,0.48,,8.08174,52.85806,2563
-TenneT_North_4 Waste 1.0,way/672738029-220,market,TenneT_North_4,Waste,4.61,Turbine 4,7.20735,53.34142,2564
-TenneT_North_4 Waste 1.0,way/797009308-380,market,TenneT_North_4,Waste,2.68,Turbine 4,7.19456,52.86984,2565
+TenneT_North_4|North CCGT 88.21,way/32042992-380,market,TenneT_North_4|North,CCGT,10.76,Nordland GuD-Anlage HD-DTS,7.25432,53.02662,2485
+TenneT_North_4|North CCGT 88.21,way/672738029-220,market,TenneT_North_4|North,CCGT,2.38,Nordland GuD-Anlage HD-DTS,7.20735,53.34142,2486
+TenneT_North_4|North CCGT 94.88,way/1128250704-220,market,TenneT_North_4|North,CCGT,2.66,KWK Anlage Großenkneten,8.05264,53.33264,2487
+TenneT_North_4|North CCGT 94.88,way/1128250704-380,market,TenneT_North_4|North,CCGT,2.66,KWK Anlage Großenkneten,8.05295,53.33283,2488
+TenneT_North_4|North CCGT 94.88,way/32042992-380,market,TenneT_North_4|North,CCGT,3.61,KWK Anlage Großenkneten,7.25432,53.02662,2489
+TenneT_North_4|North CCGT 94.88,way/50643382-220,market,TenneT_North_4|North,CCGT,17.3,KWK Anlage Großenkneten,8.08174,52.85806,2490
+TenneT_North_4|North Coal 105.09,way/1128250704-220,market,TenneT_North_4|North,Coal,0.06,,8.05264,53.33264,2491
+TenneT_North_4|North Coal 105.09,way/1128250704-380,market,TenneT_North_4|North,Coal,0.06,,8.05295,53.33283,2492
+TenneT_North_4|North Coal 105.09,way/1134105414-380,market,TenneT_North_4|North,Coal,0.02,,8.13837,53.57497,2493
+TenneT_North_4|North Coal 105.09,way/157421333-220,market,TenneT_North_4|North,Coal,0.03,,8.14786,53.56354,2494
+TenneT_North_4|North Coal 105.09,way/23744346-220,market,TenneT_North_4|North,Coal,0.07,,8.1226,53.56049,2495
+TenneT_North_4|North Coal 105.09,way/26455019-220,market,TenneT_North_4|North,Coal,0.03,,8.08565,53.60589,2496
+TenneT_North_4|North Coal 105.09,way/29420322-220,market,TenneT_North_4|North,Coal,0.04,,8.06005,53.62013,2497
+TenneT_North_4|North Coal 105.09,way/32042992-380,market,TenneT_North_4|North,Coal,0.11,,7.25432,53.02662,2498
+TenneT_North_4|North Coal 105.09,way/50643382-220,market,TenneT_North_4|North,Coal,0.12,,8.08174,52.85806,2499
+TenneT_North_4|North Coal 105.09,way/672738029-220,market,TenneT_North_4|North,Coal,0.14,,7.20735,53.34142,2500
+TenneT_North_4|North Coal 85.45,way/31024391-380,market,TenneT_North_4|North,Coal,580.8,Kraftwerk Wilhelmshaven Onyx,8.07152,53.55841,2501
+TenneT_North_4|North Lignite 84.46,way/1128250704-220,market,TenneT_North_4|North,Lignite,0.07,,8.05264,53.33264,2502
+TenneT_North_4|North Lignite 84.46,way/1128250704-380,market,TenneT_North_4|North,Lignite,0.07,,8.05295,53.33283,2503
+TenneT_North_4|North Lignite 84.46,way/1134105414-380,market,TenneT_North_4|North,Lignite,0.02,,8.13837,53.57497,2504
+TenneT_North_4|North Lignite 84.46,way/157421333-220,market,TenneT_North_4|North,Lignite,0.03,,8.14786,53.56354,2505
+TenneT_North_4|North Lignite 84.46,way/23744346-220,market,TenneT_North_4|North,Lignite,0.08,,8.1226,53.56049,2506
+TenneT_North_4|North Lignite 84.46,way/26455019-220,market,TenneT_North_4|North,Lignite,0.03,,8.08565,53.60589,2507
+TenneT_North_4|North Lignite 84.46,way/29420322-220,market,TenneT_North_4|North,Lignite,0.05,,8.06005,53.62013,2508
+TenneT_North_4|North Lignite 84.46,way/32042992-380,market,TenneT_North_4|North,Lignite,0.12,,7.25432,53.02662,2509
+TenneT_North_4|North Lignite 84.46,way/50643382-220,market,TenneT_North_4|North,Lignite,0.13,,8.08174,52.85806,2510
+TenneT_North_4|North Lignite 84.46,way/672738029-220,market,TenneT_North_4|North,Lignite,0.15,,7.20735,53.34142,2511
+TenneT_North_4|North OCGT 117.23,way/32042992-380,market,TenneT_North_4|North,OCGT,27.91,Nordland GuD-Anlage Gasturbine,7.25432,53.02662,2512
+TenneT_North_4|North OCGT 117.23,way/672738029-220,market,TenneT_North_4|North,OCGT,6.16,Nordland GuD-Anlage Gasturbine,7.20735,53.34142,2513
+TenneT_North_4|North OCGT 155.32,way/1128250704-220,market,TenneT_North_4|North,OCGT,5.79,,8.05264,53.33264,2514
+TenneT_North_4|North OCGT 155.32,way/1128250704-380,market,TenneT_North_4|North,OCGT,5.79,,8.05295,53.33283,2515
+TenneT_North_4|North OCGT 155.32,way/1134105414-380,market,TenneT_North_4|North,OCGT,1.94,,8.13837,53.57497,2516
+TenneT_North_4|North OCGT 155.32,way/157421333-220,market,TenneT_North_4|North,OCGT,2.88,,8.14786,53.56354,2517
+TenneT_North_4|North OCGT 155.32,way/23744346-220,market,TenneT_North_4|North,OCGT,6.73,,8.1226,53.56049,2518
+TenneT_North_4|North OCGT 155.32,way/26455019-220,market,TenneT_North_4|North,OCGT,2.9,,8.08565,53.60589,2519
+TenneT_North_4|North OCGT 155.32,way/29420322-220,market,TenneT_North_4|North,OCGT,4.2,,8.06005,53.62013,2520
+TenneT_North_4|North OCGT 155.32,way/32042992-380,market,TenneT_North_4|North,OCGT,10.13,,7.25432,53.02662,2521
+TenneT_North_4|North OCGT 155.32,way/50643382-220,market,TenneT_North_4|North,OCGT,11.15,,8.08174,52.85806,2522
+TenneT_North_4|North OCGT 155.32,way/672738029-220,market,TenneT_North_4|North,OCGT,13.36,,7.20735,53.34142,2523
+TenneT_North_4|North Oil 309.31,way/1128250704-220,market,TenneT_North_4|North,Oil,3.67,,8.05264,53.33264,2524
+TenneT_North_4|North Oil 309.31,way/1128250704-380,market,TenneT_North_4|North,Oil,3.67,,8.05295,53.33283,2525
+TenneT_North_4|North Oil 309.31,way/1134105414-380,market,TenneT_North_4|North,Oil,1.23,,8.13837,53.57497,2526
+TenneT_North_4|North Oil 309.31,way/157421333-220,market,TenneT_North_4|North,Oil,1.83,,8.14786,53.56354,2527
+TenneT_North_4|North Oil 309.31,way/23744346-220,market,TenneT_North_4|North,Oil,4.27,,8.1226,53.56049,2528
+TenneT_North_4|North Oil 309.31,way/26455019-220,market,TenneT_North_4|North,Oil,1.84,,8.08565,53.60589,2529
+TenneT_North_4|North Oil 309.31,way/29420322-220,market,TenneT_North_4|North,Oil,2.66,,8.06005,53.62013,2530
+TenneT_North_4|North Oil 309.31,way/32042992-380,market,TenneT_North_4|North,Oil,6.42,,7.25432,53.02662,2531
+TenneT_North_4|North Oil 309.31,way/50643382-220,market,TenneT_North_4|North,Oil,7.07,,8.08174,52.85806,2532
+TenneT_North_4|North Oil 309.31,way/672738029-220,market,TenneT_North_4|North,Oil,8.47,,7.20735,53.34142,2533
+TenneT_North_4|North Other 297.14,way/1128250704-220,market,TenneT_North_4|North,Other,6.11,PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 7; PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 9,8.05264,53.33264,2534
+TenneT_North_4|North Other 297.14,way/1128250704-380,market,TenneT_North_4|North,Other,6.11,PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 7; PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 9,8.05295,53.33283,2535
+TenneT_North_4|North Other 297.14,way/157421333-220,market,TenneT_North_4|North,Other,4.55,PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 7; PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 9,8.14786,53.56354,2536
+TenneT_North_4|North Other 297.14,way/23744346-220,market,TenneT_North_4|North,Other,4.65,PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 7; PKV Dampfsammelschienen-KWK-Anlage Generator / Turbine DT 9,8.1226,53.56049,2537
+TenneT_North_4|North Other 316.52,way/1128250704-220,market,TenneT_North_4|North,Other,0.41,,8.05264,53.33264,2538
+TenneT_North_4|North Other 316.52,way/1128250704-380,market,TenneT_North_4|North,Other,0.41,,8.05295,53.33283,2539
+TenneT_North_4|North Other 316.52,way/1134105414-380,market,TenneT_North_4|North,Other,0.14,,8.13837,53.57497,2540
+TenneT_North_4|North Other 316.52,way/157421333-220,market,TenneT_North_4|North,Other,0.2,,8.14786,53.56354,2541
+TenneT_North_4|North Other 316.52,way/23744346-220,market,TenneT_North_4|North,Other,0.47,,8.1226,53.56049,2542
+TenneT_North_4|North Other 316.52,way/26455019-220,market,TenneT_North_4|North,Other,0.2,,8.08565,53.60589,2543
+TenneT_North_4|North Other 316.52,way/29420322-220,market,TenneT_North_4|North,Other,0.29,,8.06005,53.62013,2544
+TenneT_North_4|North Other 316.52,way/32042992-380,market,TenneT_North_4|North,Other,0.71,,7.25432,53.02662,2545
+TenneT_North_4|North Other 316.52,way/50643382-220,market,TenneT_North_4|North,Other,0.78,,8.08174,52.85806,2546
+TenneT_North_4|North Other 316.52,way/672738029-220,market,TenneT_North_4|North,Other,0.93,,7.20735,53.34142,2547
+TenneT_North_4|North Waste 1.0,way/1128250704-220,market,TenneT_North_4|North,Waste,0.25,,8.05264,53.33264,2548
+TenneT_North_4|North Waste 1.0,way/1128250704-380,market,TenneT_North_4|North,Waste,0.25,,8.05295,53.33283,2549
+TenneT_North_4|North Waste 1.0,way/1134105414-380,market,TenneT_North_4|North,Waste,0.08,,8.13837,53.57497,2550
+TenneT_North_4|North Waste 1.0,way/157421333-220,market,TenneT_North_4|North,Waste,0.12,,8.14786,53.56354,2551
+TenneT_North_4|North Waste 1.0,way/23744346-220,market,TenneT_North_4|North,Waste,0.29,,8.1226,53.56049,2552
+TenneT_North_4|North Waste 1.0,way/26455019-220,market,TenneT_North_4|North,Waste,0.12,,8.08565,53.60589,2553
+TenneT_North_4|North Waste 1.0,way/29420322-220,market,TenneT_North_4|North,Waste,0.18,,8.06005,53.62013,2554
+TenneT_North_4|North Waste 1.0,way/32042992-380,market,TenneT_North_4|North,Waste,5.68,Turbine 4,7.25432,53.02662,2555
+TenneT_North_4|North Waste 1.0,way/50643382-220,market,TenneT_North_4|North,Waste,0.48,,8.08174,52.85806,2556
+TenneT_North_4|North Waste 1.0,way/672738029-220,market,TenneT_North_4|North,Waste,4.61,Turbine 4,7.20735,53.34142,2557
+TenneT_North_4|South CCGT 88.21,way/797009308-380,market,TenneT_North_4|South,CCGT,6.54,Nordland GuD-Anlage HD-DTS,7.19456,52.86984,2558
+TenneT_North_4|South Coal 105.09,way/797009308-380,market,TenneT_North_4|South,Coal,0.05,,7.19456,52.86984,2559
+TenneT_North_4|South Lignite 84.46,way/797009308-380,market,TenneT_North_4|South,Lignite,0.05,,7.19456,52.86984,2560
+TenneT_North_4|South OCGT 117.23,way/797009308-380,market,TenneT_North_4|South,OCGT,16.97,Nordland GuD-Anlage Gasturbine,7.19456,52.86984,2561
+TenneT_North_4|South OCGT 155.32,way/797009308-380,market,TenneT_North_4|South,OCGT,4.38,,7.19456,52.86984,2562
+TenneT_North_4|South Oil 309.31,way/797009308-380,market,TenneT_North_4|South,Oil,2.78,,7.19456,52.86984,2563
+TenneT_North_4|South Other 316.52,way/797009308-380,market,TenneT_North_4|South,Other,0.31,,7.19456,52.86984,2564
+TenneT_North_4|South Waste 1.0,way/797009308-380,market,TenneT_North_4|South,Waste,2.68,Turbine 4,7.19456,52.86984,2565
 TenneT_North_5 Coal 105.09,way/1089911133-380,market,TenneT_North_5,Coal,0.17,,10.41387,53.41294,2566
 TenneT_North_5 Coal 105.09,way/28327356-380,market,TenneT_North_5,Coal,0.18,,10.37874,53.21943,2567
 TenneT_North_5 Coal 105.09,way/28343121-380,market,TenneT_North_5,Coal,0.13,,10.38141,52.99343,2568
@@ -2663,304 +2663,304 @@ TenneT_North_6 Waste 1.0,way/42872354-220,market,TenneT_North_6,Waste,0.3,,8.408
 TenneT_North_6 Waste 1.0,way/829116805-380,market,TenneT_North_6,Waste,0.38,,8.40306,53.23691,2661
 TenneT_North_6 Waste 1.0,way/955268863-220,market,TenneT_North_6,Waste,0.16,,9.25143,53.11465,2662
 TenneT_North_6 Waste 1.0,way/955268863-380,market,TenneT_North_6,Waste,0.16,,9.25174,53.11485,2663
-TenneT_North_7 CCGT 100.83,way/23816140-220,market,TenneT_North_7,CCGT,29.43,HKW Linden DT,9.8216,52.42487,2664
-TenneT_North_7 CCGT 100.83,way/33042984-220,market,TenneT_North_7,CCGT,17.89,HKW Linden DT,9.91827,52.38019,2665
-TenneT_North_7 CCGT 100.83,way/787265962-220,market,TenneT_North_7,CCGT,20.55,HKW Linden DT,9.89553,52.36062,2666
-TenneT_North_7 CCGT 117.73,way/24258096-380,market,TenneT_North_7,CCGT,175.74,GuD West 40 Gasturbine; GuD West 50 Gasturbine,10.76126,52.36744,2667
-TenneT_North_7 CCGT 122.9,way/699048438-220,market,TenneT_North_7,CCGT,3.67,Dampfturbine 3,9.92381,51.89758,2668
-TenneT_North_7 CCGT 122.9,way/810315511-380,market,TenneT_North_7,CCGT,3.49,Dampfturbine 3,9.98886,51.95434,2669
-TenneT_North_7 CCGT 122.9,way/952004951-380,market,TenneT_North_7,CCGT,4.58,Dampfturbine 3,9.85307,51.64979,2670
-TenneT_North_7 CCGT 136.09,way/24258096-380,market,TenneT_North_7,CCGT,53.07,HKW Nord Generator A,10.76126,52.36744,2671
-TenneT_North_7 CCGT 137.94,way/24262656-220,market,TenneT_North_7,CCGT,0.82,BHKW Braunschweig,10.36616,52.28452,2672
-TenneT_North_7 CCGT 137.94,way/24262656-380,market,TenneT_North_7,CCGT,0.82,BHKW Braunschweig,10.36647,52.28471,2673
-TenneT_North_7 CCGT 137.94,way/24272541-220,market,TenneT_North_7,CCGT,5.23,BHKW Braunschweig,10.50546,52.30173,2674
-TenneT_North_7 CCGT 137.94,way/30017786-220,market,TenneT_North_7,CCGT,2.18,BHKW Braunschweig,10.41955,52.23697,2675
-TenneT_North_7 CCGT 138.07,way/24262656-220,market,TenneT_North_7,CCGT,5.4,HKW Mitte GTHKW,10.36616,52.28452,2676
-TenneT_North_7 CCGT 138.07,way/24262656-380,market,TenneT_North_7,CCGT,5.4,HKW Mitte GTHKW,10.36647,52.28471,2677
-TenneT_North_7 CCGT 138.07,way/24272541-220,market,TenneT_North_7,CCGT,34.38,HKW Mitte GTHKW,10.50546,52.30173,2678
-TenneT_North_7 CCGT 138.07,way/30017786-220,market,TenneT_North_7,CCGT,14.33,HKW Mitte GTHKW,10.41955,52.23697,2679
-TenneT_North_7 CCGT 142.19,way/1011084707-220,market,TenneT_North_7,CCGT,4.33,Generator 1,10.09297,52.31836,2680
-TenneT_North_7 CCGT 142.19,way/1011084707-380,market,TenneT_North_7,CCGT,4.33,Generator 1,10.09328,52.31855,2681
-TenneT_North_7 CCGT 142.19,way/23899043-380,market,TenneT_North_7,CCGT,3.3,Generator 1,9.91715,52.27819,2682
-TenneT_North_7 CCGT 142.19,way/24272339-380,market,TenneT_North_7,CCGT,3.39,Generator 1,10.23596,52.29322,2683
-TenneT_North_7 CCGT 144.21,way/699048438-220,market,TenneT_North_7,CCGT,3.39,Gasturbine HKW,9.92381,51.89758,2684
-TenneT_North_7 CCGT 144.21,way/810315511-380,market,TenneT_North_7,CCGT,2.92,Gasturbine HKW,9.98886,51.95434,2685
-TenneT_North_7 CCGT 144.21,way/952004951-380,market,TenneT_North_7,CCGT,10.05,Gasturbine HKW,9.85307,51.64979,2686
-TenneT_North_7 CCGT 165.4,way/23899043-380,market,TenneT_North_7,CCGT,9.28,Generator 1; Generator 2,9.91715,52.27819,2687
-TenneT_North_7 CCGT 165.4,way/30109913-220,market,TenneT_North_7,CCGT,7.32,Generator 1; Generator 2,9.79775,52.00035,2688
-TenneT_North_7 CCGT 165.4,way/787265962-220,market,TenneT_North_7,CCGT,6.01,Generator 1; Generator 2,9.89553,52.36062,2689
-TenneT_North_7 CCGT 168.72,way/30109913-220,market,TenneT_North_7,CCGT,6.18,Turbine 4,9.79775,52.00035,2690
-TenneT_North_7 CCGT 168.72,way/699048438-220,market,TenneT_North_7,CCGT,1.68,Turbine 4,9.92381,51.89758,2691
-TenneT_North_7 CCGT 168.72,way/810315511-380,market,TenneT_North_7,CCGT,1.7,Turbine 4,9.98886,51.95434,2692
-TenneT_North_7 CCGT 190.53,way/24262656-220,market,TenneT_North_7,CCGT,1.97,HKW Nord GT,10.36616,52.28452,2693
-TenneT_North_7 CCGT 190.53,way/24262656-380,market,TenneT_North_7,CCGT,1.97,HKW Nord GT,10.36647,52.28471,2694
-TenneT_North_7 CCGT 190.53,way/24272541-220,market,TenneT_North_7,CCGT,12.56,HKW Nord GT,10.50546,52.30173,2695
-TenneT_North_7 CCGT 190.53,way/30017786-220,market,TenneT_North_7,CCGT,5.24,HKW Nord GT,10.41955,52.23697,2696
-TenneT_North_7 CCGT 94.88,way/24262656-220,market,TenneT_North_7,CCGT,7.75,HKW Mitte GuD BMHKW,10.36616,52.28452,2697
-TenneT_North_7 CCGT 94.88,way/24262656-380,market,TenneT_North_7,CCGT,7.75,HKW Mitte GuD BMHKW,10.36647,52.28471,2698
-TenneT_North_7 CCGT 94.88,way/24272541-220,market,TenneT_North_7,CCGT,49.3,HKW Mitte GuD BMHKW,10.50546,52.30173,2699
-TenneT_North_7 CCGT 94.88,way/30017786-220,market,TenneT_North_7,CCGT,20.55,HKW Mitte GuD BMHKW,10.41955,52.23697,2700
-TenneT_North_7 Coal 105.09,way/1011084707-220,market,TenneT_North_7,Coal,0.02,,10.09297,52.31836,2701
-TenneT_North_7 Coal 105.09,way/1011084707-380,market,TenneT_North_7,Coal,0.02,,10.09328,52.31855,2702
-TenneT_North_7 Coal 105.09,way/1296424702-380,market,TenneT_North_7,Coal,0.02,,10.34495,52.23784,2703
-TenneT_North_7 Coal 105.09,way/1329675668-220,market,TenneT_North_7,Coal,0.06,,10.39666,52.16754,2704
-TenneT_North_7 Coal 105.09,way/23816140-220,market,TenneT_North_7,Coal,0.23,,9.8216,52.42487,2705
-TenneT_North_7 Coal 105.09,way/23899043-380,market,TenneT_North_7,Coal,0.08,,9.91715,52.27819,2706
-TenneT_North_7 Coal 105.09,way/24258096-380,market,TenneT_North_7,Coal,0.12,,10.76126,52.36744,2707
-TenneT_North_7 Coal 105.09,way/24262656-220,market,TenneT_North_7,Coal,0.04,,10.36616,52.28452,2708
-TenneT_North_7 Coal 105.09,way/24262656-380,market,TenneT_North_7,Coal,0.04,,10.36647,52.28471,2709
-TenneT_North_7 Coal 105.09,way/24272339-380,market,TenneT_North_7,Coal,0.05,,10.23596,52.29322,2710
-TenneT_North_7 Coal 105.09,way/24272541-220,market,TenneT_North_7,Coal,0.16,,10.50546,52.30173,2711
-TenneT_North_7 Coal 105.09,way/26474759-380,market,TenneT_North_7,Coal,0.05,,10.99935,52.20014,2712
-TenneT_North_7 Coal 105.09,way/28227099-220,market,TenneT_North_7,Coal,0.06,,10.3691,52.16668,2713
-TenneT_North_7 Coal 105.09,way/30017786-220,market,TenneT_North_7,Coal,0.06,,10.41955,52.23697,2714
-TenneT_North_7 Coal 105.09,way/30109913-220,market,TenneT_North_7,Coal,0.06,,9.79775,52.00035,2715
-TenneT_North_7 Coal 105.09,way/33042984-220,market,TenneT_North_7,Coal,0.18,,9.91827,52.38019,2716
-TenneT_North_7 Coal 105.09,way/699048438-220,market,TenneT_North_7,Coal,0.1,,9.92381,51.89758,2717
-TenneT_North_7 Coal 105.09,way/787265962-220,market,TenneT_North_7,Coal,0.19,,9.89553,52.36062,2718
-TenneT_North_7 Coal 105.09,way/810315511-380,market,TenneT_North_7,Coal,0.11,,9.98886,51.95434,2719
-TenneT_North_7 Coal 105.09,way/952004951-380,market,TenneT_North_7,Coal,0.14,,9.85307,51.64979,2720
-TenneT_North_7 Coal 105.09,way/97857512-220,market,TenneT_North_7,Coal,0.06,,10.42036,52.16522,2721
-TenneT_North_7 Coal 99.21,way/23816140-220,market,TenneT_North_7,Coal,94.36,GKH 1; GKH 2,9.8216,52.42487,2722
-TenneT_North_7 Coal 99.21,way/33042984-220,market,TenneT_North_7,Coal,57.35,GKH 1; GKH 2,9.91827,52.38019,2723
-TenneT_North_7 Coal 99.21,way/787265962-220,market,TenneT_North_7,Coal,65.88,GKH 1; GKH 2,9.89553,52.36062,2724
-TenneT_North_7 Lignite 84.46,way/1011084707-220,market,TenneT_North_7,Lignite,0.02,,10.09297,52.31836,2725
-TenneT_North_7 Lignite 84.46,way/1011084707-380,market,TenneT_North_7,Lignite,0.02,,10.09328,52.31855,2726
-TenneT_North_7 Lignite 84.46,way/1296424702-380,market,TenneT_North_7,Lignite,0.02,,10.34495,52.23784,2727
-TenneT_North_7 Lignite 84.46,way/1329675668-220,market,TenneT_North_7,Lignite,0.07,,10.39666,52.16754,2728
-TenneT_North_7 Lignite 84.46,way/23816140-220,market,TenneT_North_7,Lignite,0.25,,9.8216,52.42487,2729
-TenneT_North_7 Lignite 84.46,way/23899043-380,market,TenneT_North_7,Lignite,0.08,,9.91715,52.27819,2730
-TenneT_North_7 Lignite 84.46,way/24258096-380,market,TenneT_North_7,Lignite,0.13,,10.76126,52.36744,2731
-TenneT_North_7 Lignite 84.46,way/24262656-220,market,TenneT_North_7,Lignite,0.04,,10.36616,52.28452,2732
-TenneT_North_7 Lignite 84.46,way/24262656-380,market,TenneT_North_7,Lignite,0.04,,10.36647,52.28471,2733
-TenneT_North_7 Lignite 84.46,way/24272339-380,market,TenneT_North_7,Lignite,0.05,,10.23596,52.29322,2734
-TenneT_North_7 Lignite 84.46,way/24272541-220,market,TenneT_North_7,Lignite,0.18,,10.50546,52.30173,2735
-TenneT_North_7 Lignite 84.46,way/26474759-380,market,TenneT_North_7,Lignite,0.05,,10.99935,52.20014,2736
-TenneT_North_7 Lignite 84.46,way/28227099-220,market,TenneT_North_7,Lignite,0.06,,10.3691,52.16668,2737
-TenneT_North_7 Lignite 84.46,way/30017786-220,market,TenneT_North_7,Lignite,0.07,,10.41955,52.23697,2738
-TenneT_North_7 Lignite 84.46,way/30109913-220,market,TenneT_North_7,Lignite,0.07,,9.79775,52.00035,2739
-TenneT_North_7 Lignite 84.46,way/33042984-220,market,TenneT_North_7,Lignite,0.2,,9.91827,52.38019,2740
-TenneT_North_7 Lignite 84.46,way/699048438-220,market,TenneT_North_7,Lignite,0.11,,9.92381,51.89758,2741
-TenneT_North_7 Lignite 84.46,way/787265962-220,market,TenneT_North_7,Lignite,0.21,,9.89553,52.36062,2742
-TenneT_North_7 Lignite 84.46,way/810315511-380,market,TenneT_North_7,Lignite,0.12,,9.98886,51.95434,2743
-TenneT_North_7 Lignite 84.46,way/952004951-380,market,TenneT_North_7,Lignite,0.15,,9.85307,51.64979,2744
-TenneT_North_7 Lignite 84.46,way/97857512-220,market,TenneT_North_7,Lignite,0.06,,10.42036,52.16522,2745
-TenneT_North_7 OCGT 100.33,way/23816140-220,market,TenneT_North_7,OCGT,57.35,HKW Linden GT1; HKW Linden GT3,9.8216,52.42487,2746
-TenneT_North_7 OCGT 100.33,way/33042984-220,market,TenneT_North_7,OCGT,34.86,HKW Linden GT1; HKW Linden GT3,9.91827,52.38019,2747
-TenneT_North_7 OCGT 100.33,way/787265962-220,market,TenneT_North_7,OCGT,40.04,HKW Linden GT1; HKW Linden GT3,9.89553,52.36062,2748
-TenneT_North_7 OCGT 155.32,way/1011084707-220,market,TenneT_North_7,OCGT,1.98,,10.09297,52.31836,2749
-TenneT_North_7 OCGT 155.32,way/1011084707-380,market,TenneT_North_7,OCGT,1.98,,10.09328,52.31855,2750
-TenneT_North_7 OCGT 155.32,way/1296424702-380,market,TenneT_North_7,OCGT,1.67,,10.34495,52.23784,2751
-TenneT_North_7 OCGT 155.32,way/1329675668-220,market,TenneT_North_7,OCGT,6.15,,10.39666,52.16754,2752
-TenneT_North_7 OCGT 155.32,way/23816140-220,market,TenneT_North_7,OCGT,21.9,,9.8216,52.42487,2753
-TenneT_North_7 OCGT 155.32,way/23899043-380,market,TenneT_North_7,OCGT,7.27,,9.91715,52.27819,2754
-TenneT_North_7 OCGT 155.32,way/24258096-380,market,TenneT_North_7,OCGT,11.33,,10.76126,52.36744,2755
-TenneT_North_7 OCGT 155.32,way/24262656-220,market,TenneT_North_7,OCGT,3.55,,10.36616,52.28452,2756
-TenneT_North_7 OCGT 155.32,way/24262656-380,market,TenneT_North_7,OCGT,3.55,,10.36647,52.28471,2757
-TenneT_North_7 OCGT 155.32,way/24272339-380,market,TenneT_North_7,OCGT,4.65,,10.23596,52.29322,2758
-TenneT_North_7 OCGT 155.32,way/24272541-220,market,TenneT_North_7,OCGT,15.5,,10.50546,52.30173,2759
-TenneT_North_7 OCGT 155.32,way/26474759-380,market,TenneT_North_7,OCGT,4.39,,10.99935,52.20014,2760
-TenneT_North_7 OCGT 155.32,way/28227099-220,market,TenneT_North_7,OCGT,5.55,,10.3691,52.16668,2761
-TenneT_North_7 OCGT 155.32,way/30017786-220,market,TenneT_North_7,OCGT,5.73,,10.41955,52.23697,2762
-TenneT_North_7 OCGT 155.32,way/30109913-220,market,TenneT_North_7,OCGT,5.78,,9.79775,52.00035,2763
-TenneT_North_7 OCGT 155.32,way/33042984-220,market,TenneT_North_7,OCGT,17.44,,9.91827,52.38019,2764
-TenneT_North_7 OCGT 155.32,way/699048438-220,market,TenneT_North_7,OCGT,9.43,,9.92381,51.89758,2765
-TenneT_North_7 OCGT 155.32,way/787265962-220,market,TenneT_North_7,OCGT,18.35,,9.89553,52.36062,2766
-TenneT_North_7 OCGT 155.32,way/810315511-380,market,TenneT_North_7,OCGT,10.75,,9.98886,51.95434,2767
-TenneT_North_7 OCGT 155.32,way/952004951-380,market,TenneT_North_7,OCGT,13.39,,9.85307,51.64979,2768
-TenneT_North_7 OCGT 155.32,way/97857512-220,market,TenneT_North_7,OCGT,5.61,,10.42036,52.16522,2769
-TenneT_North_7 OCGT 87.71,way/24258096-380,market,TenneT_North_7,OCGT,85.96,GT 31 GuD Süd Wolfsburg; GT32 GuD Süd Wolfsburg,10.76126,52.36744,2770
-TenneT_North_7 Oil 309.31,way/1011084707-220,market,TenneT_North_7,Oil,1.25,,10.09297,52.31836,2771
-TenneT_North_7 Oil 309.31,way/1011084707-380,market,TenneT_North_7,Oil,1.25,,10.09328,52.31855,2772
-TenneT_North_7 Oil 309.31,way/1296424702-380,market,TenneT_North_7,Oil,1.06,,10.34495,52.23784,2773
-TenneT_North_7 Oil 309.31,way/1329675668-220,market,TenneT_North_7,Oil,3.9,,10.39666,52.16754,2774
-TenneT_North_7 Oil 309.31,way/23816140-220,market,TenneT_North_7,Oil,13.89,,9.8216,52.42487,2775
-TenneT_North_7 Oil 309.31,way/23899043-380,market,TenneT_North_7,Oil,4.61,,9.91715,52.27819,2776
-TenneT_North_7 Oil 309.31,way/24258096-380,market,TenneT_North_7,Oil,7.19,,10.76126,52.36744,2777
-TenneT_North_7 Oil 309.31,way/24262656-220,market,TenneT_North_7,Oil,2.25,,10.36616,52.28452,2778
-TenneT_North_7 Oil 309.31,way/24262656-380,market,TenneT_North_7,Oil,2.25,,10.36647,52.28471,2779
-TenneT_North_7 Oil 309.31,way/24272339-380,market,TenneT_North_7,Oil,2.95,,10.23596,52.29322,2780
-TenneT_North_7 Oil 309.31,way/24272541-220,market,TenneT_North_7,Oil,9.83,,10.50546,52.30173,2781
-TenneT_North_7 Oil 309.31,way/26474759-380,market,TenneT_North_7,Oil,2.79,,10.99935,52.20014,2782
-TenneT_North_7 Oil 309.31,way/28227099-220,market,TenneT_North_7,Oil,3.52,,10.3691,52.16668,2783
-TenneT_North_7 Oil 309.31,way/30017786-220,market,TenneT_North_7,Oil,3.64,,10.41955,52.23697,2784
-TenneT_North_7 Oil 309.31,way/30109913-220,market,TenneT_North_7,Oil,3.67,,9.79775,52.00035,2785
-TenneT_North_7 Oil 309.31,way/33042984-220,market,TenneT_North_7,Oil,11.06,,9.91827,52.38019,2786
-TenneT_North_7 Oil 309.31,way/699048438-220,market,TenneT_North_7,Oil,5.98,,9.92381,51.89758,2787
-TenneT_North_7 Oil 309.31,way/787265962-220,market,TenneT_North_7,Oil,11.64,,9.89553,52.36062,2788
-TenneT_North_7 Oil 309.31,way/810315511-380,market,TenneT_North_7,Oil,6.82,,9.98886,51.95434,2789
-TenneT_North_7 Oil 309.31,way/952004951-380,market,TenneT_North_7,Oil,8.49,,9.85307,51.64979,2790
-TenneT_North_7 Oil 309.31,way/97857512-220,market,TenneT_North_7,Oil,3.56,,10.42036,52.16522,2791
-TenneT_North_7 Other 189.77,way/28227099-220,market,TenneT_North_7,Other,164.9,Block1; Block2,10.3691,52.16668,2792
-TenneT_North_7 Other 235.96,way/24258096-380,market,TenneT_North_7,Other,83.28,GuD West 40 Dampfturbine; GuD West 50 Dampfturbine,10.76126,52.36744,2793
-TenneT_North_7 Other 277.08,way/24258096-380,market,TenneT_North_7,Other,30.77,DT30 GuD Süd Wolfsburg,10.76126,52.36744,2794
-TenneT_North_7 Other 277.08,way/28227099-220,market,TenneT_North_7,Other,98.6,Ma 1; Ma 2; Ma 4,10.3691,52.16668,2795
-TenneT_North_7 Other 316.52,way/1011084707-220,market,TenneT_North_7,Other,0.14,,10.09297,52.31836,2796
-TenneT_North_7 Other 316.52,way/1011084707-380,market,TenneT_North_7,Other,0.14,,10.09328,52.31855,2797
-TenneT_North_7 Other 316.52,way/1296424702-380,market,TenneT_North_7,Other,0.12,,10.34495,52.23784,2798
-TenneT_North_7 Other 316.52,way/1329675668-220,market,TenneT_North_7,Other,0.43,,10.39666,52.16754,2799
-TenneT_North_7 Other 316.52,way/23816140-220,market,TenneT_North_7,Other,1.53,,9.8216,52.42487,2800
-TenneT_North_7 Other 316.52,way/23899043-380,market,TenneT_North_7,Other,0.51,,9.91715,52.27819,2801
-TenneT_North_7 Other 316.52,way/24258096-380,market,TenneT_North_7,Other,0.79,,10.76126,52.36744,2802
-TenneT_North_7 Other 316.52,way/24262656-220,market,TenneT_North_7,Other,0.25,,10.36616,52.28452,2803
-TenneT_North_7 Other 316.52,way/24262656-380,market,TenneT_North_7,Other,0.25,,10.36647,52.28471,2804
-TenneT_North_7 Other 316.52,way/24272339-380,market,TenneT_North_7,Other,0.32,,10.23596,52.29322,2805
-TenneT_North_7 Other 316.52,way/24272541-220,market,TenneT_North_7,Other,1.08,,10.50546,52.30173,2806
-TenneT_North_7 Other 316.52,way/26474759-380,market,TenneT_North_7,Other,0.31,,10.99935,52.20014,2807
-TenneT_North_7 Other 316.52,way/28227099-220,market,TenneT_North_7,Other,0.39,,10.3691,52.16668,2808
-TenneT_North_7 Other 316.52,way/30017786-220,market,TenneT_North_7,Other,0.4,,10.41955,52.23697,2809
-TenneT_North_7 Other 316.52,way/30109913-220,market,TenneT_North_7,Other,0.4,,9.79775,52.00035,2810
-TenneT_North_7 Other 316.52,way/33042984-220,market,TenneT_North_7,Other,1.22,,9.91827,52.38019,2811
-TenneT_North_7 Other 316.52,way/699048438-220,market,TenneT_North_7,Other,0.66,,9.92381,51.89758,2812
-TenneT_North_7 Other 316.52,way/787265962-220,market,TenneT_North_7,Other,1.28,,9.89553,52.36062,2813
-TenneT_North_7 Other 316.52,way/810315511-380,market,TenneT_North_7,Other,0.75,,9.98886,51.95434,2814
-TenneT_North_7 Other 316.52,way/952004951-380,market,TenneT_North_7,Other,0.94,,9.85307,51.64979,2815
-TenneT_North_7 Other 316.52,way/97857512-220,market,TenneT_North_7,Other,0.39,,10.42036,52.16522,2816
-TenneT_North_7 Waste 1.0,way/1011084707-220,market,TenneT_North_7,Waste,0.08,,10.09297,52.31836,2817
-TenneT_North_7 Waste 1.0,way/1011084707-380,market,TenneT_North_7,Waste,0.08,,10.09328,52.31855,2818
-TenneT_North_7 Waste 1.0,way/1296424702-380,market,TenneT_North_7,Waste,0.07,,10.34495,52.23784,2819
-TenneT_North_7 Waste 1.0,way/1329675668-220,market,TenneT_North_7,Waste,0.26,,10.39666,52.16754,2820
-TenneT_North_7 Waste 1.0,way/23816140-220,market,TenneT_North_7,Waste,10.97,MVA EEW Hannover,9.8216,52.42487,2821
-TenneT_North_7 Waste 1.0,way/23899043-380,market,TenneT_North_7,Waste,0.31,,9.91715,52.27819,2822
-TenneT_North_7 Waste 1.0,way/24258096-380,market,TenneT_North_7,Waste,1.72,MVA EEW Helmstedt,10.76126,52.36744,2823
-TenneT_North_7 Waste 1.0,way/24262656-220,market,TenneT_North_7,Waste,0.15,,10.36616,52.28452,2824
-TenneT_North_7 Waste 1.0,way/24262656-380,market,TenneT_North_7,Waste,0.15,,10.36647,52.28471,2825
-TenneT_North_7 Waste 1.0,way/24272339-380,market,TenneT_North_7,Waste,0.2,,10.23596,52.29322,2826
-TenneT_North_7 Waste 1.0,way/24272541-220,market,TenneT_North_7,Waste,1.51,MVA EEW Helmstedt,10.50546,52.30173,2827
-TenneT_North_7 Waste 1.0,way/26474759-380,market,TenneT_North_7,Waste,29.99,MVA EEW Helmstedt,10.99935,52.20014,2828
-TenneT_North_7 Waste 1.0,way/28227099-220,market,TenneT_North_7,Waste,0.24,,10.3691,52.16668,2829
-TenneT_North_7 Waste 1.0,way/30017786-220,market,TenneT_North_7,Waste,0.25,,10.41955,52.23697,2830
-TenneT_North_7 Waste 1.0,way/30109913-220,market,TenneT_North_7,Waste,0.25,,9.79775,52.00035,2831
-TenneT_North_7 Waste 1.0,way/33042984-220,market,TenneT_North_7,Waste,6.84,MVA EEW Hannover,9.91827,52.38019,2832
-TenneT_North_7 Waste 1.0,way/699048438-220,market,TenneT_North_7,Waste,0.4,,9.92381,51.89758,2833
-TenneT_North_7 Waste 1.0,way/787265962-220,market,TenneT_North_7,Waste,7.79,MVA EEW Hannover,9.89553,52.36062,2834
-TenneT_North_7 Waste 1.0,way/810315511-380,market,TenneT_North_7,Waste,0.46,,9.98886,51.95434,2835
-TenneT_North_7 Waste 1.0,way/952004951-380,market,TenneT_North_7,Waste,0.58,,9.85307,51.64979,2836
-TenneT_North_7 Waste 1.0,way/97857512-220,market,TenneT_North_7,Waste,0.24,,10.42036,52.16522,2837
-TenneT_North_8 CCGT 153.37,way/24230738-380,market,TenneT_North_8,CCGT,6.84,HKW Schildescher Str GT,8.57188,52.10515,2838
-TenneT_North_8 CCGT 153.37,way/288305056-220,market,TenneT_North_8,CCGT,3.87,HKW Schildescher Str GT,8.81327,51.98342,2839
-TenneT_North_8 CCGT 153.37,way/957746797-220,market,TenneT_North_8,CCGT,4.87,HKW Schildescher Str GT,8.65905,51.99946,2840
-TenneT_North_8 CCGT 153.37,way/957746797-380,market,TenneT_North_8,CCGT,4.87,HKW Schildescher Str GT,8.65936,51.99966,2841
-TenneT_North_8 CCGT 158.66,way/24230738-380,market,TenneT_North_8,CCGT,14.12,HKW Schildescher Straße DT 3; HKW Schildescher Straße DT 4,8.57188,52.10515,2842
-TenneT_North_8 CCGT 158.66,way/288305056-220,market,TenneT_North_8,CCGT,7.99,HKW Schildescher Straße DT 3; HKW Schildescher Straße DT 4,8.81327,51.98342,2843
-TenneT_North_8 CCGT 158.66,way/957746797-220,market,TenneT_North_8,CCGT,10.04,HKW Schildescher Straße DT 3; HKW Schildescher Straße DT 4,8.65905,51.99946,2844
-TenneT_North_8 CCGT 158.66,way/957746797-380,market,TenneT_North_8,CCGT,10.04,HKW Schildescher Straße DT 3; HKW Schildescher Straße DT 4,8.65936,51.99966,2845
-TenneT_North_8 Coal 105.09,way/202164315-380,market,TenneT_North_8,Coal,0.08,,8.99622,52.37958,2846
-TenneT_North_8 Coal 105.09,way/23135618-220,market,TenneT_North_8,Coal,0.12,,8.9591,52.27757,2847
-TenneT_North_8 Coal 105.09,way/23682013-220,market,TenneT_North_8,Coal,0.16,,9.52237,52.36036,2848
-TenneT_North_8 Coal 105.09,way/24230738-380,market,TenneT_North_8,Coal,0.19,,8.57188,52.10515,2849
-TenneT_North_8 Coal 105.09,way/24413992-380,market,TenneT_North_8,Coal,0.1,,9.39015,52.02667,2850
-TenneT_North_8 Coal 105.09,way/24604789-380,market,TenneT_North_8,Coal,0.05,,8.9397,52.40318,2851
-TenneT_North_8 Coal 105.09,way/25943440-380,market,TenneT_North_8,Coal,0.18,,8.70246,51.73654,2852
-TenneT_North_8 Coal 105.09,way/274630377-220,market,TenneT_North_8,Coal,0.02,,9.3877,51.64049,2853
-TenneT_North_8 Coal 105.09,way/274630377-380,market,TenneT_North_8,Coal,0.02,,9.388,51.64068,2854
-TenneT_North_8 Coal 105.09,way/27739871-220,market,TenneT_North_8,Coal,0.04,,9.12488,52.53737,2855
-TenneT_North_8 Coal 105.09,way/27739871-380,market,TenneT_North_8,Coal,0.04,,9.12519,52.53756,2856
-TenneT_North_8 Coal 105.09,way/28397771-220,market,TenneT_North_8,Coal,0.1,,8.9329,52.19313,2857
-TenneT_North_8 Coal 105.09,way/288305056-220,market,TenneT_North_8,Coal,0.2,,8.81327,51.98342,2858
-TenneT_North_8 Coal 105.09,way/42681484-380,market,TenneT_North_8,Coal,0.07,,9.228,51.81258,2859
-TenneT_North_8 Coal 105.09,way/953015049-380,market,TenneT_North_8,Coal,0.03,,8.89563,52.56398,2860
-TenneT_North_8 Coal 105.09,way/957746797-220,market,TenneT_North_8,Coal,0.11,,8.65905,51.99946,2861
-TenneT_North_8 Coal 105.09,way/957746797-380,market,TenneT_North_8,Coal,0.11,,8.65936,51.99966,2862
-TenneT_North_8 Lignite 84.46,way/202164315-380,market,TenneT_North_8,Lignite,0.09,,8.99622,52.37958,2863
-TenneT_North_8 Lignite 84.46,way/23135618-220,market,TenneT_North_8,Lignite,0.13,,8.9591,52.27757,2864
-TenneT_North_8 Lignite 84.46,way/23682013-220,market,TenneT_North_8,Lignite,0.17,,9.52237,52.36036,2865
-TenneT_North_8 Lignite 84.46,way/24230738-380,market,TenneT_North_8,Lignite,0.2,,8.57188,52.10515,2866
-TenneT_North_8 Lignite 84.46,way/24413992-380,market,TenneT_North_8,Lignite,0.11,,9.39015,52.02667,2867
-TenneT_North_8 Lignite 84.46,way/24604789-380,market,TenneT_North_8,Lignite,0.05,,8.9397,52.40318,2868
-TenneT_North_8 Lignite 84.46,way/25943440-380,market,TenneT_North_8,Lignite,0.2,,8.70246,51.73654,2869
-TenneT_North_8 Lignite 84.46,way/274630377-220,market,TenneT_North_8,Lignite,0.03,,9.3877,51.64049,2870
-TenneT_North_8 Lignite 84.46,way/274630377-380,market,TenneT_North_8,Lignite,0.03,,9.388,51.64068,2871
-TenneT_North_8 Lignite 84.46,way/27739871-220,market,TenneT_North_8,Lignite,0.04,,9.12488,52.53737,2872
-TenneT_North_8 Lignite 84.46,way/27739871-380,market,TenneT_North_8,Lignite,0.04,,9.12519,52.53756,2873
-TenneT_North_8 Lignite 84.46,way/28397771-220,market,TenneT_North_8,Lignite,0.11,,8.9329,52.19313,2874
-TenneT_North_8 Lignite 84.46,way/288305056-220,market,TenneT_North_8,Lignite,0.22,,8.81327,51.98342,2875
-TenneT_North_8 Lignite 84.46,way/42681484-380,market,TenneT_North_8,Lignite,0.08,,9.228,51.81258,2876
-TenneT_North_8 Lignite 84.46,way/953015049-380,market,TenneT_North_8,Lignite,0.03,,8.89563,52.56398,2877
-TenneT_North_8 Lignite 84.46,way/957746797-220,market,TenneT_North_8,Lignite,0.13,,8.65905,51.99946,2878
-TenneT_North_8 Lignite 84.46,way/957746797-380,market,TenneT_North_8,Lignite,0.13,,8.65936,51.99966,2879
-TenneT_North_8 OCGT 121.2,way/23135618-220,market,TenneT_North_8,OCGT,19.3,Kraftwerk Kirchlengern_GT1,8.9591,52.27757,2880
-TenneT_North_8 OCGT 121.2,way/24230738-380,market,TenneT_North_8,OCGT,31.02,Kraftwerk Kirchlengern_GT1,8.57188,52.10515,2881
-TenneT_North_8 OCGT 121.2,way/28397771-220,market,TenneT_North_8,OCGT,21.89,Kraftwerk Kirchlengern_GT1,8.9329,52.19313,2882
-TenneT_North_8 OCGT 155.32,way/202164315-380,market,TenneT_North_8,OCGT,7.98,,8.99622,52.37958,2883
-TenneT_North_8 OCGT 155.32,way/23135618-220,market,TenneT_North_8,OCGT,10.99,,8.9591,52.27757,2884
-TenneT_North_8 OCGT 155.32,way/23682013-220,market,TenneT_North_8,OCGT,14.81,,9.52237,52.36036,2885
-TenneT_North_8 OCGT 155.32,way/24230738-380,market,TenneT_North_8,OCGT,17.63,,8.57188,52.10515,2886
-TenneT_North_8 OCGT 155.32,way/24413992-380,market,TenneT_North_8,OCGT,9.19,,9.39015,52.02667,2887
-TenneT_North_8 OCGT 155.32,way/24604789-380,market,TenneT_North_8,OCGT,4.45,,8.9397,52.40318,2888
-TenneT_North_8 OCGT 155.32,way/25943440-380,market,TenneT_North_8,OCGT,17.31,,8.70246,51.73654,2889
-TenneT_North_8 OCGT 155.32,way/274630377-220,market,TenneT_North_8,OCGT,2.28,,9.3877,51.64049,2890
-TenneT_North_8 OCGT 155.32,way/274630377-380,market,TenneT_North_8,OCGT,2.28,,9.388,51.64068,2891
-TenneT_North_8 OCGT 155.32,way/27739871-220,market,TenneT_North_8,OCGT,3.57,,9.12488,52.53737,2892
-TenneT_North_8 OCGT 155.32,way/27739871-380,market,TenneT_North_8,OCGT,3.57,,9.12519,52.53756,2893
-TenneT_North_8 OCGT 155.32,way/28397771-220,market,TenneT_North_8,OCGT,9.77,,8.9329,52.19313,2894
-TenneT_North_8 OCGT 155.32,way/288305056-220,market,TenneT_North_8,OCGT,19.08,,8.81327,51.98342,2895
-TenneT_North_8 OCGT 155.32,way/42681484-380,market,TenneT_North_8,OCGT,7.1,,9.228,51.81258,2896
-TenneT_North_8 OCGT 155.32,way/953015049-380,market,TenneT_North_8,OCGT,2.59,,8.89563,52.56398,2897
-TenneT_North_8 OCGT 155.32,way/957746797-220,market,TenneT_North_8,OCGT,10.9,,8.65905,51.99946,2898
-TenneT_North_8 OCGT 155.32,way/957746797-380,market,TenneT_North_8,OCGT,10.9,,8.65936,51.99966,2899
-TenneT_North_8 OCGT 87.71,way/24230738-380,market,TenneT_North_8,OCGT,4.44,Gasturbine 2 - GuD MPE,8.57188,52.10515,2900
-TenneT_North_8 OCGT 87.71,way/288305056-220,market,TenneT_North_8,OCGT,2.51,Gasturbine 2 - GuD MPE,8.81327,51.98342,2901
-TenneT_North_8 OCGT 87.71,way/957746797-220,market,TenneT_North_8,OCGT,3.16,Gasturbine 2 - GuD MPE,8.65905,51.99946,2902
-TenneT_North_8 OCGT 87.71,way/957746797-380,market,TenneT_North_8,OCGT,3.16,Gasturbine 2 - GuD MPE,8.65936,51.99966,2903
-TenneT_North_8 OCGT 98.12,way/24230738-380,market,TenneT_North_8,OCGT,4.09,Gasturbine 1 - GuD MPE,8.57188,52.10515,2904
-TenneT_North_8 OCGT 98.12,way/288305056-220,market,TenneT_North_8,OCGT,2.31,Gasturbine 1 - GuD MPE,8.81327,51.98342,2905
-TenneT_North_8 OCGT 98.12,way/957746797-220,market,TenneT_North_8,OCGT,2.91,Gasturbine 1 - GuD MPE,8.65905,51.99946,2906
-TenneT_North_8 OCGT 98.12,way/957746797-380,market,TenneT_North_8,OCGT,2.91,Gasturbine 1 - GuD MPE,8.65936,51.99966,2907
-TenneT_North_8 Oil 254.7,way/23135618-220,market,TenneT_North_8,Oil,4.32,Kraftwerk-Kirchlengern_GT2,8.9591,52.27757,2908
-TenneT_North_8 Oil 254.7,way/24230738-380,market,TenneT_North_8,Oil,6.94,Kraftwerk-Kirchlengern_GT2,8.57188,52.10515,2909
-TenneT_North_8 Oil 254.7,way/28397771-220,market,TenneT_North_8,Oil,4.9,Kraftwerk-Kirchlengern_GT2,8.9329,52.19313,2910
-TenneT_North_8 Oil 309.31,way/202164315-380,market,TenneT_North_8,Oil,5.06,,8.99622,52.37958,2911
-TenneT_North_8 Oil 309.31,way/23135618-220,market,TenneT_North_8,Oil,6.97,,8.9591,52.27757,2912
-TenneT_North_8 Oil 309.31,way/23682013-220,market,TenneT_North_8,Oil,9.39,,9.52237,52.36036,2913
-TenneT_North_8 Oil 309.31,way/24230738-380,market,TenneT_North_8,Oil,11.18,,8.57188,52.10515,2914
-TenneT_North_8 Oil 309.31,way/24413992-380,market,TenneT_North_8,Oil,5.83,,9.39015,52.02667,2915
-TenneT_North_8 Oil 309.31,way/24604789-380,market,TenneT_North_8,Oil,2.82,,8.9397,52.40318,2916
-TenneT_North_8 Oil 309.31,way/25943440-380,market,TenneT_North_8,Oil,10.98,,8.70246,51.73654,2917
-TenneT_North_8 Oil 309.31,way/274630377-220,market,TenneT_North_8,Oil,1.44,,9.3877,51.64049,2918
-TenneT_North_8 Oil 309.31,way/274630377-380,market,TenneT_North_8,Oil,1.44,,9.388,51.64068,2919
-TenneT_North_8 Oil 309.31,way/27739871-220,market,TenneT_North_8,Oil,2.26,,9.12488,52.53737,2920
-TenneT_North_8 Oil 309.31,way/27739871-380,market,TenneT_North_8,Oil,2.26,,9.12519,52.53756,2921
-TenneT_North_8 Oil 309.31,way/28397771-220,market,TenneT_North_8,Oil,6.2,,8.9329,52.19313,2922
-TenneT_North_8 Oil 309.31,way/288305056-220,market,TenneT_North_8,Oil,12.1,,8.81327,51.98342,2923
-TenneT_North_8 Oil 309.31,way/42681484-380,market,TenneT_North_8,Oil,4.51,,9.228,51.81258,2924
-TenneT_North_8 Oil 309.31,way/953015049-380,market,TenneT_North_8,Oil,1.64,,8.89563,52.56398,2925
-TenneT_North_8 Oil 309.31,way/957746797-220,market,TenneT_North_8,Oil,6.91,,8.65905,51.99946,2926
-TenneT_North_8 Oil 309.31,way/957746797-380,market,TenneT_North_8,Oil,6.91,,8.65936,51.99966,2927
-TenneT_North_8 Other 316.52,way/202164315-380,market,TenneT_North_8,Other,0.56,,8.99622,52.37958,2928
-TenneT_North_8 Other 316.52,way/23135618-220,market,TenneT_North_8,Other,0.77,,8.9591,52.27757,2929
-TenneT_North_8 Other 316.52,way/23682013-220,market,TenneT_North_8,Other,1.04,,9.52237,52.36036,2930
-TenneT_North_8 Other 316.52,way/24230738-380,market,TenneT_North_8,Other,1.23,,8.57188,52.10515,2931
-TenneT_North_8 Other 316.52,way/24413992-380,market,TenneT_North_8,Other,0.64,,9.39015,52.02667,2932
-TenneT_North_8 Other 316.52,way/24604789-380,market,TenneT_North_8,Other,0.31,,8.9397,52.40318,2933
-TenneT_North_8 Other 316.52,way/25943440-380,market,TenneT_North_8,Other,1.21,,8.70246,51.73654,2934
-TenneT_North_8 Other 316.52,way/274630377-220,market,TenneT_North_8,Other,0.16,,9.3877,51.64049,2935
-TenneT_North_8 Other 316.52,way/274630377-380,market,TenneT_North_8,Other,0.16,,9.388,51.64068,2936
-TenneT_North_8 Other 316.52,way/27739871-220,market,TenneT_North_8,Other,0.25,,9.12488,52.53737,2937
-TenneT_North_8 Other 316.52,way/27739871-380,market,TenneT_North_8,Other,0.25,,9.12519,52.53756,2938
-TenneT_North_8 Other 316.52,way/28397771-220,market,TenneT_North_8,Other,0.68,,8.9329,52.19313,2939
-TenneT_North_8 Other 316.52,way/288305056-220,market,TenneT_North_8,Other,1.33,,8.81327,51.98342,2940
-TenneT_North_8 Other 316.52,way/42681484-380,market,TenneT_North_8,Other,0.5,,9.228,51.81258,2941
-TenneT_North_8 Other 316.52,way/953015049-380,market,TenneT_North_8,Other,0.18,,8.89563,52.56398,2942
-TenneT_North_8 Other 316.52,way/957746797-220,market,TenneT_North_8,Other,0.76,,8.65905,51.99946,2943
-TenneT_North_8 Other 316.52,way/957746797-380,market,TenneT_North_8,Other,0.76,,8.65936,51.99966,2944
-TenneT_North_8 Waste 1.0,way/202164315-380,market,TenneT_North_8,Waste,0.34,,8.99622,52.37958,2945
-TenneT_North_8 Waste 1.0,way/23135618-220,market,TenneT_North_8,Waste,0.47,,8.9591,52.27757,2946
-TenneT_North_8 Waste 1.0,way/23682013-220,market,TenneT_North_8,Waste,4.74,Turbine 2; Turbine 5,9.52237,52.36036,2947
-TenneT_North_8 Waste 1.0,way/24230738-380,market,TenneT_North_8,Waste,0.76,,8.57188,52.10515,2948
-TenneT_North_8 Waste 1.0,way/24413992-380,market,TenneT_North_8,Waste,13.45,Turbine 2; Turbine 5,9.39015,52.02667,2949
-TenneT_North_8 Waste 1.0,way/24604789-380,market,TenneT_North_8,Waste,0.19,,8.9397,52.40318,2950
-TenneT_North_8 Waste 1.0,way/25943440-380,market,TenneT_North_8,Waste,0.74,,8.70246,51.73654,2951
-TenneT_North_8 Waste 1.0,way/274630377-220,market,TenneT_North_8,Waste,0.1,,9.3877,51.64049,2952
-TenneT_North_8 Waste 1.0,way/274630377-380,market,TenneT_North_8,Waste,0.1,,9.388,51.64068,2953
-TenneT_North_8 Waste 1.0,way/27739871-220,market,TenneT_North_8,Waste,0.15,,9.12488,52.53737,2954
-TenneT_North_8 Waste 1.0,way/27739871-380,market,TenneT_North_8,Waste,0.15,,9.12519,52.53756,2955
-TenneT_North_8 Waste 1.0,way/28397771-220,market,TenneT_North_8,Waste,4.41,Turbine 2; Turbine 5,8.9329,52.19313,2956
-TenneT_North_8 Waste 1.0,way/288305056-220,market,TenneT_North_8,Waste,0.82,,8.81327,51.98342,2957
-TenneT_North_8 Waste 1.0,way/42681484-380,market,TenneT_North_8,Waste,0.31,,9.228,51.81258,2958
-TenneT_North_8 Waste 1.0,way/953015049-380,market,TenneT_North_8,Waste,0.11,,8.89563,52.56398,2959
-TenneT_North_8 Waste 1.0,way/957746797-220,market,TenneT_North_8,Waste,0.47,,8.65905,51.99946,2960
-TenneT_North_8 Waste 1.0,way/957746797-380,market,TenneT_North_8,Waste,0.47,,8.65936,51.99966,2961
+TenneT_North_7|North CCGT 100.83,way/23816140-220,market,TenneT_North_7|North,CCGT,29.43,HKW Linden DT,9.8216,52.42487,2664
+TenneT_North_7|North CCGT 100.83,way/33042984-220,market,TenneT_North_7|North,CCGT,17.89,HKW Linden DT,9.91827,52.38019,2665
+TenneT_North_7|North CCGT 100.83,way/787265962-220,market,TenneT_North_7|North,CCGT,20.55,HKW Linden DT,9.89553,52.36062,2666
+TenneT_North_7|North CCGT 117.73,way/24258096-380,market,TenneT_North_7|North,CCGT,175.74,GuD West 40 Gasturbine; GuD West 50 Gasturbine,10.76126,52.36744,2667
+TenneT_North_7|North CCGT 122.9,way/699048438-220,market,TenneT_North_7|North,CCGT,3.67,Dampfturbine 3,9.92381,51.89758,2668
+TenneT_North_7|North CCGT 122.9,way/810315511-380,market,TenneT_North_7|North,CCGT,3.49,Dampfturbine 3,9.98886,51.95434,2669
+TenneT_North_7|North CCGT 136.09,way/24258096-380,market,TenneT_North_7|North,CCGT,53.07,HKW Nord Generator A,10.76126,52.36744,2670
+TenneT_North_7|North CCGT 137.94,way/24262656-220,market,TenneT_North_7|North,CCGT,0.82,BHKW Braunschweig,10.36616,52.28452,2671
+TenneT_North_7|North CCGT 137.94,way/24262656-380,market,TenneT_North_7|North,CCGT,0.82,BHKW Braunschweig,10.36647,52.28471,2672
+TenneT_North_7|North CCGT 137.94,way/24272541-220,market,TenneT_North_7|North,CCGT,5.23,BHKW Braunschweig,10.50546,52.30173,2673
+TenneT_North_7|North CCGT 137.94,way/30017786-220,market,TenneT_North_7|North,CCGT,2.18,BHKW Braunschweig,10.41955,52.23697,2674
+TenneT_North_7|North CCGT 138.07,way/24262656-220,market,TenneT_North_7|North,CCGT,5.4,HKW Mitte GTHKW,10.36616,52.28452,2675
+TenneT_North_7|North CCGT 138.07,way/24262656-380,market,TenneT_North_7|North,CCGT,5.4,HKW Mitte GTHKW,10.36647,52.28471,2676
+TenneT_North_7|North CCGT 138.07,way/24272541-220,market,TenneT_North_7|North,CCGT,34.38,HKW Mitte GTHKW,10.50546,52.30173,2677
+TenneT_North_7|North CCGT 138.07,way/30017786-220,market,TenneT_North_7|North,CCGT,14.33,HKW Mitte GTHKW,10.41955,52.23697,2678
+TenneT_North_7|North CCGT 142.19,way/1011084707-220,market,TenneT_North_7|North,CCGT,4.33,Generator 1,10.09297,52.31836,2679
+TenneT_North_7|North CCGT 142.19,way/1011084707-380,market,TenneT_North_7|North,CCGT,4.33,Generator 1,10.09328,52.31855,2680
+TenneT_North_7|North CCGT 142.19,way/23899043-380,market,TenneT_North_7|North,CCGT,3.3,Generator 1,9.91715,52.27819,2681
+TenneT_North_7|North CCGT 142.19,way/24272339-380,market,TenneT_North_7|North,CCGT,3.39,Generator 1,10.23596,52.29322,2682
+TenneT_North_7|North CCGT 144.21,way/699048438-220,market,TenneT_North_7|North,CCGT,3.39,Gasturbine HKW,9.92381,51.89758,2683
+TenneT_North_7|North CCGT 144.21,way/810315511-380,market,TenneT_North_7|North,CCGT,2.92,Gasturbine HKW,9.98886,51.95434,2684
+TenneT_North_7|North CCGT 165.4,way/23899043-380,market,TenneT_North_7|North,CCGT,9.28,Generator 1; Generator 2,9.91715,52.27819,2685
+TenneT_North_7|North CCGT 165.4,way/30109913-220,market,TenneT_North_7|North,CCGT,7.32,Generator 1; Generator 2,9.79775,52.00035,2686
+TenneT_North_7|North CCGT 165.4,way/787265962-220,market,TenneT_North_7|North,CCGT,6.01,Generator 1; Generator 2,9.89553,52.36062,2687
+TenneT_North_7|North CCGT 168.72,way/30109913-220,market,TenneT_North_7|North,CCGT,6.18,Turbine 4,9.79775,52.00035,2688
+TenneT_North_7|North CCGT 168.72,way/699048438-220,market,TenneT_North_7|North,CCGT,1.68,Turbine 4,9.92381,51.89758,2689
+TenneT_North_7|North CCGT 168.72,way/810315511-380,market,TenneT_North_7|North,CCGT,1.7,Turbine 4,9.98886,51.95434,2690
+TenneT_North_7|North CCGT 190.53,way/24262656-220,market,TenneT_North_7|North,CCGT,1.97,HKW Nord GT,10.36616,52.28452,2691
+TenneT_North_7|North CCGT 190.53,way/24262656-380,market,TenneT_North_7|North,CCGT,1.97,HKW Nord GT,10.36647,52.28471,2692
+TenneT_North_7|North CCGT 190.53,way/24272541-220,market,TenneT_North_7|North,CCGT,12.56,HKW Nord GT,10.50546,52.30173,2693
+TenneT_North_7|North CCGT 190.53,way/30017786-220,market,TenneT_North_7|North,CCGT,5.24,HKW Nord GT,10.41955,52.23697,2694
+TenneT_North_7|North CCGT 94.88,way/24262656-220,market,TenneT_North_7|North,CCGT,7.75,HKW Mitte GuD BMHKW,10.36616,52.28452,2695
+TenneT_North_7|North CCGT 94.88,way/24262656-380,market,TenneT_North_7|North,CCGT,7.75,HKW Mitte GuD BMHKW,10.36647,52.28471,2696
+TenneT_North_7|North CCGT 94.88,way/24272541-220,market,TenneT_North_7|North,CCGT,49.3,HKW Mitte GuD BMHKW,10.50546,52.30173,2697
+TenneT_North_7|North CCGT 94.88,way/30017786-220,market,TenneT_North_7|North,CCGT,20.55,HKW Mitte GuD BMHKW,10.41955,52.23697,2698
+TenneT_North_7|North Coal 105.09,way/1011084707-220,market,TenneT_North_7|North,Coal,0.02,,10.09297,52.31836,2699
+TenneT_North_7|North Coal 105.09,way/1011084707-380,market,TenneT_North_7|North,Coal,0.02,,10.09328,52.31855,2700
+TenneT_North_7|North Coal 105.09,way/1296424702-380,market,TenneT_North_7|North,Coal,0.02,,10.34495,52.23784,2701
+TenneT_North_7|North Coal 105.09,way/1329675668-220,market,TenneT_North_7|North,Coal,0.06,,10.39666,52.16754,2702
+TenneT_North_7|North Coal 105.09,way/23816140-220,market,TenneT_North_7|North,Coal,0.23,,9.8216,52.42487,2703
+TenneT_North_7|North Coal 105.09,way/23899043-380,market,TenneT_North_7|North,Coal,0.08,,9.91715,52.27819,2704
+TenneT_North_7|North Coal 105.09,way/24258096-380,market,TenneT_North_7|North,Coal,0.12,,10.76126,52.36744,2705
+TenneT_North_7|North Coal 105.09,way/24262656-220,market,TenneT_North_7|North,Coal,0.04,,10.36616,52.28452,2706
+TenneT_North_7|North Coal 105.09,way/24262656-380,market,TenneT_North_7|North,Coal,0.04,,10.36647,52.28471,2707
+TenneT_North_7|North Coal 105.09,way/24272339-380,market,TenneT_North_7|North,Coal,0.05,,10.23596,52.29322,2708
+TenneT_North_7|North Coal 105.09,way/24272541-220,market,TenneT_North_7|North,Coal,0.16,,10.50546,52.30173,2709
+TenneT_North_7|North Coal 105.09,way/26474759-380,market,TenneT_North_7|North,Coal,0.05,,10.99935,52.20014,2710
+TenneT_North_7|North Coal 105.09,way/28227099-220,market,TenneT_North_7|North,Coal,0.06,,10.3691,52.16668,2711
+TenneT_North_7|North Coal 105.09,way/30017786-220,market,TenneT_North_7|North,Coal,0.06,,10.41955,52.23697,2712
+TenneT_North_7|North Coal 105.09,way/30109913-220,market,TenneT_North_7|North,Coal,0.06,,9.79775,52.00035,2713
+TenneT_North_7|North Coal 105.09,way/33042984-220,market,TenneT_North_7|North,Coal,0.18,,9.91827,52.38019,2714
+TenneT_North_7|North Coal 105.09,way/699048438-220,market,TenneT_North_7|North,Coal,0.1,,9.92381,51.89758,2715
+TenneT_North_7|North Coal 105.09,way/787265962-220,market,TenneT_North_7|North,Coal,0.19,,9.89553,52.36062,2716
+TenneT_North_7|North Coal 105.09,way/810315511-380,market,TenneT_North_7|North,Coal,0.11,,9.98886,51.95434,2717
+TenneT_North_7|North Coal 105.09,way/97857512-220,market,TenneT_North_7|North,Coal,0.06,,10.42036,52.16522,2718
+TenneT_North_7|North Coal 99.21,way/23816140-220,market,TenneT_North_7|North,Coal,94.36,GKH 1; GKH 2,9.8216,52.42487,2719
+TenneT_North_7|North Coal 99.21,way/33042984-220,market,TenneT_North_7|North,Coal,57.35,GKH 1; GKH 2,9.91827,52.38019,2720
+TenneT_North_7|North Coal 99.21,way/787265962-220,market,TenneT_North_7|North,Coal,65.88,GKH 1; GKH 2,9.89553,52.36062,2721
+TenneT_North_7|North Lignite 84.46,way/1011084707-220,market,TenneT_North_7|North,Lignite,0.02,,10.09297,52.31836,2722
+TenneT_North_7|North Lignite 84.46,way/1011084707-380,market,TenneT_North_7|North,Lignite,0.02,,10.09328,52.31855,2723
+TenneT_North_7|North Lignite 84.46,way/1296424702-380,market,TenneT_North_7|North,Lignite,0.02,,10.34495,52.23784,2724
+TenneT_North_7|North Lignite 84.46,way/1329675668-220,market,TenneT_North_7|North,Lignite,0.07,,10.39666,52.16754,2725
+TenneT_North_7|North Lignite 84.46,way/23816140-220,market,TenneT_North_7|North,Lignite,0.25,,9.8216,52.42487,2726
+TenneT_North_7|North Lignite 84.46,way/23899043-380,market,TenneT_North_7|North,Lignite,0.08,,9.91715,52.27819,2727
+TenneT_North_7|North Lignite 84.46,way/24258096-380,market,TenneT_North_7|North,Lignite,0.13,,10.76126,52.36744,2728
+TenneT_North_7|North Lignite 84.46,way/24262656-220,market,TenneT_North_7|North,Lignite,0.04,,10.36616,52.28452,2729
+TenneT_North_7|North Lignite 84.46,way/24262656-380,market,TenneT_North_7|North,Lignite,0.04,,10.36647,52.28471,2730
+TenneT_North_7|North Lignite 84.46,way/24272339-380,market,TenneT_North_7|North,Lignite,0.05,,10.23596,52.29322,2731
+TenneT_North_7|North Lignite 84.46,way/24272541-220,market,TenneT_North_7|North,Lignite,0.18,,10.50546,52.30173,2732
+TenneT_North_7|North Lignite 84.46,way/26474759-380,market,TenneT_North_7|North,Lignite,0.05,,10.99935,52.20014,2733
+TenneT_North_7|North Lignite 84.46,way/28227099-220,market,TenneT_North_7|North,Lignite,0.06,,10.3691,52.16668,2734
+TenneT_North_7|North Lignite 84.46,way/30017786-220,market,TenneT_North_7|North,Lignite,0.07,,10.41955,52.23697,2735
+TenneT_North_7|North Lignite 84.46,way/30109913-220,market,TenneT_North_7|North,Lignite,0.07,,9.79775,52.00035,2736
+TenneT_North_7|North Lignite 84.46,way/33042984-220,market,TenneT_North_7|North,Lignite,0.2,,9.91827,52.38019,2737
+TenneT_North_7|North Lignite 84.46,way/699048438-220,market,TenneT_North_7|North,Lignite,0.11,,9.92381,51.89758,2738
+TenneT_North_7|North Lignite 84.46,way/787265962-220,market,TenneT_North_7|North,Lignite,0.21,,9.89553,52.36062,2739
+TenneT_North_7|North Lignite 84.46,way/810315511-380,market,TenneT_North_7|North,Lignite,0.12,,9.98886,51.95434,2740
+TenneT_North_7|North Lignite 84.46,way/97857512-220,market,TenneT_North_7|North,Lignite,0.06,,10.42036,52.16522,2741
+TenneT_North_7|North OCGT 100.33,way/23816140-220,market,TenneT_North_7|North,OCGT,57.35,HKW Linden GT1; HKW Linden GT3,9.8216,52.42487,2742
+TenneT_North_7|North OCGT 100.33,way/33042984-220,market,TenneT_North_7|North,OCGT,34.86,HKW Linden GT1; HKW Linden GT3,9.91827,52.38019,2743
+TenneT_North_7|North OCGT 100.33,way/787265962-220,market,TenneT_North_7|North,OCGT,40.04,HKW Linden GT1; HKW Linden GT3,9.89553,52.36062,2744
+TenneT_North_7|North OCGT 155.32,way/1011084707-220,market,TenneT_North_7|North,OCGT,1.98,,10.09297,52.31836,2745
+TenneT_North_7|North OCGT 155.32,way/1011084707-380,market,TenneT_North_7|North,OCGT,1.98,,10.09328,52.31855,2746
+TenneT_North_7|North OCGT 155.32,way/1296424702-380,market,TenneT_North_7|North,OCGT,1.67,,10.34495,52.23784,2747
+TenneT_North_7|North OCGT 155.32,way/1329675668-220,market,TenneT_North_7|North,OCGT,6.15,,10.39666,52.16754,2748
+TenneT_North_7|North OCGT 155.32,way/23816140-220,market,TenneT_North_7|North,OCGT,21.9,,9.8216,52.42487,2749
+TenneT_North_7|North OCGT 155.32,way/23899043-380,market,TenneT_North_7|North,OCGT,7.27,,9.91715,52.27819,2750
+TenneT_North_7|North OCGT 155.32,way/24258096-380,market,TenneT_North_7|North,OCGT,11.33,,10.76126,52.36744,2751
+TenneT_North_7|North OCGT 155.32,way/24262656-220,market,TenneT_North_7|North,OCGT,3.55,,10.36616,52.28452,2752
+TenneT_North_7|North OCGT 155.32,way/24262656-380,market,TenneT_North_7|North,OCGT,3.55,,10.36647,52.28471,2753
+TenneT_North_7|North OCGT 155.32,way/24272339-380,market,TenneT_North_7|North,OCGT,4.65,,10.23596,52.29322,2754
+TenneT_North_7|North OCGT 155.32,way/24272541-220,market,TenneT_North_7|North,OCGT,15.5,,10.50546,52.30173,2755
+TenneT_North_7|North OCGT 155.32,way/26474759-380,market,TenneT_North_7|North,OCGT,4.39,,10.99935,52.20014,2756
+TenneT_North_7|North OCGT 155.32,way/28227099-220,market,TenneT_North_7|North,OCGT,5.55,,10.3691,52.16668,2757
+TenneT_North_7|North OCGT 155.32,way/30017786-220,market,TenneT_North_7|North,OCGT,5.73,,10.41955,52.23697,2758
+TenneT_North_7|North OCGT 155.32,way/30109913-220,market,TenneT_North_7|North,OCGT,5.78,,9.79775,52.00035,2759
+TenneT_North_7|North OCGT 155.32,way/33042984-220,market,TenneT_North_7|North,OCGT,17.44,,9.91827,52.38019,2760
+TenneT_North_7|North OCGT 155.32,way/699048438-220,market,TenneT_North_7|North,OCGT,9.43,,9.92381,51.89758,2761
+TenneT_North_7|North OCGT 155.32,way/787265962-220,market,TenneT_North_7|North,OCGT,18.35,,9.89553,52.36062,2762
+TenneT_North_7|North OCGT 155.32,way/810315511-380,market,TenneT_North_7|North,OCGT,10.75,,9.98886,51.95434,2763
+TenneT_North_7|North OCGT 155.32,way/97857512-220,market,TenneT_North_7|North,OCGT,5.61,,10.42036,52.16522,2764
+TenneT_North_7|North OCGT 87.71,way/24258096-380,market,TenneT_North_7|North,OCGT,85.96,GT 31 GuD Süd Wolfsburg; GT32 GuD Süd Wolfsburg,10.76126,52.36744,2765
+TenneT_North_7|North Oil 309.31,way/1011084707-220,market,TenneT_North_7|North,Oil,1.25,,10.09297,52.31836,2766
+TenneT_North_7|North Oil 309.31,way/1011084707-380,market,TenneT_North_7|North,Oil,1.25,,10.09328,52.31855,2767
+TenneT_North_7|North Oil 309.31,way/1296424702-380,market,TenneT_North_7|North,Oil,1.06,,10.34495,52.23784,2768
+TenneT_North_7|North Oil 309.31,way/1329675668-220,market,TenneT_North_7|North,Oil,3.9,,10.39666,52.16754,2769
+TenneT_North_7|North Oil 309.31,way/23816140-220,market,TenneT_North_7|North,Oil,13.89,,9.8216,52.42487,2770
+TenneT_North_7|North Oil 309.31,way/23899043-380,market,TenneT_North_7|North,Oil,4.61,,9.91715,52.27819,2771
+TenneT_North_7|North Oil 309.31,way/24258096-380,market,TenneT_North_7|North,Oil,7.19,,10.76126,52.36744,2772
+TenneT_North_7|North Oil 309.31,way/24262656-220,market,TenneT_North_7|North,Oil,2.25,,10.36616,52.28452,2773
+TenneT_North_7|North Oil 309.31,way/24262656-380,market,TenneT_North_7|North,Oil,2.25,,10.36647,52.28471,2774
+TenneT_North_7|North Oil 309.31,way/24272339-380,market,TenneT_North_7|North,Oil,2.95,,10.23596,52.29322,2775
+TenneT_North_7|North Oil 309.31,way/24272541-220,market,TenneT_North_7|North,Oil,9.83,,10.50546,52.30173,2776
+TenneT_North_7|North Oil 309.31,way/26474759-380,market,TenneT_North_7|North,Oil,2.79,,10.99935,52.20014,2777
+TenneT_North_7|North Oil 309.31,way/28227099-220,market,TenneT_North_7|North,Oil,3.52,,10.3691,52.16668,2778
+TenneT_North_7|North Oil 309.31,way/30017786-220,market,TenneT_North_7|North,Oil,3.64,,10.41955,52.23697,2779
+TenneT_North_7|North Oil 309.31,way/30109913-220,market,TenneT_North_7|North,Oil,3.67,,9.79775,52.00035,2780
+TenneT_North_7|North Oil 309.31,way/33042984-220,market,TenneT_North_7|North,Oil,11.06,,9.91827,52.38019,2781
+TenneT_North_7|North Oil 309.31,way/699048438-220,market,TenneT_North_7|North,Oil,5.98,,9.92381,51.89758,2782
+TenneT_North_7|North Oil 309.31,way/787265962-220,market,TenneT_North_7|North,Oil,11.64,,9.89553,52.36062,2783
+TenneT_North_7|North Oil 309.31,way/810315511-380,market,TenneT_North_7|North,Oil,6.82,,9.98886,51.95434,2784
+TenneT_North_7|North Oil 309.31,way/97857512-220,market,TenneT_North_7|North,Oil,3.56,,10.42036,52.16522,2785
+TenneT_North_7|North Other 189.77,way/28227099-220,market,TenneT_North_7|North,Other,164.9,Block1; Block2,10.3691,52.16668,2786
+TenneT_North_7|North Other 235.96,way/24258096-380,market,TenneT_North_7|North,Other,83.28,GuD West 40 Dampfturbine; GuD West 50 Dampfturbine,10.76126,52.36744,2787
+TenneT_North_7|North Other 277.08,way/24258096-380,market,TenneT_North_7|North,Other,30.77,DT30 GuD Süd Wolfsburg,10.76126,52.36744,2788
+TenneT_North_7|North Other 277.08,way/28227099-220,market,TenneT_North_7|North,Other,98.6,Ma 1; Ma 2; Ma 4,10.3691,52.16668,2789
+TenneT_North_7|North Other 316.52,way/1011084707-220,market,TenneT_North_7|North,Other,0.14,,10.09297,52.31836,2790
+TenneT_North_7|North Other 316.52,way/1011084707-380,market,TenneT_North_7|North,Other,0.14,,10.09328,52.31855,2791
+TenneT_North_7|North Other 316.52,way/1296424702-380,market,TenneT_North_7|North,Other,0.12,,10.34495,52.23784,2792
+TenneT_North_7|North Other 316.52,way/1329675668-220,market,TenneT_North_7|North,Other,0.43,,10.39666,52.16754,2793
+TenneT_North_7|North Other 316.52,way/23816140-220,market,TenneT_North_7|North,Other,1.53,,9.8216,52.42487,2794
+TenneT_North_7|North Other 316.52,way/23899043-380,market,TenneT_North_7|North,Other,0.51,,9.91715,52.27819,2795
+TenneT_North_7|North Other 316.52,way/24258096-380,market,TenneT_North_7|North,Other,0.79,,10.76126,52.36744,2796
+TenneT_North_7|North Other 316.52,way/24262656-220,market,TenneT_North_7|North,Other,0.25,,10.36616,52.28452,2797
+TenneT_North_7|North Other 316.52,way/24262656-380,market,TenneT_North_7|North,Other,0.25,,10.36647,52.28471,2798
+TenneT_North_7|North Other 316.52,way/24272339-380,market,TenneT_North_7|North,Other,0.32,,10.23596,52.29322,2799
+TenneT_North_7|North Other 316.52,way/24272541-220,market,TenneT_North_7|North,Other,1.08,,10.50546,52.30173,2800
+TenneT_North_7|North Other 316.52,way/26474759-380,market,TenneT_North_7|North,Other,0.31,,10.99935,52.20014,2801
+TenneT_North_7|North Other 316.52,way/28227099-220,market,TenneT_North_7|North,Other,0.39,,10.3691,52.16668,2802
+TenneT_North_7|North Other 316.52,way/30017786-220,market,TenneT_North_7|North,Other,0.4,,10.41955,52.23697,2803
+TenneT_North_7|North Other 316.52,way/30109913-220,market,TenneT_North_7|North,Other,0.4,,9.79775,52.00035,2804
+TenneT_North_7|North Other 316.52,way/33042984-220,market,TenneT_North_7|North,Other,1.22,,9.91827,52.38019,2805
+TenneT_North_7|North Other 316.52,way/699048438-220,market,TenneT_North_7|North,Other,0.66,,9.92381,51.89758,2806
+TenneT_North_7|North Other 316.52,way/787265962-220,market,TenneT_North_7|North,Other,1.28,,9.89553,52.36062,2807
+TenneT_North_7|North Other 316.52,way/810315511-380,market,TenneT_North_7|North,Other,0.75,,9.98886,51.95434,2808
+TenneT_North_7|North Other 316.52,way/97857512-220,market,TenneT_North_7|North,Other,0.39,,10.42036,52.16522,2809
+TenneT_North_7|North Waste 1.0,way/1011084707-220,market,TenneT_North_7|North,Waste,0.08,,10.09297,52.31836,2810
+TenneT_North_7|North Waste 1.0,way/1011084707-380,market,TenneT_North_7|North,Waste,0.08,,10.09328,52.31855,2811
+TenneT_North_7|North Waste 1.0,way/1296424702-380,market,TenneT_North_7|North,Waste,0.07,,10.34495,52.23784,2812
+TenneT_North_7|North Waste 1.0,way/1329675668-220,market,TenneT_North_7|North,Waste,0.26,,10.39666,52.16754,2813
+TenneT_North_7|North Waste 1.0,way/23816140-220,market,TenneT_North_7|North,Waste,10.97,MVA EEW Hannover,9.8216,52.42487,2814
+TenneT_North_7|North Waste 1.0,way/23899043-380,market,TenneT_North_7|North,Waste,0.31,,9.91715,52.27819,2815
+TenneT_North_7|North Waste 1.0,way/24258096-380,market,TenneT_North_7|North,Waste,1.72,MVA EEW Helmstedt,10.76126,52.36744,2816
+TenneT_North_7|North Waste 1.0,way/24262656-220,market,TenneT_North_7|North,Waste,0.15,,10.36616,52.28452,2817
+TenneT_North_7|North Waste 1.0,way/24262656-380,market,TenneT_North_7|North,Waste,0.15,,10.36647,52.28471,2818
+TenneT_North_7|North Waste 1.0,way/24272339-380,market,TenneT_North_7|North,Waste,0.2,,10.23596,52.29322,2819
+TenneT_North_7|North Waste 1.0,way/24272541-220,market,TenneT_North_7|North,Waste,1.51,MVA EEW Helmstedt,10.50546,52.30173,2820
+TenneT_North_7|North Waste 1.0,way/26474759-380,market,TenneT_North_7|North,Waste,29.99,MVA EEW Helmstedt,10.99935,52.20014,2821
+TenneT_North_7|North Waste 1.0,way/28227099-220,market,TenneT_North_7|North,Waste,0.24,,10.3691,52.16668,2822
+TenneT_North_7|North Waste 1.0,way/30017786-220,market,TenneT_North_7|North,Waste,0.25,,10.41955,52.23697,2823
+TenneT_North_7|North Waste 1.0,way/30109913-220,market,TenneT_North_7|North,Waste,0.25,,9.79775,52.00035,2824
+TenneT_North_7|North Waste 1.0,way/33042984-220,market,TenneT_North_7|North,Waste,6.84,MVA EEW Hannover,9.91827,52.38019,2825
+TenneT_North_7|North Waste 1.0,way/699048438-220,market,TenneT_North_7|North,Waste,0.4,,9.92381,51.89758,2826
+TenneT_North_7|North Waste 1.0,way/787265962-220,market,TenneT_North_7|North,Waste,7.79,MVA EEW Hannover,9.89553,52.36062,2827
+TenneT_North_7|North Waste 1.0,way/810315511-380,market,TenneT_North_7|North,Waste,0.46,,9.98886,51.95434,2828
+TenneT_North_7|North Waste 1.0,way/97857512-220,market,TenneT_North_7|North,Waste,0.24,,10.42036,52.16522,2829
+TenneT_North_7|South CCGT 122.9,way/952004951-380,market,TenneT_North_7|South,CCGT,4.58,Dampfturbine 3,9.85307,51.64979,2830
+TenneT_North_7|South CCGT 144.21,way/952004951-380,market,TenneT_North_7|South,CCGT,10.05,Gasturbine HKW,9.85307,51.64979,2831
+TenneT_North_7|South Coal 105.09,way/952004951-380,market,TenneT_North_7|South,Coal,0.14,,9.85307,51.64979,2832
+TenneT_North_7|South Lignite 84.46,way/952004951-380,market,TenneT_North_7|South,Lignite,0.15,,9.85307,51.64979,2833
+TenneT_North_7|South OCGT 155.32,way/952004951-380,market,TenneT_North_7|South,OCGT,13.39,,9.85307,51.64979,2834
+TenneT_North_7|South Oil 309.31,way/952004951-380,market,TenneT_North_7|South,Oil,8.49,,9.85307,51.64979,2835
+TenneT_North_7|South Other 316.52,way/952004951-380,market,TenneT_North_7|South,Other,0.94,,9.85307,51.64979,2836
+TenneT_North_7|South Waste 1.0,way/952004951-380,market,TenneT_North_7|South,Waste,0.58,,9.85307,51.64979,2837
+TenneT_North_8|North CCGT 153.37,way/24230738-380,market,TenneT_North_8|North,CCGT,6.84,HKW Schildescher Str GT,8.57188,52.10515,2838
+TenneT_North_8|North CCGT 153.37,way/288305056-220,market,TenneT_North_8|North,CCGT,3.87,HKW Schildescher Str GT,8.81327,51.98342,2839
+TenneT_North_8|North CCGT 153.37,way/957746797-220,market,TenneT_North_8|North,CCGT,4.87,HKW Schildescher Str GT,8.65905,51.99946,2840
+TenneT_North_8|North CCGT 153.37,way/957746797-380,market,TenneT_North_8|North,CCGT,4.87,HKW Schildescher Str GT,8.65936,51.99966,2841
+TenneT_North_8|North CCGT 158.66,way/24230738-380,market,TenneT_North_8|North,CCGT,14.12,HKW Schildescher Straße DT 3; HKW Schildescher Straße DT 4,8.57188,52.10515,2842
+TenneT_North_8|North CCGT 158.66,way/288305056-220,market,TenneT_North_8|North,CCGT,7.99,HKW Schildescher Straße DT 3; HKW Schildescher Straße DT 4,8.81327,51.98342,2843
+TenneT_North_8|North CCGT 158.66,way/957746797-220,market,TenneT_North_8|North,CCGT,10.04,HKW Schildescher Straße DT 3; HKW Schildescher Straße DT 4,8.65905,51.99946,2844
+TenneT_North_8|North CCGT 158.66,way/957746797-380,market,TenneT_North_8|North,CCGT,10.04,HKW Schildescher Straße DT 3; HKW Schildescher Straße DT 4,8.65936,51.99966,2845
+TenneT_North_8|North Coal 105.09,way/202164315-380,market,TenneT_North_8|North,Coal,0.08,,8.99622,52.37958,2846
+TenneT_North_8|North Coal 105.09,way/23135618-220,market,TenneT_North_8|North,Coal,0.12,,8.9591,52.27757,2847
+TenneT_North_8|North Coal 105.09,way/23682013-220,market,TenneT_North_8|North,Coal,0.16,,9.52237,52.36036,2848
+TenneT_North_8|North Coal 105.09,way/24230738-380,market,TenneT_North_8|North,Coal,0.19,,8.57188,52.10515,2849
+TenneT_North_8|North Coal 105.09,way/24413992-380,market,TenneT_North_8|North,Coal,0.1,,9.39015,52.02667,2850
+TenneT_North_8|North Coal 105.09,way/24604789-380,market,TenneT_North_8|North,Coal,0.05,,8.9397,52.40318,2851
+TenneT_North_8|North Coal 105.09,way/27739871-220,market,TenneT_North_8|North,Coal,0.04,,9.12488,52.53737,2852
+TenneT_North_8|North Coal 105.09,way/27739871-380,market,TenneT_North_8|North,Coal,0.04,,9.12519,52.53756,2853
+TenneT_North_8|North Coal 105.09,way/28397771-220,market,TenneT_North_8|North,Coal,0.1,,8.9329,52.19313,2854
+TenneT_North_8|North Coal 105.09,way/288305056-220,market,TenneT_North_8|North,Coal,0.2,,8.81327,51.98342,2855
+TenneT_North_8|North Coal 105.09,way/42681484-380,market,TenneT_North_8|North,Coal,0.07,,9.228,51.81258,2856
+TenneT_North_8|North Coal 105.09,way/953015049-380,market,TenneT_North_8|North,Coal,0.03,,8.89563,52.56398,2857
+TenneT_North_8|North Coal 105.09,way/957746797-220,market,TenneT_North_8|North,Coal,0.11,,8.65905,51.99946,2858
+TenneT_North_8|North Coal 105.09,way/957746797-380,market,TenneT_North_8|North,Coal,0.11,,8.65936,51.99966,2859
+TenneT_North_8|North Lignite 84.46,way/202164315-380,market,TenneT_North_8|North,Lignite,0.09,,8.99622,52.37958,2860
+TenneT_North_8|North Lignite 84.46,way/23135618-220,market,TenneT_North_8|North,Lignite,0.13,,8.9591,52.27757,2861
+TenneT_North_8|North Lignite 84.46,way/23682013-220,market,TenneT_North_8|North,Lignite,0.17,,9.52237,52.36036,2862
+TenneT_North_8|North Lignite 84.46,way/24230738-380,market,TenneT_North_8|North,Lignite,0.2,,8.57188,52.10515,2863
+TenneT_North_8|North Lignite 84.46,way/24413992-380,market,TenneT_North_8|North,Lignite,0.11,,9.39015,52.02667,2864
+TenneT_North_8|North Lignite 84.46,way/24604789-380,market,TenneT_North_8|North,Lignite,0.05,,8.9397,52.40318,2865
+TenneT_North_8|North Lignite 84.46,way/27739871-220,market,TenneT_North_8|North,Lignite,0.04,,9.12488,52.53737,2866
+TenneT_North_8|North Lignite 84.46,way/27739871-380,market,TenneT_North_8|North,Lignite,0.04,,9.12519,52.53756,2867
+TenneT_North_8|North Lignite 84.46,way/28397771-220,market,TenneT_North_8|North,Lignite,0.11,,8.9329,52.19313,2868
+TenneT_North_8|North Lignite 84.46,way/288305056-220,market,TenneT_North_8|North,Lignite,0.22,,8.81327,51.98342,2869
+TenneT_North_8|North Lignite 84.46,way/42681484-380,market,TenneT_North_8|North,Lignite,0.08,,9.228,51.81258,2870
+TenneT_North_8|North Lignite 84.46,way/953015049-380,market,TenneT_North_8|North,Lignite,0.03,,8.89563,52.56398,2871
+TenneT_North_8|North Lignite 84.46,way/957746797-220,market,TenneT_North_8|North,Lignite,0.13,,8.65905,51.99946,2872
+TenneT_North_8|North Lignite 84.46,way/957746797-380,market,TenneT_North_8|North,Lignite,0.13,,8.65936,51.99966,2873
+TenneT_North_8|North OCGT 121.2,way/23135618-220,market,TenneT_North_8|North,OCGT,19.3,Kraftwerk Kirchlengern_GT1,8.9591,52.27757,2874
+TenneT_North_8|North OCGT 121.2,way/24230738-380,market,TenneT_North_8|North,OCGT,31.02,Kraftwerk Kirchlengern_GT1,8.57188,52.10515,2875
+TenneT_North_8|North OCGT 121.2,way/28397771-220,market,TenneT_North_8|North,OCGT,21.89,Kraftwerk Kirchlengern_GT1,8.9329,52.19313,2876
+TenneT_North_8|North OCGT 155.32,way/202164315-380,market,TenneT_North_8|North,OCGT,7.98,,8.99622,52.37958,2877
+TenneT_North_8|North OCGT 155.32,way/23135618-220,market,TenneT_North_8|North,OCGT,10.99,,8.9591,52.27757,2878
+TenneT_North_8|North OCGT 155.32,way/23682013-220,market,TenneT_North_8|North,OCGT,14.81,,9.52237,52.36036,2879
+TenneT_North_8|North OCGT 155.32,way/24230738-380,market,TenneT_North_8|North,OCGT,17.63,,8.57188,52.10515,2880
+TenneT_North_8|North OCGT 155.32,way/24413992-380,market,TenneT_North_8|North,OCGT,9.19,,9.39015,52.02667,2881
+TenneT_North_8|North OCGT 155.32,way/24604789-380,market,TenneT_North_8|North,OCGT,4.45,,8.9397,52.40318,2882
+TenneT_North_8|North OCGT 155.32,way/27739871-220,market,TenneT_North_8|North,OCGT,3.57,,9.12488,52.53737,2883
+TenneT_North_8|North OCGT 155.32,way/27739871-380,market,TenneT_North_8|North,OCGT,3.57,,9.12519,52.53756,2884
+TenneT_North_8|North OCGT 155.32,way/28397771-220,market,TenneT_North_8|North,OCGT,9.77,,8.9329,52.19313,2885
+TenneT_North_8|North OCGT 155.32,way/288305056-220,market,TenneT_North_8|North,OCGT,19.08,,8.81327,51.98342,2886
+TenneT_North_8|North OCGT 155.32,way/42681484-380,market,TenneT_North_8|North,OCGT,7.1,,9.228,51.81258,2887
+TenneT_North_8|North OCGT 155.32,way/953015049-380,market,TenneT_North_8|North,OCGT,2.59,,8.89563,52.56398,2888
+TenneT_North_8|North OCGT 155.32,way/957746797-220,market,TenneT_North_8|North,OCGT,10.9,,8.65905,51.99946,2889
+TenneT_North_8|North OCGT 155.32,way/957746797-380,market,TenneT_North_8|North,OCGT,10.9,,8.65936,51.99966,2890
+TenneT_North_8|North OCGT 87.71,way/24230738-380,market,TenneT_North_8|North,OCGT,4.44,Gasturbine 2 - GuD MPE,8.57188,52.10515,2891
+TenneT_North_8|North OCGT 87.71,way/288305056-220,market,TenneT_North_8|North,OCGT,2.51,Gasturbine 2 - GuD MPE,8.81327,51.98342,2892
+TenneT_North_8|North OCGT 87.71,way/957746797-220,market,TenneT_North_8|North,OCGT,3.16,Gasturbine 2 - GuD MPE,8.65905,51.99946,2893
+TenneT_North_8|North OCGT 87.71,way/957746797-380,market,TenneT_North_8|North,OCGT,3.16,Gasturbine 2 - GuD MPE,8.65936,51.99966,2894
+TenneT_North_8|North OCGT 98.12,way/24230738-380,market,TenneT_North_8|North,OCGT,4.09,Gasturbine 1 - GuD MPE,8.57188,52.10515,2895
+TenneT_North_8|North OCGT 98.12,way/288305056-220,market,TenneT_North_8|North,OCGT,2.31,Gasturbine 1 - GuD MPE,8.81327,51.98342,2896
+TenneT_North_8|North OCGT 98.12,way/957746797-220,market,TenneT_North_8|North,OCGT,2.91,Gasturbine 1 - GuD MPE,8.65905,51.99946,2897
+TenneT_North_8|North OCGT 98.12,way/957746797-380,market,TenneT_North_8|North,OCGT,2.91,Gasturbine 1 - GuD MPE,8.65936,51.99966,2898
+TenneT_North_8|North Oil 254.7,way/23135618-220,market,TenneT_North_8|North,Oil,4.32,Kraftwerk-Kirchlengern_GT2,8.9591,52.27757,2899
+TenneT_North_8|North Oil 254.7,way/24230738-380,market,TenneT_North_8|North,Oil,6.94,Kraftwerk-Kirchlengern_GT2,8.57188,52.10515,2900
+TenneT_North_8|North Oil 254.7,way/28397771-220,market,TenneT_North_8|North,Oil,4.9,Kraftwerk-Kirchlengern_GT2,8.9329,52.19313,2901
+TenneT_North_8|North Oil 309.31,way/202164315-380,market,TenneT_North_8|North,Oil,5.06,,8.99622,52.37958,2902
+TenneT_North_8|North Oil 309.31,way/23135618-220,market,TenneT_North_8|North,Oil,6.97,,8.9591,52.27757,2903
+TenneT_North_8|North Oil 309.31,way/23682013-220,market,TenneT_North_8|North,Oil,9.39,,9.52237,52.36036,2904
+TenneT_North_8|North Oil 309.31,way/24230738-380,market,TenneT_North_8|North,Oil,11.18,,8.57188,52.10515,2905
+TenneT_North_8|North Oil 309.31,way/24413992-380,market,TenneT_North_8|North,Oil,5.83,,9.39015,52.02667,2906
+TenneT_North_8|North Oil 309.31,way/24604789-380,market,TenneT_North_8|North,Oil,2.82,,8.9397,52.40318,2907
+TenneT_North_8|North Oil 309.31,way/27739871-220,market,TenneT_North_8|North,Oil,2.26,,9.12488,52.53737,2908
+TenneT_North_8|North Oil 309.31,way/27739871-380,market,TenneT_North_8|North,Oil,2.26,,9.12519,52.53756,2909
+TenneT_North_8|North Oil 309.31,way/28397771-220,market,TenneT_North_8|North,Oil,6.2,,8.9329,52.19313,2910
+TenneT_North_8|North Oil 309.31,way/288305056-220,market,TenneT_North_8|North,Oil,12.1,,8.81327,51.98342,2911
+TenneT_North_8|North Oil 309.31,way/42681484-380,market,TenneT_North_8|North,Oil,4.51,,9.228,51.81258,2912
+TenneT_North_8|North Oil 309.31,way/953015049-380,market,TenneT_North_8|North,Oil,1.64,,8.89563,52.56398,2913
+TenneT_North_8|North Oil 309.31,way/957746797-220,market,TenneT_North_8|North,Oil,6.91,,8.65905,51.99946,2914
+TenneT_North_8|North Oil 309.31,way/957746797-380,market,TenneT_North_8|North,Oil,6.91,,8.65936,51.99966,2915
+TenneT_North_8|North Other 316.52,way/202164315-380,market,TenneT_North_8|North,Other,0.56,,8.99622,52.37958,2916
+TenneT_North_8|North Other 316.52,way/23135618-220,market,TenneT_North_8|North,Other,0.77,,8.9591,52.27757,2917
+TenneT_North_8|North Other 316.52,way/23682013-220,market,TenneT_North_8|North,Other,1.04,,9.52237,52.36036,2918
+TenneT_North_8|North Other 316.52,way/24230738-380,market,TenneT_North_8|North,Other,1.23,,8.57188,52.10515,2919
+TenneT_North_8|North Other 316.52,way/24413992-380,market,TenneT_North_8|North,Other,0.64,,9.39015,52.02667,2920
+TenneT_North_8|North Other 316.52,way/24604789-380,market,TenneT_North_8|North,Other,0.31,,8.9397,52.40318,2921
+TenneT_North_8|North Other 316.52,way/27739871-220,market,TenneT_North_8|North,Other,0.25,,9.12488,52.53737,2922
+TenneT_North_8|North Other 316.52,way/27739871-380,market,TenneT_North_8|North,Other,0.25,,9.12519,52.53756,2923
+TenneT_North_8|North Other 316.52,way/28397771-220,market,TenneT_North_8|North,Other,0.68,,8.9329,52.19313,2924
+TenneT_North_8|North Other 316.52,way/288305056-220,market,TenneT_North_8|North,Other,1.33,,8.81327,51.98342,2925
+TenneT_North_8|North Other 316.52,way/42681484-380,market,TenneT_North_8|North,Other,0.5,,9.228,51.81258,2926
+TenneT_North_8|North Other 316.52,way/953015049-380,market,TenneT_North_8|North,Other,0.18,,8.89563,52.56398,2927
+TenneT_North_8|North Other 316.52,way/957746797-220,market,TenneT_North_8|North,Other,0.76,,8.65905,51.99946,2928
+TenneT_North_8|North Other 316.52,way/957746797-380,market,TenneT_North_8|North,Other,0.76,,8.65936,51.99966,2929
+TenneT_North_8|North Waste 1.0,way/202164315-380,market,TenneT_North_8|North,Waste,0.34,,8.99622,52.37958,2930
+TenneT_North_8|North Waste 1.0,way/23135618-220,market,TenneT_North_8|North,Waste,0.47,,8.9591,52.27757,2931
+TenneT_North_8|North Waste 1.0,way/23682013-220,market,TenneT_North_8|North,Waste,4.74,Turbine 2; Turbine 5,9.52237,52.36036,2932
+TenneT_North_8|North Waste 1.0,way/24230738-380,market,TenneT_North_8|North,Waste,0.76,,8.57188,52.10515,2933
+TenneT_North_8|North Waste 1.0,way/24413992-380,market,TenneT_North_8|North,Waste,13.45,Turbine 2; Turbine 5,9.39015,52.02667,2934
+TenneT_North_8|North Waste 1.0,way/24604789-380,market,TenneT_North_8|North,Waste,0.19,,8.9397,52.40318,2935
+TenneT_North_8|North Waste 1.0,way/27739871-220,market,TenneT_North_8|North,Waste,0.15,,9.12488,52.53737,2936
+TenneT_North_8|North Waste 1.0,way/27739871-380,market,TenneT_North_8|North,Waste,0.15,,9.12519,52.53756,2937
+TenneT_North_8|North Waste 1.0,way/28397771-220,market,TenneT_North_8|North,Waste,4.41,Turbine 2; Turbine 5,8.9329,52.19313,2938
+TenneT_North_8|North Waste 1.0,way/288305056-220,market,TenneT_North_8|North,Waste,0.82,,8.81327,51.98342,2939
+TenneT_North_8|North Waste 1.0,way/42681484-380,market,TenneT_North_8|North,Waste,0.31,,9.228,51.81258,2940
+TenneT_North_8|North Waste 1.0,way/953015049-380,market,TenneT_North_8|North,Waste,0.11,,8.89563,52.56398,2941
+TenneT_North_8|North Waste 1.0,way/957746797-220,market,TenneT_North_8|North,Waste,0.47,,8.65905,51.99946,2942
+TenneT_North_8|North Waste 1.0,way/957746797-380,market,TenneT_North_8|North,Waste,0.47,,8.65936,51.99966,2943
+TenneT_North_8|South Coal 105.09,way/25943440-380,market,TenneT_North_8|South,Coal,0.18,,8.70246,51.73654,2944
+TenneT_North_8|South Coal 105.09,way/274630377-220,market,TenneT_North_8|South,Coal,0.02,,9.3877,51.64049,2945
+TenneT_North_8|South Coal 105.09,way/274630377-380,market,TenneT_North_8|South,Coal,0.02,,9.388,51.64068,2946
+TenneT_North_8|South Lignite 84.46,way/25943440-380,market,TenneT_North_8|South,Lignite,0.2,,8.70246,51.73654,2947
+TenneT_North_8|South Lignite 84.46,way/274630377-220,market,TenneT_North_8|South,Lignite,0.03,,9.3877,51.64049,2948
+TenneT_North_8|South Lignite 84.46,way/274630377-380,market,TenneT_North_8|South,Lignite,0.03,,9.388,51.64068,2949
+TenneT_North_8|South OCGT 155.32,way/25943440-380,market,TenneT_North_8|South,OCGT,17.31,,8.70246,51.73654,2950
+TenneT_North_8|South OCGT 155.32,way/274630377-220,market,TenneT_North_8|South,OCGT,2.28,,9.3877,51.64049,2951
+TenneT_North_8|South OCGT 155.32,way/274630377-380,market,TenneT_North_8|South,OCGT,2.28,,9.388,51.64068,2952
+TenneT_North_8|South Oil 309.31,way/25943440-380,market,TenneT_North_8|South,Oil,10.98,,8.70246,51.73654,2953
+TenneT_North_8|South Oil 309.31,way/274630377-220,market,TenneT_North_8|South,Oil,1.44,,9.3877,51.64049,2954
+TenneT_North_8|South Oil 309.31,way/274630377-380,market,TenneT_North_8|South,Oil,1.44,,9.388,51.64068,2955
+TenneT_North_8|South Other 316.52,way/25943440-380,market,TenneT_North_8|South,Other,1.21,,8.70246,51.73654,2956
+TenneT_North_8|South Other 316.52,way/274630377-220,market,TenneT_North_8|South,Other,0.16,,9.3877,51.64049,2957
+TenneT_North_8|South Other 316.52,way/274630377-380,market,TenneT_North_8|South,Other,0.16,,9.388,51.64068,2958
+TenneT_North_8|South Waste 1.0,way/25943440-380,market,TenneT_North_8|South,Waste,0.74,,8.70246,51.73654,2959
+TenneT_North_8|South Waste 1.0,way/274630377-220,market,TenneT_North_8|South,Waste,0.1,,9.3877,51.64049,2960
+TenneT_North_8|South Waste 1.0,way/274630377-380,market,TenneT_North_8|South,Waste,0.1,,9.388,51.64068,2961
 TenneT_South_1 CCGT 138.31,way/148446247-380,market,TenneT_South_1,CCGT,7.41,Kraftwerk HA GT4,9.77402,50.52885,2962
 TenneT_South_1 CCGT 138.31,way/156673636-380,market,TenneT_South_1,CCGT,5.07,Kraftwerk HA GT4,9.2595,51.06137,2963
 TenneT_South_1 CCGT 138.31,way/29309786-380,market,TenneT_South_1,CCGT,15.36,Kraftwerk HA GT4,9.74603,50.91756,2964

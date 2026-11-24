@@ -18,7 +18,7 @@ import pandas as pd
 import pytest
 
 from conftest import GRID
-from network import NB_PRICES, NB_SPREAD_TOL, neighbour_zones
+from network import NB_PRICES, NB_SPREAD_TOL, measured_by_zone, neighbour_zones
 
 CONFIGS = sorted(p.name.removeprefix("zonal_uc_market_2025_").removesuffix(".csv")
                  for p in GRID.glob("zonal_uc_market_2025_*.csv") if not p.name.endswith("_test.csv"))
@@ -61,11 +61,11 @@ def test_exporting_zone_is_cheaper(run):
 def test_price_gap_rule_for_neighbours(run):
     _, d, _ = run
     nbz = neighbour_zones()
-    flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
+    mz = measured_by_zone(d.index)  # per neighbour price zone, DK1 / DK2 measured separately (2026-11-24)
     prices = pd.read_csv(NB_PRICES, index_col="time_utc", parse_dates=True).loc[d.index]
     for z in nbz.index:
         model = d[f"exchange_{z}"].values
-        meas = (flows[nbz.at[z, "country"]] * nbz.at[z, "share"]).reindex(d.index).values
+        meas = mz[z].values
         gap = prices[z].values - prices["DE_LU"].values
         tol = 0.1  # CSV rounded to 0.01 MW
         dear, cheap = gap > NB_SPREAD_TOL, gap < -NB_SPREAD_TOL  # caps only (2026-11-20): 0 where measured ran against
@@ -154,11 +154,11 @@ def test_dynamic_split_adds_up(run):
         pytest.skip(f"{config}: market from before the current inputs (zones per substation): rerun zonal_uc.py")
     pr = zone_pairs(piece_zone(config), config)
     nbz = neighbour_zones()
-    flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
+    mz = measured_by_zone(d.index)  # as zonal_uc.add_zone_links (DK1 / DK2 measured separately since 2026-11-24)
     for nb in nbz.index:
         parts = [c for c in zx if c.removeprefix("zx_").split("|")[0] == nb]
         assert np.allclose(d[parts].sum(axis=1), d[f"exchange_{nb}"], atol=0.1), f"{nb}: parts do not add up"
-        meas = (flows[nbz.at[nb, "country"]] * nbz.at[nb, "share"]).reindex(d.index).abs()
+        meas = mz[nb].abs()
         for c in parts:
             r = pr.loc["NB " + c.removeprefix("zx_").replace("|", " > ")]
             lim = np.maximum(r["limit_MW"], meas * r["share"])

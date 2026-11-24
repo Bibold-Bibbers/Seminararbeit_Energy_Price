@@ -57,7 +57,9 @@ def test_curve_network_keeps_the_measured_imports():
         return (n.generators_t.p_max_pu[g] * n.generators.loc[g, "p_nom"]).sum(axis=1)
 
     measured_at_neighbours = -b.loads_t.p_set.filter(like="NB ").sum(axis=1)
-    assert np.allclose(fixed_imports(a), fixed_imports(b) + measured_at_neighbours, atol=1e-6)
+    # 0.15 MW: DK1 / DK2 come from border_flows_zone_hourly_2025.csv (since 2026-11-24), stored at 0.1 MW, so
+    # DK1 + DK2 can differ from the Danish total by 0.1 MW (51 hours in 2025)
+    assert np.allclose(fixed_imports(a), fixed_imports(b) + measured_at_neighbours, atol=0.15)
     lk = b.links.index[b.links["carrier"] == "nb_exchange"]
     cap = b.links_t.p_max_pu[lk] * b.links.loc[lk, "p_nom"]
     meas = -b.loads_t.p_set[[f"{name[:-len(' exchange')]} measured" for name in lk]].values

@@ -2079,91 +2079,91 @@ Amprion_6 Waste 1.0,way/373967500-380,market,Amprion_6,Waste,4.15,Boehringer Ing
 Amprion_6 Waste 1.0,way/395847307-220,market,Amprion_6,Waste,0.43,,7.45012,50.40225,2077
 Amprion_6 Waste 1.0,way/395847307-380,market,Amprion_6,Waste,0.43,,7.45041,50.40244,2078
 Amprion_6 Waste 1.0,way/50898216-380,market,Amprion_6,Waste,2.62,Boehringer Ingelheim - 6482 - PSI - KWK,8.06559,50.40617,2079
-Amprion_7 CCGT 141.0,way/169244940-380,market,Amprion_7,CCGT,15.37,Generator 3; Generator 4; Generator 6; Generator 7,8.53123,50.04783,2080
-Amprion_7 CCGT 141.0,way/24685992-380,market,Amprion_7,CCGT,22.04,Generator 3; Generator 4; Generator 6; Generator 7,8.3897,49.98232,2081
-Amprion_7 CCGT 141.0,way/38661452-380,market,Amprion_7,CCGT,19.54,Generator 3; Generator 4; Generator 6; Generator 7,8.47102,50.0974,2082
-Amprion_7 CCGT 143.8,way/23284340-220,market,Amprion_7,CCGT,1.29,Gasturbine Kraftwerk,8.77211,49.97465,2083
-Amprion_7 CCGT 143.8,way/23284340-380,market,Amprion_7,CCGT,1.29,Gasturbine Kraftwerk,8.7724,49.97484,2084
-Amprion_7 CCGT 143.8,way/42372159-380,market,Amprion_7,CCGT,2.47,Gasturbine Kraftwerk,8.98949,50.06025,2085
-Amprion_7 CCGT 143.8,way/55069713-380,market,Amprion_7,CCGT,3.97,Gasturbine Kraftwerk,9.08982,49.96859,2086
-Amprion_7 CCGT 95.69,way/24685992-380,market,Amprion_7,CCGT,374.97,KW3 DT32; KW3 GT31,8.3897,49.98232,2087
-Amprion_7 Coal 105.09,way/147521567-380,market,Amprion_7,Coal,0.2,,8.58858,49.81584,2088
-Amprion_7 Coal 105.09,way/169244940-380,market,Amprion_7,Coal,0.26,,8.53123,50.04783,2089
-Amprion_7 Coal 105.09,way/23284340-220,market,Amprion_7,Coal,0.12,,8.77211,49.97465,2090
-Amprion_7 Coal 105.09,way/23284340-380,market,Amprion_7,Coal,0.12,,8.7724,49.97484,2091
-Amprion_7 Coal 105.09,way/23641079-220,market,Amprion_7,Coal,0.04,,8.53685,50.07794,2092
-Amprion_7 Coal 105.09,way/23641079-380,market,Amprion_7,Coal,0.04,,8.53714,50.07813,2093
-Amprion_7 Coal 105.09,way/24685992-380,market,Amprion_7,Coal,0.31,,8.3897,49.98232,2094
-Amprion_7 Coal 105.09,way/38661452-380,market,Amprion_7,Coal,0.2,,8.47102,50.0974,2095
-Amprion_7 Coal 105.09,way/42372159-380,market,Amprion_7,Coal,0.13,,8.98949,50.06025,2096
-Amprion_7 Coal 105.09,way/55069713-380,market,Amprion_7,Coal,0.19,,9.08982,49.96859,2097
-Amprion_7 Lignite 84.46,way/147521567-380,market,Amprion_7,Lignite,0.22,,8.58858,49.81584,2098
-Amprion_7 Lignite 84.46,way/169244940-380,market,Amprion_7,Lignite,0.29,,8.53123,50.04783,2099
-Amprion_7 Lignite 84.46,way/23284340-220,market,Amprion_7,Lignite,0.13,,8.77211,49.97465,2100
-Amprion_7 Lignite 84.46,way/23284340-380,market,Amprion_7,Lignite,0.13,,8.7724,49.97484,2101
-Amprion_7 Lignite 84.46,way/23641079-220,market,Amprion_7,Lignite,0.04,,8.53685,50.07794,2102
-Amprion_7 Lignite 84.46,way/23641079-380,market,Amprion_7,Lignite,0.04,,8.53714,50.07813,2103
-Amprion_7 Lignite 84.46,way/24685992-380,market,Amprion_7,Lignite,0.34,,8.3897,49.98232,2104
-Amprion_7 Lignite 84.46,way/38661452-380,market,Amprion_7,Lignite,0.22,,8.47102,50.0974,2105
-Amprion_7 Lignite 84.46,way/42372159-380,market,Amprion_7,Lignite,0.14,,8.98949,50.06025,2106
-Amprion_7 Lignite 84.46,way/55069713-380,market,Amprion_7,Lignite,0.21,,9.08982,49.96859,2107
-Amprion_7 OCGT 103.02,way/169244940-380,market,Amprion_7,OCGT,21.86,GuD-Heizkraftwerk M120,8.53123,50.04783,2108
-Amprion_7 OCGT 103.02,way/23641079-220,market,Amprion_7,OCGT,8.32,GuD-Heizkraftwerk M120,8.53685,50.07794,2109
-Amprion_7 OCGT 103.02,way/23641079-380,market,Amprion_7,OCGT,8.32,GuD-Heizkraftwerk M120,8.53714,50.07813,2110
-Amprion_7 OCGT 103.02,way/24685992-380,market,Amprion_7,OCGT,51.1,GuD-Heizkraftwerk M120,8.3897,49.98232,2111
-Amprion_7 OCGT 106.56,way/23284340-220,market,Amprion_7,OCGT,12.52,Sammelschienen-Kraftwerk Gas- und Dampfturbinen,8.77211,49.97465,2112
-Amprion_7 OCGT 106.56,way/23284340-380,market,Amprion_7,OCGT,12.52,Sammelschienen-Kraftwerk Gas- und Dampfturbinen,8.7724,49.97484,2113
-Amprion_7 OCGT 106.56,way/42372159-380,market,Amprion_7,OCGT,27.51,Sammelschienen-Kraftwerk Gas- und Dampfturbinen,8.98949,50.06025,2114
-Amprion_7 OCGT 106.56,way/55069713-380,market,Amprion_7,OCGT,45.52,Sammelschienen-Kraftwerk Gas- und Dampfturbinen,9.08982,49.96859,2115
-Amprion_7 OCGT 127.46,way/24685992-380,market,Amprion_7,OCGT,78.3,KW2 GT26,8.3897,49.98232,2116
-Amprion_7 OCGT 155.32,way/147521567-380,market,Amprion_7,OCGT,19.01,,8.58858,49.81584,2117
-Amprion_7 OCGT 155.32,way/169244940-380,market,Amprion_7,OCGT,24.76,,8.53123,50.04783,2118
-Amprion_7 OCGT 155.32,way/23284340-220,market,Amprion_7,OCGT,11.68,,8.77211,49.97465,2119
-Amprion_7 OCGT 155.32,way/23284340-380,market,Amprion_7,OCGT,11.68,,8.7724,49.97484,2120
-Amprion_7 OCGT 155.32,way/23641079-220,market,Amprion_7,OCGT,3.8,,8.53685,50.07794,2121
-Amprion_7 OCGT 155.32,way/23641079-380,market,Amprion_7,OCGT,3.8,,8.53714,50.07813,2122
-Amprion_7 OCGT 155.32,way/24685992-380,market,Amprion_7,OCGT,29.5,,8.3897,49.98232,2123
-Amprion_7 OCGT 155.32,way/38661452-380,market,Amprion_7,OCGT,18.75,,8.47102,50.0974,2124
-Amprion_7 OCGT 155.32,way/42372159-380,market,Amprion_7,OCGT,12.55,,8.98949,50.06025,2125
-Amprion_7 OCGT 155.32,way/55069713-380,market,Amprion_7,OCGT,18.48,,9.08982,49.96859,2126
-Amprion_7 OCGT 92.28,way/23284340-220,market,Amprion_7,OCGT,1.33,GuD-Anlage (Gasturbine),8.77211,49.97465,2127
-Amprion_7 OCGT 92.28,way/23284340-380,market,Amprion_7,OCGT,1.33,GuD-Anlage (Gasturbine),8.7724,49.97484,2128
-Amprion_7 OCGT 92.28,way/42372159-380,market,Amprion_7,OCGT,4.78,GuD-Anlage (Gasturbine),8.98949,50.06025,2129
-Amprion_7 OCGT 92.28,way/55069713-380,market,Amprion_7,OCGT,20.02,GuD-Anlage (Gasturbine),9.08982,49.96859,2130
-Amprion_7 Oil 309.31,way/147521567-380,market,Amprion_7,Oil,12.06,,8.58858,49.81584,2131
-Amprion_7 Oil 309.31,way/169244940-380,market,Amprion_7,Oil,15.7,,8.53123,50.04783,2132
-Amprion_7 Oil 309.31,way/23284340-220,market,Amprion_7,Oil,7.41,,8.77211,49.97465,2133
-Amprion_7 Oil 309.31,way/23284340-380,market,Amprion_7,Oil,7.41,,8.7724,49.97484,2134
-Amprion_7 Oil 309.31,way/23641079-220,market,Amprion_7,Oil,2.41,,8.53685,50.07794,2135
-Amprion_7 Oil 309.31,way/23641079-380,market,Amprion_7,Oil,2.41,,8.53714,50.07813,2136
-Amprion_7 Oil 309.31,way/24685992-380,market,Amprion_7,Oil,18.71,,8.3897,49.98232,2137
-Amprion_7 Oil 309.31,way/38661452-380,market,Amprion_7,Oil,11.89,,8.47102,50.0974,2138
-Amprion_7 Oil 309.31,way/42372159-380,market,Amprion_7,Oil,7.96,,8.98949,50.06025,2139
-Amprion_7 Oil 309.31,way/55069713-380,market,Amprion_7,Oil,11.72,,9.08982,49.96859,2140
-Amprion_7 Other 277.08,way/23284340-220,market,Amprion_7,Other,0.67,GuD-Anlage (Dampfturbine),8.77211,49.97465,2141
-Amprion_7 Other 277.08,way/23284340-380,market,Amprion_7,Other,0.67,GuD-Anlage (Dampfturbine),8.7724,49.97484,2142
-Amprion_7 Other 277.08,way/42372159-380,market,Amprion_7,Other,2.4,GuD-Anlage (Dampfturbine),8.98949,50.06025,2143
-Amprion_7 Other 277.08,way/55069713-380,market,Amprion_7,Other,10.04,GuD-Anlage (Dampfturbine),9.08982,49.96859,2144
-Amprion_7 Other 316.52,way/147521567-380,market,Amprion_7,Other,1.33,,8.58858,49.81584,2145
-Amprion_7 Other 316.52,way/169244940-380,market,Amprion_7,Other,1.73,,8.53123,50.04783,2146
-Amprion_7 Other 316.52,way/23284340-220,market,Amprion_7,Other,0.82,,8.77211,49.97465,2147
-Amprion_7 Other 316.52,way/23284340-380,market,Amprion_7,Other,0.82,,8.7724,49.97484,2148
-Amprion_7 Other 316.52,way/23641079-220,market,Amprion_7,Other,0.27,,8.53685,50.07794,2149
-Amprion_7 Other 316.52,way/23641079-380,market,Amprion_7,Other,0.27,,8.53714,50.07813,2150
-Amprion_7 Other 316.52,way/24685992-380,market,Amprion_7,Other,2.06,,8.3897,49.98232,2151
-Amprion_7 Other 316.52,way/38661452-380,market,Amprion_7,Other,1.31,,8.47102,50.0974,2152
-Amprion_7 Other 316.52,way/42372159-380,market,Amprion_7,Other,0.88,,8.98949,50.06025,2153
-Amprion_7 Other 316.52,way/55069713-380,market,Amprion_7,Other,1.29,,9.08982,49.96859,2154
-Amprion_7 Waste 1.0,way/147521567-380,market,Amprion_7,Waste,5.12,Turbine 1,8.58858,49.81584,2155
-Amprion_7 Waste 1.0,way/169244940-380,market,Amprion_7,Waste,2.77,Turbine 1,8.53123,50.04783,2156
-Amprion_7 Waste 1.0,way/23284340-220,market,Amprion_7,Waste,1.84,Turbine 1,8.77211,49.97465,2157
-Amprion_7 Waste 1.0,way/23284340-380,market,Amprion_7,Waste,1.84,Turbine 1,8.7724,49.97484,2158
-Amprion_7 Waste 1.0,way/23641079-220,market,Amprion_7,Waste,0.16,,8.53685,50.07794,2159
-Amprion_7 Waste 1.0,way/23641079-380,market,Amprion_7,Waste,0.16,,8.53714,50.07813,2160
-Amprion_7 Waste 1.0,way/24685992-380,market,Amprion_7,Waste,14.02,MHKW DTS,8.3897,49.98232,2161
-Amprion_7 Waste 1.0,way/38661452-380,market,Amprion_7,Waste,0.81,,8.47102,50.0974,2162
-Amprion_7 Waste 1.0,way/42372159-380,market,Amprion_7,Waste,0.54,,8.98949,50.06025,2163
-Amprion_7 Waste 1.0,way/55069713-380,market,Amprion_7,Waste,0.79,,9.08982,49.96859,2164
+Amprion_7|South CCGT 143.8,way/42372159-380,market,Amprion_7|South,CCGT,2.47,Gasturbine Kraftwerk,8.98949,50.06025,2080
+Amprion_7|South CCGT 143.8,way/55069713-380,market,Amprion_7|South,CCGT,3.97,Gasturbine Kraftwerk,9.08982,49.96859,2081
+Amprion_7|South Coal 105.09,way/42372159-380,market,Amprion_7|South,Coal,0.13,,8.98949,50.06025,2082
+Amprion_7|South Coal 105.09,way/55069713-380,market,Amprion_7|South,Coal,0.19,,9.08982,49.96859,2083
+Amprion_7|South Lignite 84.46,way/42372159-380,market,Amprion_7|South,Lignite,0.14,,8.98949,50.06025,2084
+Amprion_7|South Lignite 84.46,way/55069713-380,market,Amprion_7|South,Lignite,0.21,,9.08982,49.96859,2085
+Amprion_7|South OCGT 106.56,way/42372159-380,market,Amprion_7|South,OCGT,27.51,Sammelschienen-Kraftwerk Gas- und Dampfturbinen,8.98949,50.06025,2086
+Amprion_7|South OCGT 106.56,way/55069713-380,market,Amprion_7|South,OCGT,45.52,Sammelschienen-Kraftwerk Gas- und Dampfturbinen,9.08982,49.96859,2087
+Amprion_7|South OCGT 155.32,way/42372159-380,market,Amprion_7|South,OCGT,12.55,,8.98949,50.06025,2088
+Amprion_7|South OCGT 155.32,way/55069713-380,market,Amprion_7|South,OCGT,18.48,,9.08982,49.96859,2089
+Amprion_7|South OCGT 92.28,way/42372159-380,market,Amprion_7|South,OCGT,4.78,GuD-Anlage (Gasturbine),8.98949,50.06025,2090
+Amprion_7|South OCGT 92.28,way/55069713-380,market,Amprion_7|South,OCGT,20.02,GuD-Anlage (Gasturbine),9.08982,49.96859,2091
+Amprion_7|South Oil 309.31,way/42372159-380,market,Amprion_7|South,Oil,7.96,,8.98949,50.06025,2092
+Amprion_7|South Oil 309.31,way/55069713-380,market,Amprion_7|South,Oil,11.72,,9.08982,49.96859,2093
+Amprion_7|South Other 277.08,way/42372159-380,market,Amprion_7|South,Other,2.4,GuD-Anlage (Dampfturbine),8.98949,50.06025,2094
+Amprion_7|South Other 277.08,way/55069713-380,market,Amprion_7|South,Other,10.04,GuD-Anlage (Dampfturbine),9.08982,49.96859,2095
+Amprion_7|South Other 316.52,way/42372159-380,market,Amprion_7|South,Other,0.88,,8.98949,50.06025,2096
+Amprion_7|South Other 316.52,way/55069713-380,market,Amprion_7|South,Other,1.29,,9.08982,49.96859,2097
+Amprion_7|South Waste 1.0,way/42372159-380,market,Amprion_7|South,Waste,0.54,,8.98949,50.06025,2098
+Amprion_7|South Waste 1.0,way/55069713-380,market,Amprion_7|South,Waste,0.79,,9.08982,49.96859,2099
+Amprion_7|West CCGT 141.0,way/169244940-380,market,Amprion_7|West,CCGT,15.37,Generator 3; Generator 4; Generator 6; Generator 7,8.53123,50.04783,2100
+Amprion_7|West CCGT 141.0,way/24685992-380,market,Amprion_7|West,CCGT,22.04,Generator 3; Generator 4; Generator 6; Generator 7,8.3897,49.98232,2101
+Amprion_7|West CCGT 141.0,way/38661452-380,market,Amprion_7|West,CCGT,19.54,Generator 3; Generator 4; Generator 6; Generator 7,8.47102,50.0974,2102
+Amprion_7|West CCGT 143.8,way/23284340-220,market,Amprion_7|West,CCGT,1.29,Gasturbine Kraftwerk,8.77211,49.97465,2103
+Amprion_7|West CCGT 143.8,way/23284340-380,market,Amprion_7|West,CCGT,1.29,Gasturbine Kraftwerk,8.7724,49.97484,2104
+Amprion_7|West CCGT 95.69,way/24685992-380,market,Amprion_7|West,CCGT,374.97,KW3 DT32; KW3 GT31,8.3897,49.98232,2105
+Amprion_7|West Coal 105.09,way/147521567-380,market,Amprion_7|West,Coal,0.2,,8.58858,49.81584,2106
+Amprion_7|West Coal 105.09,way/169244940-380,market,Amprion_7|West,Coal,0.26,,8.53123,50.04783,2107
+Amprion_7|West Coal 105.09,way/23284340-220,market,Amprion_7|West,Coal,0.12,,8.77211,49.97465,2108
+Amprion_7|West Coal 105.09,way/23284340-380,market,Amprion_7|West,Coal,0.12,,8.7724,49.97484,2109
+Amprion_7|West Coal 105.09,way/23641079-220,market,Amprion_7|West,Coal,0.04,,8.53685,50.07794,2110
+Amprion_7|West Coal 105.09,way/23641079-380,market,Amprion_7|West,Coal,0.04,,8.53714,50.07813,2111
+Amprion_7|West Coal 105.09,way/24685992-380,market,Amprion_7|West,Coal,0.31,,8.3897,49.98232,2112
+Amprion_7|West Coal 105.09,way/38661452-380,market,Amprion_7|West,Coal,0.2,,8.47102,50.0974,2113
+Amprion_7|West Lignite 84.46,way/147521567-380,market,Amprion_7|West,Lignite,0.22,,8.58858,49.81584,2114
+Amprion_7|West Lignite 84.46,way/169244940-380,market,Amprion_7|West,Lignite,0.29,,8.53123,50.04783,2115
+Amprion_7|West Lignite 84.46,way/23284340-220,market,Amprion_7|West,Lignite,0.13,,8.77211,49.97465,2116
+Amprion_7|West Lignite 84.46,way/23284340-380,market,Amprion_7|West,Lignite,0.13,,8.7724,49.97484,2117
+Amprion_7|West Lignite 84.46,way/23641079-220,market,Amprion_7|West,Lignite,0.04,,8.53685,50.07794,2118
+Amprion_7|West Lignite 84.46,way/23641079-380,market,Amprion_7|West,Lignite,0.04,,8.53714,50.07813,2119
+Amprion_7|West Lignite 84.46,way/24685992-380,market,Amprion_7|West,Lignite,0.34,,8.3897,49.98232,2120
+Amprion_7|West Lignite 84.46,way/38661452-380,market,Amprion_7|West,Lignite,0.22,,8.47102,50.0974,2121
+Amprion_7|West OCGT 103.02,way/169244940-380,market,Amprion_7|West,OCGT,21.86,GuD-Heizkraftwerk M120,8.53123,50.04783,2122
+Amprion_7|West OCGT 103.02,way/23641079-220,market,Amprion_7|West,OCGT,8.32,GuD-Heizkraftwerk M120,8.53685,50.07794,2123
+Amprion_7|West OCGT 103.02,way/23641079-380,market,Amprion_7|West,OCGT,8.32,GuD-Heizkraftwerk M120,8.53714,50.07813,2124
+Amprion_7|West OCGT 103.02,way/24685992-380,market,Amprion_7|West,OCGT,51.1,GuD-Heizkraftwerk M120,8.3897,49.98232,2125
+Amprion_7|West OCGT 106.56,way/23284340-220,market,Amprion_7|West,OCGT,12.52,Sammelschienen-Kraftwerk Gas- und Dampfturbinen,8.77211,49.97465,2126
+Amprion_7|West OCGT 106.56,way/23284340-380,market,Amprion_7|West,OCGT,12.52,Sammelschienen-Kraftwerk Gas- und Dampfturbinen,8.7724,49.97484,2127
+Amprion_7|West OCGT 127.46,way/24685992-380,market,Amprion_7|West,OCGT,78.3,KW2 GT26,8.3897,49.98232,2128
+Amprion_7|West OCGT 155.32,way/147521567-380,market,Amprion_7|West,OCGT,19.01,,8.58858,49.81584,2129
+Amprion_7|West OCGT 155.32,way/169244940-380,market,Amprion_7|West,OCGT,24.76,,8.53123,50.04783,2130
+Amprion_7|West OCGT 155.32,way/23284340-220,market,Amprion_7|West,OCGT,11.68,,8.77211,49.97465,2131
+Amprion_7|West OCGT 155.32,way/23284340-380,market,Amprion_7|West,OCGT,11.68,,8.7724,49.97484,2132
+Amprion_7|West OCGT 155.32,way/23641079-220,market,Amprion_7|West,OCGT,3.8,,8.53685,50.07794,2133
+Amprion_7|West OCGT 155.32,way/23641079-380,market,Amprion_7|West,OCGT,3.8,,8.53714,50.07813,2134
+Amprion_7|West OCGT 155.32,way/24685992-380,market,Amprion_7|West,OCGT,29.5,,8.3897,49.98232,2135
+Amprion_7|West OCGT 155.32,way/38661452-380,market,Amprion_7|West,OCGT,18.75,,8.47102,50.0974,2136
+Amprion_7|West OCGT 92.28,way/23284340-220,market,Amprion_7|West,OCGT,1.33,GuD-Anlage (Gasturbine),8.77211,49.97465,2137
+Amprion_7|West OCGT 92.28,way/23284340-380,market,Amprion_7|West,OCGT,1.33,GuD-Anlage (Gasturbine),8.7724,49.97484,2138
+Amprion_7|West Oil 309.31,way/147521567-380,market,Amprion_7|West,Oil,12.06,,8.58858,49.81584,2139
+Amprion_7|West Oil 309.31,way/169244940-380,market,Amprion_7|West,Oil,15.7,,8.53123,50.04783,2140
+Amprion_7|West Oil 309.31,way/23284340-220,market,Amprion_7|West,Oil,7.41,,8.77211,49.97465,2141
+Amprion_7|West Oil 309.31,way/23284340-380,market,Amprion_7|West,Oil,7.41,,8.7724,49.97484,2142
+Amprion_7|West Oil 309.31,way/23641079-220,market,Amprion_7|West,Oil,2.41,,8.53685,50.07794,2143
+Amprion_7|West Oil 309.31,way/23641079-380,market,Amprion_7|West,Oil,2.41,,8.53714,50.07813,2144
+Amprion_7|West Oil 309.31,way/24685992-380,market,Amprion_7|West,Oil,18.71,,8.3897,49.98232,2145
+Amprion_7|West Oil 309.31,way/38661452-380,market,Amprion_7|West,Oil,11.89,,8.47102,50.0974,2146
+Amprion_7|West Other 277.08,way/23284340-220,market,Amprion_7|West,Other,0.67,GuD-Anlage (Dampfturbine),8.77211,49.97465,2147
+Amprion_7|West Other 277.08,way/23284340-380,market,Amprion_7|West,Other,0.67,GuD-Anlage (Dampfturbine),8.7724,49.97484,2148
+Amprion_7|West Other 316.52,way/147521567-380,market,Amprion_7|West,Other,1.33,,8.58858,49.81584,2149
+Amprion_7|West Other 316.52,way/169244940-380,market,Amprion_7|West,Other,1.73,,8.53123,50.04783,2150
+Amprion_7|West Other 316.52,way/23284340-220,market,Amprion_7|West,Other,0.82,,8.77211,49.97465,2151
+Amprion_7|West Other 316.52,way/23284340-380,market,Amprion_7|West,Other,0.82,,8.7724,49.97484,2152
+Amprion_7|West Other 316.52,way/23641079-220,market,Amprion_7|West,Other,0.27,,8.53685,50.07794,2153
+Amprion_7|West Other 316.52,way/23641079-380,market,Amprion_7|West,Other,0.27,,8.53714,50.07813,2154
+Amprion_7|West Other 316.52,way/24685992-380,market,Amprion_7|West,Other,2.06,,8.3897,49.98232,2155
+Amprion_7|West Other 316.52,way/38661452-380,market,Amprion_7|West,Other,1.31,,8.47102,50.0974,2156
+Amprion_7|West Waste 1.0,way/147521567-380,market,Amprion_7|West,Waste,5.12,Turbine 1,8.58858,49.81584,2157
+Amprion_7|West Waste 1.0,way/169244940-380,market,Amprion_7|West,Waste,2.77,Turbine 1,8.53123,50.04783,2158
+Amprion_7|West Waste 1.0,way/23284340-220,market,Amprion_7|West,Waste,1.84,Turbine 1,8.77211,49.97465,2159
+Amprion_7|West Waste 1.0,way/23284340-380,market,Amprion_7|West,Waste,1.84,Turbine 1,8.7724,49.97484,2160
+Amprion_7|West Waste 1.0,way/23641079-220,market,Amprion_7|West,Waste,0.16,,8.53685,50.07794,2161
+Amprion_7|West Waste 1.0,way/23641079-380,market,Amprion_7|West,Waste,0.16,,8.53714,50.07813,2162
+Amprion_7|West Waste 1.0,way/24685992-380,market,Amprion_7|West,Waste,14.02,MHKW DTS,8.3897,49.98232,2163
+Amprion_7|West Waste 1.0,way/38661452-380,market,Amprion_7|West,Waste,0.81,,8.47102,50.0974,2164
 Amprion_8 CCGT 88.21,way/1024536785-380,market,Amprion_8,CCGT,9.45,Turbine Pronsfeld,6.46003,50.21138,2165
 Amprion_8 CCGT 88.21,way/151967290-220,market,Amprion_8,CCGT,0.31,Turbine Pronsfeld,6.47491,49.92256,2166
 Amprion_8 CCGT 88.21,way/151967290-380,market,Amprion_8,CCGT,0.31,Turbine Pronsfeld,6.4752,49.92276,2167
@@ -2204,96 +2204,96 @@ Amprion_8 Waste 1.0,way/151967290-380,market,Amprion_8,Waste,0.21,,6.4752,49.922
 Amprion_8 Waste 1.0,way/151967291-220,market,Amprion_8,Waste,0.57,,6.70229,49.82913,2202
 Amprion_8 Waste 1.0,way/42097854-380,market,Amprion_8,Waste,0.45,,6.81385,49.72499,2203
 Amprion_8 Waste 1.0,way/89176939-220,market,Amprion_8,Waste,0.1,,6.21109,49.95863,2204
-Amprion_9 CCGT 137.94,way/1467276102-220,market,Amprion_9,CCGT,3.72,Dampfturbine 7,8.27221,49.02838,2205
-Amprion_9 CCGT 137.94,way/152924498-220,market,Amprion_9,CCGT,3.05,Dampfturbine 7,8.35213,49.42113,2206
-Amprion_9 CCGT 137.94,way/600395952-380,market,Amprion_9,CCGT,2.63,Dampfturbine 7,8.29504,49.52453,2207
-Amprion_9 CCGT 145.26,way/152924498-220,market,Amprion_9,CCGT,8.18,DTS 2; DTS 3,8.35213,49.42113,2208
-Amprion_9 CCGT 145.26,way/152924508-220,market,Amprion_9,CCGT,14.62,DTS 2; DTS 3,8.40807,49.52858,2209
-Amprion_9 CCGT 145.26,way/152973139-380,market,Amprion_9,CCGT,16.75,DTS 2; DTS 3,8.54709,49.44047,2210
-Amprion_9 CCGT 167.04,way/1223405794-220,market,Amprion_9,CCGT,1.97,Generator 2,8.41565,49.70577,2211
-Amprion_9 CCGT 167.04,way/1223405794-380,market,Amprion_9,CCGT,1.97,Generator 2,8.41593,49.70596,2212
-Amprion_9 CCGT 167.04,way/149987048-220,market,Amprion_9,CCGT,2.13,Generator 2,8.41893,49.63346,2213
-Amprion_9 CCGT 167.04,way/149987048-380,market,Amprion_9,CCGT,2.13,Generator 2,8.41922,49.63365,2214
-Amprion_9 CCGT 167.04,way/600395952-380,market,Amprion_9,CCGT,2.15,Generator 2,8.29504,49.52453,2215
-Amprion_9 Coal 105.09,way/1223405794-220,market,Amprion_9,Coal,0.04,,8.41565,49.70577,2216
-Amprion_9 Coal 105.09,way/1223405794-380,market,Amprion_9,Coal,0.04,,8.41593,49.70596,2217
-Amprion_9 Coal 105.09,way/1467276102-220,market,Amprion_9,Coal,0.12,,8.27221,49.02838,2218
-Amprion_9 Coal 105.09,way/149987048-220,market,Amprion_9,Coal,0.06,,8.41893,49.63346,2219
-Amprion_9 Coal 105.09,way/149987048-380,market,Amprion_9,Coal,0.06,,8.41922,49.63365,2220
-Amprion_9 Coal 105.09,way/152924498-220,market,Amprion_9,Coal,0.27,,8.35213,49.42113,2221
-Amprion_9 Coal 105.09,way/152924508-220,market,Amprion_9,Coal,0.25,,8.40807,49.52858,2222
-Amprion_9 Coal 105.09,way/152973139-380,market,Amprion_9,Coal,0.17,,8.54709,49.44047,2223
-Amprion_9 Coal 105.09,way/25786404-380,market,Amprion_9,Coal,0.07,,9.19669,48.91326,2224
-Amprion_9 Coal 105.09,way/600395952-380,market,Amprion_9,Coal,0.21,,8.29504,49.52453,2225
-Amprion_9 Coal 85.18,way/152924498-220,market,Amprion_9,Coal,694.4,GKM Block 9,8.35213,49.42113,2226
-Amprion_9 Coal 90.26,way/152924498-220,market,Amprion_9,Coal,204.0,GKM Block 6,8.35213,49.42113,2227
-Amprion_9 Lignite 84.46,way/1223405794-220,market,Amprion_9,Lignite,0.05,,8.41565,49.70577,2228
-Amprion_9 Lignite 84.46,way/1223405794-380,market,Amprion_9,Lignite,0.05,,8.41593,49.70596,2229
-Amprion_9 Lignite 84.46,way/1467276102-220,market,Amprion_9,Lignite,0.13,,8.27221,49.02838,2230
-Amprion_9 Lignite 84.46,way/149987048-220,market,Amprion_9,Lignite,0.06,,8.41893,49.63346,2231
-Amprion_9 Lignite 84.46,way/149987048-380,market,Amprion_9,Lignite,0.06,,8.41922,49.63365,2232
-Amprion_9 Lignite 84.46,way/152924498-220,market,Amprion_9,Lignite,0.3,,8.35213,49.42113,2233
-Amprion_9 Lignite 84.46,way/152924508-220,market,Amprion_9,Lignite,0.27,,8.40807,49.52858,2234
-Amprion_9 Lignite 84.46,way/152973139-380,market,Amprion_9,Lignite,0.18,,8.54709,49.44047,2235
-Amprion_9 Lignite 84.46,way/25786404-380,market,Amprion_9,Lignite,0.07,,9.19669,48.91326,2236
-Amprion_9 Lignite 84.46,way/600395952-380,market,Amprion_9,Lignite,0.23,,8.29504,49.52453,2237
-Amprion_9 OCGT 104.76,way/152924508-220,market,Amprion_9,OCGT,294.5,GuD Süd GT1; GuD Süd GT2,8.40807,49.52858,2238
-Amprion_9 OCGT 128.05,way/152924508-220,market,Amprion_9,OCGT,354.96,GuD Mitte GT11; GuD Mitte GT12,8.40807,49.52858,2239
-Amprion_9 OCGT 139.3,way/1223405794-220,market,Amprion_9,OCGT,329.21,bnBm GasKW BIB GT1; bnBm GasKW BIB GT10; bnBm GasKW BIB GT11; bnBm GasKW BIB GT2; bnBm GasKW BIB GT3; bnBm GasKW BIB GT4; bnBm GasKW BIB GT5; bnBm GasKW BIB GT6; bnBm GasKW BIB GT7; bnBm GasKW BIB GT8; bnBm GasKW BIB GT9,8.41565,49.70577,2240
-Amprion_9 OCGT 140.11,way/1467276102-220,market,Amprion_9,OCGT,58.72,HKW Wörth,8.27221,49.02838,2241
-Amprion_9 OCGT 140.11,way/152924498-220,market,Amprion_9,OCGT,10.96,HKW Wörth,8.35213,49.42113,2242
-Amprion_9 OCGT 140.11,way/152973139-380,market,Amprion_9,OCGT,9.3,HKW Wörth,8.54709,49.44047,2243
-Amprion_9 OCGT 155.32,way/1223405794-220,market,Amprion_9,OCGT,3.96,,8.41565,49.70577,2244
-Amprion_9 OCGT 155.32,way/1223405794-380,market,Amprion_9,OCGT,3.96,,8.41593,49.70596,2245
-Amprion_9 OCGT 155.32,way/1467276102-220,market,Amprion_9,OCGT,10.98,,8.27221,49.02838,2246
-Amprion_9 OCGT 155.32,way/149987048-220,market,Amprion_9,OCGT,5.23,,8.41893,49.63346,2247
-Amprion_9 OCGT 155.32,way/149987048-380,market,Amprion_9,OCGT,5.23,,8.41922,49.63365,2248
-Amprion_9 OCGT 155.32,way/152924498-220,market,Amprion_9,OCGT,25.85,,8.35213,49.42113,2249
-Amprion_9 OCGT 155.32,way/152924508-220,market,Amprion_9,OCGT,23.6,,8.40807,49.52858,2250
-Amprion_9 OCGT 155.32,way/152973139-380,market,Amprion_9,OCGT,15.77,,8.54709,49.44047,2251
-Amprion_9 OCGT 155.32,way/25786404-380,market,Amprion_9,OCGT,6.31,,9.19669,48.91326,2252
-Amprion_9 OCGT 155.32,way/600395952-380,market,Amprion_9,OCGT,19.78,,8.29504,49.52453,2253
-Amprion_9 Oil 309.31,way/1223405794-220,market,Amprion_9,Oil,2.51,,8.41565,49.70577,2254
-Amprion_9 Oil 309.31,way/1223405794-380,market,Amprion_9,Oil,2.51,,8.41593,49.70596,2255
-Amprion_9 Oil 309.31,way/1467276102-220,market,Amprion_9,Oil,6.96,,8.27221,49.02838,2256
-Amprion_9 Oil 309.31,way/149987048-220,market,Amprion_9,Oil,3.32,,8.41893,49.63346,2257
-Amprion_9 Oil 309.31,way/149987048-380,market,Amprion_9,Oil,3.32,,8.41922,49.63365,2258
-Amprion_9 Oil 309.31,way/152924498-220,market,Amprion_9,Oil,16.39,,8.35213,49.42113,2259
-Amprion_9 Oil 309.31,way/152924508-220,market,Amprion_9,Oil,14.97,,8.40807,49.52858,2260
-Amprion_9 Oil 309.31,way/152973139-380,market,Amprion_9,Oil,10.0,,8.54709,49.44047,2261
-Amprion_9 Oil 309.31,way/25786404-380,market,Amprion_9,Oil,4.0,,9.19669,48.91326,2262
-Amprion_9 Oil 309.31,way/600395952-380,market,Amprion_9,Oil,12.55,,8.29504,49.52453,2263
-Amprion_9 Other 210.75,way/152924508-220,market,Amprion_9,Other,60.78,GuD Süd DT,8.40807,49.52858,2264
-Amprion_9 Other 257.82,way/152924508-220,market,Amprion_9,Other,76.08,GuD Mitte DT10,8.40807,49.52858,2265
-Amprion_9 Other 279.87,way/152924508-220,market,Amprion_9,Other,38.67,A718 KT9,8.40807,49.52858,2266
-Amprion_9 Other 287.83,way/152924508-220,market,Amprion_9,Other,20.4,S300 NT7,8.40807,49.52858,2267
-Amprion_9 Other 316.52,way/1223405794-220,market,Amprion_9,Other,0.28,,8.41565,49.70577,2268
-Amprion_9 Other 316.52,way/1223405794-380,market,Amprion_9,Other,0.28,,8.41593,49.70596,2269
-Amprion_9 Other 316.52,way/1467276102-220,market,Amprion_9,Other,0.77,,8.27221,49.02838,2270
-Amprion_9 Other 316.52,way/149987048-220,market,Amprion_9,Other,0.37,,8.41893,49.63346,2271
-Amprion_9 Other 316.52,way/149987048-380,market,Amprion_9,Other,0.37,,8.41922,49.63365,2272
-Amprion_9 Other 316.52,way/152924498-220,market,Amprion_9,Other,1.81,,8.35213,49.42113,2273
-Amprion_9 Other 316.52,way/152924508-220,market,Amprion_9,Other,1.65,,8.40807,49.52858,2274
-Amprion_9 Other 316.52,way/152973139-380,market,Amprion_9,Other,1.1,,8.54709,49.44047,2275
-Amprion_9 Other 316.52,way/25786404-380,market,Amprion_9,Other,0.44,,9.19669,48.91326,2276
-Amprion_9 Other 316.52,way/600395952-380,market,Amprion_9,Other,1.38,,8.29504,49.52453,2277
-Amprion_9 Other 321.09,way/152924508-220,market,Amprion_9,Other,23.8,S300 VT1,8.40807,49.52858,2278
-Amprion_9 Other 323.8,way/149987048-220,market,Amprion_9,Other,1.4,Dampfturbine I Südzucker Offstein,8.41893,49.63346,2279
-Amprion_9 Other 323.8,way/149987048-380,market,Amprion_9,Other,1.4,Dampfturbine I Südzucker Offstein,8.41922,49.63365,2280
-Amprion_9 Other 323.8,way/152924508-220,market,Amprion_9,Other,2.82,Dampfturbine I Südzucker Offstein,8.40807,49.52858,2281
-Amprion_9 Other 323.8,way/600395952-380,market,Amprion_9,Other,4.65,Dampfturbine I Südzucker Offstein,8.29504,49.52453,2282
-Amprion_9 Other 335.64,way/152924508-220,market,Amprion_9,Other,10.2,Z564 VT1,8.40807,49.52858,2283
-Amprion_9 Other 335.64,way/600395952-380,market,Amprion_9,Other,10.26,FHKW DT 2,8.29504,49.52453,2284
-Amprion_9 Waste 1.0,way/1223405794-220,market,Amprion_9,Waste,0.17,,8.41565,49.70577,2285
-Amprion_9 Waste 1.0,way/1223405794-380,market,Amprion_9,Waste,0.17,,8.41593,49.70596,2286
-Amprion_9 Waste 1.0,way/1467276102-220,market,Amprion_9,Waste,0.47,,8.27221,49.02838,2287
-Amprion_9 Waste 1.0,way/149987048-220,market,Amprion_9,Waste,0.22,,8.41893,49.63346,2288
-Amprion_9 Waste 1.0,way/149987048-380,market,Amprion_9,Waste,0.22,,8.41922,49.63365,2289
-Amprion_9 Waste 1.0,way/152924498-220,market,Amprion_9,Waste,7.57,MHKW Mannheim Generator T60; Turbine 3,8.35213,49.42113,2290
-Amprion_9 Waste 1.0,way/152924508-220,market,Amprion_9,Waste,12.56,MHKW Mannheim Generator T60; Turbine 3,8.40807,49.52858,2291
-Amprion_9 Waste 1.0,way/152973139-380,market,Amprion_9,Waste,13.9,MHKW Mannheim Generator T60; Turbine 3,8.54709,49.44047,2292
-Amprion_9 Waste 1.0,way/25786404-380,market,Amprion_9,Waste,0.27,,9.19669,48.91326,2293
-Amprion_9 Waste 1.0,way/600395952-380,market,Amprion_9,Waste,0.85,,8.29504,49.52453,2294
+Amprion_9|South CCGT 145.26,way/152973139-380,market,Amprion_9|South,CCGT,16.75,DTS 2; DTS 3,8.54709,49.44047,2205
+Amprion_9|South Coal 105.09,way/152973139-380,market,Amprion_9|South,Coal,0.17,,8.54709,49.44047,2206
+Amprion_9|South Coal 105.09,way/25786404-380,market,Amprion_9|South,Coal,0.07,,9.19669,48.91326,2207
+Amprion_9|South Lignite 84.46,way/152973139-380,market,Amprion_9|South,Lignite,0.18,,8.54709,49.44047,2208
+Amprion_9|South Lignite 84.46,way/25786404-380,market,Amprion_9|South,Lignite,0.07,,9.19669,48.91326,2209
+Amprion_9|South OCGT 140.11,way/152973139-380,market,Amprion_9|South,OCGT,9.3,HKW Wörth,8.54709,49.44047,2210
+Amprion_9|South OCGT 155.32,way/152973139-380,market,Amprion_9|South,OCGT,15.77,,8.54709,49.44047,2211
+Amprion_9|South OCGT 155.32,way/25786404-380,market,Amprion_9|South,OCGT,6.31,,9.19669,48.91326,2212
+Amprion_9|South Oil 309.31,way/152973139-380,market,Amprion_9|South,Oil,10.0,,8.54709,49.44047,2213
+Amprion_9|South Oil 309.31,way/25786404-380,market,Amprion_9|South,Oil,4.0,,9.19669,48.91326,2214
+Amprion_9|South Other 316.52,way/152973139-380,market,Amprion_9|South,Other,1.1,,8.54709,49.44047,2215
+Amprion_9|South Other 316.52,way/25786404-380,market,Amprion_9|South,Other,0.44,,9.19669,48.91326,2216
+Amprion_9|South Waste 1.0,way/152973139-380,market,Amprion_9|South,Waste,13.9,MHKW Mannheim Generator T60; Turbine 3,8.54709,49.44047,2217
+Amprion_9|South Waste 1.0,way/25786404-380,market,Amprion_9|South,Waste,0.27,,9.19669,48.91326,2218
+Amprion_9|West CCGT 137.94,way/1467276102-220,market,Amprion_9|West,CCGT,3.72,Dampfturbine 7,8.27221,49.02838,2219
+Amprion_9|West CCGT 137.94,way/152924498-220,market,Amprion_9|West,CCGT,3.05,Dampfturbine 7,8.35213,49.42113,2220
+Amprion_9|West CCGT 137.94,way/600395952-380,market,Amprion_9|West,CCGT,2.63,Dampfturbine 7,8.29504,49.52453,2221
+Amprion_9|West CCGT 145.26,way/152924498-220,market,Amprion_9|West,CCGT,8.18,DTS 2; DTS 3,8.35213,49.42113,2222
+Amprion_9|West CCGT 145.26,way/152924508-220,market,Amprion_9|West,CCGT,14.62,DTS 2; DTS 3,8.40807,49.52858,2223
+Amprion_9|West CCGT 167.04,way/1223405794-220,market,Amprion_9|West,CCGT,1.97,Generator 2,8.41565,49.70577,2224
+Amprion_9|West CCGT 167.04,way/1223405794-380,market,Amprion_9|West,CCGT,1.97,Generator 2,8.41593,49.70596,2225
+Amprion_9|West CCGT 167.04,way/149987048-220,market,Amprion_9|West,CCGT,2.13,Generator 2,8.41893,49.63346,2226
+Amprion_9|West CCGT 167.04,way/149987048-380,market,Amprion_9|West,CCGT,2.13,Generator 2,8.41922,49.63365,2227
+Amprion_9|West CCGT 167.04,way/600395952-380,market,Amprion_9|West,CCGT,2.15,Generator 2,8.29504,49.52453,2228
+Amprion_9|West Coal 105.09,way/1223405794-220,market,Amprion_9|West,Coal,0.04,,8.41565,49.70577,2229
+Amprion_9|West Coal 105.09,way/1223405794-380,market,Amprion_9|West,Coal,0.04,,8.41593,49.70596,2230
+Amprion_9|West Coal 105.09,way/1467276102-220,market,Amprion_9|West,Coal,0.12,,8.27221,49.02838,2231
+Amprion_9|West Coal 105.09,way/149987048-220,market,Amprion_9|West,Coal,0.06,,8.41893,49.63346,2232
+Amprion_9|West Coal 105.09,way/149987048-380,market,Amprion_9|West,Coal,0.06,,8.41922,49.63365,2233
+Amprion_9|West Coal 105.09,way/152924498-220,market,Amprion_9|West,Coal,0.27,,8.35213,49.42113,2234
+Amprion_9|West Coal 105.09,way/152924508-220,market,Amprion_9|West,Coal,0.25,,8.40807,49.52858,2235
+Amprion_9|West Coal 105.09,way/600395952-380,market,Amprion_9|West,Coal,0.21,,8.29504,49.52453,2236
+Amprion_9|West Coal 85.18,way/152924498-220,market,Amprion_9|West,Coal,694.4,GKM Block 9,8.35213,49.42113,2237
+Amprion_9|West Coal 90.26,way/152924498-220,market,Amprion_9|West,Coal,204.0,GKM Block 6,8.35213,49.42113,2238
+Amprion_9|West Lignite 84.46,way/1223405794-220,market,Amprion_9|West,Lignite,0.05,,8.41565,49.70577,2239
+Amprion_9|West Lignite 84.46,way/1223405794-380,market,Amprion_9|West,Lignite,0.05,,8.41593,49.70596,2240
+Amprion_9|West Lignite 84.46,way/1467276102-220,market,Amprion_9|West,Lignite,0.13,,8.27221,49.02838,2241
+Amprion_9|West Lignite 84.46,way/149987048-220,market,Amprion_9|West,Lignite,0.06,,8.41893,49.63346,2242
+Amprion_9|West Lignite 84.46,way/149987048-380,market,Amprion_9|West,Lignite,0.06,,8.41922,49.63365,2243
+Amprion_9|West Lignite 84.46,way/152924498-220,market,Amprion_9|West,Lignite,0.3,,8.35213,49.42113,2244
+Amprion_9|West Lignite 84.46,way/152924508-220,market,Amprion_9|West,Lignite,0.27,,8.40807,49.52858,2245
+Amprion_9|West Lignite 84.46,way/600395952-380,market,Amprion_9|West,Lignite,0.23,,8.29504,49.52453,2246
+Amprion_9|West OCGT 104.76,way/152924508-220,market,Amprion_9|West,OCGT,294.5,GuD Süd GT1; GuD Süd GT2,8.40807,49.52858,2247
+Amprion_9|West OCGT 128.05,way/152924508-220,market,Amprion_9|West,OCGT,354.96,GuD Mitte GT11; GuD Mitte GT12,8.40807,49.52858,2248
+Amprion_9|West OCGT 139.3,way/1223405794-220,market,Amprion_9|West,OCGT,329.21,bnBm GasKW BIB GT1; bnBm GasKW BIB GT10; bnBm GasKW BIB GT11; bnBm GasKW BIB GT2; bnBm GasKW BIB GT3; bnBm GasKW BIB GT4; bnBm GasKW BIB GT5; bnBm GasKW BIB GT6; bnBm GasKW BIB GT7; bnBm GasKW BIB GT8; bnBm GasKW BIB GT9,8.41565,49.70577,2249
+Amprion_9|West OCGT 140.11,way/1467276102-220,market,Amprion_9|West,OCGT,58.72,HKW Wörth,8.27221,49.02838,2250
+Amprion_9|West OCGT 140.11,way/152924498-220,market,Amprion_9|West,OCGT,10.96,HKW Wörth,8.35213,49.42113,2251
+Amprion_9|West OCGT 155.32,way/1223405794-220,market,Amprion_9|West,OCGT,3.96,,8.41565,49.70577,2252
+Amprion_9|West OCGT 155.32,way/1223405794-380,market,Amprion_9|West,OCGT,3.96,,8.41593,49.70596,2253
+Amprion_9|West OCGT 155.32,way/1467276102-220,market,Amprion_9|West,OCGT,10.98,,8.27221,49.02838,2254
+Amprion_9|West OCGT 155.32,way/149987048-220,market,Amprion_9|West,OCGT,5.23,,8.41893,49.63346,2255
+Amprion_9|West OCGT 155.32,way/149987048-380,market,Amprion_9|West,OCGT,5.23,,8.41922,49.63365,2256
+Amprion_9|West OCGT 155.32,way/152924498-220,market,Amprion_9|West,OCGT,25.85,,8.35213,49.42113,2257
+Amprion_9|West OCGT 155.32,way/152924508-220,market,Amprion_9|West,OCGT,23.6,,8.40807,49.52858,2258
+Amprion_9|West OCGT 155.32,way/600395952-380,market,Amprion_9|West,OCGT,19.78,,8.29504,49.52453,2259
+Amprion_9|West Oil 309.31,way/1223405794-220,market,Amprion_9|West,Oil,2.51,,8.41565,49.70577,2260
+Amprion_9|West Oil 309.31,way/1223405794-380,market,Amprion_9|West,Oil,2.51,,8.41593,49.70596,2261
+Amprion_9|West Oil 309.31,way/1467276102-220,market,Amprion_9|West,Oil,6.96,,8.27221,49.02838,2262
+Amprion_9|West Oil 309.31,way/149987048-220,market,Amprion_9|West,Oil,3.32,,8.41893,49.63346,2263
+Amprion_9|West Oil 309.31,way/149987048-380,market,Amprion_9|West,Oil,3.32,,8.41922,49.63365,2264
+Amprion_9|West Oil 309.31,way/152924498-220,market,Amprion_9|West,Oil,16.39,,8.35213,49.42113,2265
+Amprion_9|West Oil 309.31,way/152924508-220,market,Amprion_9|West,Oil,14.97,,8.40807,49.52858,2266
+Amprion_9|West Oil 309.31,way/600395952-380,market,Amprion_9|West,Oil,12.55,,8.29504,49.52453,2267
+Amprion_9|West Other 210.75,way/152924508-220,market,Amprion_9|West,Other,60.78,GuD Süd DT,8.40807,49.52858,2268
+Amprion_9|West Other 257.82,way/152924508-220,market,Amprion_9|West,Other,76.08,GuD Mitte DT10,8.40807,49.52858,2269
+Amprion_9|West Other 279.87,way/152924508-220,market,Amprion_9|West,Other,38.67,A718 KT9,8.40807,49.52858,2270
+Amprion_9|West Other 287.83,way/152924508-220,market,Amprion_9|West,Other,20.4,S300 NT7,8.40807,49.52858,2271
+Amprion_9|West Other 316.52,way/1223405794-220,market,Amprion_9|West,Other,0.28,,8.41565,49.70577,2272
+Amprion_9|West Other 316.52,way/1223405794-380,market,Amprion_9|West,Other,0.28,,8.41593,49.70596,2273
+Amprion_9|West Other 316.52,way/1467276102-220,market,Amprion_9|West,Other,0.77,,8.27221,49.02838,2274
+Amprion_9|West Other 316.52,way/149987048-220,market,Amprion_9|West,Other,0.37,,8.41893,49.63346,2275
+Amprion_9|West Other 316.52,way/149987048-380,market,Amprion_9|West,Other,0.37,,8.41922,49.63365,2276
+Amprion_9|West Other 316.52,way/152924498-220,market,Amprion_9|West,Other,1.81,,8.35213,49.42113,2277
+Amprion_9|West Other 316.52,way/152924508-220,market,Amprion_9|West,Other,1.65,,8.40807,49.52858,2278
+Amprion_9|West Other 316.52,way/600395952-380,market,Amprion_9|West,Other,1.38,,8.29504,49.52453,2279
+Amprion_9|West Other 321.09,way/152924508-220,market,Amprion_9|West,Other,23.8,S300 VT1,8.40807,49.52858,2280
+Amprion_9|West Other 323.8,way/149987048-220,market,Amprion_9|West,Other,1.4,Dampfturbine I Südzucker Offstein,8.41893,49.63346,2281
+Amprion_9|West Other 323.8,way/149987048-380,market,Amprion_9|West,Other,1.4,Dampfturbine I Südzucker Offstein,8.41922,49.63365,2282
+Amprion_9|West Other 323.8,way/152924508-220,market,Amprion_9|West,Other,2.82,Dampfturbine I Südzucker Offstein,8.40807,49.52858,2283
+Amprion_9|West Other 323.8,way/600395952-380,market,Amprion_9|West,Other,4.65,Dampfturbine I Südzucker Offstein,8.29504,49.52453,2284
+Amprion_9|West Other 335.64,way/152924508-220,market,Amprion_9|West,Other,10.2,Z564 VT1,8.40807,49.52858,2285
+Amprion_9|West Other 335.64,way/600395952-380,market,Amprion_9|West,Other,10.26,FHKW DT 2,8.29504,49.52453,2286
+Amprion_9|West Waste 1.0,way/1223405794-220,market,Amprion_9|West,Waste,0.17,,8.41565,49.70577,2287
+Amprion_9|West Waste 1.0,way/1223405794-380,market,Amprion_9|West,Waste,0.17,,8.41593,49.70596,2288
+Amprion_9|West Waste 1.0,way/1467276102-220,market,Amprion_9|West,Waste,0.47,,8.27221,49.02838,2289
+Amprion_9|West Waste 1.0,way/149987048-220,market,Amprion_9|West,Waste,0.22,,8.41893,49.63346,2290
+Amprion_9|West Waste 1.0,way/149987048-380,market,Amprion_9|West,Waste,0.22,,8.41922,49.63365,2291
+Amprion_9|West Waste 1.0,way/152924498-220,market,Amprion_9|West,Waste,7.57,MHKW Mannheim Generator T60; Turbine 3,8.35213,49.42113,2292
+Amprion_9|West Waste 1.0,way/152924508-220,market,Amprion_9|West,Waste,12.56,MHKW Mannheim Generator T60; Turbine 3,8.40807,49.52858,2293
+Amprion_9|West Waste 1.0,way/600395952-380,market,Amprion_9|West,Waste,0.85,,8.29504,49.52453,2294
 TenneT_North_1 Coal 105.09,way/1071504343-380,market,TenneT_North_1,Coal,0.04,,9.07927,54.51028,2295
 TenneT_North_1 Coal 105.09,way/603661085-380,market,TenneT_North_1,Coal,0.04,,9.05114,54.1625,2296
 TenneT_North_1 Coal 105.09,way/946969736-380,market,TenneT_North_1,Coal,0.03,,8.86946,54.79475,2297
@@ -3891,13 +3891,13 @@ Amprion_2 Coal 104.4,way/42507488-220,grid_reserve,Amprion_2,Coal,720.0,Bergkame
 Amprion_3 Coal 113.3,way/22944791-220,grid_reserve,Amprion_3,Coal,345.0,Scholven C,7.03762,51.59854,9
 Amprion_3 Coal 114.11,virtual_way/25091009:0-380,grid_reserve,Amprion_3,Coal,345.0,Scholven B,6.92953,51.56513,10
 Amprion_3 Coal 98.6,way/68549340-220,grid_reserve,Amprion_3,Coal,435.0,Herne 4,7.1791,51.47192,11
-Amprion_7 CCGT 125.66,way/24685992-380,grid_reserve,Amprion_7,CCGT,250.0,KW2 DT27,8.3897,49.98232,12
-Amprion_7 OCGT 133.02,way/147521567-380,grid_reserve,Amprion_7,OCGT,46.03,GT11; GT12,8.58858,49.81584,13
-Amprion_7 OCGT 133.02,way/169244940-380,grid_reserve,Amprion_7,OCGT,18.22,GT11; GT12,8.53123,50.04783,14
-Amprion_7 OCGT 133.02,way/23284340-220,grid_reserve,Amprion_7,OCGT,14.38,GT11; GT12,8.77211,49.97465,15
-Amprion_7 OCGT 133.02,way/23284340-380,grid_reserve,Amprion_7,OCGT,14.38,GT11; GT12,8.7724,49.97484,16
-Amprion_9 Coal 96.23,relation/17591073-220,grid_reserve,Amprion_9,Coal,425.0,GKM Block 7,8.50192,49.44494,17
-Amprion_9 Coal 96.81,relation/17591073-220,grid_reserve,Amprion_9,Coal,435.0,GKM Block 8,8.50192,49.44494,18
+Amprion_7|West CCGT 125.66,way/24685992-380,grid_reserve,Amprion_7|West,CCGT,250.0,KW2 DT27,8.3897,49.98232,12
+Amprion_7|West OCGT 133.02,way/147521567-380,grid_reserve,Amprion_7|West,OCGT,46.03,GT11; GT12,8.58858,49.81584,13
+Amprion_7|West OCGT 133.02,way/169244940-380,grid_reserve,Amprion_7|West,OCGT,18.22,GT11; GT12,8.53123,50.04783,14
+Amprion_7|West OCGT 133.02,way/23284340-220,grid_reserve,Amprion_7|West,OCGT,14.38,GT11; GT12,8.77211,49.97465,15
+Amprion_7|West OCGT 133.02,way/23284340-380,grid_reserve,Amprion_7|West,OCGT,14.38,GT11; GT12,8.7724,49.97484,16
+Amprion_9|South Coal 96.23,relation/17591073-220,grid_reserve,Amprion_9|South,Coal,425.0,GKM Block 7,8.50192,49.44494,17
+Amprion_9|South Coal 96.81,relation/17591073-220,grid_reserve,Amprion_9|South,Coal,435.0,GKM Block 8,8.50192,49.44494,18
 TenneT_South_2 CCGT 153.37,way/42410916-380,grid_reserve,TenneT_South_2,CCGT,580.0,Staudinger 4,8.95912,50.08292,19
 TenneT_South_2 Coal 97.4,way/42410916-380,grid_reserve,TenneT_South_2,Coal,522.0,Staudinger 5,8.95912,50.08292,20
 TenneT_South_4 Oil 324.54,way/24768051-220,grid_reserve,TenneT_South_4,Oil,365.0,Ingolstadt 4,11.50765,48.76113,21

@@ -6,6 +6,8 @@ offer (what stopped in reality) appears only at real prices <= 0.
 
 Run:  .venv/bin/python -m pytest tests/test_market_uc.py
 """
+import re
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -103,10 +105,22 @@ N1_RUNS = sorted(p.name.removeprefix("n1_market_dispatch_2025").removesuffix(".n
                  for p in GRID.glob("n1_market_dispatch_2025*.npz") if _uc_run(p))
 
 
+_FLOORS = {}
+
+
+def _floors(zones=None):
+    """Heat-floor groups of the network a run used: a zone run (zones per substation since 2026-11-23) names the blocks
+    of a cut cluster per piece ("cluster|zone"), so its groups come from the piece network (2026-11-24: with the
+    one-zone groups the DE2 check missed 30 TenneT_North blocks of cut clusters and failed spuriously)."""
+    if zones not in _FLOORS:
+        from network import build_network
+        _FLOORS[zones] = build_network(level="clusters", unit_commitment=True, zones=zones).meta["chp_floor"]
+    return _FLOORS[zones]
+
+
 @pytest.fixture(scope="module")
 def floors():
-    from network import build_network
-    return build_network(level="clusters", unit_commitment=True).meta["chp_floor"]
+    return _floors()
 
 
 @pytest.mark.slow
@@ -125,11 +139,13 @@ def test_uc_market_keeps_the_heat_floor(floors):
 
 @pytest.mark.slow
 @pytest.mark.parametrize("sfx", N1_RUNS or [None])
-def test_redispatch_keeps_the_heat_floor(sfx, floors):
+def test_redispatch_keeps_the_heat_floor(sfx):
     """After the redispatch every heat-floor group (CHP sum rule per TSO node and fuel) still produces at least its
     floor in every hour, as in the market (redispatch.block_bounds, fixed 2026-11-06)."""
     if sfx is None:
         pytest.skip("no redispatch run with the unit-commitment market on disk")
+    zone = re.search(r"_(z\d(?:_[a-z]+)?)$", sfx)
+    floors = _floors(zone.group(1) if zone else None)
     mk = np.load(GRID / f"n1_market_dispatch_2025{sfx}.npz")
     pl = np.load(GRID / f"n1_redispatch_plants_2025{sfx}.npz")
     pieces = pd.read_csv(GRID / f"n1_plant_pieces_2025{sfx}.csv")
@@ -140,7 +156,7 @@ def test_redispatch_keeps_the_heat_floor(sfx, floors):
     hours = market.index
     worst = 0.0
     for name, gens, floor in floors:
-        gens = [g for g in gens if g in market.columns]
+        assert set(gens) <= set(market.columns), f"{name}: blocks missing in the run"
         after = market[gens].sum(axis=1) + net.reindex(index=hours, columns=gens, fill_value=0.0).sum(axis=1)
         worst = max(worst, float((floor.values[hours] - after.values).max()))
     assert worst < 1.0, f"a heat-floor group ends {worst:.0f} MW below its floor"
