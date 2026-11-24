@@ -53,6 +53,7 @@ archive/pypsa_twin/data/
 data/processed/grid/market_uc_*.npz
 data/raw/grid/entsoe_forecast/
 data/raw/grid/entsoe_prices/
+data/raw/grid/entsoe_flows/
 data/raw/grid/energieatlas_bayern/
 data/raw/grid/era5
 

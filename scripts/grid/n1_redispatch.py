@@ -357,15 +357,19 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     assert not zones or unit_commitment, "zone runs on zone pieces need the unit-commitment zone market (zonal_uc.py)"
     n = build_network(level="clusters", lignite_cap=lignite_cap, unit_commitment=unit_commitment, neighbours=neighbours,
                       zones=zones)
-    uc_zone, exchange_zone = None, None
+    uc_zone, exchange_zone, exchange_nb = None, None, None
     if unit_commitment and zones:
         dispatch, uc_curt, zprice, znp, exchange, n_cnec, exchange_zone = uc_zone_market(n, zones)
         uc_zone = dict(price=zprice, net_position=znp, n_cnec=n_cnec)
     elif unit_commitment:
         dispatch, uc_curt, _, exchange = uc_market(n, neighbours)
+        if exchange is not None:  # per neighbour price zone (DK1 / DK2 on their own ties, 2026-11-23)
+            zc = np.load(GRID / f"market_uc_nb{neighbours}_2025.npz", allow_pickle=True)
+            exchange_nb = pd.DataFrame(zc["nb_exchange"], index=n.snapshots, columns=zc["nb_zones"])
     else:
         dispatch, uc_curt = market(n)[0], None
         exchange = market_exchange(n) if neighbours != "measured" else None
+        exchange_nb = market_exchange(n, by="zone") if neighbours != "measured" else None
     p_set, p_min, p_max, cost = block_bounds(n, dispatch, min_stable, uc_starts)
     print(f"market run done after {time.time() - t0:.0f} s")
     start_cost = None
@@ -389,6 +393,7 @@ def build_context(min_stable: dict, n1_limit: float = 1.0, n1_voltages: tuple | 
     # fixed inputs (load, wind / solar feed-in, imports) are placed per cluster: the same as per piece, since a piece's
     # series is the cluster series times its share and its weights are the cluster's weights renormalised
     p_fixed, _, times = injections(weights, bus_list, b, merged, flows=exchange, zone_flows=exchange_zone,
+                                   flows_zone=exchange_nb if exchange_zone is None else None,
                                    zone_of=bus_zone_s if exchange_zone is not None else None)
     # what the market decides per piece (plant blocks, curtailment per zone) is placed with the piece weights
     if zones:

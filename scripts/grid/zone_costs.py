@@ -32,7 +32,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from network import (GRID, NB_PRICES, NB_SLOPE, NB_STEP_MW, NB_STEPS, build_network,  # noqa: E402
+from network import (GRID, NB_PRICES, NB_SLOPE, NB_STEP_MW, NB_STEPS, build_network, measured_by_zone,  # noqa: E402
                      neighbour_zones, read_inputs)
 from zone_pieces import piece_zone  # noqa: E402
 
@@ -48,6 +48,19 @@ def premium(dev: np.ndarray) -> np.ndarray:
     return (filled * d_k).sum(axis=-1)
 
 
+def nb_exchange(d, zone: str, countries: list, z) -> np.ndarray:
+    """The market's exchange of one neighbour price zone [MW, + = import]: per zone where the cache has it (one zone:
+    nb_exchange; zone runs: the sum of the zone's links to the German zones), else the country's exchange times the
+    zone's tie share (caches before 2026-11-10)."""
+    if "nb_exchange" in d and zone in list(d["nb_zones"]):
+        return d["nb_exchange"][:, list(d["nb_zones"]).index(zone)]
+    if "exchange_zone" in d:
+        cols = [i for i, c in enumerate(d["zone_links"]) if str(c).split("|")[0] == zone]
+        if cols:
+            return d["exchange_zone"][:, cols].sum(axis=1)
+    return d["exchange"][:, countries.index(z["country"])] * z["share"]
+
+
 def main() -> None:
     kw = dict(level="clusters", lignite_cap="monthly", unit_commitment=True, neighbours="spread")
     n = build_network(**kw)
@@ -56,6 +69,7 @@ def main() -> None:
     prices = pd.read_csv(NB_PRICES, index_col="time_utc", parse_dates=["time_utc"]).reindex(n.snapshots)
     flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time",
                         parse_dates=["time"]).reindex(n.snapshots)
+    mz = measured_by_zone(n.snapshots)
     rows, zone_rows, hourly = {}, [], {}
     one_zone_price = None
     for label, cfg in SETUPS.items():
@@ -73,8 +87,8 @@ def main() -> None:
         countries = list(d["countries"])
         trade = prem = 0.0
         for zone, z in nz.iterrows():
-            x = d["exchange"][:, countries.index(z["country"])] * z["share"]
-            m = (flows[z["country"]] * z["share"]).values
+            x = nb_exchange(d, zone, countries, z)  # the market's exchange of this price zone
+            m = mz[zone].values  # measured per price zone (DK1 / DK2 separately since 2026-11-23)
             trade += (prices[zone].values * x).sum()
             prem += premium(x - m).sum()
         s = pd.read_csv(GRID / f"n1_redispatch_summary_2025{RUN}{'_' + cfg if cfg else ''}.csv", header=[0, 1],

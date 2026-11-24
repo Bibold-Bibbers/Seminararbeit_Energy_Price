@@ -50,6 +50,7 @@ from lp_solver import PYPSA_KW, SOLVER  # noqa: E402
 from market_run import LOOKAHEAD, MIP_GAP, chp_floor_rules, real_day_ahead, share_equal_cost  # noqa: E402
 from n1_redispatch import MIN_STABLE, N1_LIMIT, build_context  # noqa: E402
 from network import (CURTAILABLE, FIXED, GRID, NB_AC_LIMIT, NB_CARRIERS, NB_PRICES, NB_ZONE_OF, RE_ERA5,  # noqa: E402
+                     measured_by_zone,
                      build_network, curve_prices, german_buses, market_exchange, neighbour_zones)
 from zonal_fb import ZonalMarket  # noqa: E402
 from zone_pieces import interconnectors, piece_zone  # noqa: E402
@@ -143,7 +144,7 @@ def add_zone_links(n, zone_of: pd.Series, zones: list, config: str | None = None
         assert ex in n.links.index, f"{ex} missing: build the network with neighbours='spread'"
         n.add("Bus", hub, x=n.buses.at[z["cluster"], "x"], y=n.buses.at[z["cluster"], "y"], v_nom=380, carrier="AC")
         n.links.at[ex, "bus1"] = hub
-        measured = (flows[z["country"]] * z["share"]).abs()
+        measured = measured_by_zone(n.snapshots)[nb].abs()  # DK1 / DK2 measured separately (2026-11-23)
         for link, r in pairs[pairs["nb"] == nb].iterrows():
             lim = np.maximum(r["limit_MW"], measured * r["share"])
             p_nom = float(lim.max())

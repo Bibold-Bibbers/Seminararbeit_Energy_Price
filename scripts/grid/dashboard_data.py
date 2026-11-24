@@ -81,6 +81,7 @@ from city_zones import CONFIGS, REGIONS, STATES, substation_cells, substations  
 from zone_pieces import cluster_of as cluster_of_piece  # noqa: E402
 from zone_pieces import piece_zone  # noqa: E402
 from full_grid_flows import grid, interconnector_buses, zone_flow_placement  # noqa: E402
+from network import measured_by_zone  # noqa: E402
 from network import GRID, ROOT, neighbour_zones, read_inputs  # noqa: E402
 from plant_connections import model_substations  # noqa: E402
 
@@ -375,7 +376,9 @@ def main() -> None:
     country_flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv")
     nbz_share = neighbour_zones()["share"]  # a price zone's share of its country's measured flow (DK1 / DK2 by rating)
     # measured flow per price zone (only the country total is measured: DK split by tie rating, as the model does)
-    borders = pd.DataFrame({z: country_flows[country_of(z)] * float(nbz_share.get(z, 1.0)) for z in COUNTRIES})
+    mzd = measured_by_zone().reset_index(drop=True)  # DK1 / DK2 measured per zone (ENTSO-E) since 2026-11-23
+    borders = pd.DataFrame({z: mzd[z] if z in mzd else country_flows[country_of(z)] * float(nbz_share.get(z, 1.0))
+                            for z in COUNTRIES})
     model_borders, ic_flows, nb_curve = {}, {}, {}
     icc = pd.read_csv(GRID / "interconnectors_clusters.csv")
     lu_bus = icc[icc["country"] == "LU"].groupby("de_bus")["capacity_MW"].sum().idxmax()  # LU's main tie
@@ -410,6 +413,11 @@ def main() -> None:
         mc = country_flows.copy()
         mc[list(xc.columns)] = xc.values
         flows = mc[ic_df["country"].values].values * ic_df["share"].values
+        if "nb_exchange" in mk:  # one zone: each price zone's exchange on its own ties (DK1 / DK2, 2026-11-23)
+            nbx = pd.DataFrame(mk["nb_exchange"], columns=mk["nb_zones"])
+            zs = ic_df["capacity_MW"] / ic_df.groupby("nb_zone")["capacity_MW"].transform("sum")
+            own = ic_df["nb_zone"].isin(nbx.columns).values
+            flows[:, own] = nbx[ic_df.loc[own, "nb_zone"]].values * zs[own].values
         if "exchange_zone" in mk:
             zf = pd.DataFrame(mk["exchange_zone"], columns=mk["zone_links"])
             placed = zone_flow_placement(ic_df, zf, bz[s]).values  # zone of each tie's German substation

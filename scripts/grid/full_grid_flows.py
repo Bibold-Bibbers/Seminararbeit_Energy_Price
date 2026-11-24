@@ -53,7 +53,7 @@ from border_capacities import CRS, load_municipalities, read_net  # noqa: E402
 from check_bottlenecks import (FIG, GREY, INK, MUTED, RAMP, WIDTHS, background, buses, draw_bnetza,  # noqa: E402
                                klass, legend, locate, read_elements)
 from cluster_network import TRAFO_X_PU  # noqa: E402
-from network import FIXED, GRID, NB_ZONE_OF, read_inputs  # noqa: E402
+from network import FIXED, GRID, NB_ZONE_OF, measured_by_zone, read_inputs  # noqa: E402
 from split_tennet import load_population  # noqa: E402
 
 MARGIN = 0.7
@@ -343,7 +343,8 @@ def zone_flow_placement(ic: pd.DataFrame, zone_flows: pd.DataFrame, zone_of: pd.
 
 
 def injections(weights, bus_list, b, merged, flows: pd.DataFrame | None = None,
-               zone_flows: pd.DataFrame | None = None, zone_of: pd.Series | None = None
+               zone_flows: pd.DataFrame | None = None, zone_of: pd.Series | None = None,
+               flows_zone: pd.DataFrame | None = None
                ) -> tuple[np.ndarray, np.ndarray, pd.DatetimeIndex]:
     """Hourly net injection per substation [MW]: the fixed part (− load, renewables and pumped storage at their actual
     feed-in, cross-border flows) and the market dispatch of the conventional plants. flows: exchange per country
@@ -370,8 +371,14 @@ def injections(weights, bus_list, b, merged, flows: pd.DataFrame | None = None,
     bi = {bus: i for i, bus in enumerate(bus_list)}
     measured = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
     ic = interconnector_buses(b, merged, bus_list)
-    for _, r in ic.iterrows():
-        p[:, bi[r["bus"]]] += measured[r["country"]].values * r["share"]
+    # per neighbour price zone (2026-11-23, Lukas: DK1 and DK2 as two countries): each zone's measured flow on its own
+    # ties by capacity share within the zone; for every country with one zone this is the same as per country
+    ic["zone_share"] = ic["capacity_MW"] / ic.groupby("nb_zone")["capacity_MW"].transform("sum")
+    mz = measured_by_zone(series.index)
+    meas_ic = {i: (mz[r["nb_zone"]].values * r["zone_share"] if r["nb_zone"] in mz else
+                   measured[r["country"]].reindex(series.index).values * r["share"]) for i, r in ic.iterrows()}
+    for i, r in ic.iterrows():
+        p[:, bi[r["bus"]]] += meas_ic[i]
     res = pd.read_csv(GRID / "border_flows_nodes_hourly_2025.csv", parse_dates=["time"])
     res = res.pivot_table(index="time", columns="node", values="residual_MW")
     node_of = b.assign(bus=b["bus_id"].map(lambda x: merged.get(x, x))).groupby("bus")["node"].first()
@@ -398,9 +405,17 @@ def injections(weights, bus_list, b, merged, flows: pd.DataFrame | None = None,
                     f"{c}: zone exchange does not add up to the country exchange"
             placed = zone_flow_placement(ic, zf, zone_of)
             for i, r in ic[ic["country"].isin(dyn)].iterrows():
-                p[:, bi[r["bus"]]] += placed[i].values - measured[r["country"]].reindex(series.index).values * r["share"]
-        for _, r in ic[ic["country"].isin(flows.columns) & ~ic["country"].isin(dyn)].iterrows():
-            p[:, bi[r["bus"]]] += delta[r["country"]].values * r["share"]
+                p[:, bi[r["bus"]]] += placed[i].values - meas_ic[i]
+        if flows_zone is not None:  # one zone: the market's exchange per neighbour price zone on that zone's ties
+            fz = flows_zone.reindex(series.index)
+            assert fz.notna().all().all(), "exchange per neighbour zone missing for some hours"
+        multi = set(ic.groupby("country")["nb_zone"].nunique().loc[lambda s: s > 1].index)  # DK
+        for i, r in ic[ic["country"].isin(flows.columns) & ~ic["country"].isin(dyn)].iterrows():
+            if flows_zone is not None and r["nb_zone"] in fz:
+                p[:, bi[r["bus"]]] += fz[r["nb_zone"]].values * r["zone_share"] - meas_ic[i]
+            else:
+                assert r["country"] not in multi, f"{r['country']}: exchange per zone needed (flows_zone)"
+                p[:, bi[r["bus"]]] += delta[r["country"]].values * r["share"]
     return p, p_disp, series.index
 
 

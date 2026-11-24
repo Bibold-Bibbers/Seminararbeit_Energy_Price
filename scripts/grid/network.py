@@ -370,6 +370,24 @@ def neighbour_zones(zones: str | None = None) -> pd.DataFrame:
     return z
 
 
+ZONE_FLOWS = GRID / "border_flows_zone_hourly_2025.csv"  # measured flow per Danish zone (fetch_entsoe_physical_flows.py)
+
+
+def measured_by_zone(index: pd.DatetimeIndex | None = None) -> pd.DataFrame:
+    """Measured exchange per neighbour price zone [MW, + = import to Germany] (columns = neighbour_zones().index): the
+    country's measured flow times the zone's tie share, except where it is measured per zone: DK1 / DK2 since
+    2026-11-23 (Lukas: Denmark's two zones as two countries; DK2 = ENTSO-E Kontek flow, DK1 = Danish total - DK2)."""
+    flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
+    nbz = neighbour_zones()
+    out = pd.DataFrame({z: flows[r["country"]] * r["share"] for z, r in nbz.iterrows()})
+    if ZONE_FLOWS.exists():
+        zf = pd.read_csv(ZONE_FLOWS, index_col="time", parse_dates=["time"])
+        for z in ("DK1", "DK2"):
+            if z in out:
+                out[z] = zf[z].reindex(out.index).values
+    return out.reindex(index) if index is not None else out
+
+
 def add_neighbour_curves(n: pypsa.Network, spread_rule: bool = False, zones: str | None = None) -> None:
     """neighbours="curve" (see NB_SLOPE): per zone a bus with the measured import injected (a negative load), price
     steps around it and a link to Germany that carries the exchange (p0 > 0 = import to Germany). spread_rule
@@ -377,12 +395,13 @@ def add_neighbour_curves(n: pypsa.Network, spread_rule: bool = False, zones: str
     zones = neighbour_zones(zones)
     flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
     flows = flows.reindex(n.snapshots)
+    mz = measured_by_zone(n.snapshots)  # per price zone (DK1 / DK2 measured separately)
     prices = pd.read_csv(NB_PRICES, index_col="time_utc", parse_dates=["time_utc"]).reindex(n.snapshots)
     assert flows[zones["country"].unique()].notna().all().all(), "measured flows missing for some hours"
     assert prices[[*zones.index, "DE_LU"]].notna().all().all(), "neighbour prices missing for some hours"
     for zone, z in zones.iterrows():
         node = f"NB {zone}"
-        measured = flows[z["country"]] * z["share"]  # MW, + = import to Germany
+        measured = mz[zone]  # MW, + = import to Germany
         n.add("Bus", node, x=n.buses.at[z["cluster"], "x"], y=n.buses.at[z["cluster"], "y"], v_nom=380, carrier="AC")
         n.add("Load", f"{node} measured", bus=node, carrier="nb_measured", p_set=-measured)
         limit = np.maximum(z["limit_MW"], measured.abs())  # the real flow always stays possible
