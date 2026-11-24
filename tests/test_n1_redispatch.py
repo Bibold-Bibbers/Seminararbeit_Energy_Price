@@ -20,7 +20,8 @@ FLAT = "_flat70"  # flat 70 %, no n-1: main case 2026-11-02 to 2026-11-05, now a
 REFERENCE = {  # full year 2025, with the real RE curtailment added back
     # UC market + start costs in the redispatch, ERA5 input, heat-floor and share fixes (2026-11-06)
     # + neighbours with the price-gap rule (2026-11-09)
-    MAIN: {"up_TWh": (13.5, 0.2), "down_TWh": (3.2, 0.2), "curtail_TWh": (10.3, 0.2), "bnetza_found": (0.59, 0.02)},
+    # + DK1 / DK2 as two countries (2026-11-24; before: 13.5 / 3.2 / 10.3 / 0.59)
+    MAIN: {"up_TWh": (13.15, 0.2), "down_TWh": (3.23, 0.2), "curtail_TWh": (9.95, 0.2), "bnetza_found": (0.59, 0.02)},
     FIXED: {"up_TWh": (13.5, 0.2), "down_TWh": (3.5, 0.2), "curtail_TWh": (10.0, 0.2), "bnetza_found": (0.59, 0.02)},
     # LP market (main model until 2026-11-06), ERA5 input (before ERA5: 11.8 / 5.1 / 6.8 / 0.57)
     LP: {"up_TWh": (14.8, 0.2), "down_TWh": (5.5, 0.2), "curtail_TWh": (9.2, 0.2), "bnetza_found": (0.59, 0.02)},
@@ -37,8 +38,10 @@ MAX_SLACK_LINES = {FLAT: 20, N1: 10, MAIN: 14, FIXED: 10, LP: 10}  # MAIN: see M
 SENSITIVITIES = [MAIN, FIXED, LP, "_n1v380_dlr", "_n1v380_dlrjao"]  # all must need less redispatch than N1
 SAMPLE = "_every4_flat70"  # same-code sample every 4th day (2026-11-02)
 # zone runs on the main model's market (zonal_uc.py, 2026-11-09): the same 4 GWh shedding in the same CZ/AT hours
-ZONES = [f"{MAIN}_{c}" for c in ("z2", "z3_entsoe", "z3_tso", "z4_entsoe", "z4_tso")]
-MAX_SHED_ZONES = 0.005
+ZONES = [f"{MAIN}_{c}" for c in ("z2", "z3_entsoe", "z3_tso", "z4_entsoe", "z4_tso", "z5_entsoe")]
+# 2026-11-24 (zones per substation, DE5): 4-6 GWh in every split, as in one zone mostly TenneT_South (the CZ-border
+# artefact below, MAX_SHED_TWH) + 1 GWh 50Hertz; DE3 5, DE5 6 GWh (before 0.005)
+MAX_SHED_ZONES = 0.007
 
 
 def summary(sfx=MAIN):
