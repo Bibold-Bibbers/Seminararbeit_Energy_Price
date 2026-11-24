@@ -17,6 +17,14 @@ import scipy.sparse as sp
 logging.getLogger("gurobipy").setLevel(logging.WARNING)
 
 
+def threads() -> int | None:
+    """Solver threads (2026-11-24, KiRegio CPU-use warning: Gurobi's own default kept only ~1.9 of 4 CPUs busy in the
+    zone markets): GRID_THREADS (n1_redispatch.py sets CPUs / workers for its worker processes), else the Slurm job's
+    CPUs (SLURM_CPUS_PER_TASK); None outside Slurm (the solver's default, e.g. on the Mac)."""
+    v = os.environ.get("GRID_THREADS") or os.environ.get("SLURM_CPUS_PER_TASK")
+    return int(v) if v else None
+
+
 def _gurobi_env():
     try:
         import gurobipy as gp
@@ -33,6 +41,8 @@ SOLVER = "gurobi" if _ENV is not None else "highs"
 assert os.environ.get("GRID_SOLVER") in (None, "", SOLVER), f"GRID_SOLVER={os.environ['GRID_SOLVER']} not available"
 PYPSA_KW = dict(solver_name="gurobi", OutputFlag=0) if SOLVER == "gurobi" else dict(solver_name="highs",
                                                                                      log_to_console=False)
+if threads():
+    PYPSA_KW["Threads" if SOLVER == "gurobi" else "threads"] = threads()
 
 
 class LP:
@@ -44,6 +54,8 @@ class LP:
             import gurobipy as gp
             self.gp = gp
             self.m = gp.Model(env=_ENV)
+            if threads():
+                self.m.setParam("Threads", threads())
             self.m.Params.Method = 1  # dual simplex: re-solves after adding rows start from the previous basis
             self.v = self.m.addMVar(self.n_cols, lb=lo, ub=hi, obj=cost).tolist()
             self.c = []  # one entry per row: Constr, in row order

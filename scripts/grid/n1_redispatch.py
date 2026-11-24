@@ -122,6 +122,7 @@ import argparse
 import hashlib
 import logging
 import multiprocessing as mp
+import os
 import sys
 import time
 from pathlib import Path
@@ -1028,6 +1029,9 @@ def main() -> None:
     parser.add_argument("--every", type=int, default=4, help="every k-th day (1 = full year)")
     parser.add_argument("--days", default=None, help="comma-separated day numbers (0 = 1 Jan), for tests")
     parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--market-only", action="store_true",
+                        help="only solve and cache the one-zone unit-commitment market (market_uc_nb<neighbours>_2025."
+                             "npz), then stop: a lean job before the redispatch and the zone markets (2026-11-24)")
     parser.add_argument("--curtail-cost", type=float, default=CURTAIL_COST)
     parser.add_argument("--curtail-rank", choices=["comp", "tso"], default="comp",
                         help="price of curtailment in the objective: the compensation --curtail-cost (default) or the "
@@ -1141,6 +1145,16 @@ def main() -> None:
     neighbours = ("measured" if args.lp_market else "spread") if args.zones else args.neighbours
     sfx += {"spread": "", "curve": "_nbcurve", "measured": "_nbfixed"}[neighbours] if not args.zones else ""
     sfx += "_ranktso" if args.curtail_rank == "tso" else ""
+    if args.market_only:
+        assert unit_commitment and not args.zones, "--market-only: the one-zone unit-commitment market"
+        n = build_network(level="clusters", lignite_cap="fixed" if args.lignite_fixed else "monthly",
+                          unit_commitment=True, neighbours=neighbours)
+        uc_market(n, neighbours)
+        print(f"one-zone unit-commitment market cached after {time.time() - t0:.0f} s")
+        return
+    if args.workers > 1:  # each worker process solves with its share of the job's CPUs (lp_solver.threads)
+        os.environ["GRID_THREADS"] = str(max(1, int(os.environ.get("SLURM_CPUS_PER_TASK", args.workers))
+                                             // args.workers))
     ctx = build_context(MIN_STABLE, n1_limit, voltages, dlr, args.zones, days, args.gsk, args.cnec,
                         not args.firm, args.market_curtail_bid, args.all_buses, flat_limit=flat_limit,
                         lignite_cap="fixed" if args.lignite_fixed else "monthly",
