@@ -236,9 +236,11 @@ def generation_mix(setup: str, series: pd.DataFrame, pieces: pd.DataFrame, plant
     after = x.copy()  # plus all redispatch moves (also those below MIN_MW)
     m = pieces[pieces["role"] == "market"].set_index("piece")
     r = pieces[pieces["role"] == "grid_reserve"].set_index("piece")
-    np.add.at(after, (plants["hour"], [zi[node_zone(c)] for c in m.loc[plants["piece"], "cluster"]],
+    # zone of a redispatch piece = zone of its substation (2026-11-25: the piece's cluster column holds the cut
+    # cluster's name, e.g. "TenneT_North_4", which has no zone of its own; zones are per substation since 2026-11-23)
+    np.add.at(after, (plants["hour"], [zi[bus_zone(str(b))] for b in m.loc[plants["piece"], "bus"]],
                       [gi[CONV_GROUP[t]] for t in m.loc[plants["piece"], "type"]]), plants["up"] - plants["down"])
-    np.add.at(after, (plants["r_hour"], [zi[node_zone(c)] for c in r.loc[plants["r_piece"], "cluster"]],
+    np.add.at(after, (plants["r_hour"], [zi[bus_zone(str(b))] for b in r.loc[plants["r_piece"], "bus"]],
                       [gi[CONV_GROUP[t]] for t in r.loc[plants["r_piece"], "type"]]), plants["r_mw"])
     np.add.at(after, (plants["c_hour"], [zi[bus_zone(str(plants["bus"][b]))] for b in plants["c_bus"]],
                       [gi[RE_GROUP[str(plants["tech"][t])]] for t in plants["c_tech"]]), -plants["c_mw"])
@@ -317,6 +319,19 @@ def main() -> None:
         items.append([name, r["type"], round(r["lon"], 4), round(r["lat"], 4), r["cluster"]])
     plants = {s: np.load(GRID / f"n1_redispatch_plants_2025{SFX}{'' if s == 'z1' else '_' + s}.npz")
               for s in SETUPS if s != "nodal"}
+    # each zone run numbers its pieces in its own table, with the blocks of a cut cluster renamed per zone piece
+    # ("TenneT_North_4|North CCGT 88.21"); same pieces as one zone, other order (2026-11-25: the dashboard had used the
+    # one-zone numbers for every setup). Map each run's (role, piece) to the shared item by (role, block, substation).
+    def base_block(b: str) -> str:
+        head, _, rest = b.partition(" ")
+        return f"{cluster_of_piece([head])[0]} {rest}"
+
+    item_by = {(r["role"], base_block(r["block"]), r["bus"]): key[(r["role"], int(r["piece"]))]
+               for _, r in pieces.iterrows()}
+    run_pieces = {s: pieces if s == "z1" else pd.read_csv(run_file(s, "n1_plant_pieces_2025").with_suffix(".csv"))
+                  for s in plants}
+    item_of = {s: {(r["role"], int(r["piece"])): item_by[(r["role"], base_block(r["block"]), r["bus"])]
+                   for _, r in t.iterrows()} for s, t in run_pieces.items()}
     tech_name = {"wind_onshore": "Wind onshore", "wind_offshore": "Wind offshore", "solar": "Solar"}
     for d in plants.values():
         for bi, ti in set(zip(d["c_bus"].tolist(), d["c_tech"].tolist())):
@@ -463,9 +478,10 @@ def main() -> None:
         if s == "nodal":  # the nodal market already respects the grid: no redispatch afterwards
             before, before0, dir_b = after, after0, dir_a
         d = plants["z1" if s == "nodal" else s]
-        moves = [pd.DataFrame({"h": d["hour"], "i": [key[("market", int(p))] for p in d["piece"]],
+        io = item_of["z1" if s == "nodal" else s]
+        moves = [pd.DataFrame({"h": d["hour"], "i": [io[("market", int(p))] for p in d["piece"]],
                                "mw": d["up"] - d["down"]}),
-                 pd.DataFrame({"h": d["r_hour"], "i": [key[("grid_reserve", int(p))] for p in d["r_piece"]],
+                 pd.DataFrame({"h": d["r_hour"], "i": [io[("grid_reserve", int(p))] for p in d["r_piece"]],
                                "mw": d["r_mw"]}),
                  pd.DataFrame({"h": d["c_hour"], "i": [key[("curtail", str(d["bus"][b]), str(d["tech"][t]))]
                                                        for b, t in zip(d["c_bus"], d["c_tech"])], "mw": -d["c_mw"]})]
@@ -482,7 +498,7 @@ def main() -> None:
             z = zonal[s]
             price = z.pivot(index="time_utc", columns="zone", values="price_EUR_MWh").values[SRC]
             netpos = z.pivot(index="time_utc", columns="zone", values="net_position_MW").values[SRC]
-        mix = generation_mix(s, series, pieces, d, bz, series_p.get(s))[:, SRC]
+        mix = generation_mix(s, series, run_pieces["z1" if s == "nodal" else s], d, bz, series_p.get(s))[:, SRC]
         zload = None
         if s not in ("z1", "nodal"):  # load per zone, from the pieces (a cut cluster's load in two zones)
             lp = series_p[s]["load"]
