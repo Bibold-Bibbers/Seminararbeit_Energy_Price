@@ -1,5 +1,6 @@
-"""Tests for the 34-cluster grid (cluster_network.py, assign_clusters.py) and the one-zone market on it (--level
-clusters). The test of the old 34-cluster redispatch is archived in archive/cluster_model/tests/ (2026-11-23).
+"""Tests for the 34-cluster input layer (cluster_network.py, assign_clusters.py), on which every market runs. The
+tests of the old 34-cluster redispatch and of the 5-node market were deleted with those runs (2026-11-23 /
+2026-12-01; last commit with them: 75f9781b).
 
 Reference values as of 2026-10-26 (34 clusters: 30 proportional + 4 extra in TenneT North, 70 % line limits, curtailment cost 46 €/MWh, offshore at landing points, CHP floor gas + hard coal 24 h, monthly lignite availability, minimum stable output
 lignite 40 % / hard coal 30 %); update together with
@@ -95,13 +96,3 @@ def test_plants_keep_their_node(clusters):
 def test_interconnectors_keep_their_node(clusters):
     ic = read("interconnectors_clusters.csv")
     assert (ic["cluster"].map(clusters.set_index("cluster")["node"]) == ic["node"]).all()
-
-
-def test_market_price_same_as_nodes():
-    """One bidding zone: the cluster network gave exactly the 5-node price until 2026-10-28 (except 3 hours with a
-    tie at the margin, ≤ 0.6 €/MWh). Since then the cluster input adds the real renewable curtailment back
-    (re_curtailment_ntp.py, 5.6 TWh), the 5-node prototype does not: more fixed supply may only lower the price."""
-    a = read("market_run_hourly_2025.csv", index_col=0)["price_model"]
-    b = read("market_run_hourly_2025_clusters.csv", index_col=0)["price_model"]
-    assert (b - a).max() < 1  # never higher (ties at the margin aside)
-    assert 0 < a.mean() - b.mean() < 3  # 2026-10-28: 89.2 -> 87.8 €/MWh

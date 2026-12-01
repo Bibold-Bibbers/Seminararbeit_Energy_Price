@@ -11,7 +11,7 @@ Sources
 
 Output (ct/kWh)
 - data/processed/household_price_breakdown_DE.csv   per year
-The half-yearly version is in archive/full_pipeline/.
+The half-yearly version was in archive/full_pipeline/ (deleted 2026-12-01; in git at 75f9781b).
 
 Run:  .venv/bin/python scripts/household_price_breakdown.py   (use --refresh to re-download raw data)
 """

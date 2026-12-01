@@ -1,6 +1,6 @@
 #!/bin/bash
 # Generic job for the grid model: sbatch slurm/run.sbatch <command...>
-# e.g. sbatch --time=00:30:00 slurm/run.sbatch python scripts/grid/redispatch.py --level clusters
+# e.g. sbatch --time=01:00:00 -c 4 --mem 12G slurm/run.sbatch python scripts/grid/n1_redispatch.py --every 4 --workers 4
 # CPU-only jobs go to the partition cpu by themselves (d3-server-use skill). Solver: Gurobi (academic WLS licence in
 # ~/gurobi.lic since 2026-11-20), HiGHS only if GRID_SOLVER=highs is set (lp_solver.py). stderr goes into the --output
 # log as well. The runs are under 24 h and need no checkpoints.

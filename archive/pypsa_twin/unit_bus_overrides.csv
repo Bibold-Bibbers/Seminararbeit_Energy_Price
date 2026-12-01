@@ -1,2 +1,0 @@
-mastr_id,bus,note,source
-SEE983252937631,way/24839976-380,Niederaussem K (BoA 1) -> Rommerskirchen 380 kV,"2026-11-04 Lukas: Amprion grid map shows 380 kV circuits at Niederaussem; OSM 380 kV circuits 'Niederaussem 6f/7g/8h' (way/24840438); MaStR connection point Rommerskirchen; Niederaussem's own 380 kV switchyard is not a bus in the PyPSA-Eur grid, Rommerskirchen 380 kV (real, 4 km, 10 circuits in JAO SGM 8th) used instead; G/H stay on 220 kV (block assignment unknown, test: G/H add little)"

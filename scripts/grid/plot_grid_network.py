@@ -9,7 +9,7 @@ Figure figures/grid_network_model.pdf
 
 Until 2026-11-23 the right panel showed the old 34-cluster model (equivalent lines between clusters and 106 critical
 real lines) and a second figure compared those critical lines with BNetzA; both are archived with that model in
-archive/cluster_model/ (Lukas 2026-11-23).
+archive/cluster_model/ (Lukas 2026-11-23; deleted 2026-12-01, in git at 75f9781b).
 
 Run:  .venv/bin/python scripts/grid/plot_grid_network.py   (~5 s)
 """

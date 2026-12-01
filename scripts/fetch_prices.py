@@ -11,7 +11,7 @@ Output
 - figures/price_components_DC.pdf
 
 Also provides the shared download helpers and colours for household_price_breakdown.py and plot_price_table.py.
-The full pipeline (half-yearly retail, band IE, time-series charts) is in archive/full_pipeline/.
+The full pipeline (half-yearly retail, band IE, time-series charts) was in archive/full_pipeline/ (deleted 2026-12-01; in git at 75f9781b).
 
 Run:  .venv/bin/python scripts/fetch_prices.py          (use --refresh to re-download raw data)
 """

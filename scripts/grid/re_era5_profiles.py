@@ -6,7 +6,7 @@ unscaled ERA5 output per cluster; network.read_inputs turns it into hourly share
 to SMARD (raw ERA5 onshore wind is ~1.4x the feed-in, so only its spatial and temporal shape is used).
 
 Method (sites from export_re_sites.py; each site's capacity on its nearest ERA5 cell, 0.25°):
-- onshore wind: as the twin (archive/pypsa_twin/wind_era5.py), 3 hub-height classes with atlite power curves at the class's
+- onshore wind: as the twin (archive/pypsa_twin/wind_era5.py, deleted 2026-12-01, in git at 75f9781b), 3 hub-height classes with atlite power curves at the class's
   capacity-weighted median hub height (export_re_sites.py): < 90 m Enercon E-82 3 MW, 90-120 m Enercon E-101 3 MW, > 120 m NREL 2020 ATB
   5.5 MW;
 - offshore wind: one generic curve, Vestas V164 7 MW offshore (German fleet mostly 3.6-9.5 MW turbines), parks at

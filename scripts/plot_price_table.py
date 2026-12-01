@@ -3,7 +3,7 @@
 Input:  data/processed/household_price_breakdown_DE.csv (from scripts/household_price_breakdown.py)
 Output: figures/household_price_table_DE_annual.pdf   last 4 years with Eurostat components,
                                                             energy & supply and network fees separate
-The half-yearly version is in archive/full_pipeline/.
+The half-yearly version was in archive/full_pipeline/ (deleted 2026-12-01; in git at 75f9781b).
 
 Run:  .venv/bin/python scripts/plot_price_table.py
 """

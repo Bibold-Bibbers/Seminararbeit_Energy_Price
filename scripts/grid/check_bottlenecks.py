@@ -18,7 +18,7 @@ Helpers
   legend()
 
 The old 34-cluster check that ran here (equivalent lines between clusters vs. BNetzA, figure
-grid_bottlenecks_model_vs_bnetza) is archived with the 34-cluster model in archive/cluster_model/ (2026-11-23, Lukas).
+grid_bottlenecks_model_vs_bnetza) is archived with the 34-cluster model in archive/cluster_model/ (2026-11-23, Lukas; deleted 2026-12-01, in git at 75f9781b).
 """
 
 import sys

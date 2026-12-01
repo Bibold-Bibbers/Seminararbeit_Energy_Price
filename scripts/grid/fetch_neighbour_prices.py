@@ -6,7 +6,7 @@ price. Since 1 Oct 2025 the day-ahead market clears in 15-minute steps; those ar
 
 Output: data/processed/grid/neighbour_prices_2025.csv  (UTC hours × zones, €/MWh; neighbour price curves,
 network.py, since 2026-11-08); raw XML cached in data/raw/grid/entsoe_prices/. Written for the digital twin (step 4)
-and moved here from pypsa_twin/ when the twin was archived (2026-11-20; archive/pypsa_twin/). Uses the token and API
+and moved here from pypsa_twin/ when the twin was archived (2026-11-20; archive/pypsa_twin/, deleted 2026-12-01, in git at 75f9781b). Uses the token and API
 helper of check_units_entsoe.py.
 
 Run:  .venv/bin/python scripts/grid/fetch_neighbour_prices.py [--refresh]   (~1 min)
