@@ -133,7 +133,7 @@ def main() -> None:
     loc = locate(names, subs)
     loc["offshore"] = loc.get("offshore", pd.Series(False, index=loc.index)).fillna(False).astype(bool) \
         | loc["BETROFFENE_ANLAGE"].str.contains("OWP")
-    series = read_inputs("clusters", add_back=False)[0]
+    series = read_inputs(add_back=False)[0]
     times = series.index
     clusters = sorted(series["load"].columns)
     feed = {t: series[t].reindex(columns=clusters, fill_value=0).clip(lower=0) for t in CURT}

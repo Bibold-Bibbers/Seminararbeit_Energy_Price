@@ -1,9 +1,8 @@
 """Grid model: how the one-zone model price differs from the real day-ahead price DE-LU, hour by hour, 2025.
 
-Model price (--source, since 2026-11-09): "main" (default) = the main model's market, i.e. the unit-commitment market
-with the neighbours at their real price and the price-gap rule (market_uc_nbspread_2025.npz from n1_redispatch.uc_market;
-price by fix-and-resolve); "lp" = the old one-zone LP market run (market_run.py --level clusters, the variable cost of
-the most expensive plant that has to run; outputs with suffix _lp). Real price = EPEX day-ahead DE-LU (SMARD / Energy-Charts;
+Model price = the main model's market, i.e. the unit-commitment market with the neighbours at their real price and the
+price-gap rule (market_uc_nbspread_2025.npz from n1_redispatch.uc_market; price by fix-and-resolve; the old LP market
+--source lp was deleted on 2026-12-01). Real price = EPEX day-ahead DE-LU (SMARD / Energy-Charts;
 15-min products since Oct 2025 averaged to hours). Explanatory series from the model inputs: load, wind and solar
 feed-in (SMARD), measured net imports (Energy-Charts).
 
@@ -11,10 +10,9 @@ Figure figures/price_model_vs_actual_2025.pdf, six panels: price duration curves
 day (CET = UTC+1, Lukas 2026-11-06), hourly scatter, error by real-price decile, error by residual load (load − wind
 − solar). Table data/processed/grid/price_model_vs_actual_2025.csv: the same statistics per group.
 
-Run:  .venv/bin/python scripts/grid/price_model_vs_actual.py [--source lp]   (~5 s)
+Run:  .venv/bin/python scripts/grid/price_model_vs_actual.py   (~5 s)
 """
 
-import argparse
 import sys
 from pathlib import Path
 
@@ -24,7 +22,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_bottlenecks import FIG, INK, MUTED  # noqa: E402
-from network import GRID  # noqa: E402
+from network import GRID, read_inputs, real_day_ahead  # noqa: E402
 
 MODEL, REAL = "#2a78d6", "#eb6834"  # categorical slots 1 and 2
 GRIDLINE = "#e4e3dd"
@@ -33,12 +31,12 @@ GRIDLINE = "#e4e3dd"
 MAIN_MARKET = GRID / "market_uc_nbspread_2025.npz"  # main model's market since 2026-11-09 (as dashboard_data.MAIN_MARKET)
 
 
-def inputs(source: str = "main") -> pd.DataFrame:
-    a = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv", parse_dates=["time_utc"]).set_index("time_utc")
-    if source == "main":  # real price, load: the same; model price from the main model's market
-        price = np.load(MAIN_MARKET, allow_pickle=True)["price"]
-        assert len(a) == len(price) == 8760 and a.index[0] == pd.Timestamp("2025-01-01 00:00")
-        a["price_model"] = price
+def inputs() -> pd.DataFrame:
+    hours = pd.date_range("2025-01-01", periods=8760, freq="h")  # UTC
+    price = np.load(MAIN_MARKET, allow_pickle=True)["price"]
+    assert len(price) == 8760
+    a = pd.DataFrame({"price_model": price, "price_actual": real_day_ahead(hours).values,
+                      "load_MW": read_inputs()[0]["load"].sum(axis=1).reindex(hours).values}, index=hours)
     sm = pd.read_csv(GRID / "smard_regions_hourly_2025.csv", parse_dates=["time"])
     de = sm[sm["region"] == "DE"].pivot_table(index="time", columns="series", values="MW")
     de.index = de.index.tz_convert(None)
@@ -73,12 +71,8 @@ def style(ax, title: str, ylabel: str = "€/MWh") -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--source", choices=["main", "lp"], default="main",
-                        help="main: the main model's UC market with the price-gap rule; lp: old LP market (suffix _lp)")
-    args = parser.parse_args()
-    sfx = "" if args.source == "main" else "_lp"
-    d = inputs(args.source)
+    sfx = ""
+    d = inputs()
     groups = {"year": {"all": d}}
     groups["month"] = dict(list(d.groupby(d.index.month)))
     groups["hour_cet"] = dict(list(d.groupby((d.index + pd.Timedelta(hours=1)).hour)))  # CET = UTC+1 all year
@@ -162,8 +156,7 @@ def main() -> None:
     ax.legend(frameon=False, fontsize=9)
     style(ax, "f) Price by residual load")
 
-    what = ("Model price (UC market, neighbours at real prices with the price-gap rule)" if args.source == "main"
-            else "One-zone LP market price")
+    what = "Model price (UC market, neighbours at real prices with the price-gap rule)"
     fig.suptitle(f"{what} vs. real day-ahead price DE-LU 2025: mean {y['model_mean']:.1f} vs. "
                  f"{y['real_mean']:.1f} €/MWh, mean absolute error {y['mae']:.1f} €/MWh", x=0.01, ha="left",
                  fontsize=12, color=INK)

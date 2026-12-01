@@ -1,14 +1,14 @@
-"""Grid model, phase B: map of the model's bottlenecks against BNetzA's overloaded elements.
+"""Grid model: map of the model's bottlenecks against BNetzA's overloaded elements.
 
 Left: hours in 2025 in which a real line is overloaded in the one-zone market under the rule of the n1_redispatch.py run,
-i.e. before redispatch, as in BNetzA's lists. Main case since 2026-11-02 (Lukas): flat 70 % (above 70 % of the rating,
-no n-1; suffix _flat70). Comparison: the n-1 model (--sfx _n1v380: n-0 above 100 % of its rating, or n-1 above 100 %
-after the worst line outage for 380 kV lines). Both with static ratings, the JAO corrections and each plant on its own
-substations. Right: the BNetzA 2023 elements with the model's verdict (n1_redispatch_vs_bnetza_2023{sfx}.csv).
+i.e. before redispatch, as in BNetzA's lists: main model (n-0 above 100 % of the rating, or above 120 % after the worst
+line outage for 380 kV lines); comparison --sfx _flat70 (above 70 % of the rating, no n-1). Static ratings, the JAO
+corrections and each plant on its own substations. Right: the BNetzA 2023 elements with the model's verdict
+(n1_redispatch_vs_bnetza_2023{sfx}.csv).
 
-Output: figures/grid_flat70_vs_bnetza.pdf (default), figures/grid_n1_redispatch_vs_bnetza.pdf (--sfx _n1v380)
+Output: figures/grid_n1lim120_vs_bnetza.pdf (default), figures/grid_flat70_vs_bnetza.pdf (--sfx _flat70)
 
-Run:  .venv/bin/python scripts/grid/plot_n1_redispatch.py [--sfx _n1v380]   (after the full-year n1_redispatch.py run; ~10 s)
+Run:  .venv/bin/python scripts/grid/plot_n1_redispatch.py [--sfx _flat70]   (after the full-year n1_redispatch.py run; ~10 s)
 """
 
 import argparse
@@ -32,10 +32,6 @@ SETUPS = {  # suffix -> figure name, title, rule in the note
     "_flat70": ("grid_flat70_vs_bnetza",
                 "Flat 70 % model 2025, market before redispatch: hours in which\na line exceeds 70 % of its rating",
                 "every monitored line limited to 70 % of its rating (no n-1)"),
-    "_n1v380": ("grid_n1_redispatch_vs_bnetza",
-                "n-1 model 2025, market before redispatch: hours in which\na line exceeds 100 % of its rating "
-                "(380 kV: n-1, 220 kV: n-0)",
-                "curative rule for 220 kV lines. Hours per line = the larger of n-0 and n-1 overload hours"),
 }
 
 

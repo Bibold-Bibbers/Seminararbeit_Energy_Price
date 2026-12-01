@@ -62,9 +62,8 @@ def nb_exchange(d, zone: str, countries: list, z) -> np.ndarray:
 
 
 def main() -> None:
-    kw = dict(level="clusters", lignite_cap="monthly", unit_commitment=True, neighbours="spread")
-    n = build_network(**kw)
-    load = read_inputs("clusters")[0]["load"]
+    n = build_network()
+    load = read_inputs()[0]["load"]
     nz = neighbour_zones()
     prices = pd.read_csv(NB_PRICES, index_col="time_utc", parse_dates=["time_utc"]).reindex(n.snapshots)
     flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time",
@@ -75,10 +74,10 @@ def main() -> None:
     for label, cfg in SETUPS.items():
         d = np.load(GRID / f"market_uc_nbspread{'_' + cfg if cfg else ''}_2025.npz", allow_pickle=True)
         # zone runs on zone pieces (2026-11-23): block names and loads of that configuration's piece network
-        nc = build_network(**kw, zones=cfg) if cfg else n
+        nc = build_network(zones=cfg) if cfg else n
         mc = nc.get_switchable_as_dense("Generator", "marginal_cost")
         gen = nc.generators
-        load_c = read_inputs("clusters", zones=cfg)[0]["load"] if cfg else load
+        load_c = read_inputs(zones=cfg)[0]["load"] if cfg else load
         blocks = list(d["blocks"])
         fuel = (d["p"] * mc[blocks].values).sum()
         st = pd.DataFrame(d["status"], columns=d["uc"])

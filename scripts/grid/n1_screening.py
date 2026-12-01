@@ -1,54 +1,25 @@
-"""Grid model, phase A of the full-grid upgrade: n-1 screening of the 2025 market dispatch on the full grid.
+"""Grid model: n-1 building blocks of the redispatch (n1_redispatch.py) and the bottleneck map.
 
-Why: the model limits flows with a flat share of the thermal rating (70 / 80 %) as a stand-in for n-1 security. The
-TSOs instead check every line against the flow it would carry after the outage of another element (n-1), and the
-Bundesnetzagentur's lists of overloaded elements come from that check. In a corridor of parallel lines (TenneT's
-north-south axis into Hesse, the Elbe-Weser area) an outage shifts flow onto the remaining lines, so those lines can
-be overloaded n-1 although they stay below a flat limit. This script tests whether n-1 explains the bottlenecks the
-model misses, before the model is rebuilt around it.
-
-Method
-- Flows: the one-zone market dispatch 2025 of the 34-cluster model on the full grid (781 substations, 1,019 lines,
-  153 transformers), exactly as in full_grid_flows.py (same injections, same PTDF); before redispatch, like the
-  TSOs' operational planning that BNetzA's lists come from.
-- Outages: every line whose loss does not split the grid (PTDF of the line on its own transfer < 0.999).
-  Transformers are not taken out. Line outage distribution factors LODF[l, k] = PTDF_l(k) / (1 − PTDF_k(k)), where
-  PTDF_l(k) is the flow on l per MW sent from one end of k to the other; flow on l after k fails = f_l + LODF[l, k] f_k.
-- Check: per line and hour the n-1 loading = largest |flow after any outage| / thermal rating; overloaded when
-  above 1 (100 % of the rating, no temporary overload allowance). Also the n-0 loading (no outage) for comparison.
+- Outages: every line whose loss does not split the grid (PTDF of the line on its own transfer < RADIAL). Transformers
+  are not taken out. Line outage distribution factors LODF[l, k] = PTDF_l(k) / (1 − PTDF_k(k)), where PTDF_l(k) is the
+  flow on l per MW sent from one end of k to the other; flow on l after k fails = f_l + LODF[l, k] f_k (lodf,
+  contingencies, screen).
+- Curative rule (2026-10-27): for a monitored 220 kV line, outages of 380 kV lines with |LODF| ≥ CURATIVE_LODF = 0.5
+  are not counted. Such a weak line parallel to a strong 380 kV line would take a large share of its flow; the TSOs
+  relieve it after the outage by switching (curative measure), not by redispatch before it (51 pairs).
+- 220 kV loops (2026-10-27, Lukas): 220 kV lines whose market flow without an outage exceeded LOOP_LOADING × rating in
+  the screening run are loops parallel to the 380 kV grid that the TSOs operate open; they stay in the grid but are not
+  monitored (loop_lines, from the frozen screening output LOOPS_FROM).
 - BNetzA 2023 elements (check_bottlenecks.py): hours in which a line on the shortest path between the element's
-  substations is overloaded n-1; found when ≥ 100 h, as in full_grid_flows.py.
+  substations is overloaded; found when ≥ FOUND_H h (compare), and the map of both (plot).
 
-Outputs
-- data/processed/grid/n1_lines_2025.csv           per real line: n-0 / n-1 overload hours at 100 % of rating, max
-                                                   loadings, the outage that overloads it most often
-- data/processed/grid/n1_vs_bnetza_2023.csv       per BNetzA element: n-1 overload hours on its path, verdict
-- figures/grid_n1_vs_bnetza.pdf              map: n-1 overload hours per real line (left), BNetzA 2023 (right)
-
-Curative rule --curative-lodf θ (2026-10-27, phase B option 3): for a monitored 220 kV line, outages of 380 kV lines
-with |LODF| ≥ θ are not counted. Such a weak line parallel to a strong 380 kV line would take a large share of its
-flow; the TSOs relieve it after the outage by switching (curative measure), not by redispatch before it. Only 0.1 % of
-all pairs of a 220 kV line and a 380 kV outage have |LODF| > 0.3. Default θ = CURATIVE_LODF = 0.5 (51 pairs; artefact
-lines 37 -> 27, BNetzA hours found unchanged at 79 %); θ = 0.3 also drops the real bottleneck Würgassen-Bergshausen.
---curative-lodf 0 switches the rule off. Other values get the suffix _cur<θ×100>.
-
-220 kV loops --loops monitored|unmonitored|open (2026-10-27): 220 kV lines whose market flow without an outage exceeds
-LOOP_LOADING × rating (the criterion of critical_lines.py, twice the 70 % limit) are loops parallel to the 380 kV grid that
-the TSOs operate open. 'unmonitored' keeps them in the grid but does not check them (as critical_lines.py does); 'open'
-removes them from the grid, so their flow moves to the neighbouring lines. The loops come from the default run
-(LOOPS_FROM = the run with all lines monitored). Default since 2026-10-27 (Lukas): unmonitored. Other modes get the
-suffix _loops_<mode>.
-
-Sensitivity --jao-ratings (2026-10-27): the ratings of the OSM lines matched to the TSOs' Core static grid model
-(jao_lines.py) are replaced by the TSO ratings; reactances and flows stay as in OSM. Outputs get the suffix _jao.
-
-Run:  .venv/bin/python scripts/grid/n1_screening.py [--jao-ratings]   (after market_run.py --level clusters; needs
-      MaStR, ~2 min)
+The screening run itself (phase A, 2026-10-27: n-1 loadings of the old LP market dispatch on the full grid, with the
+sensitivities --curative-lodf, --loops, --jao-ratings) was deleted on 2026-12-01 (Lukas; in git at 75f9781b). Its
+outputs n1_lines_2025.csv (read by jao_lines.py) and n1_lines_2025_loops_monitored.csv (LOOPS_FROM) stay as frozen
+inputs.
 """
 
-import argparse
 import sys
-import time
 from pathlib import Path
 
 import geopandas as gpd
@@ -60,9 +31,8 @@ from shapely import wkt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from border_capacities import CRS  # noqa: E402
-from check_bottlenecks import (FIG, GREY, INK, MUTED, RAMP, WIDTHS, background, buses, draw_bnetza,  # noqa: E402
+from check_bottlenecks import (FIG, GREY, INK, MUTED, RAMP, WIDTHS, background, draw_bnetza,  # noqa: E402
                                klass, legend, locate, read_elements)
-from full_grid_flows import Placer, bus_weights, grid, injections, ptdf  # noqa: E402
 from network import GRID  # noqa: E402
 
 RADIAL = 0.999  # an outage with PTDF_k(k) above this splits the grid and is not screened
@@ -190,97 +160,3 @@ def plot(res: pd.DataFrame, branches: pd.DataFrame, cmp: pd.DataFrame, elements,
     for ext in ("pdf",):
         fig.savefig(FIG / f"{name}{sfx}.{ext}", dpi=200, bbox_inches="tight")
     plt.close(fig)
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--jao-ratings", action="store_true", help="TSO ratings from jao_lines.py where matched")
-    parser.add_argument("--curative-lodf", type=float, default=CURATIVE_LODF,
-                        help="ignore 380 kV outages for 220 kV lines with |LODF| at least this value")
-    parser.add_argument("--loops", choices=["monitored", "unmonitored", "open"], default="unmonitored")
-    args = parser.parse_args()
-    sfx = ("_jao" if args.jao_ratings else "") + ("" if args.loops == "unmonitored" else f"_loops_{args.loops}")
-    sfx = sfx + ("" if args.curative_lodf == CURATIVE_LODF
-                                                    else f"_cur{args.curative_lodf * 100:.0f}")
-    pd.set_option("display.width", 250)
-    t0 = time.time()
-    b = buses()
-    branches, connected, merged = grid(b)
-    loops = set()
-    if args.loops != "monitored":
-        loops = loop_lines()
-        print(f"220 kV loops ({args.loops}): {sorted(loops)}")
-    if args.loops == "open":  # open one loop after the other, but only if the grid stays connected
-        for lid in sorted(loops):
-            rest = branches[branches["line_id"] != lid]
-            g = nx.Graph(list(zip(rest["bus0"], rest["bus1"])))
-            if set(connected) <= max(nx.connected_components(g), key=len):
-                branches = rest.reset_index(drop=True)
-                print(f"  opened {lid}")
-            else:
-                print(f"  kept closed {lid}: opening it cuts off part of the grid (a radial feeder, not a loop)")
-    bus_list = connected
-    placer = Placer(b, connected, merged)
-    areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
-    plants = pd.read_csv(GRID / "plants_clusters_2025.csv", dtype={"plz": str})
-    p_fixed, p_disp, times = injections(bus_weights(placer, areas, plants), bus_list, b, merged)
-    p = p_fixed + p_disp
-    h = ptdf(branches, bus_list)
-    flow = p @ h.T
-    flow -= np.outer(p.sum(axis=1), h[:, 0])  # as in full_grid_flows.py
-    print(f"flows ready after {time.time() - t0:.0f} s")
-
-    mon, outages, m = contingencies(branches, bus_list, h, loops, args.curative_lodf)
-    if args.jao_ratings:
-        jao = pd.read_csv(GRID / "jao_vs_osm_lines.csv").set_index("line_id")["jao_rating_MVA"].dropna()
-        hit = branches["line_id"].isin(jao.index)
-        branches.loc[hit, "s_nom"] = branches.loc[hit, "line_id"].map(jao).values
-        print(f"TSO ratings (JAO) on {hit.sum()} lines")
-    rating = branches["s_nom"].values[mon]
-    n1, worst = screen(flow[:, mon].astype(np.float32), flow[:, outages].astype(np.float32), rating.astype(np.float32),
-                       m.astype(np.float32))
-    n0 = np.abs(flow[:, mon]) / rating
-    print(f"n-1 screening done after {time.time() - t0:.0f} s")
-
-    over_n1 = np.zeros((len(times), len(branches)), dtype=bool)
-    over_n1[:, mon] = n1 > 1
-    res = branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]].copy()
-    cl = b.set_index("bus_id")["cluster"]
-    res["cluster0"], res["cluster1"] = res["bus0"].map(cl), res["bus1"].map(cl)
-    res["n0_70pct_h"] = 0
-    res["n0_100pct_h"] = 0
-    res["n1_overload_h"] = 0
-    res["max_n0_loading"] = np.nan
-    res["max_n1_loading"] = np.nan
-    res["worst_outage"] = ""
-    res.loc[mon, "n0_70pct_h"] = (n0 > 0.7).sum(axis=0)
-    res.loc[mon, "n0_100pct_h"] = (n0 > 1).sum(axis=0)
-    res.loc[mon, "n1_overload_h"] = (n1 > 1).sum(axis=0)
-    res.loc[mon, "max_n0_loading"] = n0.max(axis=0).round(3)
-    res.loc[mon, "max_n1_loading"] = n1.max(axis=0).round(3)
-    for j, l in enumerate(mon):
-        hit = worst[n1[:, j] > 1, j]
-        if len(hit):
-            res.at[l, "worst_outage"] = branches.at[outages[np.bincount(hit).argmax()], "line_id"]
-    res[res["kind"] == "line"].drop(columns="kind").to_csv(GRID / f"n1_lines_2025{sfx}.csv", index=False)
-
-    lines = res[res["kind"] == "line"]
-    print(f"real lines with ≥ {FOUND_H} h overloaded: n-0 at 70 % {(lines['n0_70pct_h'] >= FOUND_H).sum()}, "
-          f"n-0 at 100 % {(lines['n0_100pct_h'] >= FOUND_H).sum()}, n-1 at 100 % "
-          f"{(lines['n1_overload_h'] >= FOUND_H).sum()}")
-    print(lines.sort_values("n1_overload_h", ascending=False).head(20)[
-        ["line_id", "voltage", "cluster0", "cluster1", "n0_70pct_h", "n1_overload_h", "max_n1_loading"]]
-        .to_string(index=False))
-
-    cmp, elements, subs = compare(branches, over_n1, merged, b)
-    cmp.to_csv(GRID / f"n1_vs_bnetza_2023{sfx}.csv", index=False)
-    print("\n" + cmp.to_string(index=False))
-    print("\nBNetzA hours by verdict (n-1):")
-    print(cmp.groupby("verdict")["bnetza_h_2023"].agg(["size", "sum"]).assign(
-        share=lambda d: (d["sum"] / d["sum"].sum() * 100).round(0)).to_string())
-    plot(res, branches, cmp, elements, subs, sfx)
-    print(f"done after {time.time() - t0:.0f} s")
-
-
-if __name__ == "__main__":
-    main()

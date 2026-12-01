@@ -6,7 +6,7 @@ substation_overrides.csv; no converters, no virtual line junctions; a site with 
 split 50/50). This check compares the shares with the old placement (every bus a candidate) before any model run.
 
 Method: bus_weights() with both placements; per category and cluster the shares are weighted with the cluster's 2025
-energy of that series (read_inputs("clusters")), so every number is in TWh per year.
+energy of that series (read_inputs()), so every number is in TWh per year.
 
 Outputs
 - printed: per category the energy on virtual / non-real buses (old vs. new), the energy moved, the biggest gains and
@@ -32,7 +32,7 @@ CATEGORIES = ["load", "wind_onshore", "solar", "biomass", "hydro"]
 
 
 def main() -> None:
-    series, _, _ = read_inputs("clusters")
+    series, _, _ = read_inputs()
     b = buses()
     _, bus_list, merged = grid(b)
     areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)

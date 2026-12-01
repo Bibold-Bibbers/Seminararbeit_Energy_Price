@@ -1,17 +1,26 @@
-"""Build the 5-node PyPSA network of Germany for 2025 from the step-1 inputs (used by the market and redispatch runs).
+"""Build the day-ahead market network of Germany for 2025 (used by every market run and, as the starting dispatch, by
+the redispatch).
 
-Nodes = the TSO control areas, TenneT split into North and South. Per node and hour:
+One node (Lukas 2026-12-01): Germany is one bidding zone, so the market ignores the grid inside it; the network has one
+German bus GERMAN_BUS and no lines. Every load, feed-in, net import and plant block still carries its cluster (the 34
+clusters of cluster_network.py; with zones its zone piece) in the column "location": the redispatch puts each block's
+output on its own units' substations and the inputs on the cluster's substations (n1_redispatch.py), and the CHP floor
+and lignite cap work per TSO node. Zone splits (zonal_uc.py) keep the one German bus and add one net-position row per
+zone with the flow-based limits; a zone's price is the bus price minus the dual of its row. (Until 2026-12-01 the market
+ran on the 34 clusters with lines of unlimited capacity, the same market written with more buses.)
+
+Inputs per TSO node (the TSO control areas, TenneT split into North and South), shared over the node's clusters
+(read_inputs; wind and solar hour by hour from ERA5). Per cluster and hour:
 - Load: SMARD load (TenneT split by population × consumption per head, split_tennet.py)
 - Fixed feed-in: SMARD actual generation of wind on/offshore, solar, biomass, hydro, other RE and pumped storage,
-  as generators fixed at the actual value (marginal cost 0). The model does not decide these.
-- Net import: load − all actual German generation, every hour, fixed. Measured physical cross-border flows enter at
-  the node of their interconnector (border_flows.py, step 3); the rest (losses, unmetered generation, about
-  10 TWh) is spread over the nodes by load share. Summed over the nodes it is the same every hour.
-  neighbours="curve" (2026-11-08, clusters only): the measured flows of all neighbours except LU leave the net import;
-  each neighbour price zone instead trades at its real day-ahead price with a price curve (NB_SLOPE);
-  neighbours="spread" (2026-11-09) adds the price-gap rule (NB_SPREAD_TOL)
+  as generators fixed at the actual value (marginal cost 0); wind and solar may stop in the market (UC_CURTAIL_BID).
+- Net import: load − all actual German generation, every hour. The measured physical cross-border flows of LU (and,
+  with neighbours="measured", of every country) enter at the cluster of their interconnector (border_flows.py); the
+  rest (losses, unmetered generation, about 10 TWh) is spread over the clusters by load share. With
+  neighbours="spread" (main model since 2026-11-09) each neighbour price zone except LU trades at its real day-ahead
+  price with a price curve (NB_SLOPE) and the price-gap rule (NB_SPREAD_TOL) instead.
 - Conventional plants: the EWI market blocks (mean available capacity, EWI marginal cost), one generator per
-  node × type × marginal cost (blocks with identical cost at one node are merged, which does not change the LP).
+  cluster × type × marginal cost (blocks with identical cost in one cluster are merged, which does not change the LP).
   The six aggregated "< 10 MW" rows have no location and are spread by load share. The model dispatches these to
   cover what remains (= actual conventional generation, because feed-in and net import are fixed).
 - CHP must-run (decided 2026-10-25, option B; tightened 2026-10-26): heat-driven CHP plants run whatever the power
@@ -23,47 +32,38 @@ Nodes = the TSO control areas, TenneT split into North and South. Per node and h
   the plant would otherwise be switched off (hours with much wind and solar). Uses generation only, no prices, so
   the price backtest stays independent. Until 2026-10-26 the floor was gas only over 7 days (23.9 TWh): the model
   then ran 11 TWh too much lignite in place of gas and coal CHP (lignite diagnosis, mainly in hours with much RE).
-  mustrun_window=None switches it off (pure merit order), mustrun_fuels=("gas",) gives the gas-only floor.
-- Lignite availability (added 2026-10-26): lignite_cap="monthly" (default) caps each TSO node's lignite blocks at
-  the highest hourly SMARD lignite output of the node in that month (maintenance in spring/summer, outages), as a
-  share of the node's EWI lignite capacity (never above 1). Without it the model ran lignite at ≥ 95 % of its
-  maximum in 1,951 hours, SMARD in 52. With both changes: lignite 68.5 vs. SMARD 67.2 TWh (was 78.4), gas 57.1
-  vs. 60.6 (51.2), mean price 89.2 vs. 89.3 €/MWh.
+- Lignite availability (added 2026-10-26): each TSO node's lignite blocks are capped at the highest hourly SMARD
+  lignite output of the node in that month (maintenance in spring/summer, outages), as a share of the node's EWI
+  lignite capacity (never above 1).
 - Monthly fuel and CO2 prices (added 2026-10-25): EWI uses one fuel and CO2 price for the whole year. Here every
   block's marginal cost is recomputed per month of 2025 with the EWI formula
   MC = fuel / efficiency + EUA × emission factor / efficiency + other variable cost, using the real monthly TTF gas
   price (× 1.11 Hs→Hi, + 0.50 transport, as EWI), South African coal scaled to the API2 level (× 14.30 / 13.44,
   + 1.25 transport) and the monthly EUA auction price (data/processed/fuel_co2_prices_monthly.csv). Each block's
   efficiency is recovered from its EWI cost (each EWI plant type has exactly one fuel). Lignite, oil, other and
-  waste keep the EWI fuel price (no monthly market price). fuel_prices="ewi" keeps the EWI annual defaults.
-- Lines: one equivalent line per node border with s_nom = summed thermal rating × security margin
-  (border_capacities_5node.csv). Reactance = the real lines crossing that border in parallel, each converted to a
-  380 kV base (x × (380 / U)²), from the PyPSA-Eur OSM network (step 3). This ignores the grid inside the nodes,
-  a simplification of the 5-node prototype. All buses are 380 kV.
+  waste keep the EWI fuel price (no monthly market price).
+- Unit commitment (2026-11-06): lignite plants and coal / CCGT blocks switch on and off (UC_TYPES, uc_params), with
+  part-load costs; the CHP floor is a sum rule per TSO node and fuel.
 
-Grid reserve and capacity reserve are not in the market (they are added for upward redispatch in step 3).
+Grid reserve and capacity reserve are not in the market (they are added for upward redispatch in n1_redispatch.py).
 
-Sources: data/processed/grid/{smard_nodes_hourly_2025, plants_nodes_2025, border_capacities_5node}.csv,
-node_areas.gpkg (bus coordinates)
+Sources: data/processed/grid/{smard_nodes_hourly_2025, plants_clusters_2025, cluster_shares}.csv
 """
 
 from pathlib import Path
 
-import geopandas as gpd
 import numpy as np
 import pandas as pd
 import pypsa
-from border_capacities import read_net
 
 pypsa.options.api.legacy_string_dtype = False
 
 ROOT = Path(__file__).resolve().parents[2]
 GRID = ROOT / "data" / "processed" / "grid"
 
-NODES = ["50Hertz", "TenneT_North", "TenneT_South", "Amprion", "TransnetBW"]
 FIXED = ["wind_onshore", "wind_offshore", "solar", "biomass", "hydro", "other_renewable", "pumped_storage"]
 CONVENTIONAL = ["lignite", "hard_coal", "gas", "other_conventional"]  # SMARD series the model replaces
-MARGIN = 0.7  # share of the thermal rating usable for flows (n-1 proxy), sensitivities 0.6 / 0.8
+GERMAN_BUS = "DE"  # the market's one German node (see the module docstring)
 MUSTRUN_WINDOW = 24  # hours; CHP must-run floor = rolling minimum of actual generation over this window (was 168)
 GAS_TYPES = ["CCGT", "OCGT"]
 MUSTRUN_TYPES = {"gas": GAS_TYPES, "hard_coal": ["Coal"]}  # SMARD series -> EWI plant types with a CHP floor
@@ -81,13 +81,13 @@ UC_CURTAIL_BID = -1.0  # €/MWh
 OFFER_PRICE_MAX = 0.0  # €/MWh
 OFFER_CALIB_PRICE = 20.0  # €/MWh
 
-# Neighbour price curves (neighbours="curve", Lukas 2026-11-08, first try; git tag before-dynamic-borders = the model
-# with fixed flows only): every neighbour price zone except LU (same bidding zone as Germany) sells imports and buys
-# exports at its real day-ahead price instead of injecting its measured flow. The curve is anchored at the real hour:
-# at the measured flow the zone's price is its real price; each NB_STEP_MW more import costs NB_SLOPE €/MWh per GW
-# more, each NB_STEP_MW less import (or more export) earns that much less (steps as in the twin,
-# pypsa_twin/twin_network.py). Exchange limit per zone: AC tie rating × NB_AC_LIMIT + HVDC rating, never below the
-# hour's measured flow. The residual (losses, unmetered generation) and LU stay fixed
+# Neighbour price curves (Lukas 2026-11-08; with the price-gap rule below since 2026-11-09 = neighbours="spread"; git
+# tag before-dynamic-borders = the model with fixed flows only): every neighbour price zone except LU (same bidding
+# zone as Germany) sells imports and buys exports at its real day-ahead price instead of injecting its measured flow.
+# The curve is anchored at the real hour: at the measured flow the zone's price is its real price; each NB_STEP_MW more
+# import costs NB_SLOPE €/MWh per GW more, each NB_STEP_MW less import (or more export) earns that much less. Exchange
+# limit per zone: AC tie rating × NB_AC_LIMIT + HVDC rating, never below the hour's measured flow. The residual
+# (losses, unmetered generation) and LU stay fixed
 NB_PRICES = GRID / "neighbour_prices_2025.csv"  # fetch_neighbour_prices.py (ENTSO-E A44, SDAC auction)
 NB_SLOPE = 40.0  # €/MWh per GW, every border (Lukas set it for the twin 2026-11-03; per-country slopes open)
 NB_STEPS, NB_STEP_MW = 12, 500.0  # ±6 GW around the measured flow
@@ -143,31 +143,6 @@ def monthly_costs(blocks: pd.DataFrame, prices: pd.DataFrame) -> pd.DataFrame:
     return cost
 
 
-def lignite_measures_ntp() -> pd.DataFrame:
-    """Real redispatch on lignite plants 2025 per TSO node and hour [MW]: + for down measures, - for up measures
-    (Netztransparenz, current-related; spread over the hours each measure covers). For lignite_cap="fixed"."""
-    sites = {"50Hertz": r"Schwarze Pumpe|Boxberg|J.nschwalde|Lippendorf|Schkopau",
-             "Amprion": r"NIEDERAUSSEM|NEURATH|^WEISWEILER_[GH]$|Niederau|Neurath"}
-    d = pd.read_csv(ROOT / "data" / "raw" / "grid" / "netztransparenz_redispatch_2025.csv", sep=None, engine="python")
-    d = d[d["GRUND_DER_MASSNAHME"].isin(["Strombedingter Redispatch", "Strom- und Spannungsbedingter RD"])]
-    mw = pd.to_numeric(d["MITTLERE_LEISTUNG_MW"].astype(str).str.replace(".", "", regex=False)
-                       .str.replace(",", "."), errors="coerce")
-    sign = np.where(d["RICHTUNG"].str.contains("reduzieren"), 1.0, -1.0)
-    t0 = pd.to_datetime(d["BEGINN_DATUM"] + " " + d["BEGINN_UHRZEIT"], dayfirst=True).dt.tz_localize("UTC")
-    t1 = pd.to_datetime(d["ENDE_DATUM"] + " " + d["ENDE_UHRZEIT"], dayfirst=True).dt.tz_localize("UTC")
-    hours = pd.date_range("2025-01-01", periods=8760, freq="h", tz="UTC")
-    out = pd.DataFrame(0.0, index=hours, columns=list(sites))
-    for node, rx in sites.items():
-        m = d["BETROFFENE_ANLAGE"].str.contains(rx, regex=True, na=False).to_numpy()
-        for a, b, v in zip(t0[m], t1[m], (mw * sign)[m]):
-            a = max((a - hours[0]) / pd.Timedelta(hours=1), 0.0)
-            b = min((b - hours[0]) / pd.Timedelta(hours=1), 8760.0)
-            for h in range(int(np.floor(a)), int(np.ceil(b))):
-                out.iat[h, out.columns.get_loc(node)] += v * (min(b, h + 1) - max(a, h))
-    out.index = out.index.tz_localize(None)
-    return out
-
-
 def node_series() -> pd.DataFrame:
     """SMARD hourly series per TSO node, columns (series, node)."""
     smard = pd.read_csv(GRID / "smard_nodes_hourly_2025.csv", parse_dates=["time"])
@@ -175,10 +150,8 @@ def node_series() -> pd.DataFrame:
     return smard.pivot_table(index="time", columns=["series", "node"], values="MW")
 
 
-def bus_nodes(level: str = "nodes") -> pd.Series:
-    """Model bus -> TSO node it lies in."""
-    if level == "nodes":
-        return pd.Series(NODES, index=NODES)
+def bus_nodes() -> pd.Series:
+    """Cluster or zone piece -> TSO node it lies in."""
     node = pd.read_csv(GRID / "clusters.csv").set_index("cluster")["node"]
     pieces = GRID / "zone_piece_shares.csv"  # zone pieces "<cluster>|<zone>" (zone_pieces.py): node of their cluster
     if pieces.exists():
@@ -216,23 +189,19 @@ def era5_split(clusters: pd.DataFrame, series: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def read_inputs(level: str = "nodes", add_back: bool = True, era5: bool = True, zones: str | None = None
+def read_inputs(add_back: bool = True, era5: bool = True, zones: str | None = None
                 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Hourly series per bus (columns series, bus), plants with their bus in column node, and the lines.
+    """Hourly series per cluster (columns series, cluster), plants with their cluster in column node, and the
+    cluster borders (used by zone_pieces.py).
 
-    With level "clusters" and add_back (default since 2026-10-28, decided by Lukas), the real renewable curtailment of
+    With add_back (default since 2026-10-28, decided by Lukas), the real renewable curtailment of
     the TSOs (Netztransparenz, re_curtailment_ntp.py) is added back onto the SMARD wind and solar feed-in, which is
     after curtailment: the market then sees the feed-in before redispatch. With era5 (default since 2026-11-06,
     decided by Lukas) wind and solar are split over the clusters hour by hour from ERA5 weather (era5_split) instead of
     one fixed capacity share; the curtailment added back stays on its own clusters. With zones (a zone configuration,
-    clusters level only) the clusters cut by a zone border are split into zone pieces (zone_pieces.py): series,
+    ) the clusters cut by a zone border are split into zone pieces (zone_pieces.py): series,
     plants and lines per piece."""
     series = node_series()
-    if level == "nodes":
-        plants = pd.read_csv(GRID / "plants_nodes_2025.csv", dtype={"plz": str})
-        borders = pd.read_csv(GRID / "border_capacities_5node.csv")
-        return series, plants, borders
-    assert level == "clusters", level
     # every node series shared over the node's clusters with one fixed share (assign_clusters.py)
     shares = pd.read_csv(GRID / "cluster_shares.csv")
     shares = shares[[(s, nd) in series.columns for s, nd in zip(shares["series"], shares["node"])]]
@@ -344,20 +313,10 @@ def uc_params() -> pd.DataFrame:
     return pd.read_csv(ROOT / "data" / "raw" / "grid" / "unit_commitment_params.csv", index_col="type")
 
 
-def border_reactance() -> pd.Series:
-    """Equivalent reactance [Ω at 380 kV] per node border: the crossing lines in parallel."""
-    lines = pd.read_csv(GRID / "border_lines_5node.csv")
-    x = lines["line_id"].map(read_net("lines.csv").set_index("line_id")["x"])
-    assert x.notna().all()
-    susceptance = 1 / (x * (380 / lines["voltage"]) ** 2)
-    return 1 / susceptance.groupby([lines["from"], lines["to"]]).sum()
-
-
 def neighbour_zones(zones: str | None = None) -> pd.DataFrame:
-    """Per neighbour price zone (neighbours="curve"; index = zone as in NB_PRICES): its country, its share of the
-    country's measured flow (DK1 / DK2 by tie rating), tie rating, exchange limit [MW] and the cluster it is attached
-    to in the market (largest tie rating; the market is a copper plate, so the place does not matter there). With
-    zones: the zone piece of the ties' German substations (zone_pieces.interconnectors)."""
+    """Per neighbour price zone (index = zone as in NB_PRICES): its country, its share of the country's measured flow
+    (DK1 / DK2 by tie rating), tie rating, exchange limit [MW] and the cluster with its largest ties (bookkeeping; with
+    zones: the zone piece of the ties' German substations, zone_pieces.interconnectors)."""
     from zone_pieces import interconnectors
     ic = interconnectors(zones)
     ic = ic[~ic["country"].isin(NB_FIXED)].copy()
@@ -388,10 +347,10 @@ def measured_by_zone(index: pd.DatetimeIndex | None = None) -> pd.DataFrame:
     return out.reindex(index) if index is not None else out
 
 
-def add_neighbour_curves(n: pypsa.Network, spread_rule: bool = False, zones: str | None = None) -> None:
-    """neighbours="curve" (see NB_SLOPE): per zone a bus with the measured import injected (a negative load), price
-    steps around it and a link to Germany that carries the exchange (p0 > 0 = import to Germany). spread_rule
-    (neighbours="spread", see NB_SPREAD_TOL): no more than the measured flow in the direction of the real price gap."""
+def add_neighbour_curves(n: pypsa.Network, zones: str | None = None) -> None:
+    """neighbours="spread" (see NB_SLOPE, NB_SPREAD_TOL): per neighbour price zone a bus with the measured import
+    injected (a negative load), price steps around it and a link to Germany that carries the exchange (p0 > 0 = import
+    to Germany), never more than the measured flow in the direction of the real price gap."""
     zones = neighbour_zones(zones)
     flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
     flows = flows.reindex(n.snapshots)
@@ -402,18 +361,17 @@ def add_neighbour_curves(n: pypsa.Network, spread_rule: bool = False, zones: str
     for zone, z in zones.iterrows():
         node = f"NB {zone}"
         measured = mz[zone]  # MW, + = import to Germany
-        n.add("Bus", node, x=n.buses.at[z["cluster"], "x"], y=n.buses.at[z["cluster"], "y"], v_nom=380, carrier="AC")
+        n.add("Bus", node, v_nom=380, carrier="AC")
         n.add("Load", f"{node} measured", bus=node, carrier="nb_measured", p_set=-measured)
         limit = np.maximum(z["limit_MW"], measured.abs())  # the real flow always stays possible
         p_nom = float(limit.max())
         lo, hi = -limit, limit  # MW, + = import to Germany
-        if spread_rule:
-            gap = prices[zone] - prices["DE_LU"]
-            # neighbour dearer: export at most the measured export (0 if the measured flow was an import);
-            # neighbour cheaper: import at most the measured import (0 if it was an export). Caps only, never forces
-            lo = lo.where(gap <= NB_SPREAD_TOL, np.minimum(measured, 0.0))
-            hi = hi.where(gap >= -NB_SPREAD_TOL, np.maximum(measured, 0.0))
-        n.add("Link", f"{node} exchange", bus0=node, bus1=z["cluster"], carrier="nb_exchange", p_nom=p_nom,
+        gap = prices[zone] - prices["DE_LU"]
+        # neighbour dearer: export at most the measured export (0 if the measured flow was an import);
+        # neighbour cheaper: import at most the measured import (0 if it was an export). Caps only, never forces
+        lo = lo.where(gap <= NB_SPREAD_TOL, np.minimum(measured, 0.0))
+        hi = hi.where(gap >= -NB_SPREAD_TOL, np.maximum(measured, 0.0))
+        n.add("Link", f"{node} exchange", bus0=node, bus1=GERMAN_BUS, carrier="nb_exchange", p_nom=p_nom,
               p_max_pu=hi / p_nom, p_min_pu=lo / p_nom)
         for k in range(1, NB_STEPS + 1):
             d = NB_SLOPE * (k - 0.5) * NB_STEP_MW / 1000  # €/MWh above / below the real price
@@ -424,12 +382,8 @@ def add_neighbour_curves(n: pypsa.Network, spread_rule: bool = False, zones: str
     n.add("Carrier", ["nb_measured", "nb_exchange", "nb_step"])
 
 
-def german_buses(n: pypsa.Network) -> pd.Index:
-    return n.buses.index[~n.buses.index.str.startswith("NB ")]
-
-
 def market_exchange(n: pypsa.Network, by: str = "country") -> pd.DataFrame:
-    """Exchange chosen by the market [MW, + = import to Germany] (neighbours="curve"), per price zone (by="zone") or
+    """Exchange chosen by the market [MW, + = import to Germany] (neighbours="spread"), per price zone (by="zone") or
     per country in the columns of border_flows_country_hourly_2025.csv (by="country": DK = DK1 + DK2)."""
     lk = n.links.index[n.links["carrier"] == "nb_exchange"]
     x = n.links_t.p0[lk]
@@ -450,213 +404,157 @@ def curve_prices(n: pypsa.Network) -> pd.DataFrame:
     return p
 
 
-def node_imports(series: pd.DataFrame, level: str = "nodes", exclude: tuple = (), zones: str | None = None
-                 ) -> pd.DataFrame:
-    """Net import per bus and hour [MW]: measured border flows where the interconnectors are + residual by load.
-    exclude: countries whose measured flow is left out (neighbours="curve": the market chooses it)."""
+def node_imports(series: pd.DataFrame, exclude: tuple = (), zones: str | None = None) -> pd.DataFrame:
+    """Net import per cluster (zones: zone piece) and hour [MW]: measured border flows where the interconnectors are
+    + residual by load. exclude: countries whose measured flow is left out (neighbours="spread": the market chooses
+    it)."""
     f = pd.read_csv(GRID / "border_flows_nodes_hourly_2025.csv", parse_dates=["time"])
     f["time"] = f["time"].dt.tz_localize(None)
-    if level == "nodes":
-        imports = (f["import_MW"] + f["residual_MW"]).groupby([f["time"], f["node"]]).sum().unstack("node")[NODES]
-    else:
-        flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
-        from zone_pieces import interconnectors
-        ic = interconnectors(zones)  # with zones: the piece of each tie's German substation
-        cap = ic.groupby(["country", "cluster"])["capacity_MW"].sum()
-        share = (cap / cap.groupby(level="country").transform("sum")).unstack("cluster", fill_value=0)
-        buses = series["load"].columns
-        measured = (flows @ share.loc[flows.columns]).reindex(columns=buses, fill_value=0)
-        residual = f.pivot(index="time", columns="node", values="residual_MW").loc[measured.index]
-        node_of = bus_nodes(level)
-        load = series["load"].sum()
-        within = load / load.groupby(node_of[load.index].values).transform("sum")
-        imports = measured + residual[node_of[buses].values].values * within[buses].values
+    flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv", index_col="time", parse_dates=["time"])
+    from zone_pieces import interconnectors
+    ic = interconnectors(zones)  # with zones: the piece of each tie's German substation
+    cap = ic.groupby(["country", "cluster"])["capacity_MW"].sum()
+    share = (cap / cap.groupby(level="country").transform("sum")).unstack("cluster", fill_value=0)
+    buses = series["load"].columns
+    measured = (flows @ share.loc[flows.columns]).reindex(columns=buses, fill_value=0)
+    residual = f.pivot(index="time", columns="node", values="residual_MW").loc[measured.index]
+    node_of = bus_nodes()
+    load = series["load"].sum()
+    within = load / load.groupby(node_of[load.index].values).transform("sum")
+    imports = measured + residual[node_of[buses].values].values * within[buses].values
     raw = node_series()  # SMARD as published: the measured flows balance it (the added-back curtailment is not imported)
     generation = raw.drop(columns="load", level="series").T.groupby(level="node").sum().T
     total = raw["load"].sum(axis=1) - generation.sum(axis=1)
     assert np.allclose(imports.sum(axis=1).loc[total.index], total, atol=1), "border flows do not add up"
     if exclude:
-        assert level != "nodes", "neighbour curves need the cluster network"
         ex = list(exclude)
         imports = imports - (flows[ex] @ share.loc[ex]).reindex(columns=buses, fill_value=0)
     return imports.loc[series.index]
 
 
-def build_network(margin: float = MARGIN, mustrun_window: int | None = MUSTRUN_WINDOW,
-                  fuel_prices: str = "monthly", level: str = "nodes", mustrun_fuels: tuple = ("gas", "hard_coal"),
-                  lignite_cap: str | None = "monthly", unit_commitment: bool = False,
-                  neighbours: str = "measured", zones: str | None = None) -> pypsa.Network:
-    """neighbours: "measured" = every cross-border flow fixed at its measured value (default); "curve" = the
-    neighbour zones except LU trade at their real price with a price curve (NB_SLOPE, clusters only); "spread" = the
-    curve plus the price-gap rule (NB_SPREAD_TOL)."""
-    assert neighbours in ("measured", "curve", "spread"), neighbours
-    assert zones is None or level == "clusters", "zone pieces need the cluster network"
-    series, plants, borders = read_inputs(level, zones=zones)  # zones: clusters cut by a zone border in pieces
-    buses = list(series["load"].columns)
+def build_network(neighbours: str = "spread", zones: str | None = None) -> pypsa.Network:
+    """The market network (see the module docstring): one German node GERMAN_BUS with every load, feed-in, net import
+    and plant block of the 34 clusters on it (zones: of the zone pieces); each keeps its cluster / piece in the column
+    "location". neighbours: "spread" = the neighbour price zones except LU trade at their real price with the price-gap
+    rule (main model); "measured" = every cross-border flow fixed at its measured value (comparison, suffix _nbfixed)."""
+    assert neighbours in ("measured", "spread"), neighbours
+    series, plants, _ = read_inputs(zones=zones)  # zones: clusters cut by a zone border in pieces
+    locs = list(series["load"].columns)
     n = pypsa.Network()
     n.set_snapshots(series.index)
+    n.add("Bus", GERMAN_BUS, x=10.45, y=51.16, v_nom=380, carrier="AC")
+    where = {}  # component -> cluster / zone piece
 
-    if level == "nodes":
-        xy = gpd.read_file(GRID / "node_areas.gpkg").set_index("node").geometry.centroid.to_crs(4326)
-        lon, lat = xy.x, xy.y
-    else:
-        cl = pd.read_csv(GRID / "clusters.csv").set_index("cluster")
-        lon, lat = cl["lon"], cl["lat"]
-        if zones is not None:  # a piece sits at its cluster's position
-            from zone_pieces import cluster_of
-            lon, lat = (pd.Series(v[cluster_of(buses)].values, index=buses) for v in (lon, lat))
-    n.add("Bus", buses, x=lon[buses].values, y=lat[buses].values, v_nom=380, carrier="AC")
-
-    load = series["load"][buses]
+    load = series["load"][locs]
     load_share = load.sum() / load.sum().sum()
-    n.add("Load", [f"{bus} load" for bus in buses], bus=buses, p_set=load.set_axis(
-        [f"{bus} load" for bus in buses], axis=1))
+    names = [f"{loc} load" for loc in locs]
+    n.add("Load", names, bus=GERMAN_BUS, p_set=load.set_axis(names, axis=1))
+    n.loads["location"] = pd.Series(locs, index=names)
 
-    def add_fixed(name: str, carrier: str, bus: str, profile: pd.Series) -> None:
+    def add_fixed(name: str, carrier: str, loc: str, profile: pd.Series) -> None:
         p_nom = max(profile.abs().max(), 1.0)
-        n.add("Generator", name, bus=bus, carrier=carrier, p_nom=p_nom, marginal_cost=0.0,
+        n.add("Generator", name, bus=GERMAN_BUS, carrier=carrier, p_nom=p_nom, marginal_cost=0.0,
               p_max_pu=profile / p_nom, p_min_pu=profile / p_nom)
+        where[name] = loc
 
     for tech in FIXED:
-        for bus in series[tech].columns:  # only where the series exists (e.g. no offshore wind in Amprion)
-            if series[tech][bus].abs().max() > 0:
-                add_fixed(f"{bus} {tech}", tech, bus, series[tech][bus])
+        for loc in series[tech].columns:  # only where the series exists (e.g. no offshore wind in Amprion)
+            if series[tech][loc].abs().max() > 0:
+                add_fixed(f"{loc} {tech}", tech, loc, series[tech][loc])
 
     curve_countries = tuple(neighbour_zones()["country"].unique()) if neighbours != "measured" else ()
-    imports = node_imports(series, level, exclude=curve_countries, zones=zones)
-    for bus in buses:
-        add_fixed(f"{bus} net_import", "net_import", bus, imports[bus])
+    imports = node_imports(series, exclude=curve_countries, zones=zones)
+    for loc in locs:
+        add_fixed(f"{loc} net_import", "net_import", loc, imports[loc])
 
-    blocks = conventional_blocks(plants, "market", load_share, split_lignite=unit_commitment)
-    n.add("Generator", blocks.index, bus=blocks["node"], carrier=blocks["type"], p_nom=blocks["p_nom_MW"],
+    blocks = conventional_blocks(plants, "market", load_share, split_lignite=True)
+    n.add("Generator", blocks.index, bus=GERMAN_BUS, carrier=blocks["type"], p_nom=blocks["p_nom_MW"],
           marginal_cost=blocks["marginal_cost_EUR_MWh"])
-    if unit_commitment:
-        # full unit commitment (MILP, decided by Lukas 2026-11-02) for lignite plants and coal / CCGT blocks: on/off
-        # status, minimum load when on, minimum up and down times, start-up cost. Solved day by day with the next day
-        # as look-ahead (market_run.solve_uc); each plant starts the year (or a test month) free: off long enough,
-        # may start at once; later days carry the on/off history of the days before
-        par = uc_params()
-        uc = blocks[blocks["type"].isin(UC_TYPES)]
-        g = n.generators
-        g.loc[uc.index, "committable"] = True
-        g.loc[uc.index, "p_min_pu"] = uc["type"].map(par["min_load_pu"]).values
-        g.loc[uc.index, "min_up_time"] = uc["type"].map(par["min_up_h"]).values
-        g.loc[uc.index, "min_down_time"] = uc["type"].map(par["min_down_h"]).values
-        g.loc[uc.index, "start_up_cost"] = (uc["type"].map(par["start_up_cost_EUR_per_MW"]) * uc["p_nom_MW"]).values
-        g.loc[uc.index, "up_time_before"] = 0
-        g.loc[uc.index, "down_time_before"] = 10_000
-        n.meta["chp_floor"] = []  # sum rules, added in market_run.solve
-        # wind and solar may stop in the market at UC_CURTAIL_BID (output between 0 and the measured feed-in, at a
-        # cost of the bid per MWh produced): with plants held at minimum load, a surplus is curtailed and the bid
-        # sets the price. All of them bid the same, so where the solver curtails is arbitrary; n1_redispatch shares
-        # the hourly total out in proportion to the feed-in. SMARD feed-in is already after the real market
-        # curtailment, so the model curtails only on top of it
-        re = g.index[g["carrier"].isin(CURTAILABLE)]
-        n.generators_t.p_min_pu[re] = n.generators_t.p_min_pu[re].clip(upper=0.0)
-        g.loc[re, "marginal_cost"] = UC_CURTAIL_BID
-        # offer = feed-in + what stopped at low prices (re_offer_extra): the market may produce up to the offer
-        extra = re_offer_extra(series)
-        offer = {name: series[tech][bus].clip(lower=0) + extra[tech][bus]
-                 for name, bus, tech in zip(re, g.loc[re, "bus"], g.loc[re, "carrier"])}
-        offer = pd.DataFrame(offer)
-        g.loc[re, "p_nom"] = offer.max().clip(lower=1.0).values
-        n.generators_t.p_max_pu[re] = offer / g.loc[re, "p_nom"]
-        n.meta["re_offer_extra"] = sum(e.sum(axis=1) for e in extra.values())  # MW per hour, Germany
-    if fuel_prices == "monthly":
-        cost = monthly_costs(blocks, monthly_fuel_prices())
-        n.generators_t.marginal_cost[blocks.index] = cost.loc[n.snapshots.month].values
-    else:
-        assert fuel_prices == "ewi", fuel_prices
-    if unit_commitment:
-        # part-load costs (Lukas 2026-11-05: "less output -> each MWh dearer, near full load cheaper"): a share s of
-        # the full-load fuel + CO2 cost is a stand-by cost per hour while on (no-load fuel), the rest the marginal
-        # cost. Full load costs the same as before; at minimum load the cost per MWh is higher by s / min load − s.
-        assert fuel_prices == "monthly", "part-load costs need the monthly marginal costs (series)"
-        s = uc["type"].map(par["no_load_share"]).values
-        full = n.generators_t.marginal_cost[uc.index]
-        n.generators_t.stand_by_cost[uc.index] = full * (s * uc["p_nom_MW"].values)  # €/h while on
-        n.generators_t.marginal_cost[uc.index] = full * (1 - s)  # €/MWh
+    where.update(blocks["node"].to_dict())
+    n.generators["location"] = n.generators.index.map(where)
+    # unit commitment (MILP, decided by Lukas 2026-11-02) for lignite plants and coal / CCGT blocks: on/off status,
+    # minimum load when on, minimum up and down times, start-up cost. Solved day by day with the next day as
+    # look-ahead (market_run.solve_uc); each plant starts the year (or a test month) free: off long enough, may start
+    # at once; later days carry the on/off history of the days before
+    par = uc_params()
+    uc = blocks[blocks["type"].isin(UC_TYPES)]
+    g = n.generators
+    g.loc[uc.index, "committable"] = True
+    g.loc[uc.index, "p_min_pu"] = uc["type"].map(par["min_load_pu"]).values
+    g.loc[uc.index, "min_up_time"] = uc["type"].map(par["min_up_h"]).values
+    g.loc[uc.index, "min_down_time"] = uc["type"].map(par["min_down_h"]).values
+    g.loc[uc.index, "start_up_cost"] = (uc["type"].map(par["start_up_cost_EUR_per_MW"]) * uc["p_nom_MW"]).values
+    g.loc[uc.index, "up_time_before"] = 0
+    g.loc[uc.index, "down_time_before"] = 10_000
+    n.meta["chp_floor"] = []  # sum rules, added in market_run.solve_uc
+    # wind and solar may stop in the market at UC_CURTAIL_BID (output between 0 and the measured feed-in, at a cost of
+    # the bid per MWh produced): with plants held at minimum load, a surplus is curtailed and the bid sets the price.
+    # All of them bid the same, so where the solver curtails is arbitrary; n1_redispatch shares the hourly total out in
+    # proportion to the feed-in. SMARD feed-in is already after the real market curtailment, so the model curtails
+    # only on top of it
+    re = g.index[g["carrier"].isin(CURTAILABLE)]
+    n.generators_t.p_min_pu[re] = n.generators_t.p_min_pu[re].clip(upper=0.0)
+    g.loc[re, "marginal_cost"] = UC_CURTAIL_BID
+    # offer = feed-in + what stopped at low prices (re_offer_extra): the market may produce up to the offer
+    extra = re_offer_extra(series)
+    offer = {name: series[tech][loc].clip(lower=0) + extra[tech][loc]
+             for name, loc, tech in zip(re, g.loc[re, "location"], g.loc[re, "carrier"])}
+    offer = pd.DataFrame(offer)
+    g.loc[re, "p_nom"] = offer.max().clip(lower=1.0).values
+    n.generators_t.p_max_pu[re] = offer / g.loc[re, "p_nom"]
+    n.meta["re_offer_extra"] = sum(e.sum(axis=1) for e in extra.values())  # MW per hour, Germany
 
-    for fuel in (mustrun_fuels if mustrun_window else ()):
-        # floor per TSO node from its SMARD series, shared over the node's buses by market capacity of that fuel
-        floor_node = chp_floor(node_series(), mustrun_window, fuel)
+    cost = monthly_costs(blocks, monthly_fuel_prices())
+    n.generators_t.marginal_cost[blocks.index] = cost.loc[n.snapshots.month].values
+    # part-load costs (Lukas 2026-11-05: "less output -> each MWh dearer, near full load cheaper"): a share s of the
+    # full-load fuel + CO2 cost is a stand-by cost per hour while on (no-load fuel), the rest the marginal cost. Full
+    # load costs the same as before; at minimum load the cost per MWh is higher by s / min load − s.
+    s = uc["type"].map(par["no_load_share"]).values
+    full = n.generators_t.marginal_cost[uc.index]
+    n.generators_t.stand_by_cost[uc.index] = full * (s * uc["p_nom_MW"].values)  # €/h while on
+    n.generators_t.marginal_cost[uc.index] = full * (1 - s)  # €/MWh
+
+    node_of_loc = bus_nodes()
+    for fuel in ("gas", "hard_coal"):
+        # CHP floor per TSO node from its SMARD series (option b, Lukas 2026-11-02, "CHP plants have to run for heat"):
+        # a sum rule per TSO node and fuel over its blocks of that fuel; which blocks stay on to cover it is the
+        # model's choice (each block keeps its own status). SMARD hard coal includes plants outside the market (grid
+        # reserve), so the floor is never above the node's market capacity
+        floor_node = chp_floor(node_series(), MUSTRUN_WINDOW, fuel)
         units = blocks[blocks["type"].isin(MUSTRUN_TYPES[fuel])]
         cap = units.groupby("node")["p_nom_MW"].sum()
-        node_of = bus_nodes(level)[cap.index]
+        node_of = node_of_loc[cap.index]
         floor = floor_node[node_of.values] * (cap / cap.groupby(node_of.values).transform("sum")).values
         floor.columns = cap.index
-        if fuel != "gas":  # SMARD hard coal includes plants outside the market (grid reserve): never above capacity
+        if fuel != "gas":
             floor = floor.clip(upper=cap, axis=1)
-        assert (floor.max() <= cap + 1e-6).all(), f"must-run floor above the bus's {fuel} capacity"
-        if unit_commitment:
-            # option b (Lukas 2026-11-02, "CHP plants have to run for heat"): the floor is a sum rule per TSO node
-            # and fuel; which blocks stay on to cover it is the model's choice (each block keeps its own status)
-            node_floor = floor.T.groupby(node_of.values).sum().T
-            node_of_block = bus_nodes(level)[units["node"]].values
-            for node in node_floor.columns:
-                gens = list(units.index[node_of_block == node])
-                n.meta["chp_floor"].append((f"chp_floor {fuel} {node}", gens, node_floor[node]))
-            continue
-        min_pu = (floor / cap).reindex(columns=units["node"])  # same share for all blocks of a bus
-        n.generators_t.p_min_pu[units.index] = min_pu.set_axis(units.index, axis=1).values
+        assert (floor.max() <= cap + 1e-6).all(), f"must-run floor above the {fuel} capacity of a location"
+        node_floor = floor.T.groupby(node_of.values).sum().T
+        node_of_block = node_of_loc[units["node"]].values
+        for node in node_floor.columns:
+            gens = list(units.index[node_of_block == node])
+            n.meta["chp_floor"].append((f"chp_floor {fuel} {node}", gens, node_floor[node]))
 
-    if lignite_cap == "monthly":
-        smard = node_series()["lignite"]
-        top = smard.groupby(smard.index.month).transform("max")  # monthly maximum per TSO node, every hour
-        lig = blocks[blocks["type"] == "Lignite"]
-        node_of = bus_nodes(level)[lig["node"]].values
-        cap_node = lig.groupby(node_of)["p_nom_MW"].sum()
-        ratio = (top.reindex(columns=cap_node.index, fill_value=0) / cap_node).clip(upper=1)  # no SMARD lignite -> 0
-        n.generators_t.p_max_pu[lig.index] = ratio[node_of].values
-    elif lignite_cap == "fixed":
-        assert not unit_commitment, "lignite_cap='fixed' fixes lignite; unit commitment would have nothing to decide"
-        # test 2026-11-02 (option A, decided by Lukas): lignite at its measured hourly output per TSO node, shared over
-        # the node's lignite blocks by capacity (p_min_pu = p_max_pu). Why: the economic dispatch made East German
-        # lignite far too flexible (50Hertz at 11 UTC 2.5 vs. 3.6 GW real, ENTSO-E), which inverted the daily profile of
-        # the redispatch (compare_ntp_redispatch.py, compare_entsoe_dispatch.py). The measured output (SMARD) is after
-        # the TSOs' redispatch, so the real lignite measures (Netztransparenz) are added back first (down +, up -), as
-        # the RE curtailment add-back. In hours where the fixed and minimum generation exceed the load (wind incl. the
-        # add-back; in reality wind was curtailed), the lignite floor is lowered by the excess so the market stays solvable.
-        smard = node_series()["lignite"].add(lignite_measures_ntp(), fill_value=0).clip(lower=0)
-        lig = blocks[blocks["type"] == "Lignite"]
-        node_of = bus_nodes(level)[lig["node"]].values
-        cap_node = lig.groupby(node_of)["p_nom_MW"].sum()
-        ratio = (smard.reindex(index=n.snapshots, columns=cap_node.index, fill_value=0) / cap_node).clip(upper=1)
-        pu = pd.DataFrame(ratio[node_of].values, index=n.snapshots, columns=lig.index)
-        n.generators_t.p_max_pu[lig.index] = pu
-        g = n.generators
-        pmin = n.get_switchable_as_dense("Generator", "p_min_pu").drop(columns=lig.index) * g.p_nom.drop(lig.index)
-        load = n.get_switchable_as_dense("Load", "p_set").sum(axis=1)
-        lig_mw = pu * lig["p_nom_MW"].values
-        room = (load - pmin.sum(axis=1)).clip(lower=0)  # what the load leaves for lignite above the other minima
-        scale = (room / lig_mw.sum(axis=1)).clip(upper=1).fillna(1)
-        n.generators_t.p_min_pu[lig.index] = pu.mul(scale, axis=0) * 0.999  # tiny margin against rounding
-        print(f"lignite fixed: {lig_mw.sum().sum() / 1e6:.1f} TWh; floor lowered in {(scale < 1).sum()} hours by "
-              f"{(lig_mw.sum(axis=1) * (1 - scale)).sum() / 1e6:.2f} TWh")
-    else:
-        assert lignite_cap is None, lignite_cap
+    # lignite availability: each TSO node's lignite blocks capped at the node's highest hourly SMARD lignite output in
+    # that month (maintenance, outages), as a share of its lignite capacity (never above 1)
+    smard = node_series()["lignite"]
+    top = smard.groupby(smard.index.month).transform("max")
+    lig = blocks[blocks["type"] == "Lignite"]
+    node_of = node_of_loc[lig["node"]].values
+    cap_node = lig.groupby(node_of)["p_nom_MW"].sum()
+    ratio = (top.reindex(columns=cap_node.index, fill_value=0) / cap_node).clip(upper=1)  # no SMARD lignite -> 0
+    n.generators_t.p_max_pu[lig.index] = ratio[node_of].values
 
-    s_nom = borders["s_nom_MVA"] * margin
-    names = borders["from"] + "-" + borders["to"]
-    if "x_ohm" in borders:
-        x = borders["x_ohm"].values
-    else:
-        x = border_reactance().loc[list(zip(borders["from"], borders["to"]))].values
-    n.add("Line", names, bus0=borders["from"].values, bus1=borders["to"].values, s_nom=s_nom.values,
-          x=x, r=x / 10, carrier="AC")
     n.add("Carrier", ["AC", *FIXED, "net_import", *blocks["type"].unique()])
     if neighbours != "measured":
-        add_neighbour_curves(n, spread_rule=neighbours == "spread", zones=zones)
+        add_neighbour_curves(n, zones=zones)
     return n
 
 
 if __name__ == "__main__":
-    import sys
-    n = build_network(level=sys.argv[1] if len(sys.argv) > 1 else "nodes")
+    n = build_network()
     gen = n.generators
-    conv = gen[~gen.carrier.isin(FIXED + ["net_import"])]
-    print(f"{len(n.buses)} buses, {len(n.lines)} lines, {len(gen)} generators ({len(conv)} conventional), "
-          f"{len(n.snapshots)} hours")
+    conv = gen[~gen.carrier.isin(FIXED + ["net_import"] + NB_CARRIERS)]
+    print(f"{len(n.buses)} buses, {len(gen)} generators ({len(conv)} conventional), {len(n.snapshots)} hours")
     print(f"conventional market capacity {conv.p_nom.sum() / 1e3:.2f} GW")
-    print(conv.pivot_table(index="bus", columns="carrier", values="p_nom", aggfunc="sum").div(1e3).round(2))
-    print(n.lines[["bus0", "bus1", "s_nom", "x"]].round(2))
+    print(conv.pivot_table(index="location", columns="carrier", values="p_nom", aggfunc="sum").div(1e3).round(2))

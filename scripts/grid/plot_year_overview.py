@@ -100,7 +100,7 @@ def main() -> None:
     assert abs(cost["net_mEUR"].sum() - net_check) < 0.02 * abs(net_check) + 5, (cost["net_mEUR"].sum(), net_check)
 
     zc = pd.read_csv(GRID / "zone_configs.csv").groupby("cluster")[list(SETUP_TITLE)].first()
-    series = read_inputs("clusters")[0]
+    series = read_inputs()[0]
     cluster_of = pd.read_csv(GRID / "buses_clusters.csv").set_index("bus_id")["cluster"]
     mix = generation_mix(setup, series, clusters["cluster"].tolist(), zc, pieces, plants, cluster_of)
     mix_twh = mix.sum(axis=(1, 2)) / 1e6  # [before/after, group]

@@ -28,7 +28,7 @@ renewables are compensated for lost revenue. The rules below are those of the ma
 
 import numpy as np
 import pandas as pd
-from market_run import share_equal_cost, solve
+from market_run import share_equal_cost, solve_uc
 from network import CURTAILABLE, FIXED, NB_CARRIERS  # noqa: F401  (CURTAILABLE is imported from here by others)
 
 CURTAIL_COST = 46.0  # €/MWh, compensation for curtailed RE 2025 (BNetzA 433 m€ / 9,379 GWh)
@@ -39,19 +39,17 @@ RESERVE_MARKUP = 200.0  # €/MWh, objective only: grid reserve is used after ma
 MIN_STABLE = {"Lignite": 0.4, "Coal": 0.3}
 
 
-def market(n) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Market dispatch per conventional block and the physical line flows it causes (lines unlimited)."""
-    solve(n)
+def market(n) -> pd.DataFrame:
+    """Market dispatch per conventional block (one-zone market with unit commitment, market_run.solve_uc)."""
+    solve_uc(n)
     conv = n.generators.index[~n.generators.carrier.isin(FIXED + ["net_import"] + NB_CARRIERS)]
-    return share_equal_cost(n, conv), n.lines_t.p0.copy()
+    return share_equal_cost(n, conv)
 
 
-def block_bounds(n, dispatch: pd.DataFrame, min_stable: dict[str, float] | None = None, uc_starts: str = "free"
-                 ) -> tuple:
+def block_bounds(n, dispatch: pd.DataFrame, min_stable: dict[str, float] | None = None) -> tuple:
     """Per conventional block and hour [MW]: market output, lowest output redispatch may go down to (must-run floor,
-    minimum stable output), available capacity (e.g. monthly lignite availability), and the marginal cost.
-    uc_starts (unit commitment only): "free" = blocks off in the market may start (2026-11-05), "none" = they may not
-    (test A, 2026-11-06), "cost" = they may, with a start cost in the redispatch LP (test B, n1_redispatch.DayLP)."""
+    minimum stable output), available capacity (e.g. monthly lignite availability), and the marginal cost. Blocks the
+    market kept off may start; their start cost is charged in the redispatch LP (test B, n1_redispatch.DayLP)."""
     gen = n.generators
     conv = dispatch.columns
     p_nom = gen.loc[conv, "p_nom"]
@@ -68,8 +66,6 @@ def block_bounds(n, dispatch: pd.DataFrame, min_stable: dict[str, float] | None 
         assert status.notna().all().all(), "unit commitment: market status missing for some blocks or hours"
         on = status > 0.5
         p_min[uc] = p_min[uc].where(on, 0.0)
-        if uc_starts == "none":  # test A (Lukas 2026-11-06): a block the market kept off stays off in the redispatch
-            p_max[uc] = p_max[uc].where(on.values, 0.0)
         # heat floor (fixed 2026-11-06): under unit commitment it is a sum rule per TSO node and fuel that only the
         # market saw (market_run.chp_floor_rules), so the redispatch turned heat-bound CHP below it (test A: 4.9 TWh a
         # year). Each block of a floor group keeps its share of the group's floor, in proportion to its market output,

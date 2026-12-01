@@ -49,16 +49,11 @@ GRID = ROOT / "data" / "processed" / "grid"
 REF = ROOT / "data" / "raw" / "grid" / "bnetza_congestion_management_2025.csv"
 CALC = ROOT / "data" / "raw" / "grid" / "redispatch_calculatory_prices.csv"
 PERIODS = {"2526": "2025-10-01", "2627": "2026-10-01"}  # calculatory price periods by start date
-RUNS = {"5 nodes, 70 %": "", "34 cl., 70 %, no min. output": "_no_minstable_clusters",
-        "34 cl., 60 %": "_margin60_clusters", "34 cl., 70 %": "_clusters", "34 cl., 80 %": "_margin80_clusters",
-        "34 cl., 70 %, min. 60/40 %": "_minstable6040_clusters",
-        "34 cl., 70 %, curtail. 70 €/MWh": "_curtail70_clusters",
-        "34 cl., critical real lines, 70 %": "_margin70_clusters_critical",
-        "34 cl., critical real lines, 80 % (default)": "_clusters_critical",
-        "34 cl., critical real lines, 90 %": "_margin90_clusters_critical"}
-RUNS_N1 = {"n-1, 120 % after outage (main)": "_n1lim120_n1v380",  # main since 2026-11-05 (Lukas)
-           "n-1 strict, 380 kV (comparison)": "_n1v380", "full grid, flat 70 % (comparison)": "_flat70",
-           "n-1, DLR (TSO practice)": "_n1v380_dlr", "n-1, DLR (JAO only)": "_n1v380_dlrjao"}
+# the main model and the two comparisons kept on 2026-12-01 (Lukas; the 5-node, 34-cluster, strict n-1 and DLR runs
+# were deleted, in git at 75f9781b)
+RUNS = {"n-1, 120 % after outage (main)": "_n1lim120_n1v380",  # main since 2026-11-05 (Lukas)
+        "flat 70 % (comparison)": "_flat70",
+        "neighbours fixed at measured flows (comparison)": "_n1lim120_n1v380_nbfixed"}
 FUEL = {"lignite": ["Lignite"], "hard_coal": ["Coal"], "gas": ["CCGT", "OCGT"]}
 
 # metric: label, unit
@@ -113,10 +108,9 @@ def calculatory_prices() -> pd.DataFrame:
     return pd.read_csv(CALC).set_index("valid_from")
 
 
-def model(suffix: str, n1: bool = False) -> pd.Series | None:
-    prefix = "n1_redispatch" if n1 else "redispatch"
-    path = GRID / f"{prefix}_summary_2025{suffix}.csv"
-    by_type_path = GRID / f"{prefix}_by_type_2025{suffix}.csv"
+def model(suffix: str, n1: bool = True) -> pd.Series | None:
+    path = GRID / f"n1_redispatch_summary_2025{suffix}.csv"
+    by_type_path = GRID / f"n1_redispatch_by_type_2025{suffix}.csv"
     if not path.exists() or not by_type_path.exists():
         return None
     s = pd.read_csv(path, header=[0, 1], index_col=0).loc["Germany"]
@@ -162,10 +156,6 @@ def main() -> None:
     cols = {"BNetzA 2025": reference()}
     for name, suffix in RUNS.items():
         m = model(suffix)
-        if m is not None:
-            cols[name] = m
-    for name, suffix in RUNS_N1.items():
-        m = model(suffix, n1=True)
         if m is not None:
             cols[name] = m
     table = pd.DataFrame(cols).reindex(list(METRICS))  # all rows, also those only the n-1 models have

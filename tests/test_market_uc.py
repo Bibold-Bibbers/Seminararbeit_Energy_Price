@@ -1,4 +1,4 @@
-"""Unit-commitment market (market_run.py --level clusters --unit-commitment [--months M]): solved one day at a time
+"""Unit-commitment market (market_run.py --months M [--neighbours measured]): solved one day at a time
 with look-ahead, wind/solar may stop at -1 €/MWh, price by fix-and-resolve. Checks every run found on disk (full year
 first, else the test months): start/stop rules hold also across midnight, the market balances in every hour, the
 price sits at the wind/solar bid exactly when wind/solar is curtailed, curtailment never exceeds the offer, the extra
@@ -16,13 +16,13 @@ from conftest import GRID
 
 BID = -1.0  # network.UC_CURTAIL_BID
 RUNS = sorted(p.name.removeprefix("market_uc_run_2025").removesuffix(".npz")
-              for p in GRID.glob("market_uc_run_2025_uc_clusters*.npz"))
+              for p in GRID.glob("market_uc_run_2025*.npz"))
 
 
 @pytest.fixture(scope="module", params=RUNS or [None])
 def run(request):
     if request.param is None:
-        pytest.skip("no unit-commitment market run on disk (market_run.py --level clusters --unit-commitment)")
+        pytest.skip("no market test run on disk (market_run.py --months 5)")
     sfx = request.param
     hourly = pd.read_csv(GRID / f"market_run_hourly_2025{sfx}.csv", index_col=0, parse_dates=True)
     return hourly, np.load(GRID / f"market_uc_run_2025{sfx}.npz")
@@ -61,13 +61,13 @@ def test_plants_respect_on_off_status(run):
 
 
 def test_balance_every_hour(run):
-    """Same inputs as the market without unit commitment except the extra wind/solar offer, so conventional output =
-    that market's conventional output - the extra offer + what the unit-commitment market curtailed of wind/solar.
-    Not the SMARD conventional output: the cluster inputs add the TSOs' real wind/solar curtailment back."""
+    """Every hour: conventional + wind/solar (offer - market curtailment) + other fixed feed-in + net import (incl. the
+    neighbours' trade) = load. Until 2026-12-01 checked against the LP market (deleted)."""
     h, _ = run
-    base = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv", index_col=0, parse_dates=True).loc[h.index]
-    gap = (h["conventional_model_MW"] + h["offer_extra_MW"] - h["market_curtailment_MW"]
-           - base["conventional_model_MW"])
+    if "net_import_MW" not in h:
+        pytest.skip("run from before 2026-12-01 (no net import column)")
+    gap = (h["conventional_model_MW"] + h["wind_solar_MW"] - h["market_curtailment_MW"] + h["other_fixed_MW"]
+           + h["net_import_MW"] - h["load_MW"])
     assert gap.abs().max() < 1, gap.abs().idxmax()
 
 
@@ -114,7 +114,7 @@ def _floors(zones=None):
     one-zone groups the DE2 check missed 30 TenneT_North blocks of cut clusters and failed spuriously)."""
     if zones not in _FLOORS:
         from network import build_network
-        _FLOORS[zones] = build_network(level="clusters", unit_commitment=True, zones=zones).meta["chp_floor"]
+        _FLOORS[zones] = build_network(zones=zones).meta["chp_floor"]
     return _FLOORS[zones]
 
 

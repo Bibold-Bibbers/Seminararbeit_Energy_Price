@@ -45,7 +45,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from check_bottlenecks import FIG, INK, MUTED  # noqa: E402
 from city_zones import REGIONS  # noqa: E402
 from dashboard_data import SFX  # noqa: E402
-from network import GRID, ROOT, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices, read_inputs  # noqa: E402
+from network import (GRID, ROOT, build_network, conventional_blocks, monthly_costs, monthly_fuel_prices,  # noqa: E402
+                     read_inputs, real_day_ahead)
 from redispatch import CURTAIL_COST  # noqa: E402
 
 OFFICIAL = ROOT / "data" / "raw" / "grid" / "bnetza_congestion_management_2025_quarterly.csv"
@@ -70,9 +71,9 @@ GRIDLINE, QUIET = "#e4e3dd", "#c9c8c2"
 def moves(plants: dict, pieces: pd.DataFrame) -> pd.DataFrame:
     """One row per plant move and curtailment: hour (UTC index), cluster, type, kind (up, down, reserve, curtail),
     MWh and EUR (the cost; for down the saved cost as a positive number). Same definition as n1_redispatch.report."""
-    mk = np.load(GRID / f"n1_market_dispatch_2025{SFX}.npz")  # same network as the run (UC: lignite per unit)
-    uc = "unit_commitment" in mk.files and bool(mk["unit_commitment"])
-    n = build_network(level="clusters", unit_commitment=uc)
+    mk = np.load(GRID / f"n1_market_dispatch_2025{SFX}.npz")  # same network as the run (lignite per unit)
+    uc = True  # unit-commitment market (the only market since 2026-12-01)
+    n = build_network()
     m = pieces[pieces["role"] == "market"].set_index("piece")
     mc = n.get_switchable_as_dense("Generator", "marginal_cost")[m["block"].unique()]
     if uc:  # as redispatch.block_bounds: a block the market kept off pays its full average cost (+ stand-by per MW);
@@ -84,7 +85,7 @@ def moves(plants: dict, pieces: pd.DataFrame) -> pd.DataFrame:
         mc = mc + np.where(off, sb / n.generators.loc[mc.columns, "p_nom"].values, 0.0)
     blk = m.loc[plants["piece"], "block"].values
     cost = mc.values[plants["hour"], mc.columns.get_indexer(blk)].astype(float)
-    series, units, _ = read_inputs("clusters")
+    series, units, _ = read_inputs()
     load = series["load"].sum()
     reserve = conventional_blocks(units, "grid_reserve", load / load.sum())
     r_month = monthly_costs(reserve, monthly_fuel_prices())
@@ -142,12 +143,12 @@ def hourly_table(mv: pd.DataFrame, cal: pd.DataFrame) -> pd.DataFrame:
     cp = calc_prices(cal)
     h["conv_calc_EUR"] = h["up_MWh"] * cp["pos"] + h["down_MWh"] * cp["neg"]
     # drivers: the model's inputs and its market line loading
-    series = read_inputs("clusters")[0]
+    series = read_inputs()[0]
     tot = lambda k: series[k].sum(axis=1).values if k in series else np.zeros(8760)  # noqa: E731
     h["wind_MW"], h["solar_MW"], h["load_MW"] = tot("wind_onshore") + tot("wind_offshore"), tot("solar"), tot("load")
     lf = np.load(GRID / f"n1_line_loading_2025{SFX}.npz")
     h["lines_over_100"] = (np.maximum(np.abs(lf["market_n0"]), lf["market_n1"]) > 100).sum(axis=1)
-    h["price_real"] = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv")["price_actual"].values
+    h["price_real"] = real_day_ahead(pd.date_range("2025-01-01", periods=8760, freq="h")).values
     return pd.concat([cal, h], axis=1)
 
 

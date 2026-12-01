@@ -1,37 +1,22 @@
-"""Grid model, diagnosis A: the 2025 market dispatch on the full German transmission grid (781 substations).
+"""Grid model: the full German transmission grid and the placement of the model's injections on its substations
+(used by n1_redispatch.py, zone_pieces.py, the dashboard and the checks).
 
-Why: the 34-cluster model merges all lines between two clusters into one equivalent line (ratings summed, flow spread
-evenly). In the real meshed grid the flow follows the impedances, and the first circuit that reaches its limit limits
-the whole corridor. The bottleneck check (check_bottlenecks.py) showed that the model misses TenneT's north-south axis
-into Hesse and the Elbe-Weser area, which BNetzA reports as heavily overloaded. This script tests whether that is
-caused by the aggregation: it puts the model's own market dispatch on the full grid and computes the flow on every
-real line.
+- Grid (grid, ptdf): the 781 German 220/380 kV substations, 1,019 lines and 153 transformers of the PyPSA-Eur OSM
+  network v0.7 (reactances at a 380 kV base, transformers x = 0.1 p.u. on their rating, as in cluster_network.py), with
+  the JAO line corrections. One substation without a line is merged into its nearest neighbour. Cross-border lines are
+  cut: their flows are fixed injections at the German substation (loop flows through neighbouring countries are
+  ignored). DC power flow with the PTDF matrix.
+- Placement (Placer, bus_weights, injections): the model's inputs per cluster are shared out over the cluster's real
+  substations (no virtual junctions, converters or cable transitions; check_placement.py): load by municipality
+  (population × consumption per head) to its nearest substations; wind, solar, biomass, hydro by MaStR units
+  (coordinates, else municipality); offshore wind at its landing substation; plants at their MaStR grid connection
+  where known (plant_connections.py), else at the median location of the MaStR units in their postcode, sites of at
+  least EHV_SITE_MW on the nearest 380 kV substation; pumped storage by MaStR coordinates. Cross-border flows at the
+  interconnectors' German substations, per neighbour price zone (zone runs: per zone pair, zone_flow_placement); the
+  residual (losses, unmetered generation) by load within each TSO node.
 
-Method
-- Grid: the 781 German 220/380 kV substations, 1,019 lines and 153 transformers of the PyPSA-Eur OSM network v0.7
-  (reactances at a 380 kV base, transformers x = 0.1 p.u. on their rating, as in cluster_network.py). One substation
-  without a line is merged into its nearest neighbour. Cross-border lines are cut: their flows are fixed injections
-  at the German substation (as in the model; loop flows through neighbouring countries are ignored).
-- Injections per substation and hour = the model's injections per cluster (one-zone market run 2025: SMARD-based
-  load, renewables and pumped storage per cluster, market dispatch per cluster and plant type) shared out over the
-  cluster's substations:
-  load by municipality (population × consumption per head) to its nearest substation; wind, solar, biomass, hydro by
-  MaStR units (coordinates, else municipality) to the nearest substation; offshore wind at its landing substation;
-  plants at the median location of the MaStR units in their postcode (no plant coordinates in our export), sites
-  of at least EHV_SITE_MW on the nearest 380 kV substation (large plants connect to the 380 kV grid); pumped storage by MaStR coordinates; units without a location by load.
-  Cross-border flows at the interconnectors' German substations, shared by capacity per country; the residual
-  (losses, unmetered generation) by load within each TSO node.
-- DC power flow for all 8,760 hours with the PTDF matrix (flow = PTDF × injections); the slack substation only
-  absorbs rounding imbalances (< 50 MW, checked).
-- Overload = flow above 70 % of the line's thermal rating (the same limit as the cluster model).
-
-Outputs
-- data/processed/grid/full_grid_lines_2025.csv     per real line: clusters, voltage, rating, overload hours at
-                                                   70 % / 100 %, max loading, mean |flow|
-- data/processed/grid/full_grid_vs_bnetza_2023.csv per BNetzA element: hours in which a line on its path is overloaded
-- figures/grid_full_network_vs_bnetza.pdf    map: full-grid overload hours (left), BNetzA 2023 (right)
-
-Run:  .venv/bin/python scripts/grid/full_grid_flows.py   (after market_run.py --level clusters; needs MaStR, ~2 min)
+The diagnosis run of this script (phase A, 2026-10-27: the old LP market dispatch on the full grid against BNetzA)
+was deleted on 2026-12-01 (Lukas; in git at 75f9781b).
 """
 
 import sqlite3
@@ -39,19 +24,15 @@ import sys
 from pathlib import Path
 
 import geopandas as gpd
-import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
-from shapely import wkt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from assign_clusters import OFFSHORE, place_units  # noqa: E402
 from assign_units import DB, REF_DATE  # noqa: E402
 from border_capacities import CRS, load_municipalities, read_net  # noqa: E402
-from check_bottlenecks import (FIG, GREY, INK, MUTED, RAMP, WIDTHS, background, buses, draw_bnetza,  # noqa: E402
-                               klass, legend, locate, read_elements)
 from cluster_network import TRAFO_X_PU  # noqa: E402
 from network import FIXED, GRID, NB_ZONE_OF, measured_by_zone, read_inputs  # noqa: E402
 from split_tennet import load_population  # noqa: E402
@@ -353,7 +334,7 @@ def injections(weights, bus_list, b, merged, flows: pd.DataFrame | None = None,
     zone_flows (+ zone_of, cluster -> German zone): zone runs with the dynamic split (zonal_uc.py, 2026-11-10), the
     exchange per neighbour price zone and German zone, placed on that pair's substations (zone_flow_placement); it
     replaces the country placement of flows for these countries and must add up to them."""
-    series, _, _ = read_inputs("clusters")
+    series, _, _ = read_inputs()
     clusters = sorted(series["load"].columns)
     load_w = weights["load"]
     p = -series["load"][clusters].values @ to_matrix(load_w, load_w, clusters, bus_list)
@@ -417,105 +398,3 @@ def injections(weights, bus_list, b, merged, flows: pd.DataFrame | None = None,
                 assert r["country"] not in multi, f"{r['country']}: exchange per zone needed (flows_zone)"
                 p[:, bi[r["bus"]]] += delta[r["country"]].values * r["share"]
     return p, p_disp, series.index
-
-
-def main() -> None:
-    pd.set_option("display.width", 250)
-    b = buses()
-    branches, connected, merged = grid(b)
-    bus_list = connected  # the first one is the slack
-    placer = Placer(b, connected, merged)
-    areas = gpd.read_file(GRID / "cluster_areas.gpkg").to_crs(CRS)
-    plants = pd.read_csv(GRID / "plants_clusters_2025.csv", dtype={"plz": str})
-    weights = bus_weights(placer, areas, plants)
-    p_fixed, p_disp, times = injections(weights, bus_list, b, merged)
-    p = p_fixed + p_disp
-
-    h = ptdf(branches, bus_list)
-    flow = p @ h.T  # hours × branches
-    flow -= np.outer(p.sum(axis=1), h[:, 0])  # slack column is 0: imbalance is absorbed at the slack
-    limit = MARGIN * branches["s_nom"].values
-    loading = np.abs(flow) / limit
-    cl = b.set_index("bus_id")["cluster"]
-    res = branches[["line_id", "kind", "bus0", "bus1", "voltage", "s_nom", "length"]].copy()
-    res["cluster0"], res["cluster1"] = res["bus0"].map(cl), res["bus1"].map(cl)
-    res["overload_h_70"] = (loading > 1).sum(axis=0)
-    res["overload_h_100"] = (loading > 1 / MARGIN).sum(axis=0)
-    res["max_loading_70"] = loading.max(axis=0).round(3)
-    res["mean_abs_flow_MW"] = np.abs(flow).mean(axis=0).round(1)
-    res.to_csv(GRID / "full_grid_lines_2025.csv", index=False)
-    lines_only = res[res["kind"] == "line"]
-    print(f"\nreal lines overloaded (> 70 % of rating) in at least 100 h: {(lines_only['overload_h_70'] >= 100).sum()} "
-          f"of {len(lines_only)}; inside one cluster: "
-          f"{((lines_only['overload_h_70'] >= 100) & (lines_only['cluster0'] == lines_only['cluster1'])).sum()}")
-    print(res.sort_values("overload_h_70", ascending=False).head(25)[
-        ["line_id", "voltage", "s_nom", "cluster0", "cluster1", "overload_h_70", "overload_h_100", "max_loading_70"]]
-        .to_string(index=False))
-
-    # BNetzA elements: hours in which any line on the path between consecutive substations is overloaded
-    elements = read_elements()
-    subs = locate(b)
-    subs["bus"] = subs["bus_id"].map(lambda x: merged.get(x, x))
-    g = nx.Graph()
-    for i, r in branches.iterrows():
-        g.add_edge(r["bus0"], r["bus1"], idx=i, weight=max(r["length"], 1.0))
-    rows = []
-    for _, e in elements.iterrows():
-        chain = [s.strip() for s in e["substations"].replace(";", ">").split(">")]
-        if pd.notna(e["abroad"]) or len(chain) == 1:
-            rows.append({"element": e["element"], "bnetza_h_2023": e["total_h"], "full_grid_overload_h": np.nan,
-                         "max_loading_70": np.nan, "verdict": "cross-border (not modelled)"})
-            continue
-        idx = []
-        for a, c in zip(chain, chain[1:]):
-            path = nx.shortest_path(g, subs.at[a, "bus"], subs.at[c, "bus"], weight="weight")
-            idx += [g.edges[u, v]["idx"] for u, v in zip(path, path[1:])]
-        over = (loading[:, idx] > 1).any(axis=1).sum()
-        verdict = ("congested on the full grid" if over >= 100 else
-                   "rarely (< 100 h)" if over > 0 else "not congested on the full grid")
-        rows.append({"element": e["element"], "bnetza_h_2023": e["total_h"], "full_grid_overload_h": int(over),
-                     "max_loading_70": round(float(loading[:, idx].max()), 2), "verdict": verdict})
-    cmp = pd.DataFrame(rows).sort_values("bnetza_h_2023", ascending=False)
-    old = pd.read_csv(GRID / "bottleneck_check_2023_vs_model.csv").set_index("element")
-    cmp["cluster_model_h"] = cmp["element"].map(old["model_market_overload_h"])
-    cmp.to_csv(GRID / "full_grid_vs_bnetza_2023.csv", index=False)
-    print("\n" + cmp.to_string(index=False))
-    print("\nBNetzA hours by verdict (full grid):")
-    print(cmp.groupby("verdict")["bnetza_h_2023"].agg(["size", "sum"]).assign(
-        share=lambda d: (d["sum"] / d["sum"].sum() * 100).round(0)).to_string())
-    plot(res, branches, elements, subs, cmp, areas)
-
-
-def plot(res, branches, elements, subs, cmp, areas) -> None:
-    geom = gpd.GeoSeries(branches["geometry"].map(wkt.loads).values, crs="EPSG:4326").to_crs(CRS)
-    lines = gpd.GeoDataFrame(res.reset_index(drop=True), geometry=geom.values, crs=CRS)
-    lines = lines[lines["kind"] == "line"]
-    fig, axes = plt.subplots(1, 2, figsize=(13, 9.2))
-    for ax in axes:
-        background(ax, areas)
-    ax = axes[0]
-    lines[lines["overload_h_70"] < 1].plot(ax=ax, color=GREY, linewidth=0.6)
-    for k in range(len(RAMP)):
-        part = lines[lines["overload_h_70"].map(klass) == k]
-        if len(part):
-            part.plot(ax=ax, color=RAMP[k], linewidth=WIDTHS[k], capstyle="round")
-    ax.set_title("Model dispatch 2025 on the full grid (781 substations):\nhours above 70 % of rating, per real line",
-                 loc="left", fontsize=10.5, color=INK)
-    n_over = int((lines["overload_h_70"] >= 100).sum())
-    ax.text(0.0, -0.005, f"{n_over} of {len(lines)} real lines above the limit in ≥ 100 h", transform=ax.transAxes,
-            va="top", fontsize=7.2, color=INK)
-    draw_bnetza(axes[1], elements, subs, cmp.set_index("element")["verdict"].astype(str))
-    legend(fig, "real line, never above limit")
-    fig.text(0.01, -0.03,
-             "Left: the one-zone market dispatch 2025 of the 34-cluster model, shared out over the real substations "
-             "(load by municipality, renewables by MaStR location, plants by postcode, cross-border flows "
-             "at the interconnectors),\nDC power flow on all 1,019 real lines; no redispatch. Right: BNetzA elements drawn as "
-             "straight segments between their substations. Sources: Bundesnetzagentur Q1–Q4 2023; PyPSA-Eur OSM network v0.7 "
-             "(ODbL); MaStR; BKG VG250 (dl-de/by-2-0); own model.", fontsize=7, color=MUTED, va="top")
-    for ext in ("pdf",):
-        fig.savefig(FIG / f"grid_full_network_vs_bnetza.{ext}", dpi=200, bbox_inches="tight")
-    plt.close(fig)
-
-
-if __name__ == "__main__":
-    main()

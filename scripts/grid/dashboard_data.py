@@ -82,7 +82,7 @@ from zone_pieces import cluster_of as cluster_of_piece  # noqa: E402
 from zone_pieces import piece_zone  # noqa: E402
 from full_grid_flows import grid, interconnector_buses, zone_flow_placement  # noqa: E402
 from network import measured_by_zone  # noqa: E402
-from network import GRID, ROOT, neighbour_zones, read_inputs  # noqa: E402
+from network import GRID, ROOT, neighbour_zones, read_inputs, real_day_ahead  # noqa: E402
 from plant_connections import model_substations  # noqa: E402
 
 OUT = ROOT / "dashboard" / "data"
@@ -285,7 +285,7 @@ def main() -> None:
     # zones per substation (2026-11-23): bz = zone of every substation; zc = zone shown for a cluster (the zone of its
     # piece with the most load; a cut cluster lies in two zones, see cut_nodes); series_p = inputs per zone piece
     bz = pd.read_csv(GRID / "zone_configs.csv").set_index("bus_id")[list(CONFIGS)]
-    series_p = {s: read_inputs("clusters", zones=s)[0] for s in CONFIGS if s != "z1"}
+    series_p = {s: read_inputs(zones=s)[0] for s in CONFIGS if s != "z1"}
     zc = pd.DataFrame({"z1": "Germany"}, index=clusters["cluster"])
     cut_nodes = {}
 
@@ -342,7 +342,7 @@ def main() -> None:
                 items.append([f"{tech_name[tech]} curtailed, {REGIONS.get(cl, '')}", tech,
                               round(buses.at[bus, "x"], 4), round(buses.at[bus, "y"], 4), cl])
 
-    times = pd.DatetimeIndex(pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv", usecols=["time_utc"])["time_utc"])
+    times = pd.date_range("2025-01-01", periods=8760, freq="h")  # UTC
     assert len(times) == 8760 and times[0] == pd.Timestamp("2025-01-01 00:00") and times[-1] == pd.Timestamp("2025-12-31 23:00")
     month = CET.month.values  # files per CET month
 
@@ -383,11 +383,11 @@ def main() -> None:
         index="time_utc", columns="cluster", values="price_no_slack_EUR_MWh")[clusters["cluster"]].values[SRC]
     zonal = {s: pd.read_csv(GRID / f"zonal_fb_market_2025{SFX}_{s}.csv") for s in CONFIGS if s != "z1"}
 
-    series = read_inputs("clusters")[0]
+    series = read_inputs()[0]
     load = series["load"][clusters["cluster"]].values  # hours × nodes [MW]
     assert load.shape == (8760, len(clusters))
     load = load[SRC]
-    actual = pd.read_csv(GRID / "market_run_hourly_2025_clusters.csv")["price_actual"].values[SRC]  # = day_ahead_2025()
+    actual = real_day_ahead(times).values[SRC]
     country_flows = pd.read_csv(GRID / "border_flows_country_hourly_2025.csv")
     nbz_share = neighbour_zones()["share"]  # a price zone's share of its country's measured flow (DK1 / DK2 by rating)
     # measured flow per price zone (only the country total is measured: DK split by tie rating, as the model does)

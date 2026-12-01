@@ -18,13 +18,14 @@ def test_reference_adds_up():
 
 def test_validation_table():
     t = read("validation_bnetza_2025.csv", index_col=0)
-    assert "BNetzA 2025" in t and "34 cl., 70 %" in t
+    main = "n-1, 120 % after outage (main)"
+    assert "BNetzA 2025" in t and main in t
     assert abs(t.at["down_renewables", "BNetzA 2025"] - 9.379) < 0.01  # saved to 2 decimals
     # up + reserve + countertrading - distribution share of RE curtailment = 7.73 + 1.30 + 5.21 - 3.28
     assert abs(t.at["up_incl_countertrading", "BNetzA 2025"] - 10.96) < 0.01
     # the curtailment cost used in the model is the real compensation per MWh (433 m€ / 9.379 TWh)
     assert abs(t.at["price_re_compensation", "BNetzA 2025"] - 46.2) < 0.1
-    assert abs(t.at["price_re_compensation", "34 cl., 70 %"] - 46.0) < 0.1
+    assert abs(t.at["price_re_compensation", main] - 46.0) < 0.1
 
 
 def test_calculatory_prices():

@@ -1,9 +1,9 @@
-"""Neighbour price curves (network.build_network(neighbours="curve"), market_run.py --neighbours curve, 2026-11-08):
-every neighbour price zone except LU trades at its real day-ahead price with a price curve around the measured flow.
-Checks the zone table, that the curve network carries exactly the measured imports when every neighbour sits at its
-measured flow (slow: builds the network twice), and on every curve market run found on disk: the exchange stays within
-its limit and the step range, and the German price fits the step the exchange ends on (price anchored at the real
-neighbour price; KKT of the market LP). Price-gap rule (neighbours="spread", 2026-11-09; caps only since 2026-11-20):
+"""Neighbour price curves (network.build_network(neighbours="spread"), the main model since 2026-11-09): every
+neighbour price zone except LU trades at its real day-ahead price with a price curve around the measured flow.
+Checks the zone table, that the network carries exactly the measured imports when every neighbour sits at its
+measured flow (slow: builds the network twice), and on every market test run found on disk (market_run.py --months M):
+the exchange stays within its limit and the step range, and the German price fits the step the exchange ends on (price
+anchored at the real neighbour price; KKT of the market LP). Price-gap rule (2026-11-09; caps only since 2026-11-20):
 the bound in the gap's direction is the measured flow, or 0 where the measured flow ran against the gap, no bound
 forces a flow, and the market runs keep it. Lukas's rule (2026-11-20): no import from a neighbour whose curve price is
 above the German price, no export to one whose curve price is below it (runs and the main market cache).
@@ -19,7 +19,7 @@ from network import (NB_FIXED, NB_PRICES, NB_SLOPE, NB_SPREAD_TOL, NB_STEP_MW, N
                      neighbour_zones)
 
 RUNS = sorted(p.name.removeprefix("market_run_exchange_2025").removesuffix(".csv")
-              for pattern in ["*_nbcurve*", "*_nbspread*"] for p in GRID.glob(f"market_run_exchange_2025{pattern}.csv"))
+              for p in GRID.glob("market_run_exchange_2025*.csv"))
 STEP_PRICE = NB_SLOPE * (np.arange(1, NB_STEPS + 1) - 0.5) * NB_STEP_MW / 1000  # €/MWh above / below the real price
 
 
@@ -46,11 +46,11 @@ def test_zone_table(zones, flows):
 
 @pytest.mark.slow
 def test_curve_network_keeps_the_measured_imports():
-    """With every neighbour at its measured flow, the fixed imports of the curve network plus the measured flows
-    injected at the neighbour buses equal the fixed imports of the default network, in every hour; each link can
-    always carry the measured flow."""
-    a = build_network(level="clusters")
-    b = build_network(level="clusters", neighbours="curve")
+    """With every neighbour at its measured flow, the fixed imports of the main network plus the measured flows
+    injected at the neighbour buses equal the fixed imports of the network with fixed flows, in every hour; each link
+    can carry the measured flow wherever it ran in the direction of the price gap (else the rule caps it)."""
+    a = build_network(neighbours="measured")
+    b = build_network()
 
     def fixed_imports(n):
         g = n.generators.index[n.generators["carrier"] == "net_import"]
@@ -61,9 +61,11 @@ def test_curve_network_keeps_the_measured_imports():
     # DK1 + DK2 can differ from the Danish total by 0.1 MW (51 hours in 2025)
     assert np.allclose(fixed_imports(a), fixed_imports(b) + measured_at_neighbours, atol=0.15)
     lk = b.links.index[b.links["carrier"] == "nb_exchange"]
-    cap = b.links_t.p_max_pu[lk] * b.links.loc[lk, "p_nom"]
-    meas = -b.loads_t.p_set[[f"{name[:-len(' exchange')]} measured" for name in lk]].values
-    assert (cap.values >= np.abs(meas) - 1e-6).all()
+    zl = neighbour_zones()["limit_MW"]
+    for name in lk:
+        meas = -b.loads_t.p_set[f"{name[:-len(' exchange')]} measured"]
+        assert np.allclose(b.links.at[name, "p_nom"], np.maximum(zl[name[len("NB "):-len(" exchange")]],
+                                                                 meas.abs()).max())
 
 
 @pytest.mark.slow
@@ -71,9 +73,10 @@ def test_spread_network_bounds():
     """Price-gap rule (caps only, 2026-11-20): where the neighbour was dearer the lower bound (export) is the measured
     export, or 0 where the measured flow was an import; where cheaper the upper bound (import) is the measured import,
     or 0 where it was an export; so a bound never forces a flow (0 always lies within the bounds); the measured flow
-    lies within the bounds wherever it ran in the gap's direction; equal prices keep the curve's limits."""
-    c = build_network(level="clusters", neighbours="curve")
-    s = build_network(level="clusters", neighbours="spread")
+    lies within the bounds wherever it ran in the gap's direction; equal prices keep the full limits (tie limit, never
+    below the measured flow)."""
+    s = build_network()
+    zl = neighbour_zones()["limit_MW"]
     lk = s.links.index[s.links["carrier"] == "nb_exchange"]
     prices = pd.read_csv(NB_PRICES, index_col="time_utc", parse_dates=True).reindex(s.snapshots)
     for name in lk:
@@ -89,26 +92,23 @@ def test_spread_network_bounds():
         along = ~((dear & (meas > 0)) | (cheap & (meas < 0)))  # measured flow in the gap's direction (or equal prices)
         assert ((lo <= meas + 1e-6) & (meas <= hi + 1e-6))[along].all(), f"{zone}: measured flow outside the bounds"
         equal = ~(dear | cheap)
-        c_lo = c.links_t.p_min_pu[name] * c.links.at[name, "p_nom"]
-        c_hi = c.links_t.p_max_pu[name] * c.links.at[name, "p_nom"]
-        assert np.allclose(lo[equal], c_lo[equal]) and np.allclose(hi[equal], c_hi[equal]), zone
+        limit = np.maximum(zl[zone], meas.abs())
+        assert np.allclose(lo[equal], -limit[equal]) and np.allclose(hi[equal], limit[equal]), zone
 
 
 def link_bounds(sfx, zones, z, meas, prices):
     """Exchange bounds of zone z per hour as network.add_neighbour_curves sets them [MW, + = import]."""
     limit = np.maximum(zones.at[z, "limit_MW"], np.abs(meas))
-    lo, hi = -limit, limit
-    if "_nbspread" in sfx:
-        gap = prices[z].values - prices["DE_LU"].values
-        lo = np.where(gap > NB_SPREAD_TOL, np.minimum(meas, 0), lo)
-        hi = np.where(gap < -NB_SPREAD_TOL, np.maximum(meas, 0), hi)
+    gap = prices[z].values - prices["DE_LU"].values
+    lo = np.where(gap > NB_SPREAD_TOL, np.minimum(meas, 0), -limit)
+    hi = np.where(gap < -NB_SPREAD_TOL, np.maximum(meas, 0), limit)
     return lo, hi
 
 
 @pytest.fixture(scope="module", params=RUNS or [None])
 def run(request, zones, flows):
     if request.param is None:
-        pytest.skip("no curve market run on disk (market_run.py --level clusters --unit-commitment --neighbours curve)")
+        pytest.skip("no market test run on disk (market_run.py --months 5)")
     sfx = request.param
     ex = pd.read_csv(GRID / f"market_run_exchange_2025{sfx}.csv", index_col="time_utc", parse_dates=True)
     hourly = pd.read_csv(GRID / f"market_run_hourly_2025{sfx}.csv", index_col="time_utc", parse_dates=True)

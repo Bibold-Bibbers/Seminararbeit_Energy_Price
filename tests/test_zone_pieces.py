@@ -66,8 +66,8 @@ def test_split_keeps_totals(config):
     """Series per piece add up to the cluster series every hour; plant capacity is kept per cluster and type."""
     from network import read_inputs
     from zone_pieces import cluster_of
-    s, p, _ = read_inputs("clusters")
-    sp, pp, bp = read_inputs("clusters", zones=config)
+    s, p, _ = read_inputs()
+    sp, pp, bp = read_inputs(zones=config)
     back = sp.T.groupby([sp.columns.get_level_values(0), cluster_of(sp.columns.get_level_values(1))]).sum().T
     assert np.allclose(back[s.columns].values, s.values, atol=1e-6)
     cap = p.groupby(["node", "type", "role"])["p_nom_MW"].sum()

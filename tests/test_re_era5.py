@@ -21,8 +21,8 @@ def need(name):
 def split():
     need("re_era5_clusters_2025.csv")
     from network import node_series, read_inputs, tso_of
-    era5, _, _ = read_inputs("clusters", add_back=False, era5=True)
-    fixed, _, _ = read_inputs("clusters", add_back=False, era5=False)
+    era5, _, _ = read_inputs(add_back=False, era5=True)
+    fixed, _, _ = read_inputs(add_back=False, era5=False)
     return era5, fixed, node_series(), tso_of
 
 
