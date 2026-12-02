@@ -45,6 +45,13 @@ COUNTRY_CODE = {"Austria": "AT", "Belgium": "BE", "Czech Republic": "CZ", "Denma
                 "Switzerland": "CH"}
 
 
+# ties missing in the OSM network (added 2026-12-01, Lukas; found 2026-11-24): the Kriegers Flak Combined Grid
+# Solution, a 400 MW back-to-back converter at Bentwisch 380 kV (DE-DK2, since 2020) next to Kontek (600 MW); the
+# measured DE<->DK2 flow (ENTSO-E) reaches 1,001 MW and is above 600 MW in 3,363 hours of 2025
+MANUAL_TIES = [{"id": "kriegers_flak_cgs-DC", "kind": "DC", "country": "DK", "de_bus": "way/32063539-380",
+                "capacity_MW": 400.0}]
+
+
 def interconnectors() -> pd.DataFrame:
     buses = read_net("buses.csv").set_index("bus_id")
     node = pd.read_csv(GRID / "buses_nodes.csv").set_index("bus_id")["node"]
@@ -72,7 +79,7 @@ def interconnectors() -> pd.DataFrame:
                        "de_bus": a0[dc.index].where(l0[dc.index] == "DE", a1[dc.index]),
                        "capacity_MW": dc["p_nom"]})
 
-    ic = pd.concat([ac, dc], ignore_index=True)
+    ic = pd.concat([ac, dc, pd.DataFrame(MANUAL_TIES)], ignore_index=True)
     ic["node"] = ic["de_bus"].map(node)
     # DC converter stations are not in buses_nodes.csv: take the node of the nearest German AC substation
     ac_buses = buses.loc[node.index, ["x", "y"]]

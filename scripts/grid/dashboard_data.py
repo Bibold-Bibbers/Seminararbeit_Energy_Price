@@ -92,6 +92,10 @@ SETUPS = {"z1": "1 zone (today)", "nodal": "Nodal (one price per node)", "z2": "
           "z3_entsoe": "3 zones (ENTSO-E DE3)", "z3_tso": "3 zones (TSO areas)", "z4_entsoe": "4 zones (ENTSO-E DE4)",
           "z4_tso": "4 zones (TSO areas)", "z5_entsoe": "5 zones (ENTSO-E DE5)"}  # DE5 added 2026-11-23
 MIN_MW = 5.0  # smaller plant moves are not shown
+# ties missing in the OSM network (border_flows.MANUAL_TIES): a straight route from the neighbour side to the German
+# substation (Kriegers Flak CGS, 2026-12-01: from the Kriegers Flak area to Bentwisch; schematic, not the cable route)
+MANUAL_ROUTES = pd.DataFrame({"id": ["kriegers_flak_cgs-DC"], "voltage": [380],
+                              "geometry": ["LINESTRING (12.93 55.04, 12.21362576 54.09973224)"]})
 # generation mix groups, in the stacking order of the validated categorical palette (dashboard/index.html MIX)
 GROUPS = ["Wind", "Gas", "Other renewables", "Solar", "Other conventional", "Pumped storage", "Hard coal", "Lignite"]
 CONV_GROUP = {"Lignite": "Lignite", "Coal": "Hard coal", "CCGT": "Gas", "OCGT": "Gas", "Oil": "Other conventional",
@@ -125,7 +129,8 @@ def interconnectors(lines: pd.DataFrame) -> tuple[list, pd.DataFrame]:
     ic = interconnector_buses(b, merged, bus_list)
     bb = b.set_index("bus_id")
     net = pd.concat([read_net("lines.csv").rename(columns={"line_id": "id"})[["id", "voltage", "geometry"]],
-                     read_net("links.csv").rename(columns={"link_id": "id"})[["id", "voltage", "geometry"]]]).set_index("id")
+                     read_net("links.csv").rename(columns={"link_id": "id"})[["id", "voltage", "geometry"]],
+                     MANUAL_ROUTES]).set_index("id")
     subs = model_substations()
     real = subs[subs["osm_name"].notna() & ~subs["bus_id"].str.startswith("virtual")]
     name_of = subs.set_index("bus_id")["osm_name"]
