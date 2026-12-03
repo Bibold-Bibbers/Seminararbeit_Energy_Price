@@ -1,5 +1,5 @@
 """Unit-commitment market (market_run.py --months M [--neighbours measured]): solved one day at a time
-with look-ahead, wind/solar may stop at -1 €/MWh, price by fix-and-resolve. Checks every run found on disk (full year
+with look-ahead, wind/solar may stop at 0 €/MWh (network.UC_CURTAIL_BID), price by fix-and-resolve. Checks every run found on disk (full year
 first, else the test months): start/stop rules hold also across midnight, the market balances in every hour, the
 price sits at the wind/solar bid exactly when wind/solar is curtailed, curtailment never exceeds the offer, the extra
 offer (what stopped in reality) appears only at real prices <= 0.
@@ -14,7 +14,7 @@ import pytest
 
 from conftest import GRID
 
-BID = -1.0  # network.UC_CURTAIL_BID
+BID = 0.0  # network.UC_CURTAIL_BID (-1 until 2026-12-03)
 RUNS = sorted(p.name.removeprefix("market_uc_run_2025").removesuffix(".npz")
               for p in GRID.glob("market_uc_run_2025*.npz"))
 

@@ -11,12 +11,12 @@ TSO node and lignite a monthly availability (network.py).
 
 Unit commitment (network.build_network; decided by Lukas 2026-11-06): lignite plants and coal / CCGT blocks switch on
 and off (minimum load, minimum up/down times, start-up cost; PyPSA-Eur's literature values), wind and solar may stop in
-the market at -1 €/MWh, the CHP floor is a sum rule. Solved like the day-ahead market, one day at a time: each day is a
+the market at 0 €/MWh (-1 until 2026-12-03), the CHP floor is a sum rule. Solved like the day-ahead market, one day at a time: each day is a
 MILP over that day plus the next day as look-ahead (48 h), only the first 24 h are kept, and the next day starts from
 their on/off history (PyPSA reads the status of the hours already solved). A MILP has no prices, so the price comes from
 fix-and-resolve (Lukas 2026-11-03): with every plant's on/off status fixed, the same market is solved again as an LP and
 its duals are the price; start-up and stand-by costs shape the on/off decisions but are not in the price. In a surplus
-hour the plants that are on sit at minimum load and wind/solar are curtailed, so the price is their bid (-1 €/MWh). Wind
+hour the plants that are on sit at minimum load and wind/solar are curtailed, so the price is their bid (0 €/MWh). Wind
 and solar offer what was fed in plus, in hours with a real price <= 0, what stopped on its own in reality
 (network.re_offer_extra, from the TSOs' day-ahead forecast; Lukas 2026-11-06), because SMARD shows only what the market
 accepted.

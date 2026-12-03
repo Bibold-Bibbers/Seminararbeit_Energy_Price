@@ -4,7 +4,7 @@ redispatch of a zone run (n1_redispatch.py --zones <config>) starts from this ma
 
 How:
 - Market = the main model's market (network.build_network(neighbours="spread")): one German node, unit commitment
-  day by day with 24 h look-ahead (Gurobi, 1 % gap), CHP heat floor, wind/solar curtailable at -1 €/MWh, neighbours on
+  day by day with 24 h look-ahead (Gurobi, 1 % gap), CHP heat floor, wind/solar curtailable at 0 €/MWh, neighbours on
   their price curves with the price-gap rule. Inside a zone no grid limits
 - Zones: zone_configs.csv (city_zones.py), zone per substation; clusters cut by a zone border are split into zone
   pieces (zone_pieces.py). Net position of a zone = its generators (column "location" = a piece of the zone; incl.

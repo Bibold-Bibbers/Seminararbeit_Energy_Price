@@ -70,8 +70,9 @@ MUSTRUN_TYPES = {"gas": GAS_TYPES, "hard_coal": ["Coal"]}  # SMARD series -> EWI
 UC_TYPES = ["Lignite", "Coal", "CCGT"]  # unit commitment (2026-11-02, Lukas): OCGT and oil stay flexible
 CURTAILABLE = ["wind_onshore", "wind_offshore", "solar"]  # curtailable in the redispatch; under unit commitment
 # also in the market, where they stop on their own at UC_CURTAIL_BID (Lukas 2026-11-06: "wind and solar should stop
-# on their own in the market at -1 euro"; real 2025: 576 negative hours, only 43 below -40 €/MWh)
-UC_CURTAIL_BID = -1.0  # €/MWh
+# on their own in the market at -1 euro"; real 2025: 576 negative hours, only 43 below -40 €/MWh); 0 €/MWh since
+# 2026-12-03 (Lukas: "change to 0", with the rerun of the 2026-12-01 batch)
+UC_CURTAIL_BID = 0.0  # €/MWh
 # Extra wind/solar offer of the unit-commitment market (Lukas 2026-11-06: "when I only have what was fed in I don't
 # have what was bid"): SMARD is what the market accepted; in hours with negative prices part of the offer stopped on
 # its own. Estimated from the TSOs' day-ahead forecast (fetch_entsoe_forecast.py), calibrated per TSO area, month and
