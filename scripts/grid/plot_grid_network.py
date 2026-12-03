@@ -64,11 +64,11 @@ def figure_network(areas: gpd.GeoDataFrame) -> None:
 
     # left: the real grid
     ax = axes[0]
-    areas.plot(ax=ax, color="#f1f0ec", edgecolor="none")
-    areas.dissolve("node").boundary.plot(ax=ax, color="#b3b2ab", linewidth=0.8)
-    de[de["voltage"] == 220].plot(ax=ax, color=V220, linewidth=0.8)
-    de[de["voltage"] == 380].plot(ax=ax, color=V380, linewidth=1.3)
-    cross.clip(box).plot(ax=ax, color=V380, linewidth=1.3, alpha=0.45)
+    areas.plot(ax=ax, color="#f1f0ec", edgecolor="none", rasterized=True)
+    areas.dissolve("node").boundary.plot(ax=ax, color="#b3b2ab", linewidth=0.8, rasterized=True)
+    de[de["voltage"] == 220].plot(ax=ax, color=V220, linewidth=0.8, rasterized=True)
+    de[de["voltage"] == 380].plot(ax=ax, color=V380, linewidth=1.3, rasterized=True)
+    cross.clip(box).plot(ax=ax, color=V380, linewidth=1.3, alpha=0.45, rasterized=True)
     dc.clip(box).plot(ax=ax, color=DC, linewidth=1.6, linestyle=(0, (3, 1.5)))
     off = pd.read_csv(Path(__file__).resolve().parents[2] / "data" / "raw" / "grid" / "offshore_connections.csv")
     land = off.drop_duplicates("landing")
@@ -85,9 +85,9 @@ def figure_network(areas: gpd.GeoDataFrame) -> None:
     # right: what the main model works with
     ax = axes[1]
     order = areas.sort_values("cluster").reset_index(drop=True)
-    order.plot(ax=ax, color=[CLUSTER_FILLS[i % 2] for i in range(len(order))], edgecolor="white", linewidth=0.8)
-    order.dissolve("node").boundary.plot(ax=ax, color="#b3b2ab", linewidth=0.8)
-    de.plot(ax=ax, color=MODEL_LINE, linewidth=0.5, zorder=2)
+    order.plot(ax=ax, color=[CLUSTER_FILLS[i % 2] for i in range(len(order))], edgecolor="white", linewidth=0.8, rasterized=True)
+    order.dissolve("node").boundary.plot(ax=ax, color="#b3b2ab", linewidth=0.8, rasterized=True)
+    de.plot(ax=ax, color=MODEL_LINE, linewidth=0.5, zorder=2, rasterized=True)
     cl = pd.read_csv(GRID / "clusters.csv").set_index("cluster")
     cpts = gpd.GeoSeries([Point(x, y) for x, y in zip(cl["lon"], cl["lat"])], index=cl.index,
                          crs="EPSG:4326").to_crs(CRS)
@@ -116,8 +116,10 @@ def figure_network(areas: gpd.GeoDataFrame) -> None:
              f"values on the {n_subs} substations and\nkeeps every real line within its limit (n-1 on 380 kV, 120 % "
              "after an outage). Sources: PyPSA-Eur OSM network v0.7 (ODbL); BKG VG250 (dl-de/by-2-0); offshore "
              "connections from the TSOs / Wikipedia; own model.", fontsize=7, color=MUTED, va="top")
+    # dense layers (areas, borders, lines) are rasterised at 300 dpi, text and markers stay vector:
+    # the all-vector map had ~325,000 path segments and froze PDF viewers on zoom
     for ext in ("pdf",):
-        fig.savefig(FIG / f"grid_network_model.{ext}", dpi=200, bbox_inches="tight")
+        fig.savefig(FIG / f"grid_network_model.{ext}", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 

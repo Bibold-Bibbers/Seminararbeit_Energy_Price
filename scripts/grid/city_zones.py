@@ -151,9 +151,9 @@ def plot(subs: gpd.GeoDataFrame, city: gpd.GeoDataFrame) -> None:
     axes.flat[-1].set_axis_off()
     for ax, c in zip(axes.flat, CONFIGS):
         z = zone_areas(c, subs, cells)
-        z.plot(ax=ax, color=z["zone"].map(ZONE_COLOURS), edgecolor="white", linewidth=1.5)
-        states.boundary.plot(ax=ax, color=MUTED, linewidth=0.5, linestyle=(0, (3, 2)))
-        subs.plot(ax=ax, color=MUTED, markersize=1.5, alpha=0.5)
+        z.plot(ax=ax, color=z["zone"].map(ZONE_COLOURS), edgecolor="white", linewidth=1.5, rasterized=True)
+        states.boundary.plot(ax=ax, color=MUTED, linewidth=0.5, linestyle=(0, (3, 2)), rasterized=True)
+        subs.plot(ax=ax, color=MUTED, markersize=1.5, alpha=0.5, rasterized=True)
         for p, q in zip(city.geometry, subs.set_index("bus_id").loc[city["bus_id"]].geometry):
             ax.plot([p.x, q.x], [p.y, q.y], color=INK, lw=0.6)
         city.plot(ax=ax, color=INK, markersize=14, zorder=3)
@@ -177,8 +177,10 @@ def plot(subs: gpd.GeoDataFrame, city: gpd.GeoDataFrame) -> None:
                  "configurations\nzone per substation; ENTSO-E splits read from the Bidding Zone Review 2025 maps (Annex I pp. "
                  "132-134, nearest dot); grey dots = 781 substations, dashed = federal states", fontsize=10.5, color=INK, x=0.02, ha="left")
     fig.tight_layout(rect=(0, 0.03, 1, 0.95))
+    # dense layers (zone areas, state borders, substations) are rasterised at 300 dpi, text stays vector:
+    # the all-vector map had ~700,000 path segments and froze PDF viewers on zoom
     for ext in ("pdf",):
-        fig.savefig(FIG / f"grid_city_zones_draft.{ext}", dpi=None)
+        fig.savefig(FIG / f"grid_city_zones_draft.{ext}", dpi=300)
 
 
 def main() -> None:
