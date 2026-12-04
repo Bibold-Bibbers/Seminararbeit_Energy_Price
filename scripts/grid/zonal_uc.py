@@ -279,7 +279,10 @@ def main() -> None:
     print(f"flow-based domain: {len(zones)} zones, {len(zptdf)} CNECs; set up after {time.time() - t_all:.0f} s")
     # zones per substation (2026-11-23): clusters cut by a zone border are split into zone pieces (zone_pieces.py)
     n = build_network(neighbours="spread", zones=args.config)
-    zone_of = piece_zone(args.config).reindex(pd.Index(n.loads["location"].unique()))  # location (piece) -> zone
+    # only German loads have a location (piece); the neighbours' measured-flow loads are added later without one
+    no_loc = n.loads.index[n.loads["location"].isna()]
+    assert (n.loads.loc[no_loc, "carrier"] == "nb_measured").all(), "a German load without a location"
+    zone_of = piece_zone(args.config).reindex(pd.Index(n.loads["location"].dropna().unique()))  # piece -> zone
     assert zone_of.notna().all(), "a piece without a zone"
     # dynamic split: one link per neighbour zone × German zone, the market chooses the split every hour
     nb_share = add_zone_links(n, zone_of, zones, args.config)
