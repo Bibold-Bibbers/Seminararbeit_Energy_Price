@@ -89,36 +89,77 @@ def save(fig, name: str):
     plt.close(fig)
 
 
-def plot_ranking(df: pd.DataFrame, year: int = 2025):
-    s = df.loc[year].drop(NEIGHBOURS).sort_values()
+def plot_ranking(df: pd.DataFrame, year: int = 2025, font: str = "TeX Gyre Heros", name: str | None = None):
+    """Germany among its neighbours (Lukas 2026-12-10, redesigned like the gas figure). The 11 bordering zones and
+    DE-LU ranked by price, with their mean; the three comparison zones apart below, so the mean line only covers the
+    zones it is the mean of. Brackets: the neighbours above Germany all lie south or east, those below north or west."""
+    thesis_style.use(font)
+    ink, muted = thesis_style.INK, thesis_style.MUTED
     nb = df.loc[year, NEIGHBOURS]
-    thesis_style.use()
-    height = 3.6
-    fig, ax = plt.subplots(figsize=(0.85 * TEXT_WIDTH, height))
-    fig.subplots_adjust(left=0.19, right=0.97, top=1 - 0.2 / height, bottom=0.42 / height)
+    s = df.loc[year].drop(NEIGHBOURS)
+    comparison = ["Italy (North)", "Hungary", "Slovenia"]  # not bordering DE-LU
+    main = s.drop(comparison).sort_values(ascending=False)
+    comp = s[comparison].sort_values(ascending=False)
+    south_east = {"Poland", "Switzerland", "Austria", "Czechia"}
+    above = list(main.index[: list(main.index).index("DE-LU")])
+    below = list(main.index[list(main.index).index("DE-LU") + 1:])
+    assert set(above) == south_east and len(main) == 12, (above, below)  # the split the brackets claim
 
-    colors = [DE_BLUE if z == "DE-LU" else CONTEXT for z in s.index]
-    ax.barh(s.index, s.values, height=0.68, color=colors, zorder=2)
-    for i, (z, v) in enumerate(s.items()):
-        ax.text(v + 1.2, i, fmt(v), va="center", fontsize=8, color=TEXT if z == "DE-LU" else TEXT_2,
-                fontweight="bold" if z == "DE-LU" else "normal", zorder=4,
-                bbox=dict(facecolor="white", edgecolor="none", pad=1))
-    ax.axvline(nb, color=TEXT_2, linewidth=1, zorder=3)
-    ax.text(nb, len(s) - 0.35, f"Mean of neighbours {fmt(nb)}", ha="center", va="bottom", fontsize=8, color=TEXT_2)
+    W, L, R, T, B = TEXT_WIDTH, 1.12, 1.22, 0.24, 0.04  # inches
+    pitch, gap = 0.175, 0.36  # row pitch, extra space before the comparison group (holds the mean's label)
+    rows = len(main) + len(comp)
+    P = rows * pitch + gap
+    H = T + P + B
+    fig = plt.figure(figsize=(W, H))
+    ax = fig.add_axes((L / W, B / H, 1 - (L + R) / W, P / H))
+    y_main = -np.arange(len(main)) * pitch
+    y_comp = y_main[-1] - gap - pitch * (1 + np.arange(len(comp)))
+    ax.set_ylim(y_comp[-1] - pitch / 2, pitch / 2)
+    xmax = 128.0
+    ax.set_xlim(0, xmax)
+    bh = pitch * 0.68
+    label = {"DE-LU": "Germany (DE-LU)"}
 
-    style_axes(ax)
-    ax.grid(axis="y", visible=False)
-    ax.grid(axis="x", color=GRID, linewidth=0.8)
-    ax.spines["left"].set_visible(False)
-    ax.tick_params(axis="y", length=0, labelsize=8.5, labelcolor=TEXT)
-    for lbl in ax.get_yticklabels():
-        if lbl.get_text() == "DE-LU":
-            lbl.set_fontweight("bold")
-    ax.set_xlim(0, s.max() * 1.1)
-    ax.set_ylim(-0.6, len(s) - 0.1)
-    ax.set_xlabel("Mean day-ahead price 2025 (€/MWh)", color=TEXT_2, fontsize=8.5)
+    for ys, ser, group in ((y_main, main, "main"), (y_comp, comp, "comp")):
+        for y, (z, v) in zip(ys, ser.items()):
+            de = z == "DE-LU"
+            colour = thesis_style.GERMANY if de else (thesis_style.CONTEXT if group == "main" else "#e6e5e0")
+            ax.barh(y, v, height=bh, color=colour, linewidth=0, zorder=2)
+            ax.text(v + 1.2, y, f"{v:.1f}", va="center", ha="left", zorder=4, color=thesis_style.GERMANY if de else
+                    (ink if group == "main" else muted), fontweight="bold" if de else "normal",
+                    bbox=dict(facecolor="white", edgecolor="none", pad=0.4))  # readable where the mean line crosses
+            ax.text(-2.0, y, label.get(z, z), va="center", ha="right", color=thesis_style.GERMANY if de else
+                    (ink if group == "main" else muted), fontweight="bold" if de else "normal")
 
-    save(fig, f"wholesale_neighbours_ranking_{year}")
+    # mean of the 11 neighbours, drawn over their rows only
+    top, bot = y_main[0] + bh / 2, y_main[-1] - pitch * 0.55
+    ax.plot([nb, nb], [bot, top], color=ink, lw=0.8, ls=(0, (3, 2)), zorder=3)
+    ax.text(nb, bot - pitch * 0.05, f"Mean of the 11 neighbours: {nb:.1f}", ha="center", va="top")
+
+    # the comparison group: separator and its name
+    ysep = y_comp[0] + bh / 2 + 0.07
+    ax.plot([-0.30 * xmax / (W - L - R) * (L - 0.05), xmax + 1.1 * xmax / (W - L - R) * 1.0], [ysep, ysep],
+            color=thesis_style.GRID, lw=0.6, clip_on=False)
+
+    # brackets on the right: where the neighbours above and below Germany lie
+    x_br = xmax + 0.12 * xmax / (W - L - R)  # 0.12 in right of the plot
+    tick = 0.05 * xmax / (W - L - R)
+    def bracket(y0, y1, text, colour=muted):
+        ax.plot([x_br - tick, x_br, x_br, x_br - tick], [y0, y0, y1, y1], color=colour, lw=0.6, clip_on=False)
+        ax.text(x_br + 1.6 * tick, (y0 + y1) / 2, text, ha="left", va="center", color=colour, clip_on=False,
+                linespacing=1.15)
+    n_above = len(above)
+    bracket(y_main[0] + bh / 2, y_main[n_above - 1] - bh / 2, "South and east\nneighbours")
+    bracket(y_main[n_above + 1] + bh / 2, y_main[-1] - bh / 2, "North and west\nneighbours")
+    bracket(y_comp[0] + bh / 2, y_comp[-1] - bh / 2, "For comparison,\nnot bordering\nGermany")
+
+    fig.text(L / W, 1 - 0.06 / H, f"Mean day-ahead price {year}, €/MWh", ha="left", va="top", color=muted)
+    ax.axis("off")
+    for ys in (y_main, y_comp):  # baseline per group
+        ax.plot([0, 0], [ys[-1] - bh / 2 - 0.02, ys[0] + bh / 2 + 0.02], color=thesis_style.FAINT, lw=0.6, zorder=3)
+
+    fig.savefig(FIG / f"{name or f'wholesale_neighbours_ranking_{year}'}.pdf")
+    plt.close(fig)
 
 
 def plot_trend(df: pd.DataFrame):
