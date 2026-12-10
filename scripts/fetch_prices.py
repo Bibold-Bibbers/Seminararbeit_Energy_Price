@@ -8,7 +8,8 @@ Sources
 Output
 - data/processed/wholesale_annual.csv          annual day-ahead averages
 - data/processed/retail_components_annual.csv  Eurostat components, band DC
-- figures/price_components_DC.pdf
+- figures/price_components_DC.pdf               (a) household price per year, (b) its components in the last year with
+                                               the mean of the other three and Germany's gap (since 2026-12-10, Lukas)
 
 Also provides the shared download helpers and colours for household_price_breakdown.py and plot_price_table.py.
 The full pipeline (half-yearly retail, band IE, time-series charts) was in archive/full_pipeline/ (deleted 2026-12-01; in git at 75f9781b).
@@ -18,6 +19,7 @@ Run:  .venv/bin/python scripts/fetch_prices.py          (use --refresh to re-dow
 
 import argparse
 import json
+import os
 import time
 from datetime import date
 from itertools import product
@@ -30,7 +32,7 @@ import requests
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "processed"
-FIG = ROOT / "figures"
+FIG = Path(os.environ.get("FIG_DIR") or ROOT / "figures")  # FIG_DIR: write previews elsewhere
 
 START_YEAR = 2022
 END_YEAR = 2026
@@ -146,54 +148,114 @@ def style_axes(ax):
     ax.tick_params(colors=TEXT_2, labelsize=8)
 
 
-def plot_components(band: str, comp: pd.DataFrame, annual: pd.DataFrame):
-    """Annual retail price split into Eurostat components, with the wholesale average as a marker.
+def plot_components(band: str, comp: pd.DataFrame, annual: pd.DataFrame, font: str = "TeX Gyre Heros",
+                    name: str | None = None):
+    """Household prices of the four countries in two panels (Lukas 2026-12-10, redesigned like the gas figure):
+    (a) the price incl. all taxes per year, Germany highlighted: Germany is highest since 2023;
+    (b) the 2025 price split into Eurostat's components per country, sorted, plus the mean of the other three, whose
+    open box is Germany's gap (the text splits that gap: network about half, taxes a quarter, energy the rest).
+    Diamonds on the bars: the annual mean day-ahead price of the country's bidding zone (Italy: North).
 
-    Eurostat's TAX_FEE_LEV_CHRG already contains VAT (NRG_SUP + NETC + TAX_FEE_LEV_CHRG = price incl.
-    all taxes), so VAT is split out of it here to avoid counting it twice.
+    Eurostat's TAX_FEE_LEV_CHRG already contains VAT (NRG_SUP + NETC + TAX_FEE_LEV_CHRG = price incl. all taxes), so
+    VAT is split out of it here to avoid counting it twice.
     """
-    parts = [("NRG_SUP", "Energy & supply", C_BLUE), ("NETC", "Network costs", C_ORANGE),
-             ("TAX_EXCL_VAT", "Taxes, fees and levies (excl. VAT)", C_AQUA), ("VAT", "VAT", C_YELLOW)]
-    c = comp[(comp["band"] == band) & comp["nrg_prc"].isin(["NRG_SUP", "NETC", "TAX_FEE_LEV_CHRG", "VAT"])]
-    piv = c.pivot_table(index=["geo", "year"], columns="nrg_prc", values="value").fillna(0)
-    piv["TAX_EXCL_VAT"] = piv["TAX_FEE_LEV_CHRG"] - piv["VAT"]
-    years = sorted(piv.index.get_level_values("year").unique())
-
-    # One panel per country (shared y axis), years on the x axis: reads as "how each country developed" and
-    # keeps the country names out of the tick labels. Drawn at printed size, no title (the LaTeX caption has it).
     import thesis_style
-    thesis_style.use()
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch, Rectangle
+    from matplotlib.transforms import blended_transform_factory
+    labels = {"NRG_SUP": "Energy & supply", "NETC": "Network costs", "TAX_EXCL_VAT": "Taxes and levies (excl. VAT)",
+              "VAT": "VAT"}
+    colours = dict(zip(labels, thesis_style.COMPONENT.values()))
+    comp, annual = comp.astype({"year": int}), annual.astype({"year": int})  # fresh downloads carry the year as text
+    c = comp[(comp["band"] == band) & comp["nrg_prc"].isin(["NRG_SUP", "NETC", "TAX_FEE_LEV_CHRG", "VAT"])]
+    piv = c.pivot_table(index=["year", "geo"], columns="nrg_prc", values="value").fillna(0) * 100  # ct/kWh
+    piv["TAX_EXCL_VAT"] = piv["TAX_FEE_LEV_CHRG"] - piv["VAT"]
+    piv["total"] = piv[list(labels)].sum(axis=1)
+    piv["wholesale"] = annual.set_index(["year", "geo"])["wholesale_eur_kwh"] * 100
+    years = sorted(piv.index.get_level_values("year").unique())
+    last = years[-1]
     names = {"DE": "Germany", "ES": "Spain", "PL": "Poland", "IT": "Italy"}
-    fig, axes = plt.subplots(1, len(COUNTRIES), figsize=(thesis_style.TEXT_WIDTH, 2.9), sharey=True)
-    fig.subplots_adjust(left=0.075, right=0.995, top=0.80, bottom=0.10, wspace=0.08)
-    for ax, geo in zip(axes, COUNTRIES):
-        for x, year in enumerate(years):
-            if (geo, year) not in piv.index:
-                continue
-            pos = 0.0
-            for code, label, color in parts:
-                v = piv.loc[(geo, year)].get(code, 0) * 100
-                ax.bar(x, v, 0.72, bottom=pos, color=color, edgecolor="white", linewidth=0.8,
-                       label=label if (geo, x) == ("DE", 0) else None)
-                pos += v
-            w = annual[(annual["geo"] == geo) & (annual["year"] == year)]
-            top = max(pos, w["wholesale_eur_kwh"].iloc[0] * 100 + 0.9) if not w.empty else pos
-            ax.text(x, top + 0.6, f"{pos:.1f}", ha="center", va="bottom", fontsize=7, color=TEXT_2)
-            if not w.empty:
-                ax.plot(x, w["wholesale_eur_kwh"].iloc[0] * 100, marker="D", ms=5, color=TEXT,
-                        markeredgecolor="white", markeredgewidth=0.8, linestyle="none",
-                        label="Wholesale day-ahead price (annual mean)" if (geo, x) == ("DE", 0) else None)
-        ax.set_xticks(range(len(years)), [str(y) for y in years])
-        ax.set_title(names.get(geo, geo), fontsize=9, color=TEXT, pad=4)
-        style_axes(ax)
-        ax.tick_params(axis="x", length=0)
-        ax.set_xlim(-0.6, len(years) - 0.4)
-    axes[0].set_ylabel("ct/kWh", color=TEXT_2)
-    axes[0].set_ylim(0, 45)
-    h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=False, labelcolor=TEXT_2,
-               handlelength=1.2, columnspacing=1.2)
-    fig.savefig(FIG / f"price_components_{band}.pdf")
+
+    thesis_style.use(font)
+    ink, muted = thesis_style.INK, thesis_style.MUTED
+    W, H = thesis_style.TEXT_WIDTH, 2.6
+    top, bottom = 0.5, 0.24
+    plot_h = H - top - bottom
+    fig = plt.figure(figsize=(W, H))
+    ax_a = fig.add_axes((0.30 / W, bottom / H, 1.38 / W, plot_h / H))
+    ax_b = fig.add_axes((3.22 / W, bottom / H, 2.72 / W, plot_h / H))
+
+    # (a) the price per year: Germany blue, the others grey, named at the line ends
+    tot = piv["total"].unstack("geo")
+    end_y = {}
+    for geo in ["ES", "PL", "IT", "DE"]:
+        de = geo == "DE"
+        col = thesis_style.GERMANY if de else "#a8a79f"
+        ax_a.plot(years, tot[geo], color=col, lw=1.6 if de else 1.1, zorder=3 if de else 2)
+        ax_a.scatter(years, tot[geo], s=14 if de else 9, color=col, edgecolor="white", linewidth=0.7,
+                     zorder=4 if de else 2)
+        end_y[geo] = tot.loc[last, geo]
+    nudge = {"ES": 1.5, "PL": -1.5}  # Spain and Poland end 0.1 ct apart
+    for geo, y in end_y.items():
+        de = geo == "DE"
+        ax_a.text(last + 0.15, y + nudge.get(geo, 0), f"{names[geo]} {y:.1f}", va="center",
+                  color=thesis_style.GERMANY if de else muted, fontweight="bold" if de else "normal")
+    ax_a.set_xticks(years, [str(y) for y in years])
+    ax_a.set_xlim(years[0] - 0.25, last + 0.1)
+    ax_a.set_ylim(0, 45)
+    ax_a.set_yticks(range(0, 46, 10))
+    thesis_style.baseline(ax_a)
+    ax_a.set_title(f"(a) Household price, ct/kWh", pad=6)
+
+    # (b) the last year, split into the components, sorted; the mean of the other three below
+    order = tot.loc[last].sort_values(ascending=False).index.tolist()
+    order = ["DE"] + [g for g in order if g != "DE"]
+    rows = [(names[g], piv.loc[(last, g)]) for g in order]
+    mean = piv.loc[last].drop("DE").mean()
+    rows.append(("Mean of the\nother three", mean))
+    ypos = [0, 1, 2, 3, 4.35]
+    bh = 0.62
+    xmax = 39.0
+    x_per_in = xmax / 2.72  # ct per inch of the axes: decides whether a value fits into its segment
+    col = blended_transform_factory(ax_b.transAxes, ax_b.transData)  # the totals: one aligned column
+    for (label, r), y in zip(rows, ypos):
+        x = 0.0
+        for k in labels:
+            v = r[k]
+            ax_b.barh(y, v, left=x, height=bh, color=colours[k], edgecolor="white", linewidth=0.7, zorder=2)
+            if v / x_per_in >= 0.19:  # the value fits with some padding
+                dark = k in ("NETC", "TAX_EXCL_VAT")
+                ax_b.text(x + v / 2, y, f"{v:.1f}", ha="center", va="center", color="white" if dark else ink,
+                          zorder=3)
+            x += v
+        ax_b.text(1.015, y, f"{x:.1f}", ha="left", va="center", fontweight="bold", transform=col,
+                  color=thesis_style.GERMANY if label == "Germany" else ink)
+        ax_b.plot(r["wholesale"], y - bh / 2, marker="D", ms=4.2, color=thesis_style.PRICE, markeredgecolor="white",
+                  markeredgewidth=0.7, linestyle="none", zorder=4)
+    # Germany's gap: an open box on the mean bar, up to the German price
+    gap = rows[0][1]["total"] - mean["total"]
+    ax_b.add_patch(Rectangle((mean["total"], ypos[-1] - bh / 2), gap, bh, fill=False, edgecolor=muted, lw=0.7,
+                             ls=(0, (2, 1.5)), zorder=2))
+    ax_b.text(mean["total"] + gap / 2, ypos[-1], f"+{gap:.1f}", ha="center", va="center", color=muted, zorder=3)
+    ax_b.set_yticks(ypos, [r[0] for r in rows])
+    ax_b.tick_params(axis="y", labelcolor=ink)
+    ax_b.get_yticklabels()[0].set_fontweight("bold")
+    ax_b.get_yticklabels()[0].set_color(thesis_style.GERMANY)
+    ax_b.set_ylim(ypos[-1] + 0.55, -0.55)
+    ax_b.set_xlim(0, xmax)
+    ax_b.grid(False)
+    ax_b.spines["bottom"].set_visible(False)
+    ax_b.set_xticks([])
+    ax_b.axhline((ypos[3] + ypos[4]) / 2, color=thesis_style.GRID, lw=0.6, xmin=-0.27, xmax=1.1, clip_on=False)
+    ax_b.set_title(f"(b) Its components in {last}, ct/kWh", pad=6, x=-0.27)
+
+    # one legend row across the top, for (b)
+    handles = [Patch(color=colours[k], label=lab) for k, lab in labels.items()]
+    handles.append(Line2D([], [], marker="D", ms=4.2, color=thesis_style.PRICE, markeredgecolor="white",
+                          linestyle="none", label="Wholesale price"))
+    fig.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.30 / W, 1 - 0.04 / H), ncol=5,
+               columnspacing=1.3)
+    fig.savefig(FIG / f"{name or 'price_components_' + band}.pdf")
     plt.close(fig)
 
 
