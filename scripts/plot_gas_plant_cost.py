@@ -30,6 +30,8 @@ from matplotlib.patches import Patch
 
 from fetch_prices import FIG, OUT, TEXT, TEXT_2, style_axes
 from household_price_breakdown import fetch_wholesale_de
+import thesis_style
+from thesis_style import TEXT_WIDTH
 
 EFFICIENCY = 0.50
 EMISSION_FACTOR = 0.201
@@ -38,11 +40,8 @@ YEARS = range(2015, 2026)  # 2026 not complete
 
 # Reference palette slots 1-3 (validated as all pairs); CO2 aqua is below 3:1 on white, so the legend names it
 C_POWER, C_GAS, C_CO2 = "#2a78d6", "#eb6834", "#1baf7a"
-MUTED = "#898781"
-
-
-def de(v: float, digits: int = 0) -> str:
-    return f"{v:,.{digits}f}".replace(",", " ").replace(".", ",").replace(" ", ".")
+def fmt(v: float, digits: int = 0) -> str:
+    return f"{v:,.{digits}f}"
 
 
 def build() -> pd.DataFrame:
@@ -61,9 +60,10 @@ def build() -> pd.DataFrame:
 
 
 def plot(df: pd.DataFrame):
-    height = 6.4
-    fig, ax = plt.subplots(figsize=(9, height))
-    fig.subplots_adjust(left=0.08, right=0.97, top=1 - 1.25 / height, bottom=1.15 / height)
+    thesis_style.use()
+    height = 3.4
+    fig, ax = plt.subplots(figsize=(TEXT_WIDTH, height))
+    fig.subplots_adjust(left=0.09, right=0.98, top=1 - 0.4 / height, bottom=0.35 / height)
     x = df.index.to_numpy()
 
     ax.bar(x, df["gas_cost"], width=0.62, color=C_GAS, zorder=2)
@@ -76,36 +76,24 @@ def plot(df: pd.DataFrame):
     for yr, r in df.iterrows():
         top = max(r["marginal_cost"], r["day_ahead_eur_mwh"])
         ax.text(yr, r["marginal_cost"] + 4 if r["marginal_cost"] >= r["day_ahead_eur_mwh"] else top + 9,
-                de(r["marginal_cost"]), ha="center", va="bottom", fontsize=8.5, color=TEXT_2)
+                fmt(r["marginal_cost"]), ha="center", va="bottom", fontsize=7.5, color=TEXT_2)
     for yr in (2022, 2025):
         p = df.loc[yr, "day_ahead_eur_mwh"]
-        ax.annotate(de(p), (yr, p), xytext=(yr + 0.16, p), va="center", fontsize=9.5, color=TEXT,
+        ax.annotate(fmt(p), (yr, p), xytext=(yr + 0.16, p), va="center", fontsize=8.5, color=TEXT,
                     fontweight="bold")
 
     style_axes(ax)
     ax.set_xticks(x)
     ax.set_xlim(x[0] - 0.6, x[-1] + 0.9)
     ax.set_ylim(0, df[["marginal_cost", "day_ahead_eur_mwh"]].max().max() * 1.12)
-    ax.set_ylabel("€ je MWh Strom", color=TEXT_2, fontsize=9.5)
+    ax.set_ylabel("€ per MWh of electricity", color=TEXT_2, fontsize=8.5)
 
     handles = [Line2D([], [], color=C_POWER, linewidth=2, marker="o", markersize=6, markeredgecolor="white",
-                      label="Day-Ahead-Strompreis DE (Jahresmittel)"),
-               Patch(color=C_GAS, label="Gaskosten"), Patch(color=C_CO2, label="CO₂-Kosten")]
-    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, frameon=False, fontsize=9.5,
+                      label="Day-ahead price DE (annual mean)"),
+               Patch(color=C_GAS, label="Gas cost"), Patch(color=C_CO2, label="CO$_2$ cost")]
+    ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, frameon=False, fontsize=8.5,
               labelcolor=TEXT_2, handlelength=1.6, columnspacing=1.8, borderaxespad=0.4)
 
-    fig.suptitle("Strompreis vs. Brennstoff- und CO₂-Kosten eines Gaskraftwerks", x=0.03, y=1 - 0.2 / height,
-                 ha="left", color=TEXT, fontsize=14, fontweight="bold")
-    fig.text(0.03, 1 - 0.52 / height, f"Kosten für 1 MWh Strom aus einem GuD-Kraftwerk "
-             f"(Wirkungsgrad {EFFICIENCY:.0%}) in €/MWh; Zahl über dem Balken = Summe".replace("%", " %"),
-             fontsize=10, color=TEXT_2)
-    notes = ("Gaskosten = TTF-Preis (Brennwert) × 1,11 ÷ Wirkungsgrad (Heizwert); CO₂-Kosten = EUA-Preis × "
-             "0,201 t CO₂/MWh Gas ÷ Wirkungsgrad;\nohne Transport- und sonstige variable Kosten. "
-             "Annahmen: EWI Merit-Order-Tool 2025.\n"
-             "Quellen: Strom: Bundesnetzagentur | SMARD.de (bis 09/2018 Zone DE-AT-LU), ungewichtetes Jahresmittel; "
-             "Gas: IMF (TTF) via FRED,\numgerechnet mit EZB-Referenzkursen; CO₂: EEX, "
-             "deutsche EUA-Primärauktionen (mengengewichtet).")
-    fig.text(0.03, 0.12 / height, notes, fontsize=7.3, color=MUTED, va="bottom", linespacing=1.5)
     fig.savefig(FIG / "gas_plant_cost_vs_price_DE.pdf")
     plt.close(fig)
 

@@ -143,7 +143,7 @@ def style_axes(ax):
         ax.spines[side].set_visible(False)
     for side in ("left", "bottom"):
         ax.spines[side].set_color(GRID)
-    ax.tick_params(colors=TEXT_2, labelsize=9)
+    ax.tick_params(colors=TEXT_2, labelsize=8)
 
 
 def plot_components(band: str, comp: pd.DataFrame, annual: pd.DataFrame):
@@ -153,42 +153,46 @@ def plot_components(band: str, comp: pd.DataFrame, annual: pd.DataFrame):
     all taxes), so VAT is split out of it here to avoid counting it twice.
     """
     parts = [("NRG_SUP", "Energy & supply", C_BLUE), ("NETC", "Network costs", C_ORANGE),
-             ("TAX_EXCL_VAT", "Taxes, fees, levies & charges (excl. VAT)", C_AQUA), ("VAT", "VAT", C_YELLOW)]
+             ("TAX_EXCL_VAT", "Taxes, fees and levies (excl. VAT)", C_AQUA), ("VAT", "VAT", C_YELLOW)]
     c = comp[(comp["band"] == band) & comp["nrg_prc"].isin(["NRG_SUP", "NETC", "TAX_FEE_LEV_CHRG", "VAT"])]
     piv = c.pivot_table(index=["geo", "year"], columns="nrg_prc", values="value").fillna(0)
     piv["TAX_EXCL_VAT"] = piv["TAX_FEE_LEV_CHRG"] - piv["VAT"]
     years = sorted(piv.index.get_level_values("year").unique())
 
-    fig, ax = plt.subplots(figsize=(13, 4.8))
-    n = len(COUNTRIES)
-    width, labels, xs = 0.8 / n, [], []
-    for gi, geo in enumerate(COUNTRIES):
-        for yi, year in enumerate(years):
-            x = yi * 1.1 + (gi - (n - 1) / 2) * (width + 0.02)
-            xs.append(x)
-            labels.append(f"{geo}\n{year}")
+    # One panel per country (shared y axis), years on the x axis: reads as "how each country developed" and
+    # keeps the country names out of the tick labels. Drawn at printed size, no title (the LaTeX caption has it).
+    import thesis_style
+    thesis_style.use()
+    names = {"DE": "Germany", "ES": "Spain", "PL": "Poland", "IT": "Italy"}
+    fig, axes = plt.subplots(1, len(COUNTRIES), figsize=(thesis_style.TEXT_WIDTH, 2.9), sharey=True)
+    fig.subplots_adjust(left=0.075, right=0.995, top=0.80, bottom=0.10, wspace=0.08)
+    for ax, geo in zip(axes, COUNTRIES):
+        for x, year in enumerate(years):
             if (geo, year) not in piv.index:
                 continue
-            pos = neg = 0.0
+            pos = 0.0
             for code, label, color in parts:
                 v = piv.loc[(geo, year)].get(code, 0) * 100
-                bottom = pos if v >= 0 else neg
-                ax.bar(x, v, width, bottom=bottom, color=color, edgecolor="white", linewidth=1.5,
-                       label=label if (gi, yi) == (0, 0) else None)
-                pos, neg = (pos + v, neg) if v >= 0 else (pos, neg + v)
+                ax.bar(x, v, 0.72, bottom=pos, color=color, edgecolor="white", linewidth=0.8,
+                       label=label if (geo, x) == ("DE", 0) else None)
+                pos += v
             w = annual[(annual["geo"] == geo) & (annual["year"] == year)]
+            top = max(pos, w["wholesale_eur_kwh"].iloc[0] * 100 + 0.9) if not w.empty else pos
+            ax.text(x, top + 0.6, f"{pos:.1f}", ha="center", va="bottom", fontsize=7, color=TEXT_2)
             if not w.empty:
-                ax.plot(x, w["wholesale_eur_kwh"].iloc[0] * 100, marker="D", ms=8, color=TEXT,
-                        markeredgecolor="white", linestyle="none",
-                        label="Wholesale day-ahead (annual avg.)" if (gi, yi) == (0, 0) else None)
-    ax.axhline(0, color=TEXT_2, lw=0.8)
-    ax.set_xticks(xs, labels)
-    ax.set_ylabel("ct/kWh", color=TEXT_2)
-    style_axes(ax)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3, frameon=False, fontsize=9, labelcolor=TEXT_2)
-    ax.set_title(f"Retail price components vs. wholesale price – {BANDS[band]['label']}", loc="left",
-                 color=TEXT, fontsize=12)
-    fig.tight_layout()
+                ax.plot(x, w["wholesale_eur_kwh"].iloc[0] * 100, marker="D", ms=5, color=TEXT,
+                        markeredgecolor="white", markeredgewidth=0.8, linestyle="none",
+                        label="Wholesale day-ahead price (annual mean)" if (geo, x) == ("DE", 0) else None)
+        ax.set_xticks(range(len(years)), [str(y) for y in years])
+        ax.set_title(names.get(geo, geo), fontsize=9, color=TEXT, pad=4)
+        style_axes(ax)
+        ax.tick_params(axis="x", length=0)
+        ax.set_xlim(-0.6, len(years) - 0.4)
+    axes[0].set_ylabel("ct/kWh", color=TEXT_2)
+    axes[0].set_ylim(0, 45)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 1.0), ncol=3, frameon=False, labelcolor=TEXT_2,
+               handlelength=1.2, columnspacing=1.2)
     fig.savefig(FIG / f"price_components_{band}.pdf")
     plt.close(fig)
 

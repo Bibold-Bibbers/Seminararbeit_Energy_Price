@@ -20,7 +20,9 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 
+import thesis_style
 from fetch_prices import FIG, GRID, OUT, RAW, TEXT, TEXT_2, style_axes
+from thesis_style import TEXT_WIDTH
 
 SRC = RAW / "Grosshandelspreise_Strom_2021_2026.csv"
 MUTED, CONTEXT = "#898781", "#c3c2b7"
@@ -30,20 +32,20 @@ SOURCE_NOTE = ("Quelle: Bundesnetzagentur | SMARD.de (CC BY 4.0); ungewichteter 
 # SMARD column -> short display name
 ZONES = {
     "Deutschland/Luxemburg": "DE-LU",
-    "Belgien": "Belgien",
-    "Dänemark 1": "Dänemark (DK1)",
-    "Dänemark 2": "Dänemark (DK2)",
-    "Frankreich": "Frankreich",
-    "Niederlande": "Niederlande",
-    "Norwegen 2": "Norwegen (NO2)",
-    "Österreich": "Österreich",
-    "Polen": "Polen",
-    "Schweden 4": "Schweden (SE4)",
-    "Schweiz": "Schweiz",
-    "Tschechien": "Tschechien",
-    "Italien (Nord)": "Italien (Nord)",
-    "Slowenien": "Slowenien",
-    "Ungarn": "Ungarn",
+    "Belgien": "Belgium",
+    "Dänemark 1": "Denmark (DK1)",
+    "Dänemark 2": "Denmark (DK2)",
+    "Frankreich": "France",
+    "Niederlande": "Netherlands",
+    "Norwegen 2": "Norway (NO2)",
+    "Österreich": "Austria",
+    "Polen": "Poland",
+    "Schweden 4": "Sweden (SE4)",
+    "Schweiz": "Switzerland",
+    "Tschechien": "Czechia",
+    "Italien (Nord)": "Italy (North)",
+    "Slowenien": "Slovenia",
+    "Ungarn": "Hungary",
 }
 NEIGHBOURS = "∅ Anrainer DE/LU"
 
@@ -51,16 +53,20 @@ NEIGHBOURS = "∅ Anrainer DE/LU"
 # slots are below 3:1 on white, so every highlighted line carries a direct label).
 HIGHLIGHT = {
     "DE-LU": "#2a78d6",
-    "Frankreich": "#eb6834",       # nuclear
-    "Schweden (SE4)": "#1baf7a",   # hydro / nuclear, Nordic market
-    "Polen": "#eda100",            # coal
-    "Italien (Nord)": "#e87ba4",   # gas, highest prices
+    "France": "#eb6834",       # nuclear
+    "Sweden (SE4)": "#1baf7a",   # hydro / nuclear, Nordic market
+    "Poland": "#eda100",            # coal
+    "Italy (North)": "#e87ba4",   # gas, highest prices
 }
 DE_BLUE = HIGHLIGHT["DE-LU"]
 
 
 def de(v: float, digits: int = 0) -> str:
     return f"{v:,.{digits}f}".replace(",", " ").replace(".", ",").replace(" ", ".")
+
+
+def fmt(v: float, digits: int = 0) -> str:
+    return f"{v:,.{digits}f}"
 
 
 def load() -> pd.DataFrame:
@@ -86,35 +92,32 @@ def save(fig, name: str):
 def plot_ranking(df: pd.DataFrame, year: int = 2025):
     s = df.loc[year].drop(NEIGHBOURS).sort_values()
     nb = df.loc[year, NEIGHBOURS]
-    height = 6.4
-    fig, ax = plt.subplots(figsize=(9, height))
-    fig.subplots_adjust(left=0.17, right=0.95, top=1 - 1.05 / height, bottom=0.75 / height)
+    thesis_style.use()
+    height = 3.6
+    fig, ax = plt.subplots(figsize=(0.85 * TEXT_WIDTH, height))
+    fig.subplots_adjust(left=0.19, right=0.97, top=1 - 0.2 / height, bottom=0.42 / height)
 
     colors = [DE_BLUE if z == "DE-LU" else CONTEXT for z in s.index]
     ax.barh(s.index, s.values, height=0.68, color=colors, zorder=2)
     for i, (z, v) in enumerate(s.items()):
-        ax.text(v + 1.2, i, de(v), va="center", fontsize=9, color=TEXT if z == "DE-LU" else TEXT_2,
+        ax.text(v + 1.2, i, fmt(v), va="center", fontsize=8, color=TEXT if z == "DE-LU" else TEXT_2,
                 fontweight="bold" if z == "DE-LU" else "normal", zorder=4,
                 bbox=dict(facecolor="white", edgecolor="none", pad=1))
     ax.axvline(nb, color=TEXT_2, linewidth=1, zorder=3)
-    ax.text(nb, len(s) - 0.35, f"Ø Anrainer {de(nb)}", ha="center", va="bottom", fontsize=8.5, color=TEXT_2)
+    ax.text(nb, len(s) - 0.35, f"Mean of neighbours {fmt(nb)}", ha="center", va="bottom", fontsize=8, color=TEXT_2)
 
     style_axes(ax)
     ax.grid(axis="y", visible=False)
     ax.grid(axis="x", color=GRID, linewidth=0.8)
     ax.spines["left"].set_visible(False)
-    ax.tick_params(axis="y", length=0, labelsize=9.5, labelcolor=TEXT)
+    ax.tick_params(axis="y", length=0, labelsize=8.5, labelcolor=TEXT)
     for lbl in ax.get_yticklabels():
         if lbl.get_text() == "DE-LU":
             lbl.set_fontweight("bold")
     ax.set_xlim(0, s.max() * 1.1)
     ax.set_ylim(-0.6, len(s) - 0.1)
-    ax.set_xlabel("€/MWh", color=TEXT_2, fontsize=9.5)
+    ax.set_xlabel("Mean day-ahead price 2025 (€/MWh)", color=TEXT_2, fontsize=8.5)
 
-    rank = len(s) - list(s.index).index("DE-LU")
-    title(fig, height, f"Day-Ahead-Preise {year}: Deutschland im Vergleich zu seinen Nachbarn",
-          f"Jahresmittel in €/MWh; DE-LU auf Platz {rank} von {len(s)} (1 = teuerste), "
-          f"{de(df.loc[year, 'DE-LU'] - nb, 1)} €/MWh über dem Ø der Anrainer")
     save(fig, f"wholesale_neighbours_ranking_{year}")
 
 

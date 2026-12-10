@@ -26,8 +26,6 @@ Run:  .venv/bin/python scripts/plot_merit_order.py   (use --refresh to re-downlo
 
 import argparse
 import json
-import re
-import textwrap
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -35,9 +33,10 @@ import pandas as pd
 from matplotlib.patches import Rectangle
 from matplotlib.transforms import blended_transform_factory
 
+import thesis_style
 from fetch_prices import FIG, GRID, RAW, TEXT, TEXT_2, get_json
+from thesis_style import TEXT_WIDTH
 
-MUTED = "#898781"
 EWI_DIR = RAW / "ewi_merit_order_tool_2025"
 POWER_API = "https://api.energy-charts.info/public_power"
 RENEWABLES = ["Wind onshore", "Wind offshore", "Solar", "Biomass", "Hydro Run-of-River", "Hydro water reservoir",
@@ -45,8 +44,7 @@ RENEWABLES = ["Wind onshore", "Wind offshore", "Solar", "Biomass", "Hydro Run-of
 CONVENTIONAL = ["Fossil brown coal / lignite", "Fossil hard coal", "Fossil gas", "Fossil coal-derived gas",
                 "Fossil oil", "Waste", "Others"]
 MIN_HEIGHT = 6  # €/MWh; renewables and waste (0-1 €/MWh) are drawn this high so they stay visible
-NOTE_WIDTH = 168  # characters per footnote line
-TOP_IN, PLOT_IN, AXIS_IN, NOTE_LINE_IN = 1.15, 4.6, 1.0, 0.157  # inches: header, plot, axis + brackets, per note line
+TOP_IN, PLOT_IN, AXIS_IN = 0.4, 2.9, 1.0  # inches: legend, plot, axis + brackets (drawn at printed size)
 
 # EWI default assumptions (tool sheet "Start", documentation tables 1-6)
 EUA = 69.35  # €/t CO2
@@ -60,22 +58,22 @@ UNAVAILABLE = {"Lignite": 0.13, "Coal": 0.20, "CCGT": 0.13, "OCGT": 0.13, "Oil":
 # the dataviz palette validator: every neighbouring pair passes, and lignite, hard coal and gas (which interleave)
 # pass as all pairs; all colours >= 3:1 against white.
 GROUPS = {
-    "Erneuerbare": "#008300",
-    "Abfall": "#d55181",
-    "Braunkohle": "#8f4c2a",
-    "Steinkohle": "#2a78d6",
-    "Erdgas": "#eb6834",
-    "Öl & Sonstige": "#6250d6",
+    "Renewables": "#008300",
+    "Waste": "#d55181",
+    "Lignite": "#8f4c2a",
+    "Hard coal": "#2a78d6",
+    "Gas": "#eb6834",
+    "Oil & other": "#6250d6",
 }
-EWI_TYPE = {"Waste": "Abfall", "Lignite": "Braunkohle", "Coal": "Steinkohle", "CCGT": "Erdgas", "OCGT": "Erdgas",
-            "Oil": "Öl & Sonstige", "Other": "Öl & Sonstige"}
+EWI_TYPE = {"Waste": "Waste", "Lignite": "Lignite", "Coal": "Hard coal", "CCGT": "Gas", "OCGT": "Gas",
+            "Oil": "Oil & other", "Other": "Oil & other"}
 
 CAP, CUM, MC = ("Mean Available Net Nominal Capacity [MW]", "Cumulated Available Net Nominal Capacity [MW]",
                 "Marginal Costs [EUR/MWhel]")
 
 
-def de(v: float, digits: int = 1) -> str:
-    return f"{v:,.{digits}f}".replace(",", " ").replace(".", ",").replace(" ", ".")
+def fmt(v: float, digits: int = 1) -> str:
+    return f"{v:,.{digits}f}"
 
 
 def load_ewi() -> tuple[pd.DataFrame, float]:
@@ -122,6 +120,7 @@ def day_ahead_2025() -> pd.Series:
 
 
 def main() -> None:
+    thesis_style.use()
     p = argparse.ArgumentParser()
     p.add_argument("--refresh", action="store_true")
     power = fetch_power_2025(p.parse_args().refresh)
@@ -144,34 +143,14 @@ def main() -> None:
 
     edges = np.append(blocks["x0"].to_numpy(), end)
     heights = blocks["cost"].clip(lower=MIN_HEIGHT).to_numpy()
-    notes = [
-        f"Konventionelle Kraftwerke: {len(blocks)} Blöcke laut Marktstammdatenregister (Stand 1. 7. 2025), ohne "
-        f"{de(reserve_gw)} GW Netz- und Kapazitätsreserve und ohne Speicher; Leistung um mittlere Nichtverfügbarkeit "
-        "gemindert. Kernkraftwerke sind seit dem 15. 4. 2023 nicht mehr am Netz.",
-        "Grenzkosten = (Brennstoff + Transport + CO₂-Preis × Emissionsfaktor) ÷ Wirkungsgrad + sonstige variable "
-        f"Kosten. Annahmen EWI: Erdgas 40,19 und Steinkohle 14,30 €/MWh_th sowie CO₂ {de(EUA, 2)} €/t "
-        "(Mittel 2. Hj. 2024 – 1. Hj. 2025), Braunkohle 3,10 €/MWh_th.",
-        f"Erneuerbare (Wind, Solar, Biomasse, Wasserkraft): Einspeisung stündlich {de(res_hourly.min(), 0)}–"
-        f"{de(res_hourly.max(), 0)} GW. Grenzkosten von Erneuerbaren (≈ 0) und Abfall (1 €/MWh) zur Sichtbarkeit "
-        "überhöht. Vereinfacht: ohne Importe/Exporte, Wärmebindung von KWK-Anlagen und Mindestlast.",
-        "Plausibilisierung: Jede Stunde 2025 bei der tatsächlichen konventionellen Erzeugung bewertet, ergibt die "
-        f"Kurve im Mittel {de(backtest)} €/MWh (tatsächlicher Day-Ahead-Preis: {de(price.mean())} €/MWh).",
-        "Quellen: EWI Merit-Order Tool 2025; Bundesnetzagentur (Marktstammdatenregister) | SMARD.de; Energy-Charts "
-        "(Fraunhofer ISE); eigene Berechnung und Darstellung.",
-    ]
-    # Keep numbers with their units and dates together when wrapping (non-breaking spaces)
-    notes = [re.sub(r"(\d+)\. (\d+)\. (\d{4})", "\\1.\u00a0\\2.\u00a0\\3", re.sub(r"(\d) (€|GW)", "\\1\u00a0\\2", n))
-             for n in notes]
-    notes = "\n".join(textwrap.fill(n, NOTE_WIDTH) for n in notes)
-    note_in = 0.15 + NOTE_LINE_IN * (notes.count("\n") + 1)
-    height = TOP_IN + PLOT_IN + AXIS_IN + note_in
-    fig, ax = plt.subplots(figsize=(10, height))
-    fig.subplots_adjust(left=0.08, right=0.97, top=1 - TOP_IN / height, bottom=(AXIS_IN + note_in) / height)
+    height = TOP_IN + PLOT_IN + AXIS_IN
+    fig, ax = plt.subplots(figsize=(TEXT_WIDTH, height))
+    fig.subplots_adjust(left=0.11, right=0.98, top=1 - TOP_IN / height, bottom=AXIS_IN / height)
 
-    ax.add_patch(Rectangle((0, 0), res, MIN_HEIGHT, color=GROUPS["Erneuerbare"], linewidth=0, antialiased=False,
+    ax.add_patch(Rectangle((0, 0), res, MIN_HEIGHT, color=GROUPS["Renewables"], linewidth=0, antialiased=False,
                            rasterized=True))
     for group, color in GROUPS.items():
-        if group != "Erneuerbare":
+        if group != "Renewables":
             ax.stairs(np.where(blocks["group"] == group, heights, 0), edges, fill=True, color=color, linewidth=0,
                       antialiased=False, rasterized=True)
     ax.set_xlim(0, end + 0.8)
@@ -181,27 +160,27 @@ def main() -> None:
 
     # Actual average day-ahead price, mean load and the point where they meet the curve
     ax.axhline(price.mean(), color=TEXT_2, lw=1, ls=(0, (1, 2)), zorder=3)
-    ax.text(0.8, price.mean() + 7, f"Ø Day-Ahead-Preis 2025: {de(price.mean())} €/MWh", ha="left", va="bottom",
+    ax.text(0.8, price.mean() + 7, f"Mean day-ahead price 2025: {fmt(price.mean())} €/MWh", ha="left", va="bottom",
             fontsize=9.5, color=TEXT_2)
     ax.axvline(load, color=TEXT, lw=1.1, ls=(0, (4, 3)), zorder=3)
-    ax.text(load - 0.8, 530, f"Ø Last 2025\n{de(load)} GW", ha="right", va="top", fontsize=9.5, color=TEXT,
+    ax.text(load - 0.8, 530, f"Mean load 2025\n{fmt(load)} GW", ha="right", va="top", fontsize=9.5, color=TEXT,
             linespacing=1.35)
     ax.plot(load, at_load.cost, marker="o", ms=8, color=TEXT, markeredgecolor="white", markeredgewidth=2, zorder=4)
-    ax.annotate(f"Schnittpunkt mit Ø Last:\n{de(at_load.cost, 0)} €/MWh", xy=(load, at_load.cost),
-                xytext=(load - 4, 175), ha="right", va="center", fontsize=9.5, color=TEXT, linespacing=1.35,
+    ax.annotate(f"At mean load:\n{fmt(at_load.cost, 0)} €/MWh", xy=(load, at_load.cost),
+                xytext=(load - 5, 200), ha="right", va="center", fontsize=9.5, color=TEXT, linespacing=1.35,
                 arrowprops={"arrowstyle": "-", "color": TEXT_2, "lw": 0.8, "shrinkB": 6})
 
     # Brackets under the axis: what the x axis is made of (y positions in points below the axis)
     tr = blended_transform_factory(ax.transData, ax.transAxes)
     pt = 1 / (PLOT_IN * 72)  # one point in axes fraction
-    for x0, x1, text in [(0, res, f"Erneuerbare (Ø Einspeisung 2025): {de(res)} GW"),
-                         (res, end, f"Konventionelle Kraftwerke (verfügbare Leistung): {de(conv_total)} GW")]:
+    for x0, x1, text in [(0, res, f"Renewables (mean feed-in 2025): {fmt(res)} GW"),
+                         (res, end, f"Conventional plants (available capacity): {fmt(conv_total)} GW")]:
         ax.plot([x0 + 0.25, x0 + 0.25, x1 - 0.25, x1 - 0.25], [-21 * pt, -26 * pt, -26 * pt, -21 * pt], color=TEXT_2,
                 lw=0.8, transform=tr, clip_on=False)
         ax.text((x0 + x1) / 2, -30 * pt, text, ha="center", va="top", fontsize=9, color=TEXT_2, transform=tr)
 
-    ax.set_xlabel("Kumulierte Leistung (GW)", color=TEXT_2, fontsize=9.5, labelpad=36)
-    ax.set_ylabel("Grenzkosten (€/MWh)", color=TEXT_2, fontsize=9.5)
+    ax.set_xlabel("Cumulative capacity (GW)", color=TEXT_2, fontsize=9.5, labelpad=36)
+    ax.set_ylabel("Marginal cost (€/MWh)", color=TEXT_2, fontsize=9.5)
     ax.grid(axis="y", color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     for side in ("top", "right"):
@@ -212,13 +191,8 @@ def main() -> None:
 
     handles = [Rectangle((0, 0), 1, 1, color=c) for c in GROUPS.values()]
     ax.legend(handles, GROUPS.keys(), loc="lower left", bbox_to_anchor=(-0.01, 1.01), ncol=6, frameon=False,
-              fontsize=9.5, labelcolor=TEXT_2, handlelength=1.1, handleheight=1.1, columnspacing=1.6)
+              fontsize=9.5, labelcolor=TEXT_2, handlelength=1.1, handleheight=1.1, columnspacing=1.0)
 
-    fig.suptitle("Merit-Order des deutschen Kraftwerksparks 2025", x=0.03, y=1 - 0.2 / height, ha="left",
-                 color=TEXT, fontsize=14, fontweight="bold")
-    fig.text(0.03, 1 - 0.52 / height, "Grenzkosten der Kraftwerksblöcke, aufsteigend sortiert; Erneuerbare mit ihrer "
-             "mittleren Einspeisung", fontsize=10, color=TEXT_2)
-    fig.text(0.03, 0.15 / height, notes, fontsize=7.5, color=MUTED, va="bottom", linespacing=1.5)
     FIG.mkdir(exist_ok=True)
     fig.savefig(FIG / "merit_order_DE_2025.pdf", dpi=300)  # dpi applies to the rasterized fills only
     plt.close(fig)

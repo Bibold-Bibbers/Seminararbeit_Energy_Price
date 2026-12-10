@@ -21,7 +21,7 @@ majority zone of its substations; a cluster cut by a zone border is now split in
   West zone has no exclaves (Lukas 2026-11-23); Hamburg (50Hertz) stays East in 4 TSO, an exclave (Lukas 2026-11-23)
 
 Outputs: data/processed/grid/city_nodes.csv, zone_configs.csv (zone per substation and configuration),
-figures/grid_city_zones_draft.pdf
+figures/grid_bidding_zones.pdf (the six splits for the thesis; the draft with the 34 nodes was dropped 2026-12-10)
 
 Run:  .venv/bin/python scripts/grid/city_zones.py   (~5 s)
 """
@@ -183,6 +183,40 @@ def plot(subs: gpd.GeoDataFrame, city: gpd.GeoDataFrame) -> None:
         fig.savefig(FIG / f"grid_city_zones_draft.{ext}", dpi=300)
 
 
+def plot_splits(subs: gpd.GeoDataFrame) -> None:
+    """Thesis figure (2026-12-10, Lukas: without the 34 nodes): the six splits, zone per substation, at printed
+    size; caption and sources in the thesis."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import thesis_style
+    from matplotlib import patheffects
+    thesis_style.use()
+    states = gpd.read_file(STATES / "vg250_lan.gpkg").to_crs(CRS)
+    cells = substation_cells(subs)
+    splits = ["z2", "z3_entsoe", "z4_entsoe", "z5_entsoe", "z3_tso", "z4_tso"]  # ENTSO-E first, then the TSO areas
+    fig, axes = plt.subplots(2, 3, figsize=(thesis_style.TEXT_WIDTH, 5.9))
+    fig.subplots_adjust(left=0.0, right=1.0, top=0.95, bottom=0.07, wspace=0.02, hspace=0.1)
+    for ax, c in zip(axes.flat, splits):
+        z = zone_areas(c, subs, cells)
+        z.plot(ax=ax, color=z["zone"].map(ZONE_COLOURS), edgecolor="white", linewidth=1.0, rasterized=True)
+        states.boundary.plot(ax=ax, color="#9a9993", linewidth=0.3, rasterized=True)
+        subs.plot(ax=ax, color="#5f5e59", markersize=0.25, alpha=0.3, rasterized=True)
+        for _, r in z.iterrows():
+            pt = r.geometry.representative_point()
+            ax.annotate(r["zone"].replace("Schleswig-Holstein", "Schleswig-\nHolstein"), (pt.x, pt.y), ha="center",
+                        va="center", fontsize=6.5, color=INK, linespacing=1.0,
+                        path_effects=[patheffects.withStroke(linewidth=1.8, foreground="white", alpha=0.8)])
+        ax.set_title(CONFIGS[c][0].replace(" alternative", " areas"), fontsize=8.5, loc="left", color=INK, pad=2)
+        ax.set_axis_off()
+    handles = [Patch(color=ZONE_COLOURS["North"], label="North / North-West"),
+               Patch(color=ZONE_COLOURS["East"], label="East"), Patch(color=ZONE_COLOURS["West"], label="West"),
+               Patch(color=ZONE_COLOURS["South"], label="South"),
+               Patch(color=ZONE_COLOURS["Schleswig-Holstein"], label="Schleswig-Holstein")]
+    fig.legend(handles=handles, loc="lower center", ncol=5, frameon=False, handlelength=1.2, columnspacing=1.2)
+    # dense layers rasterised at 300 dpi, text vector (the all-vector map froze PDF viewers on zoom)
+    fig.savefig(FIG / "grid_bidding_zones.pdf", dpi=300)
+    plt.close(fig)
+
+
 def main() -> None:
     subs = substations()
     city = cities(subs)
@@ -193,7 +227,7 @@ def main() -> None:
     print("\nsubstations per zone:")
     for c in CONFIGS:
         print(f"  {c:10s}", subs[c].value_counts().to_dict())
-    plot(subs, city)
+    plot_splits(subs)
 
 
 if __name__ == "__main__":

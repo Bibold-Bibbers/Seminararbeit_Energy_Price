@@ -223,50 +223,43 @@ def bars(ax, groups: list, series: list, fmt=lambda v: f"{v:,.0f}", skip: tuple 
 
 
 def plot_quarterly(q: pd.DataFrame, off: pd.DataFrame, out: Path) -> None:
-    fig, axs = plt.subplots(2, 2, figsize=(11.5, 8.2))
+    """Thesis figure (2026-12-10): model vs. BNetzA per quarter, four panels at printed size, one shared legend.
+    Year totals, the calculatory-price variant and the notes are in the thesis (Table 2 and the caption)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import thesis_style
+    from matplotlib.patches import Patch
+    thesis_style.use()
+    fig, axs = plt.subplots(2, 2, figsize=(thesis_style.TEXT_WIDTH, 4.6))
     qs = q.loc[QUARTERS]
-    hatch = [None, None, None, "///"]
-    a = axs[0, 0]
-    bars(a, QUARTERS, [("Model: fuel + CO₂ cost", qs["model_conv_net_mEUR"], MODEL, None),
-                       ("Model volumes × TSO calculatory prices", qs["model_conv_calc_mEUR"], CALC_COL, None),
-                       ("BNetzA", qs["bnetza_cost_conventional_redispatch_mEUR"], OFFICIAL_COL, hatch)], skip=((2, 3),))
-    alt, q4 = off.at["cost_conventional_redispatch", "Q4_derived_from_original"], qs.at["Q4", "bnetza_cost_conventional_redispatch_mEUR"]
-    a.errorbar(3 + .8 / 3, (alt + q4) / 2, yerr=abs(alt - q4) / 2, color=OFFICIAL_COL, capsize=3, lw=1)
-    a.text(3 + .8 / 3, max(alt, q4) + 6, f"{min(alt, q4):,.0f}–{max(alt, q4):,.0f}", ha="center", va="bottom", fontsize=7.5, color=MUTED)
-    fy = q.loc["FY"]
-    style(a, "Conventional redispatch, m€ (up − saved down)",
-          f"Year: model {fy['model_conv_net_mEUR']:,.0f} · at calculatory prices {fy['model_conv_calc_mEUR']:,.0f}\n"
-          f"BNetzA {fy['bnetza_cost_conventional_redispatch_mEUR']:,.0f}")
-    a.legend(frameon=False, fontsize=8, loc="upper center")
-    a = axs[0, 1]
-    bars(a, QUARTERS, [("Model: curtailment × 46 €/MWh", qs["model_re_compensation_mEUR"], MODEL, None),
-                       ("BNetzA (incl. ~35 % distribution grid)", qs["bnetza_cost_re_compensation_mEUR"], OFFICIAL_COL, hatch)])
-    style(a, "Wind/solar compensation, m€",
-          f"Year: model {fy['model_re_compensation_mEUR']:,.0f} · BNetzA {fy['bnetza_cost_re_compensation_mEUR']:,.0f}\n"
-          f"(transmission share ~65 %: ~{.65 * fy['bnetza_cost_re_compensation_mEUR']:,.0f})")
-    a.legend(frameon=False, fontsize=8, loc="upper left")
-    a = axs[1, 0]
-    bars(a, QUARTERS, [("Model (market plants + reserve)", qs["model_up_GWh"] / 1e3, MODEL, None),
-                       ("BNetzA (market plants)", qs["bnetza_up_GWh"] / 1e3, OFFICIAL_COL, None)],
-         fmt=lambda v: f"{v:.1f}")
-    style(a, "Plants going up, TWh", f"Year: model {fy['model_up_GWh'] / 1e3:.1f} · BNetzA {fy['bnetza_up_GWh'] / 1e3:.1f}\n"
-          f"(BNetzA also: reserve {off.at['up_grid_reserve', 'FY'] / 1e3:.1f}, countertrading {off.at['countertrading', 'FY'] / 1e3:.1f})")
-    a.legend(frameon=False, fontsize=8, loc="upper center")
-    a = axs[1, 1]
-    bars(a, QUARTERS, [("Model", qs["model_curtail_GWh"] / 1e3, MODEL, None),
-                       ("BNetzA (incl. distribution grid)", qs["bnetza_down_renewables_GWh"] / 1e3, OFFICIAL_COL, None)],
-         fmt=lambda v: f"{v:.1f}")
-    style(a, "Wind/solar curtailed, TWh", f"Year: model {fy['model_curtail_GWh'] / 1e3:.1f} · BNetzA "
-          f"{fy['bnetza_down_renewables_GWh'] / 1e3:.1f}\n(transmission ~{.65 * fy['bnetza_down_renewables_GWh'] / 1e3:.1f})")
-    a.legend(frameon=False, fontsize=8, loc="upper center")
-    tot = off.loc["cost_total", QUARTERS]
-    fig.text(.01, -.01, "BNetzA: SMARD quarterly articles; revised values for Q1 and Q2. Hatched Q4 = derived as year − Q1–Q3 "
-             f"(BNetzA gives Q4 only as a total; whisker = derived from the original Q1–Q3 values). The quarter totals add "
-             f"up to {tot.sum():,.0f} m€ against {off.at['cost_total', 'FY']:,.0f} m€ for the year (revisions). Not modelled: "
-             f"grid reserve fixed costs ({off.at['cost_grid_reserve_fixed', 'FY']:,.0f} m€) and countertrading "
-             f"({off.at['cost_countertrading', 'FY']:,.0f} m€). Quarters in CET.", fontsize=8, color=MUTED, wrap=True)
-    fig.tight_layout()
-    fig.savefig(out, bbox_inches="tight")
+    hatch = [None, None, None, "////"]
+    panels = [
+        (axs[0, 0], "(a) Conventional redispatch, net cost (m€)", qs["model_conv_net_mEUR"],
+         qs["bnetza_cost_conventional_redispatch_mEUR"], hatch, lambda v: f"{v:,.0f}"),
+        (axs[0, 1], "(b) Compensation for curtailed wind and solar (m€)", qs["model_re_compensation_mEUR"],
+         qs["bnetza_cost_re_compensation_mEUR"], hatch, lambda v: f"{v:,.0f}"),
+        (axs[1, 0], "(c) Plants raised (TWh)", qs["model_up_GWh"] / 1e3, qs["bnetza_up_GWh"] / 1e3, None,
+         lambda v: f"{v:.1f}"),
+        (axs[1, 1], "(d) Wind and solar curtailed (TWh)", qs["model_curtail_GWh"] / 1e3,
+         qs["bnetza_down_renewables_GWh"] / 1e3, None, lambda v: f"{v:.1f}"),
+    ]
+    for a, title, model, official_, hh, fmt in panels:
+        bars(a, QUARTERS, [("Model", model, MODEL, None), ("BNetzA", official_, OFFICIAL_COL, hh)], fmt=fmt)
+        a.set_ylim(0, max(model.max(), official_.max()) * 1.18)
+        a.set_title(title, loc="left", fontsize=8.5, color=INK)
+        for side in ("top", "right"):
+            a.spines[side].set_visible(False)
+        for side in ("left", "bottom"):
+            a.spines[side].set_color(GRIDLINE)
+        a.tick_params(colors=MUTED, labelsize=7.5, length=0)
+        a.grid(axis="y", color=GRIDLINE, lw=.6)
+        a.set_axisbelow(True)
+    for t in fig.findobj(lambda o: hasattr(o, "get_fontsize") and o.get_fontsize() == 7.5 and o.axes is not None):
+        t.set_fontsize(6.5)
+    handles = [Patch(color=MODEL, label="Model"), Patch(color=OFFICIAL_COL, label="BNetzA"),
+               Patch(facecolor="white", edgecolor=OFFICIAL_COL, hatch="////", label="BNetzA, Q4 derived (year − Q1–Q3)")]
+    fig.legend(handles=handles, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.0))
+    fig.tight_layout(rect=(0, 0, 1, 0.94), h_pad=1.2, w_pad=1.5)
+    fig.savefig(out)
     plt.close(fig)
 
 
