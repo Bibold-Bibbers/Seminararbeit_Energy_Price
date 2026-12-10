@@ -1,42 +1,42 @@
 element,bnetza_h_2023,n1_overload_h,verdict
-Dörpen (Dörpen-Niederlangen-Meppen-Hanekenfähr),20197.0,3307.0,found (≥ 100 h)
-Ovenstädt-Bechterdissen (Ovenstädt-Eickum-Bechterdissen),5468.0,1274.0,found (≥ 100 h)
-Großkrotzenburg - Dettingen/Urberach,4930.0,63.0,rarely
+Dörpen (Dörpen-Niederlangen-Meppen-Hanekenfähr),20197.0,3415.0,found (≥ 100 h)
+Ovenstädt-Bechterdissen (Ovenstädt-Eickum-Bechterdissen),5468.0,1648.0,found (≥ 100 h)
+Großkrotzenburg - Dettingen/Urberach,4930.0,102.0,found (≥ 100 h)
 Ensdorf - Vigy / Oberzier - Maasbracht,4499.0,,cross-border (not modelled)
-Dollern-Sottrum,3168.0,18.0,rarely
+Dollern-Sottrum,3168.0,103.0,found (≥ 100 h)
 Vierraden - Krajnik,3064.0,,cross-border (not modelled)
-Landesbergen (Landesbergen-Wechold-Sottrum),3048.0,941.0,found (≥ 100 h)
+Landesbergen (Landesbergen-Wechold-Sottrum),3048.0,1358.0,found (≥ 100 h)
 Hagenwerder - Mikulowa,2929.0,,cross-border (not modelled)
-Neuenhagen - Vierraden - Pasewalk,2913.0,0.0,not overloaded
-Würgassen - Sandershausen/Bergshausen,2339.0,104.0,found (≥ 100 h)
+Neuenhagen - Vierraden - Pasewalk,2913.0,15.0,rarely
+Würgassen - Sandershausen/Bergshausen,2339.0,180.0,found (≥ 100 h)
 Altheim (Altheim-Sittling / Altheim-Simbach-Sankt Peter),2327.0,,cross-border (not modelled)
-Bergshausen - Borken,1936.0,98.0,rarely
-St. Hülfe - Ganderkesee,1860.0,30.0,rarely
-Mecklar - Dipperz,1786.0,213.0,found (≥ 100 h)
-Dipperz - Großkrotzenburg,1529.0,238.0,found (≥ 100 h)
-Wahle - Mecklar,1483.0,693.0,found (≥ 100 h)
-Stadorf - Lüneburg - Krümmel,1343.0,139.0,found (≥ 100 h)
-Borken/Gießen,1291.0,1044.0,found (≥ 100 h)
-Grohnde - Vörden - Bergshausen,1284.0,241.0,found (≥ 100 h)
-Bechterdissen - Gütersloh,1254.0,688.0,found (≥ 100 h)
+Bergshausen - Borken,1936.0,155.0,found (≥ 100 h)
+St. Hülfe - Ganderkesee,1860.0,145.0,found (≥ 100 h)
+Mecklar - Dipperz,1786.0,343.0,found (≥ 100 h)
+Dipperz - Großkrotzenburg,1529.0,351.0,found (≥ 100 h)
+Wahle - Mecklar,1483.0,1020.0,found (≥ 100 h)
+Stadorf - Lüneburg - Krümmel,1343.0,609.0,found (≥ 100 h)
+Borken/Gießen,1291.0,1306.0,found (≥ 100 h)
+Grohnde - Vörden - Bergshausen,1284.0,504.0,found (≥ 100 h)
+Bechterdissen - Gütersloh,1254.0,834.0,found (≥ 100 h)
 Oberbachern - Ottenhofen,1109.0,0.0,not overloaded
-Wahle - Stadorf,1088.0,338.0,found (≥ 100 h)
-Grafenrheinfeld - Stalldorf,1024.0,59.0,rarely
-Diele - Rhede - Dörpen,1020.0,15.0,rarely
-Landesbergen - Ovenstädt,891.0,1330.0,found (≥ 100 h)
-Bürstadt - Pfungstadt - Hoheneck,759.0,1395.0,found (≥ 100 h)
+Wahle - Stadorf,1088.0,836.0,found (≥ 100 h)
+Grafenrheinfeld - Stalldorf,1024.0,80.0,rarely
+Diele - Rhede - Dörpen,1020.0,112.0,found (≥ 100 h)
+Landesbergen - Ovenstädt,891.0,1717.0,found (≥ 100 h)
+Bürstadt - Pfungstadt - Hoheneck,759.0,1477.0,found (≥ 100 h)
 Daxlanden (Daxlanden-Maximiliansau-Goldgrund / Daxlanden-Weingarten),730.0,0.0,not overloaded
 Tiengen - Beznau / Aare Ost,686.0,,cross-border (not modelled)
 Emscherbruch - Mengede,658.0,0.0,not overloaded
-Gronau - Hanekenfähr,645.0,776.0,found (≥ 100 h)
-Elbe-Weser-Leitung,602.0,0.0,not overloaded
-Urberach - Daxlanden,571.0,1688.0,found (≥ 100 h)
-Helmstedt - Wolmirstedt,458.0,62.0,rarely
-Lambsheim - Weingarten,412.0,764.0,found (≥ 100 h)
-Bischofsheim - Pfungstadt,339.0,647.0,found (≥ 100 h)
+Gronau - Hanekenfähr,645.0,1005.0,found (≥ 100 h)
+Elbe-Weser-Leitung,602.0,5.0,rarely
+Urberach - Daxlanden,571.0,1800.0,found (≥ 100 h)
+Helmstedt - Wolmirstedt,458.0,83.0,rarely
+Lambsheim - Weingarten,412.0,606.0,found (≥ 100 h)
+Bischofsheim - Pfungstadt,339.0,760.0,found (≥ 100 h)
 Diele - Meeden,218.0,,cross-border (not modelled)
-Dollern - Ovenstädt,117.0,1848.0,found (≥ 100 h)
-Mecklar - Vieselbach,116.0,57.0,rarely
-Mecklar - Eisenach,114.0,45.0,rarely
-Grohnde - Würgassen,113.0,212.0,found (≥ 100 h)
+Dollern - Ovenstädt,117.0,2192.0,found (≥ 100 h)
+Mecklar - Vieselbach,116.0,65.0,rarely
+Mecklar - Eisenach,114.0,64.0,rarely
+Grohnde - Würgassen,113.0,467.0,found (≥ 100 h)
 Wilster - Audorf,111.0,0.0,not overloaded

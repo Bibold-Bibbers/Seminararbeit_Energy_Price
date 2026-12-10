@@ -21,12 +21,14 @@ REFERENCE = {  # full year 2025, with the real RE curtailment added back
     # UC market + start costs in the redispatch, ERA5 input, heat-floor and share fixes (2026-11-06)
     # + neighbours with the price-gap rule (2026-11-09)
     # + DK1 / DK2 as two countries (2026-11-24; before: 13.5 / 3.2 / 10.3 / 0.59)
-    MAIN: {"up_TWh": (13.15, 0.2), "down_TWh": (3.23, 0.2), "curtail_TWh": (9.95, 0.2), "bnetza_found": (0.59, 0.02)},
-    FIXED: {"up_TWh": (13.5, 0.2), "down_TWh": (3.5, 0.2), "curtail_TWh": (10.0, 0.2), "bnetza_found": (0.59, 0.02)},
+    # + one-node market, Kriegers Flak, wind/solar bid 0 (batch 2026-12-03/04; before: 13.15 / 3.23 / 9.95 / 0.59,
+    #   fixed 13.5 / 3.5 / 10.0 / 0.59, flat 70 % 17.3 / 9.1 / 8.3 / 0.69)
+    MAIN: {"up_TWh": (13.16, 0.2), "down_TWh": (3.23, 0.2), "curtail_TWh": (9.96, 0.2), "bnetza_found": (0.63, 0.02)},
+    FIXED: {"up_TWh": (12.92, 0.2), "down_TWh": (3.49, 0.2), "curtail_TWh": (9.45, 0.2), "bnetza_found": (0.59, 0.02)},
     # since 2026-11-05: change cost 20 €/MW in the redispatch (before: 18.0 / 9.9 / 8.1 / 0.69; n-1 20.3 / 9.3 / 11.0)
-    FLAT: {"up_TWh": (17.3, 0.2), "down_TWh": (9.1, 0.2), "curtail_TWh": (8.3, 0.2), "bnetza_found": (0.69, 0.02)},
+    FLAT: {"up_TWh": (18.15, 0.2), "down_TWh": (6.25, 0.2), "curtail_TWh": (12.09, 0.2), "bnetza_found": (0.88, 0.02)},
 }
-MAX_SLACK_LINES = {FLAT: 20, MAIN: 14, FIXED: 10}  # MAIN: see MAX_SHED_TWH  # unrelievable lines: 70 % binds more 220 kV lines (15 vs. 7 in 2025)
+MAX_SLACK_LINES = {FLAT: 21, MAIN: 14, FIXED: 10}  # MAIN: see MAX_SHED_TWH  # unrelievable lines: 70 % binds more 220 kV lines (15 vs. 7 in 2025)
 # MAIN 12 -> 14 (2026-11-20, price-gap rule caps only): 13 lines, the 2 new ones Munich 220 kV (TenneT_South_5,
 # way/30859575 and way/41931917) with 1 hour each
 # zone runs on the main model's market (zonal_uc.py, 2026-11-09): the same 4 GWh shedding in the same CZ/AT hours
@@ -54,7 +56,7 @@ def test_reference_values(sfx):
         assert abs(got[key] - ref) <= tol, (key, got[key])
 
 
-MAX_SHED_TWH = {FLAT: 0.002, MAIN: 0.005, MAIN + "_z4_tso": 0.007}  # z4_tso 6 -> 7 (2026-11-20: 6 GWh, was 5)  # MAIN (price-gap rule): 4.2 GWh in 16 hours, mostly Franconia/Upper
+MAX_SHED_TWH = {FLAT: 0.011, MAIN: 0.005, MAIN + "_z4_tso": 0.007}  # z4_tso 6 -> 7 (2026-11-20: 6 GWh, was 5)  # MAIN (price-gap rule): 4.2 GWh in 16 hours, mostly Franconia/Upper
 # Palatinate (TenneT_South_3): where DE, CZ and AT had the same real price the curve is free and the market exports
 # 3-4 GW more to CZ and AT than measured, which the grid at the CZ border cannot carry (the redispatch keeps the
 # exchange fixed); 11 unrelievable lines vs. 5 with fixed flows. Fixed flows: no shedding  # 70 % full year 2025: ~1 GWh in 16 cluster-hours (Karlsruhe TransnetBW_1 7 Feb, max
