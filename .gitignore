@@ -60,3 +60,6 @@ data/raw/grid/era5
 # Gurobi licence files (secrets; the WLS licence lives in ~/gurobi.lic on KiRegio)
 gurobi.lic
 *.lic
+
+# outputs of DE3 / DE4 as ACER configurations 3 / 4, replaced 2026-12-15 by ENTSO-E IDs 12 / 13 (kept on the Mac only)
+data/processed/grid/old_de3_de4_acer3_4/
