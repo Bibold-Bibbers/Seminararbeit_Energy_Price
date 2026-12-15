@@ -42,6 +42,7 @@ rating, corridor rules, start-cost and change-cost variants, curtailment ranking
 Tests for the thesis text (Lukas 2026-12-15: the thesis quotes these tests, so they run on the final model; both start
 from the main market cache and change only the redispatch):
 - --n1-voltages 220,380 (suffix _n1v220-380): n-1 with 120 % after an outage also on the 220 kV lines.
+- --change-cost 0 (suffix _cc0): no cost on hour-to-hour changes of the redispatch (main model CHANGE_COST = 20).
 - --curtail-rank tso (suffix _ranktso): curtailment ranked in the objective at the TSOs' calculatory price for
   renewables valid in each hour (re_rank_price; Redispatch 2.0 minimum factor); the report still values it at
   CURTAIL_COST.
@@ -877,6 +878,8 @@ def main() -> None:
                         f"this share of its rating (e.g. {FLAT_LIMIT}, as in PyPSA-DE); suffix _flat70")
     parser.add_argument("--n1-voltages", default=N1_VOLTAGES, help="test: comma-separated voltages checked after an "
                         f"outage (main model {N1_VOLTAGES}; 220,380 = n-1 on all lines, suffix _n1v220-380)")
+    parser.add_argument("--change-cost", type=float, default=CHANGE_COST, help="test: €/MW per hour-to-hour change of "
+                        f"a piece's redispatch (main model {CHANGE_COST:g}; 0 = without, suffix _cc0)")
     parser.add_argument("--curtail-rank", choices=["comp", "tso"], default="comp",
                         help="test: price of curtailment in the objective: comp = the compensation (main model), tso = "
                         "the TSOs' calculatory price for renewables (suffix _ranktso); reported at the compensation")
@@ -892,9 +895,9 @@ def main() -> None:
         n1_limit, voltages = 1.0, None
     else:
         n1_limit, voltages = N1_LIMIT, tuple(int(v) for v in args.n1_voltages.split(","))
-    tests = args.n1_voltages != N1_VOLTAGES or args.curtail_rank != "comp"
+    tests = args.n1_voltages != N1_VOLTAGES or args.curtail_rank != "comp" or args.change_cost != CHANGE_COST
     assert not (tests and (args.zones or args.flat_limit is not None or args.market_only)), \
-        "--n1-voltages / --curtail-rank: tests on the one-zone main model only"
+        "--n1-voltages / --curtail-rank / --change-cost: tests on the one-zone main model only"
     assert not args.zones or args.neighbours == "spread", "zone runs: neighbours at their real price (spread)"
     n_days = 365
     if args.days:
@@ -909,6 +912,7 @@ def main() -> None:
     sfx += f"_flat{args.flat_limit * 100:.0f}" if args.flat_limit is not None else ""
     sfx += "_nbfixed" if args.neighbours == "measured" else ""
     sfx += "_ranktso" if args.curtail_rank == "tso" else ""
+    sfx += f"_cc{args.change_cost:g}" if args.change_cost != CHANGE_COST else ""
     if args.market_only:
         assert not args.zones, "--market-only: the one-zone market"
         uc_market(build_network(neighbours=args.neighbours), args.neighbours)
@@ -920,6 +924,7 @@ def main() -> None:
     ctx = build_context(MIN_STABLE, n1_limit, voltages, args.zones, flat_limit=args.flat_limit,
                         neighbours=args.neighbours)
     assert len(ctx["times"]) // HOURS == n_days
+    ctx["change_cost"] = args.change_cost
     ctx["curt_rank"] = re_rank_price(ctx["times"]) if args.curtail_rank == "tso" else None
     if ctx["curt_rank"] is not None:
         print("curtailment ranked at the TSO calculatory price for renewables: " + ", ".join(
