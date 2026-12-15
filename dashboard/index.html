@@ -360,8 +360,8 @@ const TYPES = {  // plant / technology -> symbol and label (shape = type, colour
   wind_offshore: [d3.symbolStar, "Wind offshore"], solar: [d3.symbolWye, "Solar"] };
 const RE = new Set(["wind_onshore", "wind_offshore", "solar"]);
 const LOAD = [[70, "--heat-1", "70–90 %"], [90, "--heat-2", "90–100 %"], [100, "--heat-3", "100–120 %"], [120, "--heat-4", "> 120 %"]];
-const SHORT = { z1: "1 zone", z2: "DE2", z3_entsoe: "DE3", z3_tso: "3 TSO", z4_entsoe: "DE4", z4_tso: "4 TSO", z5_entsoe: "DE5", nodal: "Nodal" };
-const ORDER = ["z1", "z2", "z3_entsoe", "z3_tso", "z4_entsoe", "z4_tso", "z5_entsoe", "nodal"];
+const SHORT = { z1: "1 zone", z2: "DE2", z3_entsoe: "DE3", z3_tso: "3 TSO", z4_entsoe: "DE4", z4_tso: "4 TSO", z5_entsoe: "DE5" };
+const ORDER = ["z1", "z2", "z3_entsoe", "z3_tso", "z4_entsoe", "z4_tso", "z5_entsoe"];
 const STYLE = { light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
   dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json" };
 const FONT_B = ["Montserrat SemiBold", "Open Sans Bold"], FONT_R = ["Montserrat Medium", "Open Sans Regular"];
@@ -440,7 +440,7 @@ const kv = rows => `<div class="kv">${rows.map(([k, v]) => `<span>${k}</span><sp
 async function load(setup, day, hour) {
   const h = day * 24 + hour, m = d3.bisectRight(monthStart, h) - 1, hm = h - monthStart[m], n = M.lines.length;
   // since 2026-11-09 every setup's market trades with the neighbours (price-gap rule); measured shown next to it
-  const modelFlows = true, src = setup === "nodal" ? "z1" : setup;
+  const modelFlows = true, src = setup;
   const [bin, flow, hours, borders, actual, nbp, wb, measured, icf, nbc] = await Promise.all([get(`data/lines_${S.n1 ? "" : "n0_"}${setup}_${mm(m)}.bin`, true),
     get(`data/flow_${setup}_${mm(m)}.bin`, true, true), get(`data/hour_${setup}_${mm(m)}.json`),
     get(`data/borders_model_${src}_${mm(m)}.json`), get(`data/actual_${mm(m)}.json`), get(`data/neighbours_${mm(m)}.json`, false, true),
@@ -630,7 +630,7 @@ function addLayers() {
   if (!map.hasImage("arrow")) map.addImage("arrow", arrowIcon(css("--ink-2"), ring), { pixelRatio: 2 });
   if (!map.hasImage("wind-arrow")) map.addImage("wind-arrow", windIcon(css("--ink-3")), { pixelRatio: 2 });
   const firstLabel = map.getStyle().layers.find(l => l.type === "symbol")?.id;
-  for (const s of ["nb", "zones", "lines", "plants", "loads", "arrows", "labels", "hlp", "ic", "icsub", "iclab", "wind"])
+  for (const s of ["nb", "zones", "lines", "plants", "arrows", "labels", "hlp", "ic", "icsub", "iclab", "wind"])
     if (!map.getSource(s)) map.addSource(s, { type: "geojson", data: EMPTY });
   const zw = (base) => ["interpolate", ["exponential", 1.6], ["zoom"], 4, ["*", base, .6], 6, base, 9, ["*", base, 3], 12, ["*", base, 7]];
   const add = (layer, before) => { if (!map.getLayer(layer.id)) map.addLayer(layer, before); };
@@ -674,8 +674,6 @@ function addLayers() {
     paint: { "line-color": css("--hl"), "line-width": zw(["+", ["get", "w"], 7]), "line-opacity": .4, "line-blur": 2 } }, firstLabel);
   add({ id: "ic-hit", type: "line", source: "ic", paint: { "line-color": "#000", "line-opacity": .001, "line-width": 16 } }, firstLabel);
   // on top of the basemap labels
-  add({ id: "loads", type: "circle", source: "loads", paint: { "circle-radius": ["get", "r"], "circle-color": css("--ink"),
-    "circle-opacity": .05, "circle-stroke-color": css("--ink-2"), "circle-stroke-width": 1, "circle-stroke-opacity": .6 } });
   add({ id: "plant-halo", type: "circle", source: "plants", filter: [">=", ["abs", ["get", "mw"]], 400],
     paint: { "circle-radius": ["get", "hr"], "circle-color": "rgba(0,0,0,0)", "circle-stroke-width": 1.6,
       "circle-stroke-color": ["get", "hc"], "circle-stroke-opacity": .6 } });
@@ -703,16 +701,16 @@ const nbShown = c => { const v = L.nbCurve ? L.nbCurve[c] : null;
 const nbReal = c => L.nbPrice ? L.nbPrice[c] : null;
 function drawMap() {
   if (!mapReady || !L) return;
-  const su = setup(), nodal = S.setup === "nodal", price = priceScale(), v = loadsNow(), after = S.view === "after";
+  const su = setup(), price = priceScale(), v = loadsNow(), after = S.view === "after";
   // neighbours, coloured by their price in the model (on their curve; real day-ahead price for old data)
   if (NBGEO) map.getSource("nb").setData({ type: "FeatureCollection", features: NBGEO.map(f => {
     const p = nbShown(f.properties.code);
     return { ...f, properties: { ...f.properties, col: p === null || p === undefined ? css("--axis") : price(p) } }; }) });
-  // zones / nodes
-  const feats = nodal ? M.geo.nodes.features : M.geo.zones[S.setup].features, key = nodal ? "cluster" : "zone";
+  // zones
+  const feats = M.geo.zones[S.setup].features;
   const alpha = (+css("--zone-alpha") || .3) * (su.zones.length === 1 ? .45 : 1);
   map.getSource("zones").setData({ type: "FeatureCollection", features: feats.map(f => ({ ...f,
-    properties: { ...f.properties, col: price(L.rec.p[su.zones.indexOf(f.properties[key])]), op: alpha, edge: !nodal && su.zones.length > 1 ? 1 : 0 } })) });
+    properties: { ...f.properties, col: price(L.rec.p[su.zones.indexOf(f.properties.zone)]), op: alpha, edge: su.zones.length > 1 ? 1 : 0 } })) });
   // lines: geometry in the flow direction, so the dashes run with the power
   const quiet = [css("--line-220"), css("--line-380")], heat = LOAD.map(l => css(l[1]));
   const flowHot = css("--flow-hot"), flowQuiet = css("--flow-quiet");
@@ -728,10 +726,6 @@ function drawMap() {
   map.getSource("plants").setData({ type: "FeatureCollection", features: moves.map((d, j) => ({ type: "Feature",
     geometry: { type: "Point", coordinates: d.ll }, properties: { j, mw: d.mw, s: sz(d.mw), hr: 20 * sz(d.mw) + 3, k: -Math.abs(d.mw),
       icon: `pl-${d.it[1]}-${d.mw > 0 ? "up" : "down"}`, hc: css(d.mw > 0 ? "--up" : "--down") } })) });
-  // load per node (nodal view)
-  const rl = d3.scaleSqrt().domain([0, 6000]).range([0, 26]);
-  map.getSource("loads").setData({ type: "FeatureCollection", features: nodal ? M.nodes.map((n, i) => ({ type: "Feature",
-    geometry: { type: "Point", coordinates: [n[2], n[3]] }, properties: { i, r: rl(L.rec.l[i]) } })) : [] });
   // cross-border lines: measured country flow split by capacity share (as in the model), + = import
   const ic = S.ic ? icNow() : [], icCol = mw => css(mw >= 0 ? "--imp" : "--exp");
   map.getSource("ic").setData({ type: "FeatureCollection", features: ic.map(d => ({ type: "Feature",
@@ -755,7 +749,7 @@ function drawMap() {
       properties: { rot: L.wind[nw + c] * 360 / 256, s: .3 + .5 * x, o: .12 + .4 * x, k: d.k } }; }) : [] });
   // labels: zones and neighbours
   const lab = [];
-  if (!nodal) for (const f of M.geo.zones[S.setup].features) {
+  for (const f of M.geo.zones[S.setup].features) {
     const zi = su.zones.indexOf(f.properties.zone), z = su.zones.length > 1 ? f.properties.zone : "Germany";
     const n = L.rec.n ? `\n${L.rec.n[zi] >= 0 ? "exports" : "imports"} ${fmt1(Math.abs(L.rec.n[zi]) / 1e3)} GW` : "";
     lab.push({ type: "Feature", geometry: { type: "Point", coordinates: d3.geoCentroid(f) },
@@ -826,8 +820,8 @@ function animate(t) {
   }
 }
 
-// hover and click on the map: plants, lines, nodes, zones, neighbours (first hit wins)
-const PICK = ["plants", "ic-hit", "lines-hit", "loads", "zones-fill", "nb-fill"];
+// hover and click on the map: plants, lines, zones, neighbours (first hit wins)
+const PICK = ["plants", "ic-hit", "lines-hit", "zones-fill", "nb-fill"];
 function pick(e) {
   const layers = PICK.filter(l => map.getLayer(l));
   return map.queryRenderedFeatures([[e.point.x - 3, e.point.y - 3], [e.point.x + 3, e.point.y + 3]], { layers })
@@ -843,15 +837,11 @@ function onMove(e) {
   if (id === "plants") { const d = moves[p.j]; setHover(d && d.i !== null ? { type: "item", i: d.i } : null); if (d) plantTip(ev, d); }
   else if (id === "ic-hit") { setHover({ type: "ic", i: p.i }); icTip(ev, p.i); }
   else if (id === "lines-hit") lineTip(ev, p.i);
-  else if (id === "loads") { setHover(null); const n = M.nodes[p.i];
-    showTip(ev, `<b>${n[1]}</b>` + kv([["Load", `${fmt(L.rec.l[p.i])} MW`], ["Price", `${fmt1(L.rec.p[su.zones.indexOf(n[0])])} €/MWh`]])); }
   else if (id === "zones-fill") { setHover(null);
-    const nodal = S.setup === "nodal", k = nodal ? p.cluster : p.zone, zi = su.zones.indexOf(k);
-    const name = nodal ? M.nodes[nodeIdx.get(k)][1] : (su.zones.length > 1 ? k : "Germany");
+    const k = p.zone, zi = su.zones.indexOf(k), name = su.zones.length > 1 ? k : "Germany";
     const rows = [["Price", `${fmt1(L.rec.p[zi])} €/MWh`]];
-    if (nodal) rows.push(["Load", `${fmt(L.rec.l[nodeIdx.get(k)])} MW`]);
-    else { if (L.rec.n) rows.push([L.rec.n[zi] >= 0 ? "Net export" : "Net import", `${fmt1(Math.abs(L.rec.n[zi]) / 1e3)} GW`]);
-      rows.push(["Load", `${fmt1(zoneLoad(su.zones.length > 1 ? k : null) / 1e3)} GW`]); }
+    if (L.rec.n) rows.push([L.rec.n[zi] >= 0 ? "Net export" : "Net import", `${fmt1(Math.abs(L.rec.n[zi]) / 1e3)} GW`]);
+    rows.push(["Load", `${fmt1(zoneLoad(su.zones.length > 1 ? k : null) / 1e3)} GW`]);
     if (wind) rows.push(wind);
     showTip(ev, `<b>${name}</b>` + kv(rows)); }
   else if (id === "nb-fill") { if (NB[p.code]) { setHover({ type: "nb", c: p.code }); nbTip(ev, p.code, wind); }
@@ -875,7 +865,6 @@ function plantTip(ev, d) {
   const dir = d.mw > 0 ? "up" : RE.has(d.it[1]) ? "curtailed" : "down";
   showTip(ev, `<b>${d.it[0]}</b><div class="m">${TYPES[d.it[1]][1]}${d.grouped ? " · all plants of this type in the node" : ""}</div>` +
     kv([["Redispatch", `${sign(d.mw)}${fmt(Math.abs(d.mw))} MW ${dir}`]]) +
-    (S.setup === "nodal" ? `<div class="m">difference of the nodal to the one-zone market dispatch</div>` : "") +
     (d.grouped ? "" : `<div class="m" style="margin-top:4px">Click for the day.</div>`));
 }
 const icHead = (e, mw) => mw >= 0 ? `${NB[e[0]][1]} → Germany` : `Germany → ${NB[e[0]][1]}`;
@@ -949,15 +938,15 @@ function drawClock() {
   d3.select("#day").property("value", iso(new Date(Date.UTC(2025, 0, 1 + S.day))));
 }
 function zoneLoadAt(rec, zone) {
-  if (S.setup === "z1" || S.setup === "nodal" || zone === null) return d3.sum(rec.l);
+  if (S.setup === "z1" || zone === null) return d3.sum(rec.l);
   if (rec.zl) return rec.zl[setup().zones.indexOf(zone)];  // load per zone (zones per substation, 2026-11-23)
   return d3.sum(M.nodes, (n, i) => M.zone_of[S.setup][n[0]] === zone ? rec.l[i] : 0);
 }
 const zoneLoad = zone => zoneLoadAt(L.rec, zone);
-function meanPrice(rec) {  // load-weighted over zones or nodes
+function meanPrice(rec) {  // load-weighted over the zones
   const su = setup();
   if (su.zones.length === 1) return rec.p[0];
-  const w = S.setup === "nodal" ? su.zones.map(z => rec.l[nodeIdx.get(z)]) : su.zones.map(z => zoneLoadAt(rec, z));
+  const w = su.zones.map(z => zoneLoadAt(rec, z));
   return d3.sum(rec.p, (p, k) => p * w[k]) / d3.sum(w);
 }
 function dayStats() {
@@ -1114,7 +1103,7 @@ function inspector() {
     <p class="note" style="margin-top:4px">Redispatch per hour in MW (+ up, − down / curtailed; moves under ${M.min_mw} MW not stored).</p></div></div>`;
 }
 function drawSide() {
-  const su = setup(), nodal = S.setup === "nodal", v = loadsNow();
+  const su = setup(), v = loadsNow();
   const up = d3.sum(moves, d => Math.max(d.mw, 0)), down = -d3.sum(moves, d => Math.min(d.mw, 0));
   const over = d3.sum(L.b, x => x > 100), overA = d3.sum(L.a, x => x > 100);
   const imp = d3.sum(Object.values(L.border)), days = dayStats();
@@ -1129,16 +1118,6 @@ function drawSide() {
     prices = `<div class="big"><span class="v"><span class="cu" data-k="p" data-v="${p}" data-f=",.1f">${fmt1(S.prev.p ?? p)}</span></span><span class="u">€/MWh model</span>
       <span class="delta">${sign(dlt)}${fmt1(Math.abs(dlt))} vs. real</span></div>
       <div class="cmp"><div>Real day-ahead DE-LU<b>${fmt1(L.actual)} €/MWh</b></div><div>Day mean model / real<b>${fmt1(d3.mean(days, d => d.p))} / ${fmt1(d3.mean(days, d => d.real))}</b></div></div>`;
-  } else if (nodal) {
-    const pts = su.zones.map((z, k) => ({ z, k, p: L.rec.p[k], name: M.nodes[nodeIdx.get(z)][1] }));
-    const [lo, hi] = d3.extent(pts, d => d.p), x = d3.scaleLinear().domain([Math.min(lo, hi - 1), Math.max(hi, lo + 1)]).nice().range([10, 330]);
-    const stack = new Map();
-    const dots = pts.sort((a, b) => a.p - b.p).map(d => { const bx = Math.round(x(d.p) / 9); const n = stack.get(bx) || 0; stack.set(bx, n + 1);
-      return `<circle cx="${x(d.p)}" cy="${40 - n * 9}" r="4.2" fill="${price(d.p)}" stroke="var(--glass-solid)" stroke-width="1.5"><title>${d.name}: ${fmt1(d.p)} €/MWh</title></circle>`; }).join("");
-    const lo1 = d3.least(pts, d => d.p), hi1 = d3.greatest(pts, d => d.p);
-    prices = `<div class="big"><span class="v"><span class="cu" data-k="p" data-v="${meanPrice(L.rec)}" data-f=",.1f">${fmt1(S.prev.p ?? meanPrice(L.rec))}</span></span><span class="u">€/MWh load-weighted mean</span></div>
-      <svg viewBox="0 0 340 62" width="100%" style="display:block;margin-top:8px">${x.ticks(4).map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="6" y2="46" stroke="var(--hair)"/><text x="${x(t)}" y="58" font-size="10" text-anchor="middle" fill="var(--ink-3)">${t}</text>`).join("")}${dots}</svg>
-      <div class="cmp"><div>Cheapest · ${lo1.name}<b>${fmt1(lo1.p)} €/MWh</b></div><div>Dearest · ${hi1.name}<b>${fmt1(hi1.p)} €/MWh</b></div></div>`;
   } else {
     const nmax = Math.max(1000, d3.max(L.rec.n, Math.abs));
     prices = su.zones.map((z, k) => { const n = L.rec.n[k], w = Math.abs(n) / nmax * 50;
@@ -1161,7 +1140,7 @@ function drawSide() {
       ${st && Math.abs(d.mw) >= 50 ? `<div class="s" style="font-size:11px">${d.mw >= 0 ? "enters at" : "leaves from"} (MW): ${st}</div>` : ""}
       <div class="track"><i style="background:var(--ink-3);left:${d.mw >= 0 ? 50 - w : 50}%;width:${w}%"></i><i style="left:calc(50% - 1px);width:2px;background:var(--axis)"></i></div></div>
       <div class="n">${d.p === null || d.p === undefined ? "–" : `${fmt1(d.p)} €`}</div></div>`; }).join("");
-  const zonesMix = su.zones.length > 1 && !nodal ? su.zones : ["Germany"];
+  const zonesMix = su.zones.length > 1 ? su.zones : ["Germany"];
   const g = L.rec.g[S.view === "before" ? 0 : 1];
   const mix = zonesMix.map((z, j) => { const tot = d3.sum(g[j]);
     const segs = g[j].map((mw, k) => ({ mw, k, p: tot > 0 ? mw / tot : 0 })).filter(d => d.p > .004);
@@ -1197,8 +1176,7 @@ function drawSide() {
     <div class="sec"><h2>This day</h2>
       <div class="mini"><div>Redispatch up<b>${fmt1(dayUp)} GWh</b></div><div>Down / curt.<b>${fmt1(dayDown)} GWh</b></div>
         <div>Hours with lines > 100 %<b>${d3.sum(L.over, c => c > 0)} / 24</b></div></div></div>
-    <div class="sec"><p class="note">${nodal ? "Nodal: the one-zone run's redispatched dispatch is the nodal market dispatch, so plants show the difference to the one-zone market and the lines need no redispatch afterwards."
-      : su.zones.length > 1 ? "Zonal markets: the same market as one zone (plants switched on and off, neighbours at their real prices), split into zones with flow-based exchange between them; redispatch on the real grid afterwards, shifts between zones as countertrading at the zone prices."
+    <div class="sec"><p class="note">${su.zones.length > 1 ? "Zonal markets: the same market as one zone (plants switched on and off, neighbours at their real prices), split into zones with flow-based exchange between them; redispatch on the real grid afterwards, shifts between zones as countertrading at the zone prices."
       : "One zone, as today: market with plants switched on and off (unit commitment) and without grid limits, then redispatch on the real grid."}
       Lines: ${loadNote()}
       Neighbours: ${L.modelFlows ? "the market trades with each neighbour at its real day-ahead price, but never more than the measured flow in the direction of the real price gap (one total per country)" : "flows fixed at the measured 2025 values in the zone runs (one total per country)"}; on the map that total is split over the border lines by capacity, as in the model (the split is not measured). Their prices are the real day-ahead prices (ENTSO-E), on the same colour scale as the German zones.
@@ -1211,7 +1189,7 @@ function drawSide() {
     <div class="herolab">Price · ${su.title}</div>
     <div class="hero">${cu("hp", pNow, ",.1f")}<small>€/MWh</small></div>
     <div class="herosub">${one ? `model · real day-ahead ${fmt1(L.actual)} (${sign(pNow - L.actual)}${fmt1(Math.abs(pNow - L.actual))})`
-      : `load-weighted mean · ${fmt1(d3.min(L.rec.p))} to ${fmt1(d3.max(L.rec.p))} between ${nodal ? "nodes" : "zones"}`}</div>
+      : `load-weighted mean · ${fmt1(d3.min(L.rec.p))} to ${fmt1(d3.max(L.rec.p))} between zones`}</div>
     <div class="stats">
       <div class="stat"><b style="color:var(--heat-3)">${cu("hover", aft ? overA : over, ",.0f")}</b><span>lines over 100 %
         <small>${aft ? `after redispatch · ${over} in the market` : `in the market · ${overA} after redispatch`}</small></span></div>

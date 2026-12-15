@@ -1,20 +1,20 @@
 """Grid model, dashboard: compact data files for dashboard/index.html (Robin 2026-10-28, see TASK.md).
 
 The dashboard shows, for a chosen setup, day and hour, the line loadings before and after the redispatch, the plants
-going up and down (by type), zone or node prices, zonal net positions and the cross-border flows.
+going up and down (by type), zone prices, zonal net positions and the cross-border flows.
 
-Setups: z1 (one zone, today), nodal (one price per node: the one-zone n-1 run, whose redispatched dispatch is the
-nodal market dispatch), z2, z3_entsoe, z3_tso, z4_entsoe, z4_tso (zonal flow-based market + redispatch).
+Setups: z1 (one zone, today), z2, z3_entsoe, z3_tso, z4_entsoe, z4_tso, z5_entsoe (zonal flow-based market +
+redispatch). The nodal view was removed on 2026-12-15 (Lukas).
 
 Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
 - meta.json                    setups, nodes (34 clusters with region names), lines (ends, voltage, rating), plant
                                items (pieces and curtailment sites: name, type, position, node), map geometry (states,
-                               zone areas per setup, node areas), neighbouring countries, times
+                               zone areas per setup), neighbouring countries, times
 - lines_<setup>_<MM>.bin       Uint8 [hour of month][before/after][line]: loading in % of the rating, the larger of
                                n-0 and after the worst outage (capped at 255)
 - lines_n0_<setup>_<MM>.bin    the same with the actual flow only (n-0), for the dashboard switch "After the worst
                                outage" (Lukas 2026-11-11: the n-1 value hid that a line at 120 % may carry only 60 %)
-- hour_<setup>_<MM>.json       per hour: prices (per zone or node), zonal net positions, load per node [MW] (the
+- hour_<setup>_<MM>.json       per hour: prices (per zone), zonal net positions, load per node [MW] (the
                                model input: SMARD load per TSO area, shared over the clusters by municipality
                                weights), plant moves ≥ MIN_MW ([item, MW], + = up, − = down / curtailed), and the
                                generation per zone and GROUPS before and after the redispatch ("g": [before, after],
@@ -34,8 +34,8 @@ Outputs in dashboard/data/ (git-ignored, ~100 MB; rerun to recreate)
 - borders_<MM>.json            measured cross-border flows per price zone (+ = import; only the country total is
                                measured: DK split into DK1 / DK2 by tie rating, as the model), shown next to the model's
 - borders_model_<setup>_<MM>.json  the model's cross-border flows per price zone (+ = import): since 2026-11-09 every
-                               market trades with the neighbours at their real price with the price-gap rule; z1 (also
-                               the nodal view) = MAIN_MARKET, zone setups = their zone market (zonal_uc.py cache); LU
+                               market trades with the neighbours at their real price with the price-gap rule; z1
+                               = MAIN_MARKET, zone setups = their zone market (zonal_uc.py cache); LU
                                stays measured
 - icflow_<setup>_<MM>.json      every setup (2026-11-23; before only zone setups): MW per cross-border line (meta "ic"
                                order) as the redispatch places it: zone setups with the dynamic split (zonal_uc.py) the
@@ -88,7 +88,7 @@ from plant_connections import model_substations  # noqa: E402
 OUT = ROOT / "dashboard" / "data"
 SFX = "_n1lim120_n1v380"  # main case since 2026-11-05: n-1 on 380 kV, 120 % after an outage (before: _n1v380)
 MAIN_MARKET = GRID / "market_uc_nbspread_2025.npz"  # the main run's market (n1_redispatch.uc_market, neighbours spread)
-SETUPS = {"z1": "1 zone (today)", "nodal": "Nodal (one price per node)", "z2": "2 zones (ENTSO-E DE2)",
+SETUPS = {"z1": "1 zone (today)", "z2": "2 zones (ENTSO-E DE2)",
           "z3_entsoe": "3 zones (ENTSO-E DE3)", "z3_tso": "3 zones (TSO areas)", "z4_entsoe": "4 zones (ENTSO-E DE4)",
           "z4_tso": "4 zones (TSO areas)", "z5_entsoe": "5 zones (ENTSO-E DE5)"}  # DE5 added 2026-11-23
 MIN_MW = 5.0  # smaller plant moves are not shown
@@ -213,12 +213,12 @@ def round_geo(obj, nd: int = 3):
 
 def generation_mix(setup: str, series: pd.DataFrame, pieces: pd.DataFrame, plants: dict, bz: pd.DataFrame,
                    series_p: pd.DataFrame | None = None) -> np.ndarray:
-    """[before/after, hour, zone, group] generation [MW]; one zone ('Germany') for z1 and nodal. Zone runs on zone
+    """[before/after, hour, zone, group] generation [MW]; one zone ('Germany') for z1. Zone runs on zone
     pieces (2026-11-23): every block, piece and substation counts in its own zone (a cut cluster in two zones)."""
     gi = {g: i for i, g in enumerate(GROUPS)}
     mk = np.load(run_file(setup, "n1_market_dispatch_2025").with_suffix(".npz"))
     assert len(mk["hour"]) == 8760
-    col = "z1" if setup in ("z1", "nodal") else setup
+    col = setup
     if col == "z1":
         zones, node_zone, bus_zone = ["Germany"], (lambda name: "Germany"), (lambda bus: "Germany")
     else:
@@ -253,7 +253,7 @@ def generation_mix(setup: str, series: pd.DataFrame, pieces: pd.DataFrame, plant
 
 
 def run_file(setup: str, kind: str) -> Path:
-    base = "z1" if setup in ("z1", "nodal") else setup
+    base = setup
     return GRID / f"{kind}{SFX}{'' if base == 'z1' else '_' + base}"
 
 
@@ -296,7 +296,7 @@ def main() -> None:
 
     def setup_zones(setup: str) -> list:
         """Zones of a setup, sorted (the order of the zone prices and net positions)."""
-        return ["Germany"] if setup in ("z1", "nodal") else sorted(bz[setup].unique())
+        return ["Germany"] if setup == "z1" else sorted(bz[setup].unique())
 
     for s_, sp in series_p.items():
         pl = sp["load"].sum()
@@ -323,7 +323,7 @@ def main() -> None:
         key[(r["role"], int(r["piece"]))] = len(items)
         items.append([name, r["type"], round(r["lon"], 4), round(r["lat"], 4), r["cluster"]])
     plants = {s: np.load(GRID / f"n1_redispatch_plants_2025{SFX}{'' if s == 'z1' else '_' + s}.npz")
-              for s in SETUPS if s != "nodal"}
+              for s in SETUPS}
     # each zone run numbers its pieces in its own table, with the blocks of a cut cluster renamed per zone piece
     # ("TenneT_North_4|North CCGT 88.21"); same pieces as one zone, other order (2026-11-25: the dashboard had used the
     # one-zone numbers for every setup). Map each run's (role, piece) to the shared item by (role, block, substation).
@@ -353,17 +353,15 @@ def main() -> None:
 
     # map geometry
     states = gpd.read_file(STATES / "vg250_lan.gpkg")
-    areas = gpd.read_file(GRID / "cluster_areas.gpkg")
     cells = substation_cells(substations())  # zones per substation: zone areas from the substation cells
     zone_geo = {}
     for s in SETUPS:
-        col = "z1" if s in ("z1", "nodal") else s
+        col = s
         a = cells.assign(zone=cells["bus_id"].map(bz[col])).dissolve("zone").reset_index()
         zone_geo[s] = geo(a, "zone")
     ic_meta, ic_df = interconnectors(lines)
     meta = dict(
-        setups=[{"id": s, "title": t, "zones": setup_zones(s)
-                 if s != "nodal" else list(clusters["cluster"])} for s, t in SETUPS.items()],
+        setups=[{"id": s, "title": t, "zones": setup_zones(s)} for s, t in SETUPS.items()],
         zone_of={s: zc[s].to_dict() for s in CONFIGS}, cut_nodes=cut_nodes,
         nodes=[[c, REGIONS[c], round(x, 4), round(y, 4)] for c, x, y in
                zip(clusters["cluster"], clusters["lon"], clusters["lat"])],
@@ -371,7 +369,7 @@ def main() -> None:
         countries={k: list(v) for k, v in COUNTRIES.items()}, ic=ic_meta,
         start="2025-01-01 00:00 CET", tz="CET (UTC+1, no summer time)", missing=[0],
         hours=len(CET), months=[int((month == m).sum()) for m in range(1, 13)],
-        geo=round_geo(dict(states=geo(states, "state"), zones=zone_geo, nodes=geo(areas, "cluster"),
+        geo=round_geo(dict(states=geo(states, "state"), zones=zone_geo,
                            nbzones=json.loads(gpd.read_file(NORDIC_ZONES).to_json(drop_id=True)))),
         min_mw=MIN_MW, groups=GROUPS, wind=wind_files(month))
     (OUT / "meta.json").write_text(json.dumps(meta, separators=(",", ":")))
@@ -384,8 +382,6 @@ def main() -> None:
     one_zone = np.asarray(np.load(MAIN_MARKET, allow_pickle=True)["price"], dtype=float)
     assert one_zone.shape == (8760,), "main market cache: one price per hour of 2025"
     one_zone = one_zone[SRC]
-    nodal = pd.read_csv(GRID / f"n1_nodal_prices_2025{SFX}.csv").pivot(
-        index="time_utc", columns="cluster", values="price_no_slack_EUR_MWh")[clusters["cluster"]].values[SRC]
     zonal = {s: pd.read_csv(GRID / f"zonal_fb_market_2025{SFX}_{s}.csv") for s in CONFIGS if s != "z1"}
 
     series = read_inputs()[0]
@@ -402,7 +398,7 @@ def main() -> None:
     model_borders, ic_flows, nb_curve = {}, {}, {}
     icc = pd.read_csv(GRID / "interconnectors_clusters.csv")
     lu_bus = icc[icc["country"] == "LU"].groupby("de_bus")["capacity_MW"].sum().idxmax()  # LU's main tie
-    for s in [x for x in SETUPS if x != "nodal"]:  # the nodal view shows the one-zone run's market
+    for s in SETUPS:
         mk = np.load(MAIN_MARKET if s == "z1" else GRID / f"market_uc_nbspread_{s}_2025.npz", allow_pickle=True)
         assert len(mk["exchange"]) == 8760
         # the market's exchange per price zone (+ = import); LU stays measured
@@ -480,10 +476,8 @@ def main() -> None:
         before0, after0 = np.abs(lf["market_n0"])[SRC], np.abs(lf["after_n0"])[SRC]  # actual flow only (n-0)
         dir_b, dir_a = (lf["market_n0"] >= 0)[SRC], (lf["after_n0"] >= 0)[SRC]  # flow direction bus0 -> bus1
         before[0], after[0], before0[0], after0[0], dir_b[0], dir_a[0] = 0, 0, 0, 0, False, False  # placeholder hour
-        if s == "nodal":  # the nodal market already respects the grid: no redispatch afterwards
-            before, before0, dir_b = after, after0, dir_a
-        d = plants["z1" if s == "nodal" else s]
-        io = item_of["z1" if s == "nodal" else s]
+        d = plants[s]
+        io = item_of[s]
         moves = [pd.DataFrame({"h": d["hour"], "i": [io[("market", int(p))] for p in d["piece"]],
                                "mw": d["up"] - d["down"]}),
                  pd.DataFrame({"h": d["r_hour"], "i": [io[("grid_reserve", int(p))] for p in d["r_piece"]],
@@ -497,15 +491,13 @@ def main() -> None:
         by_hour = {h: g for h, g in mv.groupby("h")}
         if s == "z1":
             price = one_zone[:, None]
-        elif s == "nodal":
-            price = nodal
         else:
             z = zonal[s]
             price = z.pivot(index="time_utc", columns="zone", values="price_EUR_MWh").values[SRC]
             netpos = z.pivot(index="time_utc", columns="zone", values="net_position_MW").values[SRC]
-        mix = generation_mix(s, series, run_pieces["z1" if s == "nodal" else s], d, bz, series_p.get(s))[:, SRC]
+        mix = generation_mix(s, series, run_pieces[s], d, bz, series_p.get(s))[:, SRC]
         zload = None
-        if s not in ("z1", "nodal"):  # load per zone, from the pieces (a cut cluster's load in two zones)
+        if s != "z1":  # load per zone, from the pieces (a cut cluster's load in two zones)
             lp = series_p[s]["load"]
             zload = lp.T.groupby(piece_zone(s)[lp.columns].values).sum().T[setup_zones(s)].values[SRC]
         for m in range(1, 13):
@@ -521,7 +513,7 @@ def main() -> None:
                 if h == 0:  # CET 1 Jan 00:00 = 31 Dec 2024 23:00 UTC: before the model year
                     rec = {"x": 1, "p": [None] * price.shape[1], "l": [0] * load.shape[1], "m": [],
                            "g": np.zeros_like(mix[:, 0]).astype(int).tolist()}
-                    if s not in ("z1", "nodal"):
+                    if s != "z1":
                         rec["n"] = [0] * netpos.shape[1]
                     hours.append(rec)
                     continue
@@ -529,7 +521,7 @@ def main() -> None:
                 rec = {"p": np.round(price[h], 1).tolist(), "l": np.round(load[h]).astype(int).tolist(),
                        "m": [] if g is None else [[int(i), int(round(w))] for i, w in zip(g["i"], g["mw"])]}
                 rec["g"] = np.round(mix[:, h]).astype(int).tolist()
-                if s not in ("z1", "nodal"):
+                if s != "z1":
                     rec["n"] = np.round(netpos[h]).astype(int).tolist()
                     rec["zl"] = np.round(zload[h]).astype(int).tolist()  # load per zone [MW]
                 hours.append(rec)
