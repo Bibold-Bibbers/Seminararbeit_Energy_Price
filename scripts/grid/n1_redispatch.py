@@ -39,6 +39,12 @@ rating, corridor rules, start-cost and change-cost variants, curtailment ranking
   Loadings in the outputs stay in % of the real rating; "overloaded" means above 70 % × rating.
 - --neighbours measured (suffix _nbfixed): every cross-border flow fixed at its measured value instead of trading at
   the neighbours' price (main model until 2026-11-09; own market cache market_uc_2025.npz).
+Tests for the thesis text (Lukas 2026-12-15: the thesis quotes these tests, so they run on the final model; both start
+from the main market cache and change only the redispatch):
+- --n1-voltages 220,380 (suffix _n1v220-380): n-1 with 120 % after an outage also on the 220 kV lines.
+- --curtail-rank tso (suffix _ranktso): curtailment ranked in the objective at the TSOs' calculatory price for
+  renewables valid in each hour (re_rank_price; Redispatch 2.0 minimum factor); the report still values it at
+  CURTAIL_COST.
 Solver: Gurobi, HiGHS without a licence (lp_solver.py).
 
 Outputs (suffix _every<k> for a sample of every k-th day, _days<list> for test days; times UTC)
@@ -409,6 +415,22 @@ def init_worker(ctx: dict) -> None:
     logging.getLogger("highspy").setLevel(logging.WARNING)
 
 
+def re_rank_price(times: pd.DatetimeIndex) -> np.ndarray:
+    """TSOs' calculatory price for curtailing renewables [€/MWh] valid in each hour (test --curtail-rank tso; restored
+    from af32196c on 2026-12-15). netztransparenz.de, Redispatch 2.0: derived from the minimum factor, so renewables
+    are curtailed only when that is several times more effective than conventional redispatch
+    (data/raw/grid/redispatch_calculatory_prices.csv, column price_re: 325.8 €/MWh until Sep 2025, 942.8 from Oct)."""
+    cp = pd.read_csv(GRID.parents[2] / "data" / "raw" / "grid" / "redispatch_calculatory_prices.csv",
+                     parse_dates=["valid_from", "valid_to"])
+    t = pd.DatetimeIndex(times)
+    t = t.tz_localize(None) if t.tz is not None else t
+    out = np.full(len(t), np.nan)
+    for _, r in cp.iterrows():
+        out[(t >= r["valid_from"]) & (t < r["valid_to"] + pd.Timedelta(days=1))] = r["price_re"]
+    assert not np.isnan(out).any(), "no calculatory price for some hours"
+    return out
+
+
 class DayLP:
     """Redispatch LP of one day: column blocks per hour, rows = KCL per substation + flow definition per branch."""
 
@@ -467,7 +489,8 @@ class DayLP:
             cc[o["up"]:o["up"] + nP] = c["cost"][t, c["pb"]] + EPS + (sc0 if i == 0 and prev is None else 0.0)
             cc[o["down"]:o["down"] + nP] = -(c["cost"][t, c["pb"]] - EPS)
             cc[o["res"]:o["res"] + nR] = c["r_cost"][t, c["rb"]] + RESERVE_MARKUP
-            cc[o["curt"]:o["shed"]] = curtail_cost + EPS
+            rank = c.get("curt_rank")  # test --curtail-rank tso: objective only, the report values it at curtail_cost
+            cc[o["curt"]:o["shed"]] = (curtail_cost if rank is None else rank[t]) + EPS
             cc[o["shed"]:o["theta"]] = SHED_COST
             if c.get("zonal"):
                 # shifts between zones allowed, valued at the zonal prices (countertrading): a MW more in zone z
@@ -852,6 +875,11 @@ def main() -> None:
                         "(starts from the zone market of zonal_uc.py)")
     parser.add_argument("--flat-limit", type=float, default=None, help="comparison: no n-1, every monitored line ≤ "
                         f"this share of its rating (e.g. {FLAT_LIMIT}, as in PyPSA-DE); suffix _flat70")
+    parser.add_argument("--n1-voltages", default=N1_VOLTAGES, help="test: comma-separated voltages checked after an "
+                        f"outage (main model {N1_VOLTAGES}; 220,380 = n-1 on all lines, suffix _n1v220-380)")
+    parser.add_argument("--curtail-rank", choices=["comp", "tso"], default="comp",
+                        help="test: price of curtailment in the objective: comp = the compensation (main model), tso = "
+                        "the TSOs' calculatory price for renewables (suffix _ranktso); reported at the compensation")
     parser.add_argument("--neighbours", choices=["spread", "measured"], default="spread",
                         help="spread (main model): the market trades with the neighbours at their real price with the "
                         "price-gap rule (network.NB_SPREAD_TOL), the redispatch keeps that exchange; measured: fixed "
@@ -863,7 +891,10 @@ def main() -> None:
         assert not args.zones, "the zone runs keep the n-1 rule of the main model"
         n1_limit, voltages = 1.0, None
     else:
-        n1_limit, voltages = N1_LIMIT, tuple(int(v) for v in N1_VOLTAGES.split(","))
+        n1_limit, voltages = N1_LIMIT, tuple(int(v) for v in args.n1_voltages.split(","))
+    tests = args.n1_voltages != N1_VOLTAGES or args.curtail_rank != "comp"
+    assert not (tests and (args.zones or args.flat_limit is not None or args.market_only)), \
+        "--n1-voltages / --curtail-rank: tests on the one-zone main model only"
     assert not args.zones or args.neighbours == "spread", "zone runs: neighbours at their real price (spread)"
     n_days = 365
     if args.days:
@@ -877,6 +908,7 @@ def main() -> None:
     sfx += f"_{args.zones}" if args.zones else ""
     sfx += f"_flat{args.flat_limit * 100:.0f}" if args.flat_limit is not None else ""
     sfx += "_nbfixed" if args.neighbours == "measured" else ""
+    sfx += "_ranktso" if args.curtail_rank == "tso" else ""
     if args.market_only:
         assert not args.zones, "--market-only: the one-zone market"
         uc_market(build_network(neighbours=args.neighbours), args.neighbours)
@@ -888,6 +920,10 @@ def main() -> None:
     ctx = build_context(MIN_STABLE, n1_limit, voltages, args.zones, flat_limit=args.flat_limit,
                         neighbours=args.neighbours)
     assert len(ctx["times"]) // HOURS == n_days
+    ctx["curt_rank"] = re_rank_price(ctx["times"]) if args.curtail_rank == "tso" else None
+    if ctx["curt_rank"] is not None:
+        print("curtailment ranked at the TSO calculatory price for renewables: " + ", ".join(
+            f"{v:.1f} €/MWh in {k} h" for v, k in zip(*np.unique(ctx["curt_rank"], return_counts=True))))
     # contiguous blocks of days, solved in order (change cost linked across midnight); 4 blocks per worker
     jobs = [(blk, CURTAIL_COST, warm) for blk, warm in blocks_of(days, 4 * args.workers)]
     if args.workers > 1:
