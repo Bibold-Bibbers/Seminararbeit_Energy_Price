@@ -512,7 +512,7 @@ class DayLP:
         # not part of the reported redispatch cost. Columns and rows sit between the base model and the line rows.
         self.n_extra_cols = self.n_extra_rows = 0
         ccost = c["change_cost"]
-        assert ccost > 0, "the start cost (test B) sits on the change-cost variables"
+        assert ccost >= 0  # c = 0 keeps the change columns: the start cost (test B) sits on the increase columns
         if nT > 1:
             n = (nT - 1) * nP
             t, i, q = np.repeat(np.arange(1, nT), nP), np.tile(P, nT - 1), np.arange(n)
