@@ -1,0 +1,9 @@
+level,direction,source,entities,TWh,stay_inside,turnover_inside,stay_midnight,turnover_midnight,mean_spell_h,active_share
+sites (matched),up,real,49,8.071,0.919,0.168,0.928,0.127,12.388,0.061
+sites (matched),up,model,49,8.84,0.862,0.239,0.836,0.322,7.16,0.053
+sites (matched),down,real,49,3.375,0.888,0.23,0.911,0.211,8.951,0.043
+sites (matched),down,model,49,2.066,0.82,0.37,0.681,0.535,5.373,0.022
+plant pieces (all),up,model,3880,13.149,0.841,0.246,0.783,0.321,6.178,0.003
+plant pieces (all),down,model,3880,3.228,0.818,0.35,0.735,0.52,5.389,0.001
+lines,overloaded in the market,model,199,,0.865,,0.889,,7.399,0.01
+lines,at the limit after redispatch,model,72,,0.817,,0.886,,5.549,0.003

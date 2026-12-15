@@ -1,0 +1,8 @@
+,TWh_sample,TWh_sample,TWh_sample,TWh_sample,TWh_sample,TWh_per_year,TWh_per_year,TWh_per_year,TWh_per_year,TWh_per_year,mEUR_sample,mEUR_sample,mEUR_sample,mEUR_sample,mEUR_sample,mEUR_per_year,mEUR_per_year,mEUR_per_year,mEUR_per_year,mEUR_per_year
+,up,down,grid_reserve,curtail,shed,up,down,grid_reserve,curtail,shed,up,down,grid_reserve,curtail,shed,up,down,grid_reserve,curtail,shed
+50Hertz,0.688,1.598,0.0,0.088,0.001,0.688,1.598,0.0,0.088,0.001,52.809,-120.046,0.0,4.027,6.037,52.809,-120.046,0.0,4.027,6.037
+Amprion,10.963,0.835,0.007,0.932,0.0,10.963,0.835,0.007,0.932,0.0,1057.373,-78.7,0.725,42.86,0.0,1057.373,-78.7,0.725,42.86,0.0
+TenneT_North,0.208,1.756,0.0,8.772,0.0,0.208,1.756,0.0,8.772,0.0,21.477,-119.699,0.0,403.518,0.0,21.477,-119.699,0.0,403.518,0.0
+TenneT_South,1.53,0.22,0.004,0.017,0.003,1.53,0.22,0.004,0.017,0.003,170.151,-19.816,0.417,0.795,34.114,170.151,-19.816,0.417,0.795,34.114
+TransnetBW,0.885,0.076,0.016,0.01,0.0,0.885,0.076,0.016,0.01,0.0,105.198,-6.982,1.439,0.475,0.0,105.198,-6.982,1.439,0.475,0.0
+Germany,14.273,4.484,0.026,9.819,0.004,14.273,4.484,0.026,9.819,0.004,1407.007,-345.242,2.581,451.676,40.151,1407.007,-345.242,2.581,451.676,40.151

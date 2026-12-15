@@ -19,7 +19,8 @@ Model (per day; days of a block are linked by the change cost, see below)
   Curtailment and shedding per substation by the shares of full_grid_flows.py.
 - Change cost CHANGE_COST = 20 €/MW on every hour-to-hour change of a piece's redispatch (Lukas 2026-11-05, calibrated
   on the persistence of the real TSO measures; a solver penalty, not in the reported cost); days are solved in
-  contiguous blocks and linked across midnight.
+  contiguous blocks and linked across midnight. Final model, full year (2026-12-15): upward measures at the 49 matched
+  sites last 7.2 h on average (c = 0: 4.6 h; real 12.4 h), downward 5.4 h (2.5 h; 9.0 h).
 - Limits: every monitored line (lines, not transformers; 220 kV loops unmonitored) ≤ 100 % of its rating without an
   outage (n-0) and, on 380 kV, ≤ N1_LIMIT = 120 % after each screened line outage (n-1: f_l + LODF[l, k] f_k;
   temporary overload until curative measures act), with the curative rule of n1_screening.py (220 kV line, 380 kV
