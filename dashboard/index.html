@@ -323,7 +323,6 @@ body.timeline .dock .clock .h { font-size: 20px; }
     <label class="switch" title="On: line loading after the worst single outage (n-1, the security rule; 380 kV may reach 120 %). Off: the flow the line actually carries (n-0). Key N"><input type="checkbox" id="n1Show" checked> After the worst outage (n-1)</label>
     <label class="switch" title="Cross-border lines: where imports enter and exports leave"><input type="checkbox" id="icShow" checked> Border lines</label>
     <label class="switch" title="ERA5 wind at 100 m height; the arrows point downwind"><input type="checkbox" id="windShow" checked> Wind</label>
-    <label class="switch"><input type="checkbox" id="group"> Plants per node</label>
   </div>
 
   <section class="dock glass" aria-label="Day timeline">
@@ -395,7 +394,7 @@ const ok = v => v !== null && v !== undefined && Number.isFinite(v);
 const sym = (s, fill, size = 64, w = 14) => `<svg class="sym" width="${w}" height="${w}" viewBox="${-w / 2} ${-w / 2} ${w} ${w}"><path d="${d3.symbol(s, size)()}" fill="${fill}"/></svg>`;
 const isDark = () => css("color-scheme") === "dark";
 
-const S = { setup: "z1", day: 23, hour: 17, view: "before", group: false, ic: true, wind: true, n1: true, tilt: false, playing: null, sel: null, hover: null, prev: {} };
+const S = { setup: "z1", day: 23, hour: 17, view: "before", ic: true, wind: true, n1: true, tilt: false, playing: null, sel: null, hover: null, prev: {} };
 const TZ = "CET";  // display time: UTC+1 all year, no summer time (the data files are in CET order, see dashboard_data.py)
 const cache = new Map();
 let M, L, monthStart, lineRegion = [], nodeIdx = new Map(), NBGEO = null, map = null, mapReady = false, moves = [];
@@ -777,19 +776,7 @@ const icDay = i => { if (L.icflowDay) return L.icflowDay.map(r => r === null ? n
   const e = M.ic[i], v = L.borderDay[e[0]]; return v ? v.map(x => x === null ? null : x * e[5]) : d3.range(24).map(() => null); };
 
 function plantMoves() {
-  let mv = L.rec.m.map(([i, mw]) => ({ i, it: M.items[i], mw, ll: [M.items[i][2], M.items[i][3]] }));
-  if (S.group) {
-    const g = d3.rollup(mv, vs => d3.sum(vs, d => d.mw), d => d.it[4], d => TYPES[d.it[1]][1], d => d.mw > 0);
-    mv = [];
-    for (const [cl, byType] of g) {
-      const ni = nodeIdx.get(cl); if (ni === undefined) continue;
-      let k = 0;
-      for (const [tl, byDir] of byType) for (const [, mw] of byDir) {
-        const typ = Object.keys(TYPES).find(x => TYPES[x][1] === tl), a = k++ * 2.1, node = M.nodes[ni];
-        mv.push({ i: null, it: [`${tl}, ${node[1]}`, typ, 0, 0, cl], mw, ll: [node[2] + .12 * Math.cos(a), node[3] + .08 * Math.sin(a)], grouped: true });
-      }
-    }
-  }
+  const mv = L.rec.m.map(([i, mw]) => ({ i, it: M.items[i], mw, ll: [M.items[i][2], M.items[i][3]] }));
   return mv.sort((a, b) => Math.abs(b.mw) - Math.abs(a.mw));
 }
 
@@ -863,9 +850,9 @@ function lineTip(ev, i) {
 }
 function plantTip(ev, d) {
   const dir = d.mw > 0 ? "up" : RE.has(d.it[1]) ? "curtailed" : "down";
-  showTip(ev, `<b>${d.it[0]}</b><div class="m">${TYPES[d.it[1]][1]}${d.grouped ? " · all plants of this type in the node" : ""}</div>` +
+  showTip(ev, `<b>${d.it[0]}</b><div class="m">${TYPES[d.it[1]][1]}</div>` +
     kv([["Redispatch", `${sign(d.mw)}${fmt(Math.abs(d.mw))} MW ${dir}`]]) +
-    (d.grouped ? "" : `<div class="m" style="margin-top:4px">Click for the day.</div>`));
+    `<div class="m" style="margin-top:4px">Click for the day.</div>`);
 }
 const icHead = (e, mw) => mw >= 0 ? `${NB[e[0]][1]} → Germany` : `Germany → ${NB[e[0]][1]}`;
 function icTip(ev, i) {
@@ -1043,7 +1030,7 @@ function lineRow(i, v, vmax) {
 function plantRow(d, vmax) {
   const col = d.mw > 0 ? "var(--up)" : "var(--down)";
   return `<div class="row" ${d.i !== null ? `data-item="${d.i}"` : ""}><div class="t"><div>${sym(TYPES[d.it[1]][0], col, 56, 13)}${d.it[0]}</div>
-    <div class="s">${TYPES[d.it[1]][1]}${d.grouped ? " · per node" : ""}</div>
+    <div class="s">${TYPES[d.it[1]][1]}</div>
     <div class="track"><i style="left:0;width:${Math.abs(d.mw) / vmax * 100}%;background:${col}"></i></div></div>
     <div class="n">${sign(d.mw)}${fmt(Math.abs(d.mw))} MW</div></div>`;
 }
@@ -1167,7 +1154,7 @@ function drawSide() {
     <div class="sec"><h2>Neighbours <small>real day-ahead price · ${L.modelFlows ? "model flow" : "measured flow"}</small></h2>${nbHtml}</div>
     <div class="sec"><h2>Generation mix <small>${S.view === "before" ? "market" : "after redispatch"}</small></h2>${mix}
       <div class="legend-row">${M.groups.map((n, k) => `<span><i class="sw" style="background:var(--mix-${k + 1})"></i>${n}</span>`).join("")}</div></div>
-    <div class="sec"><h2>Redispatch <small>${S.group ? "per node" : "largest plants"}</small></h2>
+    <div class="sec"><h2>Redispatch <small>largest plants</small></h2>
       ${ups.map(d => plantRow(d, pmax)).join("") || `<p class="note">No plant goes up this hour.</p>`}
       <div style="height:6px"></div>
       ${downs.map(d => plantRow(d, pmax)).join("") || `<p class="note">No plant goes down this hour.</p>`}</div>
@@ -1270,7 +1257,6 @@ function bind() {
     if (!isNaN(t)) goDay(Math.round((t - Date.UTC(2025, 0, 1)) / 864e5)); });
   d3.select("#dPrev").on("click", () => goDay(S.day - 1));
   d3.select("#dNext").on("click", () => goDay(S.day + 1));
-  d3.select("#group").on("change", e => { S.group = e.target.checked; if (L) draw(); });
   d3.select("#n1Show").property("checked", S.n1).on("change", e => setN1(e.target.checked));
   d3.select("#icShow").on("change", e => { S.ic = e.target.checked; drawLegend(); if (L) drawMap(); });
   d3.select("#windShow").on("change", e => { S.wind = e.target.checked; drawLegend(); if (L) drawMap(); });
@@ -1345,7 +1331,6 @@ async function init() {
     return d3.least(M.nodes, n => (n[2] - mx) ** 2 * .4 + (n[3] - my) ** 2)[1]; });
   bind();
   drawLegend();
-  d3.select("#group").property("checked", S.group);
   if (!M.wind) { S.wind = false; d3.select("#windShow").property("checked", false).property("disabled", true); }
   segThumb(document.getElementById("setupSeg")); segThumb(document.getElementById("viewSeg"));
   initMap();
