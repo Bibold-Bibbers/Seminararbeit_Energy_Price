@@ -12,9 +12,15 @@ substation of the cluster (its main supply point in the transmission grid).
 Zone configurations, one zone per substation (since 2026-11-23, Lukas: option C; before, every cluster took the
 majority zone of its substations; a cluster cut by a zone border is now split into zone pieces, zone_pieces.py):
 - 1 zone: status quo
-- ENTSO-E splits DE2 / DE3 / DE4 / DE5 (z2, z3_entsoe, z4_entsoe, z5_entsoe): read from the maps of the Bidding Zone
-  Review 2025, Annex I pp. 132-134, by the nearest map dot (zones_from_maps.py -> zone_map_reading.csv; DE3 / DE4 =
-  ACER's configurations 3 / 4, which cut the Ruhr; DE5 = ACER ID 14 with Schleswig-Holstein as its own zone)
+- ENTSO-E splits DE2 / DE3 / DE4 / DE5 (z2, z3_entsoe, z4_entsoe, z5_entsoe) = the configurations ENTSO-E assessed,
+  ACER IDs 2 / 12 / 13 / 14 (since 2026-12-15, Lukas: "I want them to be the same as ENTSO-E splits ids"). DE2 and
+  DE5 are read from the maps of the Bidding Zone Review 2025, Annex I pp. 132 and 134, by the nearest map dot
+  (zones_from_maps.py -> zone_map_reading.csv). The annex prints ACER's default configurations 3 / 4 for DE3 / DE4,
+  which cut the Ruhr; ENTSO-E assessed their fallbacks 12 / 13, "modified version of configuration 3 [4] to align with
+  Amprion's control area borders" (Annex I p. 133; pp. 98-99 and Figure 63). So DE3 (ID 12) = the map of
+  configuration 3 with every Amprion substation in the South zone, and DE4 (ID 13) = DE5 with Schleswig-Holstein back
+  in the East zone (ID 14 is "configuration 13 including a new bidding zone in Schleswig-Holstein", p. 134). Before
+  2026-12-15 DE3 / DE4 were configurations 3 / 4 as read from the maps
 - 3 / 4 zones, TSO alternative (z3_tso, z4_tso), by rule from the TSO area: north (50Hertz + TenneT North) / west
   (Amprion) / south (TenneT South + TransnetBW); 4 zones = north split into 50Hertz (East) and TenneT North
   (North-West). Amprion's substations in Bavaria and Baden-Württemberg (Augsburg, Mannheim) count as "South", so the
@@ -104,6 +110,9 @@ def substations() -> gpd.GeoDataFrame:
             assert b[c].notna().all(), f"{c}: substation without a map zone"
         else:
             b[c] = b["sub_node"].map(lambda n, c=c: zone(c, n))
+    # DE3 / DE4 = ENTSO-E's fallback configurations 12 / 13 (see the docstring; Lukas 2026-12-15)
+    b.loc[b["node"] == "Amprion", "z3_entsoe"] = "South"  # ID 12: configuration 3 aligned with Amprion's area
+    b["z4_entsoe"] = b["z5_entsoe"].replace({"Schleswig-Holstein": "East"})  # ID 13 = ID 14 without the SH zone
     return gpd.GeoDataFrame(b, geometry=gpd.points_from_xy(b["x"], b["y"]), crs="EPSG:4326").to_crs(CRS)
 
 

@@ -29,12 +29,20 @@ def test_every_substation_has_a_zone(zc):
 
 
 def test_map_reading_and_correction(zc):
+    """DE2 / DE5 as read from the maps; DE3 / DE4 = ENTSO-E's fallbacks ID 12 / 13 (Lukas 2026-12-15): the map of
+    configuration 3 with every Amprion substation in South, and DE5 with Schleswig-Holstein back in East."""
     m = read("zone_map_reading.csv")
     assert set(m["config"]) == set(ENTSOE)
-    for c in ENTSOE:
-        z = m[m["config"] == c].set_index("bus_id")["zone"]
-        assert (zc.set_index("bus_id")[c] == z.reindex(zc["bus_id"]).values).all(), c
-    fix = m[(m["config"] == "z4_entsoe") & (m["bus_id"] == "way/4826893-220")]
+    z = zc.set_index("bus_id")
+    mp = {c: m[m["config"] == c].set_index("bus_id")["zone"].reindex(z.index) for c in ENTSOE}
+    for c in ("z2", "z5_entsoe"):
+        assert (z[c] == mp[c]).all(), c
+    amprion = z["node"] == "Amprion"
+    assert (z.loc[amprion, "z3_entsoe"] == "South").all()
+    assert (z.loc[~amprion, "z3_entsoe"] == mp["z3_entsoe"][~amprion]).all()
+    assert (mp["z3_entsoe"][amprion] == "North-West").sum() == 171  # moved to South (BZR 2025 Figure 63, ID 12)
+    assert (z["z4_entsoe"] == z["z5_entsoe"].replace({"Schleswig-Holstein": "East"})).all()
+    fix = m[(m["config"] == "z4_entsoe") & (m["bus_id"] == "way/4826893-220")]  # reading of the configuration-4 map
     assert fix["corrected"].item() and fix["zone"].item() == "South"  # north of Frankfurt (Lukas 2026-11-23)
 
 
@@ -77,8 +85,12 @@ def test_split_keeps_totals(config):
 
 
 @pytest.mark.slow
+@pytest.mark.slow
 def test_redispatch_pieces_equal_market_pieces():
     """The redispatch builds the pieces from its own substation weights; they must equal the market's file."""
+    db = Path(__file__).resolve().parents[1] / "data/raw/grid/mastr/data/sqlite/open-mastr.db"
+    if not db.exists() or db.stat().st_size == 0:  # else sqlite creates an empty file
+        pytest.skip("MaStR database packed (unpack open-mastr.db.zst, see TASK.md)")
     import geopandas as gpd
     from border_capacities import CRS
     from check_bottlenecks import buses

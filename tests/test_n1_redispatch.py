@@ -34,7 +34,8 @@ MAX_SLACK_LINES = {FLAT: 21, MAIN: 14, FIXED: 10}  # MAIN: see MAX_SHED_TWH  # u
 # zone runs on the main model's market (zonal_uc.py, 2026-11-09): the same 4 GWh shedding in the same CZ/AT hours
 ZONES = [f"{MAIN}_{c}" for c in ("z2", "z3_entsoe", "z3_tso", "z4_entsoe", "z4_tso", "z5_entsoe")]
 # 2026-11-24 (zones per substation, DE5): 4-6 GWh in every split, as in one zone mostly TenneT_South (the CZ-border
-# artefact below, MAX_SHED_TWH) + 1 GWh 50Hertz; DE3 5, DE5 6 GWh (before 0.005)
+# artefact below, MAX_SHED_TWH) + 1 GWh 50Hertz; DE3 5, DE5 6 GWh (before 0.005); DE3 / DE4 = ENTSO-E ID 12 / 13
+# (2026-12-15): 4 / 3 GWh
 MAX_SHED_ZONES = 0.007
 
 

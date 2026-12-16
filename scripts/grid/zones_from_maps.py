@@ -3,8 +3,10 @@
 Decided by Lukas 2026-11-23: the ENTSO-E splits follow the maps in Annex I of ENTSO-E, "Bidding Zone Review of the
 2025 Target Year", Main Report, April 2025, pp. 132-134 (images in data/raw/grid/entsoe_bzr_2025_maps/):
 - DE2 = p. 132 (ACER ID 2), DE3 = p. 133 first map (ACER configuration 3, "DE3 (Spectral P1)"), DE4 = p. 133 second
-  map (configuration 4), DE5 = p. 134 (ACER ID 14). Note: DE3 / DE4 are ACER's default configurations 3 / 4 (they
-  cut the Ruhr); ENTSO-E assessed the Amprion-aligned fallbacks 12 / 13 instead (report pp. 98-99, Figure 63)
+  map (configuration 4), DE5 = p. 134 (ACER ID 14). The p. 133 maps are ACER's default configurations 3 / 4 (they
+  cut the Ruhr); ENTSO-E assessed the Amprion-aligned fallbacks 12 / 13 instead (report pp. 98-99, Figure 63). Since
+  2026-12-15 (Lukas) the model's DE3 / DE4 are these fallbacks, derived in city_zones.py from the readings of the
+  configuration-3 and DE5 maps; the configuration-4 reading is kept here but no longer used
 - each map shows the nodes of ENTSO-E's model as coloured dots on a lon/lat grid. The grid lines (6-16 °E, 48-54 °N)
   were located in each image; lon is linear in the pixel column, lat linear in the Mercator ordinate (fit residual
   below 2 px, about 2 km)
