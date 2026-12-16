@@ -85,8 +85,12 @@ def test_split_keeps_totals(config):
 
 
 @pytest.mark.slow
+@pytest.mark.slow
 def test_redispatch_pieces_equal_market_pieces():
     """The redispatch builds the pieces from its own substation weights; they must equal the market's file."""
+    db = Path(__file__).resolve().parents[1] / "data/raw/grid/mastr/data/sqlite/open-mastr.db"
+    if not db.exists() or db.stat().st_size == 0:  # else sqlite creates an empty file
+        pytest.skip("MaStR database packed (unpack open-mastr.db.zst, see TASK.md)")
     import geopandas as gpd
     from border_capacities import CRS
     from check_bottlenecks import buses
