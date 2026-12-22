@@ -6,8 +6,9 @@ __pycache__/
 # macOS
 .DS_Store
 
-# Grid model: full MaStR database and bulk download (several GB)
-data/raw/grid/mastr
+# Grid model: full MaStR database and bulk download (several GB; the snapshot the model used is in release data-v1)
+data/raw/grid/mastr/*
+!data/raw/grid/mastr/combustion_units.csv
 
 # API credentials
 data/raw/grid/entsoe_token.txt
@@ -16,31 +17,19 @@ data/raw/grid/entsoe_token.txt
 data/processed/grid/market_run_dispatch_2025*clusters*.csv
 data/processed/grid/redispatch_lines_2025*clusters*.csv
 data/processed/grid/redispatch_hourly_2025*clusters*.csv
-# n-1 redispatch, hourly per cluster (regenerate with n1_redispatch.py)
-data/processed/grid/n1_redispatch_hourly_2025*.csv
-# redispatch costs per hour (regenerate with redispatch_costs.py)
-data/processed/grid/redispatch_costs_hourly_2025.csv
 
 # Netztransparenz API credentials (archive/netztransparenz/fetch_netztransparenz.py)
 archive/netztransparenz/client_PW.txt
 
 # Grid model: critical-line sensitivities and flows (regenerate with critical_lines.py)
 data/processed/grid/critical_lines_2025.npz
-# n-1 redispatch: active constraints with shadow prices (regenerate with n1_redispatch.py)
-data/processed/grid/n1_redispatch_constraints_*.npz
 
 # Slurm job logs on the KiRegio server
 slurm/logs/
 
 # JAO static grid model: the download zip (the extracted Excel and handbook are tracked)
 data/raw/grid/jao_sgm_8th/*.zip
-data/processed/grid/n1_redispatch_plants_*.npz
-data/processed/grid/n1_line_loading_*.npz
-data/processed/grid/n1_nodal_prices_2025*.csv
 dashboard/data/
-data/processed/grid/n1_market_dispatch_*.npz
-data/raw/grid/entsoe_generation/
-data/raw/grid/entsoe_units/
 
 # Local tool state (Claude Code worktrees, VibeWise notes)
 .claude/
@@ -49,20 +38,14 @@ data/raw/grid/entsoe_units/
 
 # Digital twin (archived 2026-11-20): generated inputs (archive/pypsa_twin/export_thesis_inputs.py) and results
 archive/pypsa_twin/data/
-# unit-commitment market cache (n1_redispatch.uc_market; regenerate with --unit-commitment)
-data/processed/grid/market_uc_*.npz
 data/raw/grid/entsoe_forecast/
-data/raw/grid/entsoe_prices/
-data/raw/grid/entsoe_flows/
 data/raw/grid/energieatlas_bayern/
+# ERA5 cutouts (the two the model used are in release data-v1)
 data/raw/grid/era5
 
 # Gurobi licence files (secrets; the WLS licence lives in ~/gurobi.lic on KiRegio)
 gurobi.lic
 *.lic
-
-# outputs of DE3 / DE4 as ACER configurations 3 / 4, replaced 2026-12-15 by ENTSO-E IDs 12 / 13 (kept on the Mac only)
-data/processed/grid/old_de3_de4_acer3_4/
 
 # Personal notes and drafts (kept locally, not part of the code)
 Vault_Seminar_Zones/

@@ -1,0 +1,1790 @@
+<GL_MarketDocument xmlns="urn:iec62325.351:tc57wg16:451-6:generationloaddocument:3:0">
+    <mRID>33486ded8aee49dfad8bc5d4e88a913f</mRID>
+    <revisionNumber>1</revisionNumber>
+    <type>A71</type>
+    <process.processType>A33</process.processType>
+    <sender_MarketParticipant.mRID codingScheme="A01">10X1001A1001A450</sender_MarketParticipant.mRID>
+    <sender_MarketParticipant.marketRole.type>A32</sender_MarketParticipant.marketRole.type>
+    <receiver_MarketParticipant.mRID codingScheme="A01">10X1001A1001A450</receiver_MarketParticipant.mRID>
+    <receiver_MarketParticipant.marketRole.type>A32</receiver_MarketParticipant.marketRole.type>
+    <createdDateTime>2026-11-02T11:45:37Z</createdDateTime>
+    <time_Period.timeInterval>
+        <start>2023-12-31T23:00Z</start>
+        <end>2025-12-31T23:00Z</end>
+    </time_Period.timeInterval>
+    <TimeSeries>
+        <mRID>4e576b08d5454edb</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11W0-0000-0043-Z</registeredResource.mRID>
+        <registeredResource.name>Datteln</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>1052</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>8ee5d2b636fd4b31</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11W0-0000-0043-Z</registeredResource.mRID>
+        <registeredResource.name>Datteln</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>1052</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>10006d14e52f4c57</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11W0-0000-0145-O</registeredResource.mRID>
+        <registeredResource.name>Radag</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B11</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>112.3</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>7a438ad4a67c4083</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11W0-0000-0145-O</registeredResource.mRID>
+        <registeredResource.name>Radag</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B11</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>112.3</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>40439095e3e64a68</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11W0-0000-0696-D</registeredResource.mRID>
+        <registeredResource.name>KMW_GENERATION</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>870</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>54544002d37a495a</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11W0-0000-0696-D</registeredResource.mRID>
+        <registeredResource.name>KMW_GENERATION</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>870</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>b45caff2c6654a65</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11W0-0000-0708-1</registeredResource.mRID>
+        <registeredResource.name>Herne</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>608.1</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>8e9a49f02feb414b</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11W0-0000-0708-1</registeredResource.mRID>
+        <registeredResource.name>Herne</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>608.1</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>9bf5938149bd4202</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD4GKM-2CD7--7</registeredResource.mRID>
+        <registeredResource.name>GKM AG Amprion</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">220</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>404.8</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>90b44089073b4fa3</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD4GKM-2CD7--7</registeredResource.mRID>
+        <registeredResource.name>GKM AG Amprion</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">220</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>404.8</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>fa2c379580c94e74</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD4SWSW5HD7--F</registeredResource.mRID>
+        <registeredResource.name>Schluchsee</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B10</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>870</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>a718dde7ef0646c0</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD4SWSW5HD7--F</registeredResource.mRID>
+        <registeredResource.name>Schluchsee</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B10</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>870</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>55e61beeb21049ae</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7BEEC5XHAKW5</registeredResource.mRID>
+        <registeredResource.name>HAMBORN-KW</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B03</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>385</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>380d67b604bc4abb</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7BEEC5XHAKW5</registeredResource.mRID>
+        <registeredResource.name>HAMBORN-KW</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B03</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>385</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>c2a15fe0936846d8</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7BEEC5XRUKWN</registeredResource.mRID>
+        <registeredResource.name>RUHRORT-KW</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B03</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>320</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>bdbcc477222b487c</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7BEEC5XRUKWN</registeredResource.mRID>
+        <registeredResource.name>RUHRORT-KW</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B03</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>320</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>994d09e3d6694bce</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7BERG1S--KWB</registeredResource.mRID>
+        <registeredResource.name>Bergkamen</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>717</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>dde0447ed65e4c42</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7BERG1S--KWB</registeredResource.mRID>
+        <registeredResource.name>Bergkamen</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>717</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>a4a59084256c4e14</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7BOLA--KWNIK</registeredResource.mRID>
+        <registeredResource.name>HKW Niehl</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>866</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>7b2b64a0fe5b4da0</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7BOLA--KWNIK</registeredResource.mRID>
+        <registeredResource.name>HKW Niehl</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>866</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>49103664a3b249a7</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7BRAU5G-KW-N</registeredResource.mRID>
+        <registeredResource.name>GuD Dormagen</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>562</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>75e8d895ecbf4c59</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7BRAU5G-KW-N</registeredResource.mRID>
+        <registeredResource.name>GuD Dormagen</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>562</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>89209038305a4fe1</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7ELLE5X--KWV</registeredResource.mRID>
+        <registeredResource.name>Kraftwerk Flingern</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B17</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>189.1</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>c01f818d1ab6445b</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7ELLE5X--KWV</registeredResource.mRID>
+        <registeredResource.name>Kraftwerk Flingern</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B17</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>189.1</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>b3eabb83a4a94319</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7EMSL-G-KW-T</registeredResource.mRID>
+        <registeredResource.name>Emsland</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>1820</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>c0cdb49e308647b7</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7EMSL-G-KW-T</registeredResource.mRID>
+        <registeredResource.name>Emsland</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>1820</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>2a5de917ec8343f7</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7FUEH5GMEKW7</registeredResource.mRID>
+        <registeredResource.name>HKW Merkenich</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>185</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>7b8e90aac83e44f0</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7FUEH5GMEKW7</registeredResource.mRID>
+        <registeredResource.name>HKW Merkenich</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>185</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>248b8cf3d72e4b93</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7GARE5X-PSWB</registeredResource.mRID>
+        <registeredResource.name>PSW-ROENK-KW</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B10</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>140</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>db394618baa3470e</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7GARE5X-PSWB</registeredResource.mRID>
+        <registeredResource.name>PSW-ROENK-KW</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B10</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>140</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>6e66f05f82594189</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7GARE5XHEKWQ</registeredResource.mRID>
+        <registeredResource.name>HERDECKE</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>424</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>870e08d2bea94ea9</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7GARE5XHEKWQ</registeredResource.mRID>
+        <registeredResource.name>HERDECKE</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>424</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>f699fbdd07b64ede</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7GERS-X-KW-C</registeredResource.mRID>
+        <registeredResource.name>Gersteinwerk</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>405</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>c4b528f775af46ae</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7HERN2S--KWU</registeredResource.mRID>
+        <registeredResource.name>Herne</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">220</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>460</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>6886bc7e79e74c9b</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7HUCK2G--KWR</registeredResource.mRID>
+        <registeredResource.name>Huckingen (HKM)</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B03</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">220</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>600</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>c249cd2bb43b46bc</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7HUCK2G--KWR</registeredResource.mRID>
+        <registeredResource.name>Huckingen (HKM)</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B03</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">220</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>600</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>088cb450a6c94e71</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7KOEP2P--KWG</registeredResource.mRID>
+        <registeredResource.name>Koepchenwerk</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B10</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>162</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>85a58a1cea3543fc</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7KOEP2P--KWG</registeredResource.mRID>
+        <registeredResource.name>Koepchenwerk</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B10</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>162</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>853aab4bd3984d88</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7KWHU----KW9</registeredResource.mRID>
+        <registeredResource.name>KW Lünen</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>746</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>2fef232a67fb49aa</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7KWHU----KW9</registeredResource.mRID>
+        <registeredResource.name>KW Lünen</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>746</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>33da2960158b41de</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7KWKN----KW1</registeredResource.mRID>
+        <registeredResource.name>Knapsack 1</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>784</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>b476bf1312734096</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7KWKN----KW1</registeredResource.mRID>
+        <registeredResource.name>Knapsack 1</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>784</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>2eaba4157bce473b</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7KWKN1GBL203</registeredResource.mRID>
+        <registeredResource.name>Knapsack 2</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>426</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>048115a772154324</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7KWKN1GBL203</registeredResource.mRID>
+        <registeredResource.name>Knapsack 2</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>426</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>00a87bdd47534817</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7LUDW2GA800M</registeredResource.mRID>
+        <registeredResource.name>GuD Ludwigshafen Mitte</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">220</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>412</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>8f552c2872e1403b</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7LUDW2GA800M</registeredResource.mRID>
+        <registeredResource.name>GuD Ludwigshafen Mitte</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">220</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>412</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>9078752d0ad1408e</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7LUDW5GSUEDE</registeredResource.mRID>
+        <registeredResource.name>GuD Ludwigshafen Süd</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>345</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>9f10667117ce4ad6</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7LUDW5GSUEDE</registeredResource.mRID>
+        <registeredResource.name>GuD Ludwigshafen Süd</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>345</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>8e2318dc01994c12</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7MITB1C----N</registeredResource.mRID>
+        <registeredResource.name>Bexbach</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>726</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>a0ee9f68e0be4e61</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7MITB1C----N</registeredResource.mRID>
+        <registeredResource.name>Bexbach</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>726</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>9e7ed74ce7564ec5</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7NEUR-B-KW-B</registeredResource.mRID>
+        <registeredResource.name>Neurath</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B02</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>2011</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>8a7f549feebc46c5</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7NIED-B-KW-5</registeredResource.mRID>
+        <registeredResource.name>Niederaußem</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B02</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>2197</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>b75bfea4cd12492d</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7NORF5G--KWG</registeredResource.mRID>
+        <registeredResource.name>Kraftwerk Lausward</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>845</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>73fd16ce789642b5</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7NORF5G--KWG</registeredResource.mRID>
+        <registeredResource.name>Kraftwerk Lausward</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>845</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>19fd220491eb497b</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7RHAU5G-3--3</registeredResource.mRID>
+        <registeredResource.name>HKW III</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>274</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>818e7e8d07714336</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7RHAU5G-3--3</registeredResource.mRID>
+        <registeredResource.name>HKW III</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>274</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>2d0d6ef3a5f3455b</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7SCHO-S--KWW</registeredResource.mRID>
+        <registeredResource.name>Scholven</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>138</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>10db591e8709403a</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7STUM----KW9</registeredResource.mRID>
+        <registeredResource.name>KW Hamm-Uentrop</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>850</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>f1fac0cdf80c4b1e</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7STUM----KW9</registeredResource.mRID>
+        <registeredResource.name>KW Hamm-Uentrop</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>850</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>b702ac8c2ed348eb</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7UCHT5XROSOK</registeredResource.mRID>
+        <registeredResource.name>Kraftwerk Römerbrücke</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>125</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>d828f8d9ce4b4b36</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7UCHT5XROSOK</registeredResource.mRID>
+        <registeredResource.name>Kraftwerk Römerbrücke</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>125</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>8e57c05433df4646</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7VOLK5S--KWI</registeredResource.mRID>
+        <registeredResource.name>Voelklingen</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>390</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>d46e5922c3654423</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7VOLK5S--KWI</registeredResource.mRID>
+        <registeredResource.name>Voelklingen</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">110</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>390</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>4481d5b840394400</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7WALS1S--KW0</registeredResource.mRID>
+        <registeredResource.name>Walsum</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>725</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>87945a3383dd4bd0</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7WEIH2S--KWV</registeredResource.mRID>
+        <registeredResource.name>Weiher</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">220</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>656</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>e1ee7fddf58142a3</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7WEIH2S--KWV</registeredResource.mRID>
+        <registeredResource.name>Weiher</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">220</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>656</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>24d24f83d9a646a8</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7WEIS-B-KW-C</registeredResource.mRID>
+        <registeredResource.name>Weisweiler</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B02</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>1753</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>e7ce9dbb001741c5</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7WEIS-B-KW-C</registeredResource.mRID>
+        <registeredResource.name>Weisweiler</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B02</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>2070</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>964372f23c46438a</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD7WEIS-B-KW-C</registeredResource.mRID>
+        <registeredResource.name>Weisweiler</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B02</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">380</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>2070</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>c6e08f5e511c4d69</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD72VIA2H-KW-0</registeredResource.mRID>
+        <registeredResource.name>Vianden</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B10</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">220</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2023-12-31T23:00Z</start>
+                <end>2024-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>1294</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>54d660ebbfad4566</mRID>
+        <businessType>A37</businessType>
+        <objectAggregation>A06</objectAggregation>
+        <inBiddingZone_Domain.mRID codingScheme="A01">10Y1001A1001A82H</inBiddingZone_Domain.mRID>
+        <registeredResource.mRID codingScheme="A01">11WD72VIA2H-KW-0</registeredResource.mRID>
+        <registeredResource.name>Vianden</registeredResource.name>
+        <quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name>
+        <curveType>A03</curveType>
+        <MktPSRType>
+            <psrType>B10</psrType>
+            <voltage_PowerSystemResources.highVoltageLimit unit="KVT">220</voltage_PowerSystemResources.highVoltageLimit>
+        </MktPSRType>
+        <Period>
+            <timeInterval>
+                <start>2024-12-31T23:00Z</start>
+                <end>2025-12-31T23:00Z</end>
+            </timeInterval>
+            <resolution>P1Y</resolution>
+            <Point>
+                <position>1</position>
+                <quantity>1294</quantity>
+            </Point>
+        </Period>
+    </TimeSeries>
+</GL_MarketDocument>
