@@ -150,6 +150,8 @@ def test_dynamic_split_adds_up(run):
         pytest.skip("market from before the dynamic split (2026-11-10) or --fixed-shares")
     from zonal_uc import cache_key, cache_path, zone_pairs
     from zone_pieces import piece_zone
+    if not cache_path(config).exists():
+        pytest.skip("cache not on disk (git-ignored)")
     if str(np.load(cache_path(config), allow_pickle=True)["key"]) != cache_key(config):
         pytest.skip(f"{config}: market from before the current inputs (zones per substation): rerun zonal_uc.py")
     pr = zone_pairs(piece_zone(config), config)
