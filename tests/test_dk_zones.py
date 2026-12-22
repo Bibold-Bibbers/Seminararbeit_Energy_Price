@@ -35,6 +35,8 @@ def test_measured_by_zone_uses_the_danish_zones():
 def test_one_zone_placement_per_danish_zone():
     """One zone: each Danish zone's market exchange lands on its own ties. A shift of X MW from DK2 to DK1 (same
     Danish total) moves exactly X MW from the Kontek substation to the DK1 tie substations."""
+    if not (Path(__file__).resolve().parents[1] / "data/raw/grid/mastr/data/sqlite/open-mastr.db").exists():
+        pytest.skip("MaStR database packed (unpack open-mastr.db.zst, see README.md)")
     import geopandas as gpd
     from border_capacities import CRS
     from check_bottlenecks import buses
