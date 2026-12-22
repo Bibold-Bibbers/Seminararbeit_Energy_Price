@@ -77,7 +77,7 @@ Each file documents its rows itself (columns `source`, `note`, `reason`). The mo
 
 | Input | Why | How to get it |
 |---|---|---|
-| Marktstammdatenregister (MaStR), ~9 GB | size | `scripts/grid/fetch_mastr.py` downloads the BNetzA bulk export (DL-DE-BY-2.0) |
-| ERA5 weather data | size, Copernicus account | `scripts/grid/re_era5_profiles.py --prepare` in the PyPSA-Eur environment (atlite); its result `data/processed/grid/re_era5_clusters_2025.csv` is included |
-| ENTSO-E Transparency Platform data | personal API token | free account at transparency.entsoe.eu; token in `data/raw/grid/entsoe_token.txt` |
+| Marktstammdatenregister (MaStR), ~9 GB | size | the snapshot the model used: `open-mastr.db.zst` and `EinheitenVerbrennung.xml.zst` in release `data-v1` of https://github.com/Bibold-Bibbers/Seminararbeit_Energy_Price_Data (its README gives the folders); `scripts/grid/fetch_mastr.py` downloads a new BNetzA bulk export (DL-DE-BY-2.0), which differs from that snapshot |
+| ERA5 weather data | size, Copernicus account | the cutouts the model used: `de-2025-solar.nc` and `de-2025-wind.nc` in release `data-v1` of the companion repository; or `scripts/grid/re_era5_profiles.py --prepare` in the PyPSA-Eur environment (atlite); its result `data/processed/grid/re_era5_clusters_2025.csv` is included |
+| ENTSO-E Transparency Platform data | git ignores the downloads here; a new download needs a personal API token | the downloads the model used are in the companion repository (`data/raw/grid/entsoe_*`); new ones need a free account at transparency.entsoe.eu and the token in `data/raw/grid/entsoe_token.txt` |
 | Netztransparenz.de API data | personal API credentials | API access via netztransparenz.de; client id and secret in `archive/netztransparenz/client_PW.txt` (see `fetch_redispatch_ntp.py`); the downloaded file is included |

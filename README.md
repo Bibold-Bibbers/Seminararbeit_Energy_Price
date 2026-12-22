@@ -40,8 +40,10 @@ inputs from `data/` and use stored downloads where they exist; `--refresh` downl
 the free HiGHS solver; it gives the same model but solves the unit-commitment market much more slowly.
 
 **Data.** `data/README.md` documents every input: which script downloads it, which were downloaded or transcribed by
-hand and from where, the hand-made model inputs and how they were built, and what is not included (MaStR, ERA5) or
-needs a personal account (ENTSO-E token, Netztransparenz API).
+hand and from where, the hand-made model inputs and how they were built, and what this repository leaves out. The
+companion repository https://github.com/Bibold-Bibbers/Seminararbeit_Energy_Price_Data holds the files that git
+ignores here: the ENTSO-E downloads, the result caches of the model runs and the hourly redispatch results. Its
+release `data-v1` holds the MaStR snapshot and the ERA5 cutouts that the model used.
 
 ## Reproducing the thesis
 
@@ -64,11 +66,19 @@ needs a personal account (ENTSO-E token, Netztransparenz API).
 Two figures are taken from their publishers and have no script: the Eurostat industrial electricity prices and the
 BNetzA congestion management costs. The ENTSO-E comparison table (`tab:entsoe`) quotes the Bidding Zone Review.
 
-The submitted copy includes the result caches of the final model runs that these scripts and the tests read
-(`data/processed/grid/*.npz`: the one-zone and zone markets, the main redispatch run and its n-1 constraints, ~45 MB); in the git
-repository they are ignored. Other figure scripts of the grid model (`plot_n1_redispatch.py`, `plot_year_overview.py`,
-`plot_line_usage.py`, `dashboard_data.py`) read further caches and need level 2 first. The figures use the fonts
-Latin Modern Sans and TeX Gyre Heros; without them matplotlib falls back to its default font.
+Several of these scripts and some tests read the result caches of the model runs (`data/processed/grid/*.npz`).
+Git ignores these files here. Copy them from the companion repository, whose folder `data/` has the same layout.
+`--ignore-existing` adds only the missing files and keeps the files of this repository:
+
+```bash
+git clone --depth 1 https://github.com/Bibold-Bibbers/Seminararbeit_Energy_Price_Data ../Seminararbeit_Energy_Price_Data
+rsync -a --ignore-existing ../Seminararbeit_Energy_Price_Data/data/ data/
+```
+
+With these files, every script of this table runs, and so do `lignite_starts.py` and the figure scripts of the grid
+model (`plot_n1_redispatch.py`, `plot_year_overview.py`, `plot_line_usage.py`, `dashboard_data.py`). Without them,
+the scripts that read a cache stop until level 2 has rebuilt it. The figures use the fonts Latin Modern Sans and TeX
+Gyre Heros; without them matplotlib falls back to its default font.
 
 ### Level 2: everything from the raw data (hours)
 

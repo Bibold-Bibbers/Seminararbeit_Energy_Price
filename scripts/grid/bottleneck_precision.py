@@ -14,7 +14,8 @@ many lie on a real BNetzA element?
 - caveat: BNetzA lists only its largest elements (41 in 2023), so precision is a lower bound; 2023 vs. 2025
 
 Output: data/processed/grid/bottleneck_precision_2025.csv (one row per run suffix)
-Run:  .venv/bin/python scripts/grid/bottleneck_precision.py _flat70 _n1v380 ...   (~20 s)
+Run:  .venv/bin/python scripts/grid/bottleneck_precision.py [suffix ...]   (~20 s; without a suffix: the main run
+      and its two comparisons, DEFAULT_RUNS; a suffix whose run files are missing is skipped)
 """
 import sys
 
@@ -28,6 +29,7 @@ from full_grid_flows import grid  # noqa: E402
 from network import GRID  # noqa: E402
 
 FOUND_H = 100
+DEFAULT_RUNS = ["_n1lim120_n1v380", "_n1lim120_n1v380_nbfixed", "_flat70"]
 
 
 def element_lines() -> set:
@@ -52,7 +54,11 @@ def element_lines() -> set:
 def main() -> None:
     on_element = element_lines()
     rows = []
-    for sfx in sys.argv[1:]:
+    for sfx in sys.argv[1:] or DEFAULT_RUNS:
+        need = [GRID / f"n1_redispatch_{k}{sfx}.csv" for k in ("lines_2025", "vs_bnetza_2023", "summary_2025")]
+        if missing := [f.name for f in need if not f.exists()]:
+            print(f"skipped {sfx}: missing {', '.join(missing)}")
+            continue
         lines = pd.read_csv(GRID / f"n1_redispatch_lines_2025{sfx}.csv")
         h = lines[["market_n0_h", "market_n1_h"]].max(axis=1)
         el = lines["line_id"].isin(on_element)
@@ -67,6 +73,8 @@ def main() -> None:
                      "recall_elements": f"{found.sum()}/{len(dom)}",
                      "precision_lines": (big & el).sum() / big.sum() if big.any() else np.nan,
                      "precision_hours": h[el].sum() / h.sum() if h.sum() else np.nan})
+    if not rows:
+        sys.exit("no run with complete files; nothing written")
     res = pd.DataFrame(rows)
     path = GRID / "bottleneck_precision_2025.csv"
     old = pd.read_csv(path) if path.exists() else pd.DataFrame()
