@@ -22,6 +22,7 @@ data/processed/     model inputs built by the scripts and the model results (CSV
 figures/            figures as PDF (output of the plot scripts)
 dashboard/          the dashboard page (its data files are written by scripts/grid/dashboard_data.py)
 slurm/              job script and the job chain of the final model runs on the compute server
+run_all.sh          runs every step from the raw data to the figures and tables (see below)
 ```
 
 ## Setup
@@ -38,15 +39,9 @@ inputs from `data/` and use stored downloads where they exist; `--refresh` downl
 **Solver.** The grid model uses Gurobi (`gurobipy`, academic licence). Without a licence, set `GRID_SOLVER=highs` to use
 the free HiGHS solver; it gives the same model but solves the unit-commitment market much more slowly.
 
-**Credentials and large inputs (not included):**
-
-| Input | Needed by | How to get it |
-|---|---|---|
-| ENTSO-E API token | `scripts/grid/fetch_entsoe_*.py`, `fetch_neighbour_prices.py` | free account at transparency.entsoe.eu; save the token in `data/raw/grid/entsoe_token.txt` |
-| Marktstammdatenregister (MaStR), ~9 GB | plant and unit placement, `n1_redispatch.py`, zone runs | `scripts/grid/fetch_mastr.py` (downloads the BNetzA bulk export into SQLite) |
-| ERA5 weather data | `scripts/grid/re_era5_profiles.py` | Copernicus CDS account; run the script in the PyPSA-Eur environment (atlite) with `--prepare`. Its output `data/processed/grid/re_era5_clusters_2025.csv` is included |
-| EWI Merit-Order Tool 2025 (Excel and documentation) | source of `data/raw/ewi_merit_order_tool_2025/*.csv` | download from the EWI website (University of Cologne); the plant list and merit order derived from it are included |
-| ENTSO-E Bidding Zone Review 2025, Annex I maps | `scripts/grid/zones_from_maps.py` | ENTSO-E website; the resulting zone of every substation (`data/processed/grid/zone_configs.csv`) is included |
+**Data.** `data/README.md` documents every input: which script downloads it, which were downloaded or transcribed by
+hand and from where, the hand-made model inputs and how they were built, and what is not included (MaStR, ERA5) or
+needs a personal account (ENTSO-E token, Netztransparenz API).
 
 ## Reproducing the thesis
 
@@ -75,38 +70,35 @@ repository they are ignored. Other figure scripts of the grid model (`plot_n1_re
 `plot_line_usage.py`, `dashboard_data.py`) read further caches and need level 2 first. The figures use the fonts
 Latin Modern Sans and TeX Gyre Heros; without them matplotlib falls back to its default font.
 
-### Level 2: full model run (hours)
+### Level 2: everything from the raw data (hours)
 
-Steps 1-5 build the inputs; their outputs are included, so a rerun of the model can start at step 6.
+`run_all.sh` runs the whole chain in order and stops at the first error (log in `logs/`):
 
-1. **Inputs per TSO area:** `fetch_smard_regions.py`, `fetch_mastr.py`, `tso_areas.py`, `border_capacities.py`,
-   `assign_units.py`, `assign_plants.py`, `split_tennet.py`, `border_flows.py`; fuel and CO₂ prices from
-   `scripts/fetch_fuel_co2_prices.py`
-2. **34 grid clusters:** `cluster_network.py`, `assign_clusters.py`
-3. **Wind and solar per cluster:** `export_re_sites.py`, then `re_era5_profiles.py` (PyPSA-Eur environment)
-4. **Full grid and plant placement:** `fetch_mastr_plants.py`, `plant_connections.py`, `jao_lines.py`,
-   `fetch_redispatch_ntp.py`, `re_curtailment_ntp.py`, `check_placement.py`
-5. **Market data:** `fetch_entsoe_forecast.py`, `fetch_neighbour_prices.py`, `fetch_entsoe_physical_flows.py`
-6. **Main model (one bidding zone):**
-   ```bash
-   python scripts/grid/n1_redispatch.py --market-only            # day-ahead market, ~50 min
-   python scripts/grid/n1_redispatch.py --every 1 --workers 4    # n-1 redispatch, ~55 min
-   ```
-   `--every 4` runs every fourth day as a quick test. `scripts/grid/market_run.py --months 5` tests the market alone
-   (~2 min).
-7. **Bidding-zone splits:** `zones_from_maps.py`, `city_zones.py`, `zone_pieces.py`, then for each split
-   `c` in `z2 z3_entsoe z3_tso z4_entsoe z4_tso z5_entsoe`:
-   ```bash
-   python scripts/grid/zonal_uc.py --config c                       # zone market, 1.5-2 h
-   python scripts/grid/n1_redispatch.py --every 1 --workers 4 --zones c
-   ```
-8. **Analysis and figures:** `validate_bnetza.py`, `plot_n1_redispatch.py`, `redispatch_costs.py`, `zone_costs.py`,
-   `price_model_vs_actual.py`, `plot_year_overview.py`, `plot_line_usage.py`, `compare_ntp_redispatch.py`,
-   `plot_grid_network.py`, `dashboard_data.py`
+```bash
+./run_all.sh --list            # the stages and their run times
+./run_all.sh                   # all stages, about 15-20 h on 4 cores with Gurobi
+./run_all.sh prices analysis   # only some stages
+./run_all.sh --fresh           # solve every market again instead of reading the saved results
+./run_all.sh --quick           # test of the chain: redispatch on every 4th day only
+```
 
-All scripts of steps 1-8 are in `scripts/grid/`. The final runs were done on a Slurm cluster (`slurm/run.sbatch`, job
-chain in `slurm/submit_batch_20261203.sh` and `slurm/resubmit_zones_20261204.sh`); on a laptop the full set takes about
-a day.
+| Stage | What it runs |
+|---|---|
+| `prices` | price analysis of chapters 2-3 (`scripts/*.py`), incl. `convert_ewi_tool.py` |
+| `mastr` | Marktstammdatenregister: download (`fetch_mastr.py`) and unpacking of the combustion units |
+| `inputs` | grid-model inputs: TSO areas, borders, plants, 34 clusters, plant connections, JAO lines, real curtailment, ENTSO-E market data |
+| `era5` | wind and solar profiles from ERA5 (only with `ERA5_PYTHON` set to the PyPSA-Eur environment) |
+| `market` | one-zone day-ahead market (`n1_redispatch.py --market-only`) |
+| `redispatch` | n-1 redispatch of the main model and its persistence |
+| `variants` | test runs cited in the text: n-1 also on 220 kV (5.5), curtailment ranked at the TSO prices (5.7, `tab:validation`), change cost 0 (5.5), lignite starts (6.5) |
+| `zones` | the six zone splits `z2 z3_entsoe z3_tso z4_entsoe z4_tso z5_entsoe`: zone market (`zonal_uc.py`) and redispatch |
+| `analysis` | validation, costs, zone costs, prices, all grid figures and the dashboard data |
+| `tests` | `pytest` |
+
+By default the scripts use the downloads included in `data/`, so the results match the thesis; `--download` fetches
+everything again (the sources revise their data, so new downloads can change the numbers). The final runs were done
+on a Slurm cluster (`slurm/run.sbatch`, job chain in `slurm/submit_batch_20261203.sh` and
+`slurm/resubmit_zones_20261204.sh`).
 
 ## Scripts
 
@@ -141,7 +133,7 @@ elements), `compare_ntp_redispatch.py` and `explain_redispatch_gap.py` (real TSO
 `plot_line_usage.py`, `plot_grid_network.py`, `dashboard_data.py`.
 
 **Price analysis** (`scripts/`): `fetch_prices.py`, `household_price_breakdown.py`, `household_price_table_tex.py`,
-`plot_price_table.py`, `fetch_fuel_co2_prices.py`, `plot_gas_plant_cost.py`, `plot_plant_costs.py`,
+`plot_price_table.py`, `convert_ewi_tool.py` (EWI tool → CSV), `fetch_fuel_co2_prices.py`, `plot_gas_plant_cost.py`, `plot_plant_costs.py`,
 `plot_merit_order.py`, `plot_wholesale_comparison.py`; `thesis_style.py` sets the common figure style.
 
 ## Data sources and licences

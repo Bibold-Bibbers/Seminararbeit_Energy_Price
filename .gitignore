@@ -80,3 +80,6 @@ presentation/
 pitch/
 max_briefing/
 .vscode/
+
+# run_all.sh logs
+logs/
