@@ -63,3 +63,20 @@ gurobi.lic
 
 # outputs of DE3 / DE4 as ACER configurations 3 / 4, replaced 2026-12-15 by ENTSO-E IDs 12 / 13 (kept on the Mac only)
 data/processed/grid/old_de3_de4_acer3_4/
+
+# Personal notes and drafts (kept locally, not part of the code)
+Vault_Seminar_Zones/
+explainer/
+CLAUDE.md
+TASK.md
+RESULTS.md
+PIPELINE.md
+CHAPTER_MODEL_PLAN.md
+rubric.md
+context.md
+review-*.md
+paper/
+presentation/
+pitch/
+max_briefing/
+.vscode/
