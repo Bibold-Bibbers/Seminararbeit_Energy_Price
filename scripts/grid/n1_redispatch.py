@@ -841,7 +841,7 @@ def report(ctx: dict, parts: list[dict], curtail_cost: float, sfx: str) -> None:
     cmp["verdict"] = np.where(cmp["verdict"].str.startswith("cross"), cmp["verdict"],
                               np.where(cmp["n1_overload_h"] >= FOUND_H, f"found (≥ {FOUND_H} h)",
                                        np.where(cmp["n1_overload_h"] > 0, "rarely", "not overloaded")))
-    cmp.drop(columns="full_grid_70pct_h").to_csv(GRID / f"n1_redispatch_vs_bnetza_2023{sfx}.csv", index=False)
+    cmp.to_csv(GRID / f"n1_redispatch_vs_bnetza_2023{sfx}.csv", index=False)
     dom = cmp[~cmp["verdict"].str.startswith("cross")]
     found = dom.loc[dom["verdict"].str.startswith("found"), "bnetza_h_2023"].sum() / dom["bnetza_h_2023"].sum()
 

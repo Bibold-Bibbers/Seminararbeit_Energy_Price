@@ -69,8 +69,8 @@ the free HiGHS solver; it gives the same model but solves the unit-commitment ma
 Two figures are taken from their publishers and have no script: the Eurostat industrial electricity prices and the
 BNetzA congestion management costs. The ENTSO-E comparison table (`tab:entsoe`) quotes the Bidding Zone Review.
 
-The submitted copy includes the result caches of the final model runs that these scripts read
-(`data/processed/grid/*.npz`: the one-zone and zone markets and the main redispatch run, ~50 MB); in the git
+The submitted copy includes the result caches of the final model runs that these scripts and the tests read
+(`data/processed/grid/*.npz`: the one-zone and zone markets, the main redispatch run and its n-1 constraints, ~45 MB); in the git
 repository they are ignored. Other figure scripts of the grid model (`plot_n1_redispatch.py`, `plot_year_overview.py`,
 `plot_line_usage.py`, `dashboard_data.py`) read further caches and need level 2 first. The figures use the fonts
 Latin Modern Sans and TeX Gyre Heros; without them matplotlib falls back to its default font.

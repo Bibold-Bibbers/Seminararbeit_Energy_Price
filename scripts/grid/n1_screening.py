@@ -103,7 +103,6 @@ def compare(branches: pd.DataFrame, over: np.ndarray, merged: dict, b: pd.DataFr
     for i, r in branches.iterrows():
         g.add_edge(r["bus0"], r["bus1"], idx=i, weight=max(r["length"], 1.0))
     elements = read_elements()
-    old = pd.read_csv(GRID / "full_grid_vs_bnetza_2023.csv").set_index("element")
     rows = []
     for _, e in elements.iterrows():
         chain = [s.strip() for s in e["substations"].replace(";", ">").split(">")]
@@ -120,7 +119,6 @@ def compare(branches: pd.DataFrame, over: np.ndarray, merged: dict, b: pd.DataFr
                    "not overloaded n-1")
         rows.append({"element": e["element"], "bnetza_h_2023": e["total_h"], "n1_overload_h": h, "verdict": verdict})
     cmp = pd.DataFrame(rows).sort_values("bnetza_h_2023", ascending=False)
-    cmp["full_grid_70pct_h"] = cmp["element"].map(old["full_grid_overload_h"])
     return cmp, elements, subs
 
 

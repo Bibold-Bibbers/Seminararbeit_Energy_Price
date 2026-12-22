@@ -342,11 +342,15 @@ def injections(weights, bus_list, b, merged, flows: pd.DataFrame | None = None,
         if s in series:
             x = series[s].reindex(columns=clusters, fill_value=0).values
             p += x @ to_matrix(weights[s], load_w, clusters, bus_list)
-    disp = pd.read_csv(GRID / "market_run_dispatch_2025_clusters.csv", parse_dates=["time_utc"])
+    # market dispatch of the old cluster market run (5 Nov), only for the balance check below; the file is no longer
+    # written, so without it the check is skipped (the redispatch does not use p_disp)
+    disp_file = GRID / "market_run_dispatch_2025_clusters.csv"
     p_disp = np.zeros_like(p)
-    for typ, g in disp.groupby("type"):
-        x = g.pivot_table(index="time_utc", columns="node", values="MW").reindex(columns=clusters, fill_value=0)
-        p_disp += x.values @ to_matrix(weights.get(f"plant_{typ}", load_w.iloc[:0]), load_w, clusters, bus_list)
+    if disp_file.exists():
+        disp = pd.read_csv(disp_file, parse_dates=["time_utc"])
+        for typ, g in disp.groupby("type"):
+            x = g.pivot_table(index="time_utc", columns="node", values="MW").reindex(columns=clusters, fill_value=0)
+            p_disp += x.values @ to_matrix(weights.get(f"plant_{typ}", load_w.iloc[:0]), load_w, clusters, bus_list)
 
     # cross-border flows at the interconnectors' German substations, residual by load within the TSO node
     bi = {bus: i for i, bus in enumerate(bus_list)}
@@ -369,9 +373,10 @@ def injections(weights, bus_list, b, merged, flows: pd.DataFrame | None = None,
     for node, g in lw.groupby("node"):
         cols = g["bus"].map(bi).values
         p[:, cols] += res[node].values[:, None] * g["share"].values[None, :]
-    gap = (p + p_disp).sum(axis=1)
-    print(f"balance check: |sum of injections| mean {np.abs(gap).mean():.1f} MW, max {np.abs(gap).max():.1f} MW")
-    assert np.abs(gap).max() < 50, "injections do not balance"
+    if disp_file.exists():
+        gap = (p + p_disp).sum(axis=1)
+        print(f"balance check: |sum of injections| mean {np.abs(gap).mean():.1f} MW, max {np.abs(gap).max():.1f} MW")
+        assert np.abs(gap).max() < 50, "injections do not balance"
     if flows is not None:  # the market's exchange instead of the measured flow (p_disp then no longer balances it)
         delta = flows.reindex(series.index) - measured[flows.columns].reindex(series.index)
         assert delta.notna().all().all(), "exchange missing for some hours"
