@@ -94,7 +94,7 @@ def test_cache_matches(run):
     config, d, zones = run
     path = GRID / f"market_uc_nbspread_{config}_2025.npz"
     if not path.exists():
-        pytest.skip("cache not on disk (git-ignored)")
+        pytest.skip("cache not on disk")
     z = np.load(path, allow_pickle=True)
     assert list(z["zones"]) == zones and z["p"].shape[0] == 8760
     assert np.allclose(z["price"], d[[f"price_{q}" for q in zones]].values, atol=0.01)
@@ -151,7 +151,7 @@ def test_dynamic_split_adds_up(run):
     from zonal_uc import cache_key, cache_path, zone_pairs
     from zone_pieces import piece_zone
     if not cache_path(config).exists():
-        pytest.skip("cache not on disk (git-ignored)")
+        pytest.skip("cache not on disk")
     if str(np.load(cache_path(config), allow_pickle=True)["key"]) != cache_key(config):
         pytest.skip(f"{config}: market from before the current inputs (zones per substation): rerun zonal_uc.py")
     pr = zone_pairs(piece_zone(config), config)

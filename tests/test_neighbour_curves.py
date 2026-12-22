@@ -174,7 +174,7 @@ def test_main_market_trade_follows_the_curve_price():
     """The same rule on the main model's market cache (n1_redispatch.uc_market, market_uc_nbspread_2025.npz)."""
     path = GRID / "market_uc_nbspread_2025.npz"
     if not path.exists():
-        pytest.skip("main market cache not on disk (git-ignored)")
+        pytest.skip("main market cache not on disk")
     d = np.load(path, allow_pickle=True)
     if "nb_price" not in d:
         pytest.skip("cache from before 2026-11-20 (no curve price stored)")

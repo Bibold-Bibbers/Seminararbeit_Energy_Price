@@ -7,7 +7,7 @@ Netztransparenz redispatch measures (e.g. GUD_HERNE_6, KMW_KW2GT), which makes E
 
 Method
 - One request per German control area and day (the API allows at most one day for A73): 4 x 365 requests, run in
-  parallel (WORKERS); each raw XML is cached gzip-compressed in data/raw/grid/entsoe_generation/ (git-ignored).
+  parallel (WORKERS); each raw XML is cached gzip-compressed in data/raw/grid/entsoe_generation/.
 - Curve type A03: a point holds until the next position (omitted points repeat the previous value), so positions are
   forward-filled over the period. 15-minute series are averaged to hours. Times in UTC.
 - A day that ENTSO-E answers with "no matching data" is stored as empty.

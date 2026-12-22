@@ -40,10 +40,10 @@ inputs from `data/` and use stored downloads where they exist; `--refresh` downl
 the free HiGHS solver; it gives the same model but solves the unit-commitment market much more slowly.
 
 **Data.** `data/README.md` documents every input: which script downloads it, which were downloaded or transcribed by
-hand and from where, the hand-made model inputs and how they were built, and what this repository leaves out. The
-companion repository https://github.com/Bibold-Bibbers/Seminararbeit_Energy_Price_Data holds the files that git
-ignores here: the ENTSO-E downloads, the result caches of the model runs and the hourly redispatch results. Its
-release `data-v1` holds the MaStR snapshot and the ERA5 cutouts that the model used.
+hand and from where, the hand-made model inputs and how they were built, and what this repository leaves out. Four
+raw files exceed the GitHub limit of 100 MB per file: the MaStR snapshot and the two ERA5 cutouts that the model used,
+and the MaStR export of the combustion units. They are attached to the release `data-v1` of this repository, which
+gives the folder and the SHA-256 of each file. Level 1 does not need them.
 
 ## Reproducing the thesis
 
@@ -66,18 +66,10 @@ release `data-v1` holds the MaStR snapshot and the ERA5 cutouts that the model u
 Two figures are taken from their publishers and have no script: the Eurostat industrial electricity prices and the
 BNetzA congestion management costs. The ENTSO-E comparison table (`tab:entsoe`) quotes the Bidding Zone Review.
 
-Several of these scripts and some tests read the result caches of the model runs (`data/processed/grid/*.npz`).
-Git ignores these files here. Copy them from the companion repository, whose folder `data/` has the same layout.
-`--ignore-existing` adds only the missing files and keeps the files of this repository:
-
-```bash
-git clone --depth 1 https://github.com/Bibold-Bibbers/Seminararbeit_Energy_Price_Data ../Seminararbeit_Energy_Price_Data
-rsync -a --ignore-existing ../Seminararbeit_Energy_Price_Data/data/ data/
-```
-
-With these files, every script of this table runs, and so do `lignite_starts.py` and the figure scripts of the grid
-model (`plot_n1_redispatch.py`, `plot_year_overview.py`, `plot_line_usage.py`, `dashboard_data.py`). Without them,
-the scripts that read a cache stop until level 2 has rebuilt it. The figures use the fonts Latin Modern Sans and TeX
+Several of these scripts and some tests read the result caches of the model runs (`data/processed/grid/*.npz`),
+which are part of this repository. With them, every script of this table runs, and so do `lignite_starts.py` and the
+figure scripts of the grid model (`plot_n1_redispatch.py`, `plot_year_overview.py`, `plot_line_usage.py`,
+`dashboard_data.py`). The figures use the fonts Latin Modern Sans and TeX
 Gyre Heros; without them matplotlib falls back to its default font.
 
 ### Level 2: everything from the raw data (hours)
@@ -106,7 +98,10 @@ Gyre Heros; without them matplotlib falls back to its default font.
 | `tests` | `pytest` |
 
 By default the scripts use the downloads included in `data/`, so the results match the thesis; `--download` fetches
-everything again (the sources revise their data, so new downloads can change the numbers). The final runs were done
+everything again (the sources revise their data, so new downloads can change the numbers). Before the first run, put
+the four files of the release `data-v1` into their folders. The stage `mastr` then unpacks the MaStR snapshot that the
+model used, and the stage `era5` reads the two cutouts. Without these files, `mastr` downloads a new register, which
+differs from the snapshot. The final runs were done
 on a Slurm cluster (`slurm/run.sbatch`, job chain in `slurm/submit_batch_20261203.sh` and
 `slurm/resubmit_zones_20261204.sh`).
 

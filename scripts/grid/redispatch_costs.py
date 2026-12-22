@@ -22,7 +22,7 @@ its one hour that falls on 1 Jan 2026 in CET is counted in Q4 / December so the 
 
 Outputs
 - data/processed/grid/redispatch_costs_hourly_2025.csv     per hour (CET): volumes [MWh] and costs [€] by kind,
-                                                           drivers (wind, solar, load, lines over 100 %) (git-ignored)
+                                                           drivers (wind, solar, load, lines over 100 %)
 - data/processed/grid/redispatch_costs_quarterly_2025.csv  per quarter and year: model vs. BNetzA by category
 - data/processed/grid/redispatch_costs_by_type_2025.csv    by kind and plant type / technology, with €/MWh
 - data/processed/grid/redispatch_costs_by_region_2025.csv  by region (34 clusters)

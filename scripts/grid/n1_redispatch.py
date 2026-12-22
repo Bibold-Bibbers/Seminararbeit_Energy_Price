@@ -60,7 +60,7 @@ Outputs (suffix _every<k> for a sample of every k-th day, _days<list> for test d
 - data/processed/grid/n1_redispatch_vs_bnetza_2023{sfx}.csv per BNetzA 2023 element: hours per year in which a line
                                                              on its path is overloaded in the market under the same
                                                              n-0 / n-1 rule (as n1_screening.py), found when ≥ 100 h
-- data/processed/grid/n1_redispatch_constraints_2025{sfx}.npz  (git-ignored) every active constraint: hour, line,
+- data/processed/grid/n1_redispatch_constraints_2025{sfx}.npz  every active constraint: hour, line,
                                                              outage, shadow price, slack (for nodal prices later)
 - data/processed/grid/n1_plant_pieces_2025.csv              every block piece (a block's units at one substation)
                                                              and grid-reserve piece: cluster, type, substation and its
@@ -70,14 +70,14 @@ Outputs (suffix _every<k> for a sample of every k-th day, _days<list> for test d
                                                              balance, load-weighted over the cluster) and the same
                                                              without the shadow prices of slack line-hours; for the
                                                              one-zone run this is the nodal market (dashboard)
-- data/processed/grid/n1_line_loading_2025{sfx}.npz       (git-ignored) per hour and monitored line, for the dashboard:
+- data/processed/grid/n1_line_loading_2025{sfx}.npz       per hour and monitored line, for the dashboard:
                                                              loading in % of the rating before (market) and after the
                                                              redispatch, n-0 (signed = flow direction bus0 -> bus1) and
                                                              after the worst outage (n-1)
-- data/processed/grid/n1_market_dispatch_2025{sfx}.npz    (git-ignored) market dispatch per block and hour (before the
+- data/processed/grid/n1_market_dispatch_2025{sfx}.npz    market dispatch per block and hour (before the
                                                              redispatch) and market curtailment per cluster ×
                                                              technology, for the generation mix per zone (dashboard)
-- data/processed/grid/n1_redispatch_plants_2025{sfx}.npz    (git-ignored) per hour and plant, for the dashboard
+- data/processed/grid/n1_redispatch_plants_2025{sfx}.npz    per hour and plant, for the dashboard
                                                              (2026-10-28): up / down per market piece, call-off per
                                                              reserve piece, curtailment per substation × technology
                                                              (only moves ≥ MIN_MOVE MW)
@@ -184,7 +184,7 @@ def uc_market(n, neighbours: str = "measured") -> tuple[pd.DataFrame, pd.Series,
     """The one-zone market (market_run.solve_uc: one day at a time with look-ahead, Gurobi), cached with its on/off
     status, the wind/solar it curtailed (MW per hour, Germany), its price (fix-and-resolve) and, with the neighbours at
     their price, the exchange per country (else None) in data/processed/grid/market_uc_nbspread_2025.npz
-    (neighbours="measured": market_uc_2025.npz; git-ignored). The cache key hashes the UC parameters, the plant table and the market
+    (neighbours="measured": market_uc_2025.npz). The cache key hashes the UC parameters, the plant table and the market
     code (network.py, market_run.py), with the neighbours at their price also the neighbour prices and flows; delete the file to force a new
     solve."""
     src = [GRID.parents[2] / "data" / "raw" / "grid" / "unit_commitment_params.csv", GRID / "plants_clusters_2025.csv",

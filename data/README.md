@@ -1,14 +1,15 @@
 # Data: origin and construction of every input
 
 All inputs are in `data/raw/`. Everything in `data/processed/` is written by the scripts from these inputs (or by the
-download scripts of the grid model, see section 1). The inputs fall into six groups:
+download scripts of the grid model, see section 1); section 7 explains the file names of the model runs. The inputs
+fall into six groups:
 
 1. downloaded by a script: rerun the script with `--refresh` to download again
 2. downloaded by hand, unchanged (no API)
 3. converted from a hand-downloaded file by a script
 4. transcribed by hand from publications (no machine-readable source exists)
 5. made by hand: model decisions, documented row by row
-6. not included: too large, or behind a personal account
+6. not in git: too large for git (attached to the release `data-v1`), or behind a personal account
 
 Dates are the download dates. Licences: see the main `README.md`.
 
@@ -27,6 +28,9 @@ Dates are the download dates. Licences: see the main `README.md`.
 | `grid/osm_network_v0.7/` | PyPSA-Eur OSM network v0.7 (Zenodo record 18619025) | `scripts/grid/border_capacities.py` |
 | `grid/cbpf/` | Energy-Charts API, cross-border physical flows 2025 | `scripts/grid/border_flows.py` |
 | `grid/lak_electricity_consumption_states.csv`, `grid/lak_re_generation_states.csv` | Länderarbeitskreis Energiebilanzen | `scripts/grid/split_tennet.py` |
+| `grid/entsoe_prices/`, `grid/entsoe_flows/` | ENTSO-E Transparency Platform API (personal token, section 6): day-ahead prices of the neighbours, physical flows between Germany and DK1 / DK2 | `scripts/grid/fetch_neighbour_prices.py`, `scripts/grid/fetch_entsoe_physical_flows.py` |
+| `grid/entsoe_generation/`, `grid/entsoe_units/` | ENTSO-E Transparency Platform API: actual generation per unit 2025 (one file per control area and day), installed capacity per production unit | `scripts/grid/fetch_entsoe_generation.py`, `scripts/grid/check_units_entsoe.py` |
+| `grid/mastr/combustion_units.csv` | MaStR combustion units, read from `EinheitenVerbrennung.xml` of the bulk export (release `data-v1`, section 6) | `scripts/grid/fetch_mastr_plants.py` |
 | `grid/netztransparenz_redispatch_2025.csv` | Netztransparenz.de API, redispatch measures 2025 (needs API credentials, section 6) | `scripts/grid/fetch_redispatch_ntp.py` |
 
 The ENTSO-E and MaStR downloads of the grid model write to `data/processed/grid/` (`fetch_entsoe_*.py`,
@@ -73,11 +77,25 @@ Each file documents its rows itself (columns `source`, `note`, `reason`). The mo
 | `grid/zone_corrections.csv` | One manual correction of the automatic reading of the ENTSO-E zone maps (`zones_from_maps.py` flags substations whose map colour is unclear; these were checked by eye), with the reason |
 | `grid/unit_commitment_params.csv` | Unit-commitment parameters per plant type: minimum load, minimum up and down time and start-up cost from PyPSA-Eur `data/unit_commitment.csv` (sources: DIW Discussion Paper 1540, IRENA 2019, Agora Energiewende 2017). The no-load share (0.10 / 0.12 / 0.15) is an own assumption, marked as such in the file |
 
-## 6. Not included
+## 6. Not in git
 
 | Input | Why | How to get it |
 |---|---|---|
-| Marktstammdatenregister (MaStR), ~9 GB | size | the snapshot the model used: `open-mastr.db.zst` and `EinheitenVerbrennung.xml.zst` in release `data-v1` of https://github.com/Bibold-Bibbers/Seminararbeit_Energy_Price_Data (its README gives the folders); `scripts/grid/fetch_mastr.py` downloads a new BNetzA bulk export (DL-DE-BY-2.0), which differs from that snapshot |
-| ERA5 weather data | size, Copernicus account | the cutouts the model used: `de-2025-solar.nc` and `de-2025-wind.nc` in release `data-v1` of the companion repository; or `scripts/grid/re_era5_profiles.py --prepare` in the PyPSA-Eur environment (atlite); its result `data/processed/grid/re_era5_clusters_2025.csv` is included |
-| ENTSO-E Transparency Platform data | git ignores the downloads here; a new download needs a personal API token | the downloads the model used are in the companion repository (`data/raw/grid/entsoe_*`); new ones need a free account at transparency.entsoe.eu and the token in `data/raw/grid/entsoe_token.txt` |
+| Marktstammdatenregister (MaStR), ~9 GB | size | the snapshot the model used: `open-mastr.db.zst` and `EinheitenVerbrennung.xml.zst`, attached to the release `data-v1` of this repository (its notes give the folders and the unpack commands); `scripts/grid/fetch_mastr.py` downloads a new BNetzA bulk export (DL-DE-BY-2.0), which differs from that snapshot |
+| ERA5 weather data | size, Copernicus account | the cutouts the model used: `de-2025-solar.nc` and `de-2025-wind.nc`, attached to the release `data-v1`; or `scripts/grid/re_era5_profiles.py --prepare` in the PyPSA-Eur environment (atlite); its result `data/processed/grid/re_era5_clusters_2025.csv` is included |
+| ENTSO-E API token | personal | needed only for new downloads (the downloads the model used are included, section 1): free account at transparency.entsoe.eu, token in `data/raw/grid/entsoe_token.txt` |
 | Netztransparenz.de API data | personal API credentials | API access via netztransparenz.de; client id and secret in `archive/netztransparenz/client_PW.txt` (see `fetch_redispatch_ntp.py`); the downloaded file is included |
+
+## 7. File name suffixes of the model runs
+
+| Suffix | Run |
+|---|---|
+| `_n1lim120_n1v380` | main model: one German bidding zone, n-1 on the 380 kV lines, 120 % of the rating after an outage |
+| `_n1lim120_n1v380_z2`, `_z3_entsoe`, `_z3_tso`, `_z4_entsoe`, `_z4_tso`, `_z5_entsoe` | zone splits DE2, DE3, 3 TSO, DE4, 4 TSO and DE5 |
+| `_nbfixed` | comparison: exchange with the neighbours fixed at the measured flows |
+| `_flat70` | comparison: no n-1, every line at most 70 % of its rating |
+| `_n1v220-380`, `_ranktso`, `_cc0` | tests: n-1 also on 220 kV; curtailment ranked at the calculatory price of the TSOs; no cost for changing a redispatch from hour to hour |
+
+The folder `data/processed/grid/old_de3_de4_acer3_4/` holds DE3 and DE4 in their earlier delimitation. ENTSO-E's
+configurations 12 and 13 replaced them on 15 December 2026. Files named `zonal_uc_test_*` are one-month tests (May)
+of the zone markets.

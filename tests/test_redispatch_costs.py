@@ -13,7 +13,7 @@ SFX = "_n1lim120_n1v380"  # main model (as dashboard_data.SFX)
 
 @pytest.fixture(scope="module")
 def hourly():
-    return read("redispatch_costs_hourly_2025.csv")  # git-ignored: skipped when missing
+    return read("redispatch_costs_hourly_2025.csv")  # skipped when missing
 
 
 @pytest.fixture(scope="module")

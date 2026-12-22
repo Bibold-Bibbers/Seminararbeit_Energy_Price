@@ -8,7 +8,7 @@ phase B).
 Input (git-ignored): data/raw/grid/mastr/combustion_zip/EinheitenVerbrennung.xml, extracted from the MaStR
 "Gesamtdatenexport" zip of 2026-10-27 (Bundesnetzagentur, Marktstammdatenregister, DL-DE-BY-2.0).
 
-Output (git-ignored): data/raw/grid/mastr/combustion_units.csv  one row per unit: MaStR number, name, location number,
+Output: data/raw/grid/mastr/combustion_units.csv  one row per unit: MaStR number, name, location number,
 status, net and gross capacity, coordinates, postcode, state, energy carrier code.
 
 Run:  .venv/bin/python scripts/grid/fetch_mastr_plants.py
