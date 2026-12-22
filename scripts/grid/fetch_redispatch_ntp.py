@@ -3,7 +3,7 @@
 One row per measure: start and end (UTC), reason (current / voltage), direction (increase / reduce feed-in), mean and
 maximum MW, total MWh, instructing and requesting TSO, affected plant (or grid area), primary energy type
 (Konventionell / Erneuerbar / Sonstiges). Used to add the real renewable curtailment back onto the SMARD feed-in
-(which is after curtailment; vault idea "Grid model - add back real RE curtailment from Netztransparenz") and to
+(which is after curtailment) and to
 compare the model's redispatch with the real one per plant.
 
 Source: Netztransparenz.de (50Hertz, Amprion, TenneT, TransnetBW), API ds.netztransparenz.de/api/v1/data/redispatch.

@@ -1,7 +1,7 @@
 """Tests for the measured cross-border flows per TSO node (border_flows.py), which every market run uses
 (network.node_imports: the residual per node and the country flows).
 
-Reference values as of 2026-10-26; update together with RESULTS.md when the flows are deliberately rebuilt. The tests
+Reference values as of 2026-10-26; update them when the flows are deliberately rebuilt. The tests
 of the 5-node redispatch run (step 3) were deleted with that run on 2026-12-01 (last commit with them: 75f9781b).
 """
 

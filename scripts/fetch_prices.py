@@ -45,7 +45,7 @@ BANDS = {
 EUROSTAT_API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data"
 ENERGY_CHARTS_API = "https://api.energy-charts.info/price"
 
-# Reference palette (dataviz skill, light mode), fixed order
+# Reference palette (light mode), fixed order
 C_BLUE, C_ORANGE, C_AQUA, C_YELLOW = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
 TEXT, TEXT_2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 

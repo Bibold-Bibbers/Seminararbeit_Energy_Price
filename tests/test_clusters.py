@@ -3,8 +3,8 @@ tests of the old 34-cluster redispatch and of the 5-node market were deleted wit
 2026-12-01; last commit with them: 75f9781b).
 
 Reference values as of 2026-10-26 (34 clusters: 30 proportional + 4 extra in TenneT North, 70 % line limits, curtailment cost 46 €/MWh, offshore at landing points, CHP floor gas + hard coal 24 h, monthly lignite availability, minimum stable output
-lignite 40 % / hard coal 30 %); update together with
-RESULTS.md when the clusters are deliberately rebuilt.
+lignite 40 % / hard coal 30 %); update them
+when the clusters are deliberately rebuilt.
 """
 
 import numpy as np

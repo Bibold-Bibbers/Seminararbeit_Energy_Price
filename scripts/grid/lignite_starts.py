@@ -1,5 +1,5 @@
 """Lignite starts per unit and year: final market (market_uc_nbspread_2025.npz) vs. ENTSO-E actual output (A73).
-Thesis 6.5 (Lukas 2026-12-15: numbers on the final model). Same method as RESULTS.md 2026-11-07: the 21 lignite units >= 100 MW matched by name; real on = output >= 10 % of the
+Thesis 6.5 (Lukas 2026-12-15: numbers on the final model). Same method as the check of 2026-11-07: the 21 lignite units >= 100 MW matched by name; real on = output >= 10 % of the
 unit's p99 (missing hours keep the previous state); a start = off -> on between consecutive hours (UTC)."""
 import re
 import numpy as np

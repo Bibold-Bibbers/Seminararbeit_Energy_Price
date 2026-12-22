@@ -5,7 +5,7 @@ CO2 cost   = EUA price (€/t) * EMISSION_FACTOR / EFFICIENCY
 Both are per MWh of electricity. Their sum is the short-run marginal cost of the plant without transport and other
 variable costs (~2 €/MWh); the electricity price minus this sum is the clean spark spread.
 
-Assumptions (EWI Merit-Order Tool 2025, see TASK.md)
+Assumptions (EWI Merit-Order Tool 2025)
 - EFFICIENCY 50 % (net calorific value): combined-cycle gas plant; the capacity-weighted mean of German CCGT units
   in the EWI plant list is 48.7 %.
 - EMISSION_FACTOR 0.201 t CO2 per MWh gas (net calorific value).

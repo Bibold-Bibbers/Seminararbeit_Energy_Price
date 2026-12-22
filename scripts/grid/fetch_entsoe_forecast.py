@@ -4,7 +4,7 @@ Why (Lukas 2026-11-06): SMARD shows the wind/solar that was fed in, i.e. what th
 negative prices part of the offered wind/solar stopped on its own (market curtailment), and that offered energy set the
 price; no official hourly series of it exists. The day-ahead forecast is made before the market, so it estimates what
 could have been produced. network.re_offer_extra turns it into the extra offer of the unit-commitment market. Check
-(RESULTS.md, 2026-11-06): calibrated, the forecast follows the feed-in closely at normal prices (hourly corr 0.96-0.99)
+(2026-11-06): calibrated, the forecast follows the feed-in closely at normal prices (hourly corr 0.96-0.99)
 and is ~1.8 GW above it in the hours <= 0 €/MWh; for onshore wind ERA5 gives the same (1,173 vs. 1,145 GWh).
 
 Method: document A69 (wind and solar forecast), process A01 (day ahead), per control area (50Hertz, Amprion, TenneT,

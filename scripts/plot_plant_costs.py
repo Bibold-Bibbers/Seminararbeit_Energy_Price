@@ -7,7 +7,7 @@ Per technology, with all quantities per MWh of electricity:
 Their sum is the short-run marginal cost without transport and other variable costs (EWI: 1.3-1.7 €/MWh_el and
 0.5-1.25 €/MWh_th transport); the day-ahead price minus this sum is the clean spark (gas) or clean dark (coal) spread.
 
-Assumptions (EWI Merit-Order Tool 2025, see TASK.md)
+Assumptions (EWI Merit-Order Tool 2025)
 - Gas (CCGT): TTF × 1.11 (Hs -> Hi), efficiency 50 %, 0.201 t CO2/MWh_th, as in plot_gas_plant_cost.py.
 - Hard coal: World Bank "Coal, South African" (6,000 kcal/kg NAR, already Hi), efficiency 44 % = capacity-weighted
   mean of the hard coal units in the EWI merit order (43.9 %), 0.337 t CO2/MWh_th.

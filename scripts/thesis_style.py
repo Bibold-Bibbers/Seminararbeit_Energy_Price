@@ -28,7 +28,7 @@ SIZE = 8  # pt, every text in every figure
 FONT_DIRS = [Path("/usr/local/texlive/2026basic/texmf-dist/fonts/opentype/public/lm")]
 
 INK, MUTED, FAINT, GRID = "#1d1d1b", "#5f5e59", "#a3a29c", "#e4e3df"
-# Reference palette (dataviz skill, light mode), fixed order; the first three validate as all pairs
+# Reference palette (light mode), fixed order; the first three validate as all pairs
 BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", \
     "#6250d6"
 RED = "#e34948"

@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts" / "grid"))
 def read(name, **kwargs):
     path = GRID / name
     if not path.exists():
-        pytest.skip(f"{name} missing, run the grid pipeline first (see TASK.md)")
+        pytest.skip(f"{name} missing, run the grid pipeline first (see README.md)")
     return pd.read_csv(path, **kwargs)
 
 

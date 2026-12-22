@@ -1,6 +1,6 @@
 """Grid model: the real renewable curtailment 2025 per cluster and hour, from the Netztransparenz redispatch measures.
 
-Why (vault idea "Grid model - add back real RE curtailment from Netztransparenz", done 2026-10-28, decided by Lukas):
+Why (done 2026-10-28, decided by Lukas):
 the model's wind/solar input is the SMARD feed-in, i.e. after the TSOs' curtailment. network.read_inputs() adds the
 curtailment computed here back, so the market sees the feed-in before redispatch.
 

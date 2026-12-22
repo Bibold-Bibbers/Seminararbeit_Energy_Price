@@ -1,4 +1,4 @@
-"""Grid model, dashboard: compact data files for dashboard/index.html (Robin 2026-10-28, see TASK.md).
+"""Grid model, dashboard: compact data files for dashboard/index.html (Robin 2026-10-28).
 
 The dashboard shows, for a chosen setup, day and hour, the line loadings before and after the redispatch, the plants
 going up and down (by type), zone prices, zonal net positions and the cross-border flows.

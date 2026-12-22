@@ -3,7 +3,7 @@
 Reference values: main case since 2026-11-05 = n-1 on 380 kV with 120 % after an outage (suffix _n1lim120_n1v380);
 comparisons kept on 2026-12-01 (Lukas) = flat 70 % without n-1 (_flat70, main 2026-11-02 to 11-05) and the neighbours
 fixed at the measured flows (_nbfixed); all full year, static ratings with the JAO line corrections. The references of
-the comparisons are from older model states until the batch rerun; update together with RESULTS.md when a run is
+the comparisons are from older model states until the batch rerun; update them when a run is
 deliberately changed. Strict n-1, LP market and DLR runs were deleted (in git at 75f9781b).
 """
 
