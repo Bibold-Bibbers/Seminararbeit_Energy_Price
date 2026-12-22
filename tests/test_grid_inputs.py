@@ -253,8 +253,9 @@ def test_border_capacities(borders):
 def test_state_full_load_hours():
     """Known limitation, recorded 2026-10-25: solar in BY/HE yields more per MW than in SH/NI, so the North's solar
     share (32.7 %) is ~2 points too high (30.9 % corrected). Fails if the gap grows beyond 4 points."""
-    if not (ROOT / "data" / "raw" / "grid" / "mastr").exists():
-        pytest.skip("MaStR database missing (fetch_mastr.py)")
+    db = ROOT / "data" / "raw" / "grid" / "mastr" / "data" / "sqlite" / "open-mastr.db"
+    if not db.exists() or db.stat().st_size == 0:  # else sqlite creates an empty file
+        pytest.skip("MaStR database missing or packed (fetch_mastr.py, or unpack open-mastr.db.zst, see README.md)")
     from split_tennet import corrected_north_share, state_full_load_hours
     flh = state_full_load_hours(refresh=False)
     shares = pd.read_csv(GRID / "tennet_split_shares.csv").set_index("series")["north_share"]

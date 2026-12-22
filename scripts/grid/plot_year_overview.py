@@ -99,10 +99,13 @@ def main() -> None:
     net_check = summary.loc["Germany", "mEUR_per_year"].drop("shed").sum()
     assert abs(cost["net_mEUR"].sum() - net_check) < 0.02 * abs(net_check) + 5, (cost["net_mEUR"].sum(), net_check)
 
-    zc = pd.read_csv(GRID / "zone_configs.csv").groupby("cluster")[list(SETUP_TITLE)].first()
+    # generation mix as in the dashboard (zones per substation since 2026-11-23): the run's own pieces, the zone of every
+    # substation, and for a zone run its inputs per zone piece
+    bz = pd.read_csv(GRID / "zone_configs.csv").set_index("bus_id")
     series = read_inputs()[0]
-    cluster_of = pd.read_csv(GRID / "buses_clusters.csv").set_index("bus_id")["cluster"]
-    mix = generation_mix(setup, series, clusters["cluster"].tolist(), zc, pieces, plants, cluster_of)
+    run_pieces = pieces if setup == "z1" else pd.read_csv(GRID / f"n1_plant_pieces_2025{sfx}.csv")
+    series_p = None if setup == "z1" else read_inputs(zones=setup)[0]
+    mix = generation_mix(setup, series, run_pieces, plants, bz, series_p)
     mix_twh = mix.sum(axis=(1, 2)) / 1e6  # [before/after, group]
 
     fig = plt.figure(figsize=(15, 14.5))

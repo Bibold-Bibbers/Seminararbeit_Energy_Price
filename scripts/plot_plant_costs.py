@@ -35,7 +35,15 @@ from matplotlib.patches import Patch
 
 from fetch_prices import FIG, OUT, TEXT, TEXT_2, style_axes
 from household_price_breakdown import fetch_wholesale_de
-from plot_gas_plant_cost import C_CO2, HS_PER_HI, MUTED, YEARS, de
+from plot_gas_plant_cost import HS_PER_HI, YEARS
+
+# colour, muted text and German number format of this figure (kept here since plot_gas_plant_cost.py was redesigned in
+# English on 2026-12-10; this figure is not in the thesis)
+C_CO2, MUTED = "#1baf7a", "#898781"
+
+
+def de(v: float, digits: int = 0) -> str:
+    return f"{v:,.{digits}f}".replace(",", " ").replace(".", ",").replace(" ", ".")
 
 LIGNITE_FUEL = 3.10  # €/MWh_th, EWI (2019)
 
